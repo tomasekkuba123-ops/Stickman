@@ -71,9 +71,10 @@ export function bugAt(t: number): Bug {
 /* ================= floating seeds ================= */
 /* the hook seed: drifts in from the left, hovers at his nose, gets blown away by the sneeze (tau = t or t - LEN) */
 export function seedAt(tau: number): { p: V3; rot: number; show: boolean } {
-  const n = NOSE(HP);
+  // v19 review: hover beside/below the nose (at the nose the fluff sat on his eye); the offset fades out by 4.0 s while the seed flies off
+  const n0 = NOSE(HP), k = 1 - seg(tau, T.achoo, 4.0), n: V3 = [n0[0] + 0.25 * k, n0[1] - 0.22 * k, n0[2] + 0.15 * k];
   if (tau < -3.3 || tau > 4.4) return { p: n, rot: 0, show: false };
-  if (tau < 0.6) { const u = seg(tau, -3.3, 0.6), e = 1 - (1 - u) ** 2; return { p: [lerp(-3.2, n[0], e), lerp(3.7, n[1], e) + 0.18 * Math.sin(tau * 3.1) * (1 - u), lerp(0.2, n[2], e)], rot: 0.3 * Math.sin(tau * 2), show: true }; }
+  if (tau < 0.6) { const u = seg(tau, -3.3, 0.6), e = 1 - (1 - u) ** 2; return { p: [lerp(-3.2, n[0], e), lerp(n[1] + 0.35, n[1], e) + 0.12 * Math.sin(tau * 3.1) * (1 - u), lerp(0.2, n[2], e)], rot: 0.3 * Math.sin(tau * 2), show: true }; }
   if (tau < T.achoo) return { p: [n[0] + 0.05 * Math.sin(tau * 4), n[1] + 0.04 * Math.cos(tau * 3.3), n[2]], rot: 0.15 * Math.sin(tau * 5), show: true };
   const u = tau - T.achoo; return { p: [n[0] + 4.5 * u, n[1] + 1.4 * u + 0.6 * u * u, n[2] + 0.5 * u], rot: u * 6, show: true };
 }
