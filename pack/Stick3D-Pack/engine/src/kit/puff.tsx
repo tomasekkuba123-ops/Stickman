@@ -16,10 +16,12 @@ const geo = new THREE.SphereGeometry(1, 16, 12);
 const LOBES: [number, number, number, number][] = [[0, 0.05, 0, 0.78], [-0.62, -0.08, 0.1, 0.55], [0.6, -0.05, -0.05, 0.6], [-0.25, 0.48, 0.05, 0.56], [0.3, 0.52, 0.1, 0.5], [0.05, -0.1, 0.5, 0.5]];
 
 export type PuffLook = { color?: string; shadow?: string; fire?: string; rim?: string };
-export const CloudPuff: React.FC<{ p: V3; r: number; u?: number; seed?: number; lit?: number; look?: PuffLook; spin?: number; outline?: boolean }> = ({ p, r, u = 0, seed = 1, lit = 0, look = {}, spin = 0, outline = true }) => {
+export const CloudPuff: React.FC<{ p: V3; r: number; u?: number; seed?: number; lit?: number; look?: PuffLook; spin?: number; outline?: boolean; rimFade?: boolean }> = ({ p, r, u = 0, seed = 1, lit = 0, look = {}, spin = 0, outline = true, rimFade = false }) => {
   if (u >= 1 || r <= 0.001) return null;
   const base = new THREE.Color(look.color ?? "#eeeaf6"), sh = new THREE.Color(look.shadow ?? "#a8a0c8"), fire = new THREE.Color(look.fire ?? "#ffb060");
   const cut = Math.max(0, (u - 0.5) / 0.5) ** 1.2 * 0.9; // dissolve threshold grows in the 2nd half of life
+  // rimFade (v19): the back-face rim dissolves ahead of the lobe, else its back faces survive where the front dissolved -> dark shards
+  const rimCut = cut, rimOn = !(rimFade && cut > 0);
   const grow = (0.55 + 0.6 * (1 - (1 - Math.min(1, u * 1.4)) ** 3)) * (1 - Math.max(0, (u - 0.7) / 0.3) * 0.45); // expand, then thin out
   return (<group position={p} rotation={[0, seed * 1.7 + spin, (rnd(seed) - 0.5) * 0.5]} scale={r * grow}>
     {LOBES.map(([x, y, z, lr], i) => {
@@ -27,7 +29,7 @@ export const CloudPuff: React.FC<{ p: V3; r: number; u?: number; seed?: number; 
       const col = base.clone().lerp(sh, low ? 0.25 : 0).lerp(fire, low ? lit * (1 - u) * 0.75 : lit * (1 - u) * 0.25);
       return (<group key={i} position={[x * jit, y * jit, z]}>
         <mesh geometry={geo} scale={lr * jit}><meshToonMaterial color={col} gradientMap={ramp3} alphaMap={noise} alphaTest={cut} transparent={false} /></mesh>
-        {outline ? <mesh geometry={geo} scale={lr * jit * 1.07}><meshBasicMaterial color={look.rim ?? "#4a4466"} side={THREE.BackSide} alphaMap={noise} alphaTest={cut} /></mesh> : null}
+        {outline && rimOn ? <mesh geometry={geo} scale={lr * jit * 1.07}><meshBasicMaterial color={look.rim ?? "#4a4466"} side={THREE.BackSide} alphaMap={noise} alphaTest={rimCut} /></mesh> : null}
       </group>);
     })}
   </group>);
@@ -45,9 +47,9 @@ export const PuffSmoke: React.FC<{ src: V3; t: number; t0: number; t1?: number; 
   return <>{items}</>;
 };
 /* burst: dust ring / impact / landing */
-export const PuffRing: React.FC<{ c: V3; t: number; t0: number; n?: number; r?: number; size?: number; color?: string; up?: number; life?: number }> = ({ c, t, t0, n = 10, r = 2, size = 0.6, color = "#ddd6e8", up = 0.6, life = 1.6 }) => {
+export const PuffRing: React.FC<{ c: V3; t: number; t0: number; n?: number; r?: number; size?: number; color?: string; up?: number; life?: number; rimFade?: boolean }> = ({ c, t, t0, n = 10, r = 2, size = 0.6, color = "#ddd6e8", up = 0.6, life = 1.6, rimFade = false }) => {
   const age = t - t0; if (age < 0 || age > life) return null; const u = age / life, e = 1 - (1 - u) ** 3;
   const shade = "#" + new THREE.Color(color).lerp(new THREE.Color("#6a6090"), 0.35).getHexString();
   return <>{Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + rnd(i) * 0.4, d = r * e * (0.7 + rnd(i + 3) * 0.6);
-    return <CloudPuff key={i} p={[c[0] + Math.cos(a) * d, c[1] + size * 0.4 + up * e * (0.5 + rnd(i + 5)), c[2] + Math.sin(a) * d * 0.7]} r={size * (0.7 + rnd(i + 9) * 0.6)} u={u} seed={i * 5 + 3} look={{ color, shadow: shade }} />; })}</>;
+    return <CloudPuff key={i} p={[c[0] + Math.cos(a) * d, c[1] + size * 0.4 + up * e * (0.5 + rnd(i + 5)), c[2] + Math.sin(a) * d * 0.7]} r={size * (0.7 + rnd(i + 9) * 0.6)} u={u} seed={i * 5 + 3} look={{ color, shadow: shade }} rimFade={rimFade} />; })}</>;
 };

@@ -78,7 +78,8 @@ export function seedAt(tau: number): { p: V3; rot: number; show: boolean } {
   const u = tau - T.achoo; return { p: [n[0] + 4.5 * u, n[1] + 1.4 * u + 0.6 * u * u, n[2] + 0.5 * u], rot: u * 6, show: true };
 }
 /* tiny world: the tickle seed (from the burst) drifts onto his nose on the dandelion */
-const tickleSeed = (t: number): V3 | null => { if (t < T.tickle - 0.1 || t > T.achoo2 + 1.4) return null; const n = NOSE(DT);
+// v19 review: hover beside/below the nose (at the nose the fluff sat over his eye and greyed it)
+const tickleSeed = (t: number): V3 | null => { if (t < T.tickle - 0.1 || t > T.achoo2 + 1.4) return null; const n0 = NOSE(DT), n: V3 = [n0[0] + 0.3, n0[1] - 0.2, n0[2] + 0.2];
   if (t < 30.4) { const u = sm(seg(t, T.tickle - 0.1, 30.4)); return [lerp(n[0] + 2.6, n[0], u), lerp(n[1] + 1.8, n[1], u) + 0.15 * Math.sin(t * 3), lerp(n[2] - 0.4, n[2], u)]; }
   if (t < T.achoo2) return [n[0] + 0.06 * Math.sin(t * 5), n[1] + 0.05 * Math.cos(t * 4), n[2]];
   const u = t - T.achoo2; return [n[0] + 5 * u, n[1] + 2 * u, n[2] + 0.4 * u]; };
@@ -205,7 +206,7 @@ export const Shot: React.FC<Ctx & { i: number }> = ({ t, i }) => {
       {hero}{ladybug}
       {s.show ? <FloatSeed p={s.p} s={0.42} rot={s.rot} /> : null}
       {t > T.shrink - 0.05 && t < T.tiny ? <PuffRing c={[HP[0], 0.4, HP[2] + 0.3]} t={t} t0={T.shrink - 0.05} n={8} r={1.6} size={0.18} color="#ffffff" up={0.4} /> : null}
-      {t > T.big - 0.02 && t < T.big + 1.4 ? <PuffRing c={[HP[0], 0.4, HP[2] + 0.3]} t={t} t0={T.big - 0.02} n={10} r={2.1} size={0.18} color="#ffffff" up={0.5} /> : null}
+      {t > T.big - 0.02 && t < T.big + 1.4 ? <PuffRing c={[HP[0], 0.4, HP[2] + 0.3]} t={t} t0={T.big - 0.02} n={10} r={2.1} size={0.18} color="#ffffff" up={0.5} rimFade /> : null}
       <DepthPass focus={focus} blur={2.0} />
     </BigGarden>); }
   const drop = dropAt(t), ts = tickleSeed(t), squash = t > T.boing ? Math.exp(-(t - T.boing) * 3) * Math.max(0, Math.sin((t - T.boing) * 13)) : 0;

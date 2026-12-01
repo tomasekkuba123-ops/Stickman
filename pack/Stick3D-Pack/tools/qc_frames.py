@@ -17,7 +17,11 @@ BAND_SAFE = (1195, 1195 + 2 * 112)  # kit/captions.tsx safe band, 2 lines at the
 
 
 def frames(video, fps, W, H):
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", video, "-vf", f"fps={fps},scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
+    # exact sampling: frame n = k * src/fps (the fps filter rounds to the nearest slot and can land on the far side of a cut, out of step with the mask)
+    num, den = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "default=nw=1:nk=1", video], capture_output=True, text=True).stdout.split()[0].split("/")
+    step = float(num) / float(den or 1) / fps
+    vf = f"select='not(mod(n\\,{round(step)}))',scale={W}:{H}" if abs(step - round(step)) < 1e-6 and step >= 1 else f"fps={fps},scale={W}:{H}"
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", video, "-vf", vf, "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
     out = []
     while True:
         b = p.stdout.read(W * H * 3)
