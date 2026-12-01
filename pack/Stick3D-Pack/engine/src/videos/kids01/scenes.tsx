@@ -8,6 +8,7 @@ import { V3 } from "../../style/kit";
 import { Stickman, ActionName, LipCue } from "../../kit/character";
 import { Face, Rig } from "../../style/stickman";
 import { DepthPass } from "../../kit/envlib";
+import { toonRamp } from "../../kit/diorama";
 import { BigGarden, MiniGarden, MG, leafY, DAND_TOP, LF, LF_TOP, Raindrop, FloatSeed, GrassBlades, makeBlades } from "../../kit/sets6";
 import { framePose, FrameOpts, FULL, CLOSE, SY_A, SY_B } from "../../kit/frame";
 import { GKey } from "../../kit/gesture";
@@ -162,7 +163,7 @@ export const CAMS: ((t: number) => Key[])[] = [
   () => rideTrack(13.4, 15.8, A({ yaw: -0.3, sx: 0.5, drift: 0.06, h: 5.4, camY: 1.6 })),
   () => rideTrack(15.8, 19.3, A({ yaw: 0.32, sx: 0.5, drift: 0.04, h: 5.4, camY: 1.2 }), SNAIL_DIP),
   () => still(LS, 19.3, 22.7, A({ yaw: -0.22, sx: 0.5, push: 0.95, drift: 0.04 })),
-  () => smoothTrack(22.7, 26.95, A({ yaw: 0.3, sx: 0.5, drift: 0.04 }), 0.2),
+  () => smoothTrack(22.7, 26.95, A({ yaw: 0.3, sx: 0.5, drift: 0.04, frac: FULL * 0.9 }), 0.2),
   () => still(DT, 26.95, T.tickle, A({ yaw: 0.14, sx: 0.5, push: 0.95, drift: -0.05 })),
   () => still(DT, T.tickle, T.big, A({ yaw: -0.18, sx: 0.48, push: 0.92, drift: 0.04 })),
   () => still(HP, T.big, 33.5, A({ yaw: 0.16, sx: 0.5, push: 0.95, drift: 0.05 })),
@@ -172,13 +173,30 @@ export const CAMS: ((t: number) => Key[])[] = [
 export const IMPACTS: [number, number][] = [[T.achoo, 0.015], [T.land, 0.01], [T.splash, 0.02], [T.boing, 0.012], [T.achoo2, 0.015]];
 
 /* the blade the raindrop hangs from (tip over the leaf) */
+/* v19 QC: moving shots focus on the CURRENT camera position (keys[0] left the hero out of focus while the ladybug flew) */
+const MOVING = new Set([6, 7, 9]);
+const camPosAt = (keys: Key[], t: number): V3 => { if (t <= keys[0].t) return keys[0].pos; for (let j = 1; j < keys.length; j++) if (t <= keys[j].t) { const u = (t - keys[j - 1].t) / Math.max(1e-6, keys[j].t - keys[j - 1].t); return lerp3(keys[j - 1].pos, keys[j].pos, u); } return keys[keys.length - 1].pos; };
+/* v19 QC: ground detail (pebbles + moss) in front of the camera for low / flying shots whose bottom 20 % was flat green */
+const NEAR_SHOTS = new Set([3, 6, 7, 9]);
+const rh = (x: number) => { const v = Math.sin(x * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const NearGround: React.FC<{ keys: Key[]; seed: number }> = ({ keys, seed }) => {
+  const ks = keys.filter((_, j) => j % Math.max(1, Math.floor(keys.length / 8)) === 0);
+  const items = ks.flatMap((k, j) => { const dx = k.look[0] - k.pos[0], dz = k.look[2] - k.pos[2], d = Math.max(2, Math.hypot(dx, dz)), ux = dx / d, uz = dz / d, far = k.pos[1] > 3, sc = Math.max(1, d / (far ? 5 : 7));
+    return Array.from({ length: far ? 90 : 40 }, (_, i) => { const q = seed * 100 + j * 80 + i, a = far ? lerp(0.3, 2.2, rh(q)) : lerp(0.35, 1.0, rh(q)), l = (rh(q + 0.5) - 0.5) * 1.3 * a * d;
+      return { p: [k.pos[0] + ux * a * d - uz * l, 0, k.pos[2] + uz * a * d + ux * l] as V3, r: (0.08 + rh(q + 0.3) ** 2 * 0.3) * sc, moss: i % 4 === 0, c: i % 4, rot: rh(q + 0.7) * 6 }; }); });
+  return (<group>{items.map((it, i) => it.moss
+    ? <mesh key={i} rotation={[-Math.PI / 2, 0, it.rot]} position={[it.p[0], 0.013, it.p[2]]} scale={[it.r * 3, it.r * 1.8, 1]}><circleGeometry args={[1, 12]} /><meshToonMaterial color={i % 2 ? "#3f8f30" : "#8a6a42"} gradientMap={toonRamp} /></mesh>
+    : <mesh key={i} position={[it.p[0], it.r * 0.35, it.p[2]]} rotation={[0, it.rot, 0]} scale={[1, 0.55, 0.8]}><sphereGeometry args={[it.r, 10, 7]} /><meshToonMaterial color={["#b89a6a", "#9c8058", "#d2b98a", "#7f6a4c"][it.c]} gradientMap={toonRamp} /></mesh>)}</group>);
+};
+
 const DROP_BLADE = makeBlades(91, 1, 43.1, 43.1, -1.0, -1.0, DROP_TIP + 0.2, DROP_TIP + 0.2).map((b) => ({ ...b, bend: -2.35, ry: 0, w: 0.9 }));
 
 /* ================= one scene renderer for every shot ================= */
 export const Shot: React.FC<Ctx & { i: number }> = ({ t, i }) => {
   const h = heroAt(t), bug = bugAt(t), big = BIG(t), tau = t >= T.big ? t - LEN : t;
   const keys = CAMS[i](t); const k0 = keys[0];
-  const focus = Math.hypot(k0.pos[0] - h.p[0], k0.pos[2] - h.p[2]);
+  const cp = MOVING.has(i) ? camPosAt(keys, t) : k0.pos;
+  const focus = Math.hypot(cp[0] - h.p[0], cp[2] - h.p[2]);
   const hero = <Stickman p={h.p} t={t} h={h.h ?? H} action={h.action} t0={h.t0} face={h.face} dir={h.dir ?? 1} dur={h.dur} gest={h.gest} rig={h.rig ?? {}} move={false} groundY={h.p[1]} lips={LIPS} />;
   const ladybug = bug.show ? <Animal kind="ladybug" p={bug.p} h={bug.h} t={t} pose={{ flip: bug.flip, wing: bug.wing, ruffle: 0, walk: bug.walk, claw: bug.claw, look: bug.look }} /> : null;
   if (big) { const s = seedAt(tau);
@@ -194,6 +212,7 @@ export const Shot: React.FC<Ctx & { i: number }> = ({ t, i }) => {
   return (<MiniGarden t={t} wet={t > T.splash ? 1 - seg(t, 27, 29) : 0} squash={squash} lost={t > T.boing ? 0.06 : 0}>
     <Cam t={t} keys={keys} impacts={IMPACTS} />
     <GrassBlades list={DROP_BLADE} t={t} />
+    {NEAR_SHOTS.has(i) ? <NearGround keys={keys} seed={i} /> : null}
     <Animal kind="snail" p={[MG.snail[0] + 0.9, 0, MG.snail[2] + 0.8]} h={2.6} t={t} />
     {hero}{ladybug}
     {drop ? <Raindrop p={drop.p} r={drop.r} t={t} o={drop.o} /> : null}
