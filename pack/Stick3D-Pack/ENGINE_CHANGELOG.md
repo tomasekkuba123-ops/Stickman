@@ -12,10 +12,21 @@ Newest entries on top.
 - Puff rings and dust at tiny-world scale cover the hero quickly: keep r <= 1.5 and size <= 0.25 near him, and end them within 0.6 s (back-lit puffs read as dark stray sprites).
 - Background renders: the QC mask (270x480) of a dense grass world takes 1.5-2.5 h on 4 CPUs; do not run stills or other renders at the same time.
 - Whisper splits made-up words ("Achoo" -> "At you", "waterslide" -> "water slide"): map Whisper words onto script tokens and merge.
+- Remotion render hung on the last frames of part 15 (frame 959) twice: rendering that part as single stills (scripts/stills_hd.mjs) + ffmpeg encode is a reliable fallback.
+- QC blur FAIL on moving-camera shots: DOF focus was measured from the first camera key, not from where the camera is now.
+- QC bottom FAIL on low ride shots: the ground in front of the camera was flat and empty at tiny scale.
+- QC false positives at cuts: the ffmpeg fps filter rounds to the nearest slot and sampled the frame after a cut, out of step with the mask.
+- Fresh-eyes + thumbnail check: props (tickle seed, floating seed) drifting over the hero's eye ruin the face read and the thumbnail; keep props at cheek height, off the eyes. Puff rim back faces survived the dissolve as dark navy shards.
+- Final QC: PASS (warn: caption over a hand 2 % of caption time), -14.2 LUFS, TP -1.2.
 **Changed**
 - kit/sets6.tsx (new): shared Day lighting, BigGarden (normal scale: hills, garden props, LittleFlower) and MiniGarden (ant scale: GrassBlades with ink edges, GiantFlower, LeafSlide + leafY, hanging Raindrop, instanced Dandelion with squash/lost seeds, FloatSeed, boulders, far flowers).
 - style/critters2.ts + kit/animals.tsx: HD vector ladybug (wing flicker, elytra open only via ruffle, front-leg wave, walk, blink) and sleeping snail (shell spiral, breathing, Zz).
 - tools/make_sfx_kids01.py (new): synth sneeze_burst, boing, flutter, tickle, shrink, grow in sfx/.
+- scripts/stills_hd.mjs (new): stills fallback for a hanging final part (inputProps {}).
+- kids01 DOF: focus follows the interpolated camera position on moving shots (camPosAt).
+- NearGround (kids01): pebbles + moss strewn ahead of each camera key on low/near shots, toon-shaded, scaled by distance.
+- kit/puff.tsx: CloudPuff / PuffRing rimFade (outline hull dropped once the dissolve starts).
+- tools/qc_frames.py: exact frame-index sampling (select every n-th frame) when the step is an integer.
 - Shrink / grow beat: hero h 3 -> 0.08 and back with overshoot, cut to the tiny world on the pop; the hook and ending share hookHero / seedAt / hookKey (tau) for a seamless loop.
 
 ## v18 — EP09 round 3 (HD quality, richer environments, body acting)
