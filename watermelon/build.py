@@ -155,8 +155,7 @@ def mat_rind():
     col = mix_rgb(nt, spot, col, (0.50, 0.44, 0.16))
     nt.links.new(col, bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.5
-    bsdf.inputs["Coat Weight"].default_value = 0.12
-    bsdf.inputs["Coat Roughness"].default_value = 0.3
+    bsdf.inputs["Specular IOR Level"].default_value = 0.55
     bsdf.inputs["Specular IOR Level"].default_value = 0.5
     # fine dimples
     bn = N(nt, "ShaderNodeTexNoise")
@@ -218,7 +217,7 @@ def mat_flesh():
     rough = math_node(nt, "MULTIPLY_ADD", seedm, val_b=-0.15)
     nt.nodes[-1].inputs[2].default_value = 0.32
     nt.links.new(rough, bsdf.inputs["Roughness"])
-    bsdf.inputs["Subsurface Weight"].default_value = 0.15
+    bsdf.inputs["Subsurface Weight"].default_value = 0.0      # SSS off: invisible at this scale, costly
     bsdf.inputs["Subsurface Radius"].default_value = (0.9, 0.12, 0.1)
     bsdf.inputs["Subsurface Scale"].default_value = 0.05
     bsdf.inputs["Coat Weight"].default_value = 0.35         # wet juicy film
@@ -257,14 +256,13 @@ def mat_table():
     nt.links.new(col, bsdf.inputs["Base Color"])
     rr = ramp(nt, nz.outputs["Fac"], [(0.3, (0.30, 0.30, 0.30)), (0.7, (0.45, 0.45, 0.45))])
     nt.links.new(rr, bsdf.inputs["Roughness"])
-    bsdf.inputs["Coat Weight"].default_value = 0.15
-    bsdf.inputs["Coat Roughness"].default_value = 0.15
+
     return m
 
 
 def mat_juice():
     m, nt, bsdf = mat_simple("Juice", (0.16, 0.002, 0.008), rough=0.03)
-    bsdf.inputs["Transmission Weight"].default_value = 0.45
+    bsdf.inputs["Transmission Weight"].default_value = 0.0    # opaque glossy juice renders much faster
     bsdf.inputs["IOR"].default_value = 1.34
     bsdf.inputs["Coat Weight"].default_value = 0.5
     bsdf.inputs["Coat Roughness"].default_value = 0.02
@@ -583,7 +581,13 @@ def render_settings(sc, samples, res_pct, mblur=True):
     cy.device = "CPU"
     cy.samples = samples
     cy.use_adaptive_sampling = True
-    cy.adaptive_threshold = 0.04
+    cy.adaptive_threshold = 0.05
+    cy.adaptive_min_samples = 0
+    try:
+        cy.denoising_prefilter = "FAST"
+        cy.denoising_quality = "BALANCED"
+    except Exception:
+        pass
     cy.use_denoising = True
     try:
         cy.denoiser = "OPENIMAGEDENOISE"
@@ -795,7 +799,7 @@ def common(phase, samples, res, cam_loc=(5.9, -8.6, 4.7), target=(0, 0, 0.9), le
     c.rind, c.flesh = mat_rind(), mat_flesh()
     c.juice = mat_juice()
     c.steel = mat_steel()
-    hm, _, _ = mat_simple("HandleMat", (0.012, 0.011, 0.010), rough=0.35, **{"Coat Weight": 0.3})
+    hm, _, _ = mat_simple("HandleMat", (0.012, 0.011, 0.010), rough=0.35, **{"Specular IOR Level": 0.6})
     em, _, _ = mat_simple("Etch", (0.06, 0.06, 0.065), rough=0.55, metal=0.7)
     c.table, c.cam, c.piv = build_env(sc, cam_loc, target, lens)
     c.knife = build_knife(c.steel, hm, em)
@@ -1121,11 +1125,13 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", type=int)
     ap.add_argument("--frames", default="")
-    ap.add_argument("--samples", type=int, default=32)
+    ap.add_argument("--samples", type=int, default=8)
     ap.add_argument("--res", type=int, default=100)
     ap.add_argument("--out", default="renders")
     ap.add_argument("--save", action="store_true")
     ap.add_argument("--all", action="store_true", help="render the full frame range")
+    ap.add_argument("--step", type=int, default=1, help="render every Nth 60 fps frame (2 -> 30 fps)")
+    ap.add_argument("--force", action="store_true", help="re-render frames that already exist")
     a = ap.parse_args(argv)
     t0 = time.time()
     c = build(a.phase, a.samples, a.res)
@@ -1133,8 +1139,13 @@ if __name__ == "__main__":
     os.makedirs(a.out, exist_ok=True)
     if a.save:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(a.out, f"phase{a.phase}.blend"))
-    frames = list(range(c.sc.frame_start, c.sc.frame_end + 1)) if a.all else \
+    frames = list(range(c.sc.frame_start, c.sc.frame_end + 1, a.step)) if a.all else \
         [int(x) for x in a.frames.split(",") if x]
+    # the shutter stays at half of the *output* frame interval
+    c.sc.render.motion_blur_shutter = 0.5 * a.step
+    if not a.force:
+        frames = [f for f in frames if not os.path.exists(os.path.join(a.out, f"p{a.phase}_{f:04d}.png"))]
+    print(f"{len(frames)} frames to render", flush=True)
     # motion data for the sound design: per-frame speed of every piece
     sc = c.sc
     pieces = getattr(c, "pieces", [])
@@ -1149,9 +1160,11 @@ if __name__ == "__main__":
                 motion.append([round(sum((a_ - b_) ** 2 for a_, b_ in zip(p, q)) ** 0.5, 4) for p, q in zip(pos, prev)])
             prev = pos
         if f in want:
-            sc.render.filepath = os.path.join(a.out, f"p{a.phase}_{f:04d}.png")
+            final = os.path.join(a.out, f"p{a.phase}_{f:04d}.png")
+            sc.render.filepath = final + ".tmp.png"
             t1 = time.time()
             bpy.ops.render.render(write_still=True)
+            os.replace(final + ".tmp.png", final)      # atomic: a half-written frame never counts as done
             print(f"frame {f} rendered in {time.time()-t1:.1f}s", flush=True)
     with open(os.path.join(a.out, f"events_{a.phase}.json"), "w") as fh:
         json.dump({"events": c.events, "frames": sc.frame_end, "motion": motion,

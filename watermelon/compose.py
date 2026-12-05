@@ -132,20 +132,29 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--phases", default="0,1,10,100,1000,10000")
     ap.add_argument("--crf", default="16")
+    ap.add_argument("--step", type=int, default=2, help="60 fps timeline frames per output frame (2 -> 30 fps)")
+    ap.add_argument("--outsize", default="1920x1080")
+    ap.add_argument("--no-audio", action="store_true")
     a = ap.parse_args()
     phases = [int(p) for p in a.phases.split(",")]
     offsets = []
+    ow, oh = a.outsize.split("x")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-           "-r", str(FPS), "-i", "-", "-i", a.audio,
-           "-c:v", "libx264", "-preset", "slow", "-crf", a.crf, "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-           "-c:a", "aac", "-b:a", "256k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-shortest", a.out]
+           "-r", str(FPS // a.step), "-i", "-"]
+    if not a.no_audio:
+        cmd += ["-i", a.audio]
+    cmd += ["-vf", f"scale={ow}:{oh}:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", a.crf,
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
+    if not a.no_audio:
+        cmd += ["-c:a", "aac", "-b:a", "256k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-shortest"]
+    cmd += [a.out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for ph in phases:
         data = json.load(open(os.path.join(a.render_dir, f"events_{ph}.json")))
         cnt = counter_curve(ph, data) if ph else []
         cache = {}
         n = data["frames"]
-        for f in range(1, n + 1):
+        for f in range(1, n + 1, a.step):
             fp = os.path.join(a.render_dir, f"p{ph}_{f:04d}.png")
             base = Image.open(fp).convert("RGBA")
             if base.size != (W, H):
