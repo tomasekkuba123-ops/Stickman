@@ -520,13 +520,14 @@ def random_pieces(shape, n, seed):
         mx = Vector((max(c.x for c in co), max(c.y for c in co), max(c.z for c in co)))
         ext = mx - mn
         cen = (mn + mx) / 2
-        no = Vector((rnd.gauss(0, 1) * ext.x, rnd.gauss(0, 1) * ext.y, rnd.gauss(0, 1) * ext.z))
+        # cut mostly across the longest side (chunky pieces, no slivers) but at a random angle
+        no = Vector((rnd.gauss(0, 1) * ext.x ** 2, rnd.gauss(0, 1) * ext.y ** 2, rnd.gauss(0, 1) * ext.z ** 2))
         if no.length < 1e-6:
             heapq.heappush(heap, (k, uid, b)); uid += 1
             continue
         no.normalize()
-        pt = cen + Vector((rnd.uniform(-0.22, 0.22) * ext.x, rnd.uniform(-0.22, 0.22) * ext.y,
-                           rnd.uniform(-0.22, 0.22) * ext.z))
+        pt = cen + Vector((rnd.uniform(-0.16, 0.16) * ext.x, rnd.uniform(-0.16, 0.16) * ext.y,
+                           rnd.uniform(-0.16, 0.16) * ext.z))
         neg, pos = split(b, pt, no)
         if neg is None or pos is None:
             heapq.heappush(heap, (k * 0.5, uid, neg or pos)); uid += 1
@@ -1301,7 +1302,8 @@ def flurry_phase(c, phase):
         bv = bit.modifiers.new("bev", "BEVEL")
         bv.width = 0.15
         npulp = int(5000 * getattr(c.spec, "PULP", 1.0))
-        ps = juice_burst(c, "Pulp", shell_emitter(c, 0.95, -0.6), f0 + 20, f1 + 6, 5000, 3.0, 0.05, seed=99, inst=bit)
+        ps = juice_burst(c, "Pulp", shell_emitter(c, 0.95, -0.6), f0 + 20, f1 + 6, 5000, 3.0,
+                         0.05 * getattr(c.spec, "PULP_SIZE", 1.0), seed=99, inst=bit)
         if ps:
             ps.settings.count = npulp
     s1 = {100: 1.05, 1000: 1.25, 10000: 1.55}[phase]
@@ -1364,7 +1366,7 @@ def main(spec, argv):
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(a.out, f"{spec.NAME}_phase{a.phase}.blend"))
     frames = list(range(c.sc.frame_start, c.sc.frame_end + 1, a.step)) if a.all else \
         [int(x) for x in a.frames.split(",") if x]
-    c.sc.render.motion_blur_shutter = 0.08 * a.step      # knife must stay readable
+    c.sc.render.motion_blur_shutter = 0.05 * a.step      # knife must stay readable
     if not a.force:
         frames = [f for f in frames if not os.path.exists(os.path.join(a.out, f"p{a.phase}_{f:04d}.png"))]
     print(f"{len(frames)} frames to render", flush=True)

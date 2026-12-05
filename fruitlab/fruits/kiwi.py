@@ -20,7 +20,9 @@ def shape():
                  seed=4, flat_from=0.6, flat_k=0.28)
 
 
-PULP_ORIG = (0.0, 1.12 * 0.78, 0.0)
+PULP_ORIG = (0.0, 1.12 * 0.86, 0.0)   # crumbs: deeper green from just under the skin
+PULP = 0.55
+PULP_SIZE = 0.7
 
 
 def mat_skin(sh):
@@ -109,7 +111,7 @@ def mat_flesh(sh):
     bsdf.inputs["Subsurface Weight"].default_value = 0.2
     bsdf.inputs["Subsurface Radius"].default_value = (0.35, 0.8, 0.12)
     bsdf.inputs["Subsurface Scale"].default_value = 0.03
-    bsdf.inputs["Coat Weight"].default_value = 0.38
+    bsdf.inputs["Coat Weight"].default_value = 0.32
     bsdf.inputs["Coat Roughness"].default_value = 0.025
     bsdf.inputs["Coat IOR"].default_value = 1.34
     bsdf.inputs["Specular IOR Level"].default_value = 0.2
@@ -122,7 +124,7 @@ def mat_flesh(sh):
     # uneven wet film: breaks the coat highlight into glints instead of one white sheet
     wet = noise(nt, o, 18, 3, 0.5)
     wb = N(nt, "ShaderNodeBump")
-    wb.inputs["Strength"].default_value = 0.18
+    wb.inputs["Strength"].default_value = 0.1
     wb.inputs["Distance"].default_value = 0.02
     nt.links.new(wet, wb.inputs["Height"])
     nt.links.new(wb.outputs[0], bsdf.inputs["Coat Normal"])
