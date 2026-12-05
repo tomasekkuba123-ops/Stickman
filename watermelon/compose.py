@@ -87,7 +87,7 @@ def overlay(ph, f, data, cnt, cache):
     n = data["frames"]
     if ph == 0:
         u = f / n
-        a = min(1, max(0, (f - 25) / 20)) * min(1, max(0, (n - f) / 15))
+        a = min(1, max(0, (f - 10) / 10)) * min(1, max(0, (n - f) / 12))
         k = "intro"
         if k not in cache:
             cache[k] = (text_layer("1 CUT", 112), text_layer("vs", 72, fill=ACCENT), text_layer("10,000 CUTS", 112),
@@ -97,25 +97,26 @@ def overlay(ph, f, data, cnt, cache):
         total = l1.width + l2.width + l3.width + 2 * gap
         x = (W - total) / 2
         cy = H * 0.84
-        paste_center(im, l1, x + l1.width / 2, cy, ease_out_back((f - 25) / 22), a)
+        paste_center(im, l1, x + l1.width / 2, cy, ease_out_back((f - 10) / 16), a)
         x += l1.width + gap
-        paste_center(im, l2, x + l2.width / 2, cy + 6, ease_out_back((f - 42) / 18), a)
+        paste_center(im, l2, x + l2.width / 2, cy + 6, ease_out_back((f - 20) / 14), a)
         x += l2.width + gap
-        paste_center(im, l3, x + l3.width / 2, cy, ease_out_back((f - 55) / 22), a)
-        paste_center(im, l4, W * 0.5, H * 0.08, 1.0, min(1, max(0, (f - 5) / 25)) * min(1, max(0, (n - f) / 15)))
+        paste_center(im, l3, x + l3.width / 2, cy, ease_out_back((f - 28) / 16), a)
+        paste_center(im, l4, W * 0.5, H * 0.08, 1.0, min(1, max(0, (f - 2) / 14)) * min(1, max(0, (n - f) / 12)))
         return im
-    lab = cache.setdefault(("lab", ph), text_layer(LABEL[ph], 118))
-    paste_center(im, lab, W / 2, 118, ease_out_back(f / 20), 1.0)
+    lab = cache.setdefault(("lab", ph), text_layer(LABEL[ph], 92))
+    HX = 70                                   # HUD left edge
+    paste_center(im, lab, HX - 20 + lab.width / 2, 96, ease_out_back(f / 20), 1.0)
     c = cnt[min(f, len(cnt) - 1)]
     key = ("cnt", c, ph)
     if key not in cache:
         cache.clear() if len(cache) > 400 else None
         cache[key] = text_layer(f"{c:,}  /  {ph:,}", 46, fill=(255, 255, 255), fnt=SEMI)
     lay = cache[key]
-    paste_center(im, lay, W / 2, 205, 1.0, min(1, f / 15))
+    paste_center(im, lay, HX - 20 + lay.width / 2, 172, 1.0, min(1, f / 15))
     # progress bar
-    bw = 560
-    x0, y0 = (W - bw) // 2, 240
+    bw = 420
+    x0, y0 = HX, 208
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((x0, y0, x0 + bw, y0 + 10), 5, fill=(255, 255, 255, 60))
     p = c / ph

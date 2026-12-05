@@ -8,19 +8,41 @@ Units: 1 Blender unit = 1 dm (melon ~33 cm long), gravity scaled to match.
 import bpy, bmesh, math, random, sys, os, json, time, argparse
 from mathutils import Vector, Matrix, Euler
 
-A, B, C = 1.65, 1.2, 1.2          # melon semi-axes (x long axis)
-MELON_Z = C + 0.004               # resting on the table (tiny clearance for physics)
+A, B, C = 1.9, 1.18, 1.1          # melon semi-axes: lying on its side, long axis = x (horizontal)
+FLAT_Z0 = -0.55 * C               # below this height the underside is gently flattened
+FLAT_K = 0.35                     # amount of flattening (0 = none)
+_FL = C + FLAT_Z0
+_FA = _FL * FLAT_K
+MELON_Z = C - _FA + 0.004         # resting on the table (tiny clearance for physics)
+
+
+def flat_z(z):
+    """Ellipsoid z -> flattened-bottom z (smooth, monotonic)."""
+    if z >= FLAT_Z0:
+        return z
+    u = FLAT_Z0 - z
+    return z + _FA * (u / _FL) ** 2
+
+
+def unflat_z(z):
+    """Inverse of flat_z (so shaders keep working in ideal-ellipsoid space)."""
+    if z >= FLAT_Z0:
+        return z
+    up = FLAT_Z0 - z
+    k = _FA / _FL ** 2
+    u = (1 - math.sqrt(max(0.0, 1 - 4 * k * up))) / (2 * k)
+    return FLAT_Z0 - u
 FPS = 60
 FONT = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 
 PHASES = {
     #        frames  description
-    0:     dict(frames=180),
+    0:     dict(frames=110),
     1:     dict(frames=360),
     10:    dict(frames=480),
-    100:   dict(frames=540, grid=(9, 4, 4), flurry=(40, 330), chops=100),
-    1000:  dict(frames=600, grid=(15, 8, 8), flurry=(40, 360), chops=1000),
-    10000: dict(frames=720, grid=(22, 13, 12), flurry=(40, 420), chops=10000),
+    100:   dict(frames=540, pieces=90, flurry=(30, 330), chops=100, chop_len=(13, 6)),
+    1000:  dict(frames=600, pieces=650, flurry=(30, 360), chops=1000, chop_len=(10, 4)),
+    10000: dict(frames=720, pieces=2600, flurry=(30, 420), chops=10000, chop_len=(8, 4)),
 }
 
 # --------------------------------------------------------------------------- utils
@@ -114,59 +136,75 @@ def ellipsoid_r(nt, vec):
     return l.outputs["Value"], d.outputs[0]
 
 
+def noise(nt, vec, scale, detail=2.0, rough=0.5, distortion=0.0):
+    n = N(nt, "ShaderNodeTexNoise")
+    n.inputs["Scale"].default_value = scale
+    n.inputs["Detail"].default_value = detail
+    n.inputs["Roughness"].default_value = rough
+    n.inputs["Distortion"].default_value = distortion
+    nt.links.new(vec, n.inputs["Vector"])
+    return n.outputs["Fac"]
+
+
 def mat_rind():
     m, nt, bsdf = nodes_mat("Rind")
     o = orig_coords(nt)
     sep = N(nt, "ShaderNodeSeparateXYZ")
     nt.links.new(o, sep.inputs[0])
     theta = math_node(nt, "ARCTAN2", sep.outputs[2], sep.outputs[1])
-    # jagged distortion of the stripes
-    nz = N(nt, "ShaderNodeTexNoise")
-    nz.inputs["Scale"].default_value = 1.6
-    nz.inputs["Detail"].default_value = 6
-    nz.inputs["Roughness"].default_value = 0.62
-    nt.links.new(o, nz.inputs["Vector"])
-    nz2 = N(nt, "ShaderNodeTexNoise")
-    nz2.inputs["Scale"].default_value = 7.0
-    nz2.inputs["Detail"].default_value = 4
-    nt.links.new(o, nz2.inputs["Vector"])
-    dist = math_node(nt, "MULTIPLY_ADD", nz.outputs["Fac"], val_b=3.2)
-    nt.nodes[-1].inputs[2].default_value = -1.6
-    dist2 = math_node(nt, "MULTIPLY", nz2.outputs["Fac"], val_b=1.1)
+    # stripes run stem->blossom (around the long x axis); three noise octaves make them wander,
+    # vary in width and get ragged, zig-zag edges
+    n1 = noise(nt, o, 1.4, 5, 0.6)
+    n2 = noise(nt, o, 6.0, 3, 0.55)
+    n3 = noise(nt, o, 26.0, 2, 0.6)                 # tooth-like jagged borders
     ph = math_node(nt, "MULTIPLY", theta, val_b=8.0)
-    ph = math_node(nt, "ADD", ph, dist)
-    ph = math_node(nt, "ADD", ph, dist2)
-    s = math_node(nt, "SINE", ph)
-    stripe = ramp(nt, s, [(0.0, (0, 0, 0)), (0.42, (0, 0, 0)), (0.62, (1, 1, 1)), (1.0, (1, 1, 1))])
-    # mottling inside the light bands
-    mott = N(nt, "ShaderNodeTexNoise")
-    mott.inputs["Scale"].default_value = 14
-    mott.inputs["Detail"].default_value = 3
-    nt.links.new(o, mott.inputs["Vector"])
-    light = mix_rgb(nt, mott.outputs["Fac"], (0.055, 0.12, 0.022), (0.12, 0.20, 0.035))
-    dark = (0.006, 0.020, 0.005)
+    for fac, amp in ((n1, 3.4), (n2, 1.3), (n3, 0.75)):
+        d = math_node(nt, "MULTIPLY_ADD", fac, val_b=amp)
+        nt.nodes[-1].inputs[2].default_value = -amp / 2
+        ph = math_node(nt, "ADD", ph, d)
+    sw = math_node(nt, "SINE", ph)
+    wmod = noise(nt, o, 0.9, 2)                      # stripe width changes along the melon
+    wmod = math_node(nt, "MULTIPLY_ADD", wmod, val_b=0.8)
+    nt.nodes[-1].inputs[2].default_value = -0.4
+    sw = math_node(nt, "ADD", sw, wmod)
+    stripe = ramp(nt, sw, [(0.0, (0, 0, 0)), (0.47, (0, 0, 0)), (0.56, (1, 1, 1)), (1.0, (1, 1, 1))])
+    # marbling: thin wandering veins in both the light and the dark bands
+    mv = noise(nt, o, 2.2, 5, 0.5, distortion=0.8)
+    mv = math_node(nt, "SUBTRACT", mv, val_b=0.5)
+    mv = math_node(nt, "ABSOLUTE", mv)
+    vein = ramp(nt, mv, [(0.0, (0.55, 0.55, 0.55)), (0.02, (0.3, 0.3, 0.3)), (0.045, (0, 0, 0)), (1.0, (0, 0, 0))])
+    mott = noise(nt, o, 14, 3)
+    light = mix_rgb(nt, mott, (0.07, 0.15, 0.028), (0.16, 0.25, 0.05))
+    light = mix_rgb(nt, vein, light, (0.025, 0.07, 0.014))          # dark veins in the light band
+    dark = mix_rgb(nt, noise(nt, o, 9, 3), (0.005, 0.017, 0.004), (0.012, 0.035, 0.008))
+    dark = mix_rgb(nt, math_node(nt, "MULTIPLY", vein, val_b=0.45), dark, (0.05, 0.11, 0.02))
     col = mix_rgb(nt, stripe, dark, light)
-    # pale field spot on the underside
+    # yellow field spot underneath (where the melon lay on the ground), ragged edge
     zr = math_node(nt, "DIVIDE", sep.outputs[2], val_b=-C)
-    spotn = math_node(nt, "MULTIPLY_ADD", nz.outputs["Fac"], val_b=0.25)
-    nt.nodes[-1].inputs[2].default_value = 0.0
-    zz = math_node(nt, "ADD", zr, spotn)
-    spot = ramp(nt, zz, [(0.0, (0, 0, 0)), (0.88, (0, 0, 0)), (0.95, (1, 1, 1)), (1.0, (1, 1, 1))])
-    col = mix_rgb(nt, spot, col, (0.50, 0.44, 0.16))
+    spn = math_node(nt, "MULTIPLY_ADD", n2, val_b=0.3)
+    nt.nodes[-1].inputs[2].default_value = -0.15
+    zz = math_node(nt, "ADD", zr, spn)
+    spot = ramp(nt, zz, [(0.0, (0, 0, 0)), (0.62, (0, 0, 0)), (0.74, (1, 1, 1)), (1.0, (1, 1, 1))])
+    spotcol = mix_rgb(nt, mott, (0.55, 0.42, 0.10), (0.72, 0.58, 0.18))
+    col = mix_rgb(nt, spot, col, spotcol)
     nt.links.new(col, bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.5
+    # waxy: fairly smooth base + soft coat + faint pale bloom
+    rough = math_node(nt, "MULTIPLY_ADD", mott, val_b=0.14)
+    nt.nodes[-1].inputs[2].default_value = 0.28
+    nt.links.new(rough, bsdf.inputs["Roughness"])
     bsdf.inputs["Specular IOR Level"].default_value = 0.55
-    bsdf.inputs["Specular IOR Level"].default_value = 0.5
+    bsdf.inputs["Coat Weight"].default_value = 0.4
+    bsdf.inputs["Coat Roughness"].default_value = 0.25
+    bsdf.inputs["Sheen Weight"].default_value = 0.12
+    bsdf.inputs["Sheen Tint"].default_value = (0.75, 0.85, 0.7, 1)
     # fine dimples
-    bn = N(nt, "ShaderNodeTexNoise")
-    bn.inputs["Scale"].default_value = 60
-    bn.inputs["Detail"].default_value = 2
-    nt.links.new(o, bn.inputs["Vector"])
+    bn = noise(nt, o, 60, 2)
     bump = N(nt, "ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.12
+    bump.inputs["Strength"].default_value = 0.1
     bump.inputs["Distance"].default_value = 0.01
-    nt.links.new(bn.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bn, bump.inputs["Height"])
     nt.links.new(bump.outputs[0], bsdf.inputs["Normal"])
+    nt.links.new(bump.outputs[0], bsdf.inputs["Coat Normal"])
     return m
 
 
@@ -174,59 +212,62 @@ def mat_flesh():
     m, nt, bsdf = nodes_mat("Flesh")
     o = orig_coords(nt)
     r, d = ellipsoid_r(nt, o)
-    nz = N(nt, "ShaderNodeTexNoise")
-    nz.inputs["Scale"].default_value = 3.0
-    nz.inputs["Detail"].default_value = 6
-    nt.links.new(o, nz.inputs["Vector"])
-    rn = math_node(nt, "MULTIPLY_ADD", nz.outputs["Fac"], val_b=0.035)
+    rn = math_node(nt, "MULTIPLY_ADD", noise(nt, o, 3.0, 6), val_b=0.035)
     nt.nodes[-1].inputs[2].default_value = -0.0175
     rr = math_node(nt, "ADD", r, rn)
     base = ramp(nt, rr, [
-        (0.00, (0.40, 0.000, 0.006)),
-        (0.55, (0.48, 0.002, 0.008)),
-        (0.78, (0.56, 0.015, 0.018)),
-        (0.835, (0.75, 0.22, 0.15)),
-        (0.865, (0.78, 0.80, 0.52)),
+        (0.00, (0.66, 0.010, 0.018)),
+        (0.55, (0.74, 0.022, 0.030)),
+        (0.78, (0.78, 0.070, 0.065)),
+        (0.835, (0.82, 0.36, 0.26)),
+        (0.865, (0.80, 0.82, 0.55)),
         (0.950, (0.55, 0.70, 0.30)),
         (0.975, (0.05, 0.16, 0.025)),
         (1.000, (0.012, 0.035, 0.010)),
     ])
-    # granular crystalline flesh variation
+    # granular, crystalline flesh: coarse cells + fine sparkle
     g = N(nt, "ShaderNodeTexVoronoi")
-    g.inputs["Scale"].default_value = 70
+    g.inputs["Scale"].default_value = 55
+    g.inputs["Randomness"].default_value = 1.0
     nt.links.new(o, g.inputs["Vector"])
-    gg = ramp(nt, g.outputs["Distance"], [(0.0, (1.15, 1.15, 1.15)), (0.6, (0.88, 0.88, 0.88)), (1.0, (0.88, 0.88, 0.88))])
+    gg = ramp(nt, g.outputs["Distance"], [(0.0, (1.12, 1.12, 1.12)), (0.45, (0.92, 0.92, 0.92)), (1.0, (0.72, 0.72, 0.72))])
     base = mix_rgb(nt, 1.0, base, gg, blend="MULTIPLY")
-    # seeds: elongated voronoi cells in the seed band
+    g2 = N(nt, "ShaderNodeTexVoronoi")
+    g2.inputs["Scale"].default_value = 150
+    nt.links.new(o, g2.inputs["Vector"])
+    # seeds: teardrop-ish dark seeds scattered through the inner flesh ring, dense enough that
+    # small chunks show them too
     sc = N(nt, "ShaderNodeVectorMath", operation="MULTIPLY")
     nt.links.new(o, sc.inputs[0])
-    sc.inputs[1].default_value = (3.0, 4.4, 4.4)
+    sc.inputs[1].default_value = (5.2, 7.5, 7.5)
     v = N(nt, "ShaderNodeTexVoronoi")
     v.inputs["Scale"].default_value = 1.0
-    v.inputs["Randomness"].default_value = 0.85
+    v.inputs["Randomness"].default_value = 0.9
     nt.links.new(sc.outputs[0], v.inputs["Vector"])
-    seed = ramp(nt, v.outputs["Distance"], [(0.0, (1, 1, 1)), (0.15, (1, 1, 1)), (0.175, (0, 0, 0)), (1.0, (0, 0, 0))])
-    band = ramp(nt, r, [(0.0, (0, 0, 0)), (0.36, (0, 0, 0)), (0.42, (1, 1, 1)), (0.70, (1, 1, 1)), (0.76, (0, 0, 0)), (1.0, (0, 0, 0))])
+    seed = ramp(nt, v.outputs["Distance"], [(0.0, (1, 1, 1)), (0.16, (1, 1, 1)), (0.19, (0, 0, 0)), (1.0, (0, 0, 0))])
+    band = ramp(nt, r, [(0.0, (0, 0, 0)), (0.25, (0, 0, 0)), (0.32, (1, 1, 1)), (0.74, (1, 1, 1)), (0.79, (0, 0, 0)), (1.0, (0, 0, 0))])
     sepc = N(nt, "ShaderNodeSeparateColor")
     nt.links.new(v.outputs["Color"], sepc.inputs[0])
-    keep = math_node(nt, "GREATER_THAN", sepc.outputs[0], val_b=0.3)
-    seedm = math_node(nt, "MULTIPLY", N_out(nt, seed), N_out(nt, band))
+    keep = math_node(nt, "GREATER_THAN", sepc.outputs[0], val_b=0.15)
+    seedm = math_node(nt, "MULTIPLY", seed, band)
     seedm = math_node(nt, "MULTIPLY", seedm, keep)
-    col = mix_rgb(nt, seedm, base, (0.02, 0.012, 0.008))
+    seedcol = mix_rgb(nt, sepc.outputs[1], (0.012, 0.008, 0.006), (0.05, 0.03, 0.018))
+    col = mix_rgb(nt, seedm, base, seedcol)
     nt.links.new(col, bsdf.inputs["Base Color"])
-    rough = math_node(nt, "MULTIPLY_ADD", seedm, val_b=-0.15)
-    nt.nodes[-1].inputs[2].default_value = 0.32
+    # wet: glossy coat everywhere, sparkle in the roughness
+    rough = ramp(nt, g2.outputs["Distance"], [(0.0, (0.12, 0.12, 0.12)), (0.6, (0.3, 0.3, 0.3)), (1.0, (0.3, 0.3, 0.3))])
     nt.links.new(rough, bsdf.inputs["Roughness"])
     bsdf.inputs["Subsurface Weight"].default_value = 0.0      # SSS off: invisible at this scale, costly
-    bsdf.inputs["Subsurface Radius"].default_value = (0.9, 0.12, 0.1)
-    bsdf.inputs["Subsurface Scale"].default_value = 0.05
-    bsdf.inputs["Coat Weight"].default_value = 0.35         # wet juicy film
-    bsdf.inputs["Coat Roughness"].default_value = 0.06
-    bsdf.inputs["Specular IOR Level"].default_value = 0.6
+    bsdf.inputs["Coat Weight"].default_value = 0.65
+    bsdf.inputs["Coat Roughness"].default_value = 0.04
+    bsdf.inputs["Coat IOR"].default_value = 1.34
+    bsdf.inputs["Specular IOR Level"].default_value = 0.65
+    h = math_node(nt, "ADD", g.outputs["Distance"], math_node(nt, "MULTIPLY", g2.outputs["Distance"], val_b=0.4))
+    h = math_node(nt, "SUBTRACT", h, math_node(nt, "MULTIPLY", seedm, val_b=0.5))
     bump = N(nt, "ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.12
-    bump.inputs["Distance"].default_value = 0.01
-    nt.links.new(g.outputs["Distance"], bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.28
+    bump.inputs["Distance"].default_value = 0.012
+    nt.links.new(h, bump.inputs["Height"])
     nt.links.new(bump.outputs[0], bsdf.inputs["Normal"])
     return m
 
@@ -261,11 +302,11 @@ def mat_table():
 
 
 def mat_juice():
-    m, nt, bsdf = mat_simple("Juice", (0.16, 0.002, 0.008), rough=0.03)
-    bsdf.inputs["Transmission Weight"].default_value = 0.0    # opaque glossy juice renders much faster
+    # light pink-red, clear and glossy: watermelon juice, not blood
+    m, nt, bsdf = mat_simple("Juice", (1.0, 0.42, 0.48), rough=0.02)
+    bsdf.inputs["Transmission Weight"].default_value = 0.55
     bsdf.inputs["IOR"].default_value = 1.34
-    bsdf.inputs["Coat Weight"].default_value = 0.5
-    bsdf.inputs["Coat Roughness"].default_value = 0.02
+    bsdf.inputs["Specular IOR Level"].default_value = 0.7
     return m
 
 
@@ -284,7 +325,7 @@ def mat_steel():
     return m
 
 
-def reflection_card(loc, target, size, strength):
+def reflection_card(loc, target, size, strength, glossy_only=False):
     me = bpy.data.meshes.new("card")
     h = size / 2
     me.from_pydata([(-h, -h * 0.5, 0), (h, -h * 0.5, 0), (h, h * 0.5, 0), (-h, h * 0.5, 0)], [], [(0, 1, 2, 3)])
@@ -302,6 +343,10 @@ def reflection_card(loc, target, size, strength):
     ob.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("Z", "Y").to_euler()
     ob.visible_camera = False
     ob.visible_shadow = False
+    if glossy_only:
+        ob.visible_diffuse = False
+        ob.visible_transmission = False
+        ob.visible_volume_scatter = False
     return ob
 
 # --------------------------------------------------------------------------- melon geometry
@@ -310,7 +355,7 @@ def melon_bm(seg=96, rings=48):
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=rings, radius=1.0)
     for v in bm.verts:
-        v.co = Vector((v.co.x * A, v.co.y * B, v.co.z * C))
+        v.co = Vector((v.co.x * A, v.co.y * B, flat_z(v.co.z * C)))
     for f in bm.faces:
         f.material_index = 0
         f.smooth = True
@@ -356,7 +401,7 @@ def bm_to_object(bm, name, mats, gap=0.0):
     co = [v.co.copy() for v in me.vertices]
     at = me.attributes.new("orig", "FLOAT_VECTOR", "POINT")
     for i, c in enumerate(co):
-        at.data[i].vector = c
+        at.data[i].vector = (c.x, c.y, unflat_z(c.z))
     cen = sum(co, Vector()) / len(co)
     for v, c in zip(me.vertices, co):
         v.co = (c - cen) * (1.0 - gap)
@@ -366,6 +411,39 @@ def bm_to_object(bm, name, mats, gap=0.0):
     ob.location = cen + Vector((0, 0, MELON_Z))
     link(ob)
     return ob
+
+
+def random_pieces(n, seed):
+    """Random knife cuts: repeatedly split a (randomly weighted) big piece by a plane at a random
+    angle.  Gives irregular convex chunks of very different sizes."""
+    import heapq
+    rnd = random.Random(seed)
+    base = melon_bm(64, 32)
+    key = lambda vol: -vol * math.exp(rnd.gauss(0, 0.75))
+    heap = [(key(base.calc_volume()), 0, base)]
+    uid, tries = 1, 0
+    while len(heap) < n and tries < n * 4:
+        tries += 1
+        k, _, b = heapq.heappop(heap)
+        co = [v.co for v in b.verts]
+        mn = Vector((min(c.x for c in co), min(c.y for c in co), min(c.z for c in co)))
+        mx = Vector((max(c.x for c in co), max(c.y for c in co), max(c.z for c in co)))
+        ext = mx - mn
+        cen = (mn + mx) / 2
+        no = Vector((rnd.gauss(0, 1) * ext.x, rnd.gauss(0, 1) * ext.y, rnd.gauss(0, 1) * ext.z))
+        if no.length < 1e-6:
+            heapq.heappush(heap, (k, uid, b)); uid += 1
+            continue
+        no.normalize()
+        pt = cen + Vector((rnd.uniform(-0.22, 0.22) * ext.x, rnd.uniform(-0.22, 0.22) * ext.y,
+                           rnd.uniform(-0.22, 0.22) * ext.z))
+        neg, pos = split(b, pt, no)
+        if neg is None or pos is None:
+            heapq.heappush(heap, (k * 0.5, uid, neg or pos)); uid += 1
+            continue
+        for q in (neg, pos):
+            heapq.heappush(heap, (key(q.calc_volume()), uid, q)); uid += 1
+    return [b for _, _, b in heap]
 
 
 def grid_pieces(nx, ny, nz):
@@ -561,6 +639,8 @@ def build_env(sc, cam_loc, cam_target, lens=55):
     area("Rim", (1.5, 7.5, 4.5), (0, 0, 1.0), 1300, 2.5, (1.0, 0.97, 0.95), spread=60)
     reflection_card((7.5, -2.0, 6.5), (0, 0, 1), 6.0, 1.0)
     reflection_card((-6.0, -6.0, 5.0), (0, 0, 1), 4.0, 1.2)
+    reflection_card((6.5, 7.0, 1.2), (0, -1.5, 1.5), 9.0, 2.2, glossy_only=True)
+    reflection_card((7.5, 2.0, 3.0), (0, -1.5, 1.5), 7.0, 1.6, glossy_only=True)
     # camera on a pivot (slow orbit)
     piv = link(bpy.data.objects.new("CamPivot", None))
     piv.location = cam_target
@@ -706,7 +786,7 @@ def juice_burst(name, mesh_obj, f0, f1, count, speed, size, juice, rnd_speed=0.6
     st.object_align_factor = (0, 0, speed * 0.25)
     st.physics_type = "NEWTON"
     st.particle_size = size
-    st.size_random = 0.7
+    st.size_random = 0.8
     st.render_type = "OBJECT"
     st.instance_object = inst or droplet_obj(juice)
     st.use_rotation_instance = True
@@ -728,7 +808,7 @@ def ring_emitter(xc, r_scale=1.0, width=0.02, th0=0.15, th1=math.pi - 0.15):
     for i in range(n + 1):
         th = th0 + (th1 - th0) * i / n
         y, z = ry * math.cos(th), rz * math.sin(th)
-        verts += [(xc - width, y, z + MELON_Z), (xc + width, y, z + MELON_Z)]
+        verts += [(xc - width, y, flat_z(z) + MELON_Z), (xc + width, y, flat_z(z) + MELON_Z)]
     for i in range(n):
         a = 2 * i
         faces.append((a, a + 1, a + 3, a + 2))
@@ -755,7 +835,23 @@ def shell_emitter(scale=1.02, zmin=-0.2):
     return ob
 
 
+_pud = None
+
+
+def puddle_mat():
+    """Thin film on the table: mostly glossy pink, only a little see-through (thick transmission
+    reads dark wine-red, which looks like blood)."""
+    global _pud
+    if _pud is None:
+        _pud, nt, bsdf = mat_simple("PuddleJuice", (0.95, 0.40, 0.44), rough=0.02)
+        bsdf.inputs["Transmission Weight"].default_value = 0.3
+        bsdf.inputs["IOR"].default_value = 1.34
+        bsdf.inputs["Specular IOR Level"].default_value = 0.8
+    return _pud
+
+
 def puddle(juice, f0, f1, s0, s1, seed=1, center=(0, 0)):
+    juice = puddle_mat()
     rnd = random.Random(seed)
     n = 96
     harm = [(rnd.uniform(0.04, 0.12), rnd.randint(2, 7), rnd.uniform(0, 6.28)) for _ in range(5)]
@@ -823,10 +919,10 @@ def knife_park(c, f, side=1):
     key_knife(c.knife, f, (3.6 * side, -2.4, 3.4), (0, 0.0, 0))
 
 
-def chop(c, f_top, f_bot, x, rot_z=0.0, y=-1.9, depth=0.01, top=2.9, slow=False):
+def chop(c, f_top, f_bot, x, rot_z=0.0, y=-2.45, depth=0.01, top=2.9, slow=False):
     """Knife from above down through the melon at plane x."""
-    key_knife(c.knife, f_top, (x, y, top), (-0.10, 0, rot_z))
-    key_knife(c.knife, f_bot, (x, y + 0.55, depth), (0.0, 0, rot_z))
+    key_knife(c.knife, f_top, (x, y, top), (-0.10, -0.12, rot_z))
+    key_knife(c.knife, f_bot, (x, y + 0.45, depth), (0.0, -0.12, rot_z))
 
 
 def phase0(c):
@@ -835,8 +931,12 @@ def phase0(c):
     k = c.knife
     # blade faces the camera; knife hovers in front of the melon
     cam = c.cam
-    key_knife(k, 1, (0.6, -3.2, 1.55), (0.0, -0.05, math.radians(-62)))
-    key_knife(k, 180, (0.35, -3.25, 1.62), (0.0, -0.02, math.radians(-58)))
+    # hook: the knife flies straight into the hero pose (no static opening), glints, then dives
+    # toward the melon
+    key_knife(k, 1, (-1.3, -2.6, 2.9), (0.25, -0.2, math.radians(-95)))
+    key_knife(k, 20, (0.6, -3.2, 1.55), (0.0, -0.05, math.radians(-62)))
+    key_knife(k, 80, (0.38, -3.25, 1.62), (0.0, -0.02, math.radians(-57)))
+    key_knife(k, 110, (2.2, -0.6, 4.6), (-0.5, 0.1, math.radians(-25)))
     # bright card mirrored in the blade so the steel reads light and the etching dark
     tpos = k.matrix_world @ Vector((0, 1.3 * 1.4, 0.6))
     bpy.context.view_layer.update()
@@ -849,40 +949,55 @@ def phase0(c):
     cam.data.dof.use_dof = True
     cam.data.dof.focus_object = k
     cam.data.dof.aperture_fstop = 2.8
-    c.events.append((20, "ring", 1.0))
+    c.events += [(2, "whoosh", 0.7), (20, "ring", 1.0), (84, "whoosh", 0.5)]
     return c
 
 
 def phase1(c):
     m = whole_melon(c)
-    pieces = []
     neg, pos = split(melon_bm(), (0, 0, 0), (1, 0, 0))
     h1 = bm_to_object(neg, "HalfL", [c.rind, c.flesh], gap=0.0)
     h2 = bm_to_object(pos, "HalfR", [c.rind, c.flesh], gap=0.0)
-    f_cut0, f_cut1, f_rel = 70, 165, 168
+    # the knife comes in fast, then SLOW-MO while the blade passes through, then real speed again
+    f_top, f_cut0, f_cut1, f_rel = 22, 34, 196, 199
+    top_z = MELON_Z + C + 0.05
     show_between(m, None, f_cut1)
     for h in (h1, h2):
         show_between(h, f_cut1, None)
-    knife_park(c, 1)
-    key_knife(c.knife, 40, (0.0, -1.9, 3.0), (-0.12, 0, 0))
-    chop(c, f_cut0, f_cut1, 0.0)
-    key_knife(c.knife, f_cut1 + 30, (0.0, -1.1, 3.4), (-0.05, 0, 0))
-    key_knife(c.knife, f_cut1 + 80, (4.5, -3.0, 4.2), (0, 0, 0.4))
+    key_knife(c.knife, 1, (2.6, -2.3, 3.3), (0, 0, 0.25))
+    key_knife(c.knife, f_top, (0.0, -2.5, 3.1), (-0.12, -0.12, 0))
+    key_knife(c.knife, f_cut0, (0.0, -2.45, top_z), (-0.08, -0.12, 0))
+    key_knife(c.knife, f_cut1, (0.0, -2.0, 0.01), (0.0, -0.12, 0))
+    key_knife(c.knife, f_cut1 + 22, (0.0, -1.9, 3.4), (-0.05, -0.12, 0))
+    key_knife(c.knife, f_cut1 + 70, (4.5, -3.0, 4.2), (0, 0, 0.4))
+    for fc in fcurves_of(c.knife.animation_data):
+        for kp in fc.keyframe_points:
+            if abs(kp.co.x - f_cut0) < 0.5:
+                kp.interpolation = "LINEAR"            # constant slow speed through the melon
+    # slow push-in during the slow-mo pass
+    c.cam.data.lens = 50
+    c.cam.data.keyframe_insert("lens", frame=f_cut0 - 6)
+    c.cam.data.lens = 60
+    c.cam.data.keyframe_insert("lens", frame=f_cut1)
+    c.cam.data.lens = 52
+    c.cam.data.keyframe_insert("lens", frame=f_cut1 + 90)
     ensure_rbw(c.sc, 1, c.sc.frame_end)
     add_rb(c.table, "PASSIVE", "BOX", friction=0.9)
     for h, s in ((h1, -1), (h2, 1)):
         add_rb(h, mass=h.data and 3.0)
         h.keyframe_insert("location", frame=f_rel - 3)
         h.keyframe_insert("rotation_euler", frame=f_rel - 3)
-        h.location.x += 0.02 * s
-        h.rotation_euler.y += 0.035 * s
-        h.keyframe_insert("location", frame=f_rel)
-        h.keyframe_insert("rotation_euler", frame=f_rel)
-        release(h, f_rel + 1)
-    juice_burst("JuiceCut", ring_emitter(0.0), f_cut0 + 10, f_cut1, 90, 7.0, 0.035, c.juice, seed=3)
-    puddle(c.juice, f_cut1, f_cut1 + 140, 0.4, 1.05, seed=2)
+        h.location.x += 0.10 * s
+        h.location.z += 0.06
+        h.rotation_euler.y += 0.30 * s
+        h.keyframe_insert("location", frame=f_rel + 6)
+        h.keyframe_insert("rotation_euler", frame=f_rel + 6)
+        release(h, f_rel + 7)
+    juice_burst("JuiceCut", ring_emitter(0.0), f_cut0 + 6, f_cut1, 260, 2.6, 0.022, c.juice, seed=3)
+    juice_burst("JuiceSplit", ring_emitter(0.0, width=0.05), f_cut1, f_cut1 + 8, 140, 6.0, 0.02, c.juice, seed=4)
+    puddle(c.juice, f_cut1, f_cut1 + 140, 0.3, 0.62, seed=2)
     orbit(c, 1, c.sc.frame_end, 8)
-    c.events += [(f_cut0, "slice_long", 1.0)]
+    c.events += [(f_top - 6, "whoosh", 0.6), (f_cut0, "slice_slow", (f_cut1 - f_cut0) / FPS)]
     c.cut_frames = [f_cut1]
     c.pieces = [h1, h2]
     return c
@@ -910,8 +1025,8 @@ def phase10(c):
         show_between(sl, fb, None)
         show_between(rem, fb, None if i == 9 else fb + T)
         prev_vis = rem
-        chop(c, ft, fb, x, y=-1.85)
-        key_knife(c.knife, fb + 7, (x - 0.15, -1.6, 2.9), (-0.1, 0, 0))
+        chop(c, ft, fb, x)
+        key_knife(c.knife, fb + 7, (x - 0.15, -2.2, 2.9), (-0.1, -0.12, 0))
         add_rb(sl, mass=0.8)
         sl.keyframe_insert("location", frame=fb)
         sl.keyframe_insert("rotation_euler", frame=fb)
@@ -921,7 +1036,7 @@ def phase10(c):
         sl.keyframe_insert("rotation_euler", frame=fb + 3)
         release(sl, fb + 4)
         slices.append(sl)
-        juice_burst(f"Juice{i}", ring_emitter(x), ft + 4, fb, 28, 6.0, 0.03, c.juice, seed=i)
+        juice_burst(f"Juice{i}", ring_emitter(x), ft + 4, fb, 70, 6.0, 0.021, c.juice, seed=i)
         c.events += [(ft + 3, "slice", 0.8)]
         c.cut_frames = getattr(c, "cut_frames", []) + [fb]
     # last remainder becomes a dynamic piece too
@@ -936,7 +1051,7 @@ def phase10(c):
     release(last, fb + 24)
     fe = f + 10 * T
     key_knife(c.knife, fe + 40, (-4.5, -3.0, 4.2), (0, 0, -0.4))
-    puddle(c.juice, f, fe + 60, 0.5, 1.7, seed=5)
+    puddle(c.juice, f, fe + 60, 0.35, 0.95, seed=5)
     orbit(c, 1, c.sc.frame_end, 10)
     c.pieces = slices + [last]
     return c
@@ -944,10 +1059,9 @@ def phase10(c):
 
 def flurry_phase(c, phase):
     info = PHASES[phase]
-    nx, ny, nz = info["grid"]
     f0, f1 = info["flurry"]
     t0 = time.time()
-    bms = grid_pieces(nx, ny, nz)
+    bms = random_pieces(info["pieces"], seed=phase)
     print(f"[{phase}] pieces: {len(bms)} in {time.time()-t0:.1f}s", flush=True)
     m = whole_melon(c)
     show_between(m, None, f0 + 6)
@@ -1005,60 +1119,50 @@ def flurry_phase(c, phase):
     for f, s in ((f1, 0.0), (f1 + 1, 8.0), (f1 + 4, 0.0)):
         tb.field.strength = s
         tb.keyframe_insert("field.strength", frame=f)
-    # knife flurry
+    # knife flurry: every chop stays readable (no teleporting blur); the counter runs ahead of the
+    # visible chops, accelerating, and lands exactly on N at the last chop
     chops = info["chops"]
     k = c.knife
     knife_park(c, 1)
-    key_knife(k, f0 - 12, (A * 0.9, -1.9, 3.0), (-0.1, 0, 0))
     rnd2 = random.Random(phase * 3)
-    frames = f1 - f0
-    if phase == 100:
-        # 100 chops: ramp from ~8 frames per chop to ~2
-        times = []
-        t = float(f0)
-        for i in range(chops):
-            times.append(t)
-            t += max(1.5, 7.0 - i * 0.12)
-        sc_ = (f1 - f0) / (times[-1] - f0 + 2)
-        times = [f0 + (tt - f0) * sc_ for tt in times]
-        for i, tt in enumerate(times):
-            u = i / chops
-            rz = 0.0 if i < 60 else math.pi / 2
-            if rz:
-                x = -B * 0.85 + (i - 60) % 20 / 19 * B * 1.7
-                loc_top = (A * 1.6, x, 2.9)
-                loc_bot = (A * 1.6 - 0.6, x, 0.02)
-            else:
-                x = A * 0.9 - (i % 30) / 29 * A * 1.8
-                loc_top = (x, -1.9, 2.9)
-                loc_bot = (x, -1.35, 0.02)
-            dt = times[i + 1] - tt if i + 1 < len(times) else 2
-            key_knife(k, tt, loc_top, (-0.1, 0, rz))
-            key_knife(k, tt + dt * 0.5, loc_bot, (0, 0, rz))
-            c.events.append((tt + dt * 0.25, "chop", 0.7 + 0.3 * rnd2.random()))
-            c.cut_frames = getattr(c, "cut_frames", []) + [tt + dt * 0.5]
-    else:
-        # beyond physical speed: knife becomes a motion-blurred storm
-        for f in range(f0, f1 + 1):
-            u = (f - f0) / frames
-            rz = 0.0 if (f // 30) % 2 == 0 else math.pi / 2
-            down = (f % 2 == 0)
-            if rz == 0.0:
-                x = rnd2.uniform(-A * 0.95, A * 0.95)
-                loc = (x, -1.9 + (0.55 if down else 0), 0.02 if down else 2.9)
-            else:
-                y = rnd2.uniform(-B * 0.9, B * 0.9)
-                loc = (A * 1.6 - (0.6 if down else 0), y, 0.02 if down else 2.9)
-            key_knife(k, f, loc, (-0.1 if not down else 0.0, 0, rz))
-        set_interp(k, "LINEAR")
-        per_frame = chops / frames
-        c.events.append((f0, "storm", per_frame))
+    l0, l1 = info["chop_len"]
+    times, t = [], float(f0)
+    while True:
+        u = (t - f0) / (f1 - f0)
+        dt = l0 + (l1 - l0) * min(1.0, u * 1.25)
+        if t + dt > f1:
+            break
+        times.append((t, dt))
+        t += dt
+    bottoms = []
+    for i, (tt, dt) in enumerate(times):
+        rz = rnd2.uniform(-0.75, 0.75)
+        d = Vector((-math.sin(rz), math.cos(rz), 0))
+        p = Vector((rnd2.uniform(-A * 0.85, A * 0.85), rnd2.uniform(-B * 0.5, B * 0.5), 0))
+        o = p - d * 2.45
+        key_knife(k, tt, (o.x, o.y, 2.95), (-0.1, -0.12, rz))
+        ob_ = o + d * 0.45
+        key_knife(k, tt + dt * 0.5, (ob_.x, ob_.y, 0.02), (0.0, -0.12, rz))
+        bottoms.append(tt + dt * 0.5)
+        c.events.append((tt + dt * 0.3, "chop", 0.7 + 0.3 * rnd2.random()))
+    K = len(bottoms)
+    w = [(i + 1) ** 1.6 for i in range(K)]
+    W = sum(w)
+    marks, acc = [], 0.0
+    for i in range(K):
+        acc += w[i]
+        target = chops if i == K - 1 else int(round(chops * acc / W))
+        marks += [bottoms[i]] * (target - len(marks))
+    c.cut_frames = marks
+    if phase >= 1000:
+        c.events.append((f0, "storm", chops / (f1 - f0)))
+    print(f"[{phase}] visible chops: {K}", flush=True)
     key_knife(k, f1 + 12, (A * 1.2, -2.2, 3.6), (-0.1, 0, 0))
     key_knife(k, f1 + 60, (5.5, -3.0, 4.5), (0, 0, 0.4))
     # juice
-    nj = {100: 260, 1000: 900, 10000: 2200}[phase]
-    juice_burst("JuiceStorm", shell_emitter(), f0 + 8, f1, nj, 5.0, 0.03, c.juice, seed=phase)
-    juice_burst("JuiceRelease", shell_emitter(0.9, -0.5), f1, f1 + 10, nj // 2, 7.0, 0.035, c.juice, seed=phase + 1)
+    nj = {100: 700, 1000: 1800, 10000: 3500}[phase]
+    juice_burst("JuiceStorm", shell_emitter(), f0 + 8, f1, nj, 5.0, 0.02, c.juice, seed=phase)
+    juice_burst("JuiceRelease", shell_emitter(0.9, -0.5), f1, f1 + 10, nj // 2, 3.5, 0.022, c.juice, seed=phase + 1)
     if phase == 10000:
         # pulp: thousands of tiny flesh bits
         bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, -60))
@@ -1072,7 +1176,7 @@ def flurry_phase(c, phase):
         bv.width = 0.15
         juice_burst("Pulp", shell_emitter(0.95, -0.6), f0 + 20, f1 + 6, 5000, 3.0, 0.05, c.juice,
                     seed=99, inst=bit)
-    s1 = {100: 1.9, 1000: 2.2, 10000: 2.9}[phase]
+    s1 = {100: 1.05, 1000: 1.25, 10000: 1.55}[phase]
     puddle(c.juice, f0 + 20, f1 + 120, 0.6, s1, seed=phase)
     # table collision for particles
     col = c.table.modifiers.new("col", "COLLISION")
@@ -1142,7 +1246,7 @@ if __name__ == "__main__":
     frames = list(range(c.sc.frame_start, c.sc.frame_end + 1, a.step)) if a.all else \
         [int(x) for x in a.frames.split(",") if x]
     # the shutter stays at half of the *output* frame interval
-    c.sc.render.motion_blur_shutter = 0.5 * a.step
+    c.sc.render.motion_blur_shutter = 0.15 * a.step
     if not a.force:
         frames = [f for f in frames if not os.path.exists(os.path.join(a.out, f"p{a.phase}_{f:04d}.png"))]
     print(f"{len(frames)} frames to render", flush=True)

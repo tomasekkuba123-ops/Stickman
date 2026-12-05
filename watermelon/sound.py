@@ -161,6 +161,10 @@ def phase_audio(ph, data):
         if kind == "ring":
             place(buf, ring(), t, 0.5)
             place(buf, whoosh(0.8), t - 0.4, 0.35)
+        elif kind == "whoosh":
+            place(buf, whoosh(0.55), t, 0.5 * s)
+        elif kind == "slice_slow":
+            place(buf, slice_sound(s, 1.0), t, 0.9)
         elif kind == "slice_long":
             place(buf, slice_sound(1.55, 1.0), t, 0.9)
         elif kind == "slice":
@@ -172,7 +176,7 @@ def phase_audio(ph, data):
             f0, f1 = data.get("flurry", [f, f + 300])
             t0, t1 = f0 / FPS, f1 / FPS
             per_frame = s
-            rate = min(per_frame * FPS, 70.0)     # audible chops / s (the rest blurs into texture)
+            rate = min(per_frame * FPS, 40.0)     # audible chops / s (the rest blurs into texture)
             tt = t0
             while tt < t1:
                 u = (tt - t0) / (t1 - t0)
