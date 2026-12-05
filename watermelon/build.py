@@ -151,7 +151,7 @@ def mat_rind():
     spotn = math_node(nt, "MULTIPLY_ADD", nz.outputs["Fac"], val_b=0.25)
     nt.nodes[-1].inputs[2].default_value = 0.0
     zz = math_node(nt, "ADD", zr, spotn)
-    spot = ramp(nt, zz, [(0.0, (0, 0, 0)), (0.80, (0, 0, 0)), (0.90, (1, 1, 1)), (1.0, (1, 1, 1))])
+    spot = ramp(nt, zz, [(0.0, (0, 0, 0)), (0.88, (0, 0, 0)), (0.95, (1, 1, 1)), (1.0, (1, 1, 1))])
     col = mix_rgb(nt, spot, col, (0.50, 0.44, 0.16))
     nt.links.new(col, bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.5
@@ -221,7 +221,7 @@ def mat_flesh():
     bsdf.inputs["Subsurface Weight"].default_value = 0.15
     bsdf.inputs["Subsurface Radius"].default_value = (0.9, 0.12, 0.1)
     bsdf.inputs["Subsurface Scale"].default_value = 0.05
-    bsdf.inputs["Coat Weight"].default_value = 0.6          # wet juicy film
+    bsdf.inputs["Coat Weight"].default_value = 0.35         # wet juicy film
     bsdf.inputs["Coat Roughness"].default_value = 0.06
     bsdf.inputs["Specular IOR Level"].default_value = 0.6
     bump = N(nt, "ShaderNodeBump")
@@ -263,8 +263,8 @@ def mat_table():
 
 
 def mat_juice():
-    m, nt, bsdf = mat_simple("Juice", (0.30, 0.004, 0.012), rough=0.03)
-    bsdf.inputs["Transmission Weight"].default_value = 0.25
+    m, nt, bsdf = mat_simple("Juice", (0.16, 0.002, 0.008), rough=0.03)
+    bsdf.inputs["Transmission Weight"].default_value = 0.45
     bsdf.inputs["IOR"].default_value = 1.34
     bsdf.inputs["Coat Weight"].default_value = 0.5
     bsdf.inputs["Coat Roughness"].default_value = 0.02
@@ -491,7 +491,7 @@ def build_knife(steel, mats_handle, etch):
     tx = link(bpy.data.objects.new("BrandText", cu))
     tx.data.materials.append(etch)
     yc = 1.22 * S
-    tx.location = (t / 2 * S * (1 - 0.55 * 1.22 / L) + 0.0009, yc, 0.42 * S)
+    tx.location = (t / 2 * S + 0.0012, yc, 0.42 * S)
     tx.rotation_euler = (math.pi / 2, 0, math.pi / 2)
     tx.parent = knife
     for ob in (blade, bol, h, tx):
@@ -561,7 +561,7 @@ def build_env(sc, cam_loc, cam_target, lens=55):
     area("Key", (-3.5, -4.0, 9.0), (0, 0, 0.5), 1500, 4.0, (1.0, 0.95, 0.88), spread=55)
     area("Fill", (8.0, -4.0, 3.0), (0, 0, 0.8), 160, 4.0, (0.85, 0.92, 1.0), spread=70)
     area("Rim", (1.5, 7.5, 4.5), (0, 0, 1.0), 1300, 2.5, (1.0, 0.97, 0.95), spread=60)
-    reflection_card((7.5, -2.0, 6.5), (0, 0, 1), 6.0, 2.5)
+    reflection_card((7.5, -2.0, 6.5), (0, 0, 1), 6.0, 1.0)
     reflection_card((-6.0, -6.0, 5.0), (0, 0, 1), 4.0, 1.2)
     # camera on a pivot (slow orbit)
     piv = link(bpy.data.objects.new("CamPivot", None))
@@ -639,7 +639,7 @@ def add_rb(ob, typ="ACTIVE", shape="CONVEX_HULL", friction=0.85, bounce=0.05, ma
     rb.use_margin = True
     rb.collision_margin = 0.002
     rb.linear_damping = 0.15
-    rb.angular_damping = 0.35
+    rb.angular_damping = 0.6
     if mass is not None:
         rb.mass = max(mass, 0.001)
     return rb
@@ -871,14 +871,15 @@ def phase1(c):
         h.keyframe_insert("location", frame=f_rel - 3)
         h.keyframe_insert("rotation_euler", frame=f_rel - 3)
         h.location.x += 0.02 * s
-        h.rotation_euler.y += 0.06 * s
+        h.rotation_euler.y += 0.035 * s
         h.keyframe_insert("location", frame=f_rel)
         h.keyframe_insert("rotation_euler", frame=f_rel)
         release(h, f_rel + 1)
     juice_burst("JuiceCut", ring_emitter(0.0), f_cut0 + 10, f_cut1, 90, 7.0, 0.035, c.juice, seed=3)
-    puddle(c.juice, f_cut1, f_cut1 + 140, 0.4, 1.35, seed=2)
+    puddle(c.juice, f_cut1, f_cut1 + 140, 0.4, 1.05, seed=2)
     orbit(c, 1, c.sc.frame_end, 8)
-    c.events += [(f_cut0, "slice_long", 1.0), (f_rel + 10, "thud", 0.9), (f_rel + 18, "thud", 0.7)]
+    c.events += [(f_cut0, "slice_long", 1.0)]
+    c.cut_frames = [f_cut1]
     c.pieces = [h1, h2]
     return c
 
@@ -917,7 +918,8 @@ def phase10(c):
         release(sl, fb + 4)
         slices.append(sl)
         juice_burst(f"Juice{i}", ring_emitter(x), ft + 4, fb, 28, 6.0, 0.03, c.juice, seed=i)
-        c.events += [(ft + 3, "slice", 0.8), (fb + 14, "thud", 0.6)]
+        c.events += [(ft + 3, "slice", 0.8)]
+        c.cut_frames = getattr(c, "cut_frames", []) + [fb]
     # last remainder becomes a dynamic piece too
     last = prev_vis
     add_rb(last, mass=0.8)
@@ -987,7 +989,7 @@ def flurry_phase(c, phase):
     fld.field.type = "FORCE"
     fld.field.shape = "POINT"
     fld.field.falloff_type = "SPHERE"
-    for f, s in ((f1, 0.0), (f1 + 1, {100: 25, 1000: 35, 10000: 45}[phase]), (f1 + 4, 0.0)):
+    for f, s in ((f1, 0.0), (f1 + 1, {100: 20, 1000: 22, 10000: 18}[phase]), (f1 + 4, 0.0)):
         fld.field.strength = s
         fld.keyframe_insert("field.strength", frame=f)
     tb = link(bpy.data.objects.new("Turb", None))
@@ -996,7 +998,7 @@ def flurry_phase(c, phase):
     bpy.ops.object.forcefield_toggle()
     tb.field.type = "TURBULENCE"
     tb.field.size = 1.0
-    for f, s in ((f1, 0.0), (f1 + 1, 20.0), (f1 + 5, 0.0)):
+    for f, s in ((f1, 0.0), (f1 + 1, 8.0), (f1 + 4, 0.0)):
         tb.field.strength = s
         tb.keyframe_insert("field.strength", frame=f)
     # knife flurry
@@ -1030,6 +1032,7 @@ def flurry_phase(c, phase):
             key_knife(k, tt, loc_top, (-0.1, 0, rz))
             key_knife(k, tt + dt * 0.5, loc_bot, (0, 0, rz))
             c.events.append((tt + dt * 0.25, "chop", 0.7 + 0.3 * rnd2.random()))
+            c.cut_frames = getattr(c, "cut_frames", []) + [tt + dt * 0.5]
     else:
         # beyond physical speed: knife becomes a motion-blurred storm
         for f in range(f0, f1 + 1):
@@ -1151,5 +1154,7 @@ if __name__ == "__main__":
             bpy.ops.render.render(write_still=True)
             print(f"frame {f} rendered in {time.time()-t1:.1f}s", flush=True)
     with open(os.path.join(a.out, f"events_{a.phase}.json"), "w") as fh:
-        json.dump({"events": c.events, "frames": sc.frame_end, "motion": motion}, fh)
+        json.dump({"events": c.events, "frames": sc.frame_end, "motion": motion,
+                   "cut_frames": getattr(c, "cut_frames", None),
+                   "flurry": PHASES[a.phase].get("flurry")}, fh)
     print(f"done in {time.time()-t0:.1f}s", flush=True)
