@@ -1,0 +1,165 @@
+"""Overlay titles + live cut counter on the rendered frames and encode the final video.
+
+python compose.py <render_dir> <audio.wav> <out.mp4> [--phases 0,1,10,100,1000,10000] [--preview]
+<render_dir>/p<N>_####.png frames, <render_dir>/events_<N>.json from build.py
+"""
+import argparse, json, math, os, subprocess, sys
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+W, H, FPS = 1920, 1080, 60
+BOLD = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
+SEMI = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
+LABEL = {1: "1 CUT", 10: "10 CUTS", 100: "100 CUTS", 1000: "1,000 CUTS", 10000: "10,000 CUTS"}
+ACCENT = (255, 70, 80)
+
+
+def font(path, size):
+    try:
+        return ImageFont.truetype(path, size)
+    except OSError:
+        return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", size)
+
+
+def ease_out_back(u):
+    u = min(max(u, 0), 1)
+    c1, c3 = 1.70158, 2.70158
+    return 1 + c3 * (u - 1) ** 3 + c1 * (u - 1) ** 2
+
+
+def text_layer(txt, size, fill=(255, 255, 255), fnt=BOLD, shadow=True, track=0):
+    f = font(fnt, size)
+    bb = f.getbbox(txt)
+    w, h = bb[2] - bb[0] + 40 + track * len(txt), bb[3] - bb[1] + 40
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    x = 20 - bb[0]
+    if track:
+        for ch in txt:
+            d.text((x, 20 - bb[1]), ch, font=f, fill=fill)
+            x += f.getlength(ch) + track
+    else:
+        d.text((x, 20 - bb[1]), txt, font=f, fill=fill)
+    if shadow:
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        sh.putalpha(im.split()[3].filter(ImageFilter.GaussianBlur(9)).point(lambda a: int(a * 0.8)))
+        out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        out.alpha_composite(sh, (0, 6) if False else (0, 0))
+        out.alpha_composite(im)
+        return out
+    return im
+
+
+def paste_center(base, layer, cx, cy, scale=1.0, alpha=1.0):
+    if scale <= 0.01 or alpha <= 0.01:
+        return
+    if abs(scale - 1) > 1e-3:
+        layer = layer.resize((max(1, int(layer.width * scale)), max(1, int(layer.height * scale))), Image.LANCZOS)
+    if alpha < 1:
+        a = layer.split()[3].point(lambda v: int(v * alpha))
+        layer = layer.copy()
+        layer.putalpha(a)
+    base.alpha_composite(layer, (int(cx - layer.width / 2), int(cy - layer.height / 2)))
+
+
+def counter_curve(ph, data):
+    """Per-frame cut count for the phase."""
+    n = data["frames"]
+    marks = data.get("cut_frames")
+    out = [0] * (n + 1)
+    if marks:
+        marks = sorted(marks)
+        j = 0
+        for f in range(n + 1):
+            while j < len(marks) and marks[j] <= f:
+                j += 1
+            out[f] = j
+    else:
+        f0, f1 = data["flurry"]
+        for f in range(n + 1):
+            u = min(max((f - f0) / (f1 - f0), 0), 1)
+            out[f] = int(round(ph * (u ** 1.35)))
+    return out
+
+
+def overlay(ph, f, data, cnt, cache):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    n = data["frames"]
+    if ph == 0:
+        u = f / n
+        a = min(1, max(0, (f - 25) / 20)) * min(1, max(0, (n - f) / 15))
+        k = "intro"
+        if k not in cache:
+            cache[k] = (text_layer("1 CUT", 150), text_layer("vs", 90, fill=ACCENT), text_layer("10,000 CUTS", 150),
+                        text_layer("UNREAL TEXTURE LAB", 34, fill=(230, 230, 230), fnt=SEMI, track=10))
+        l1, l2, l3, l4 = cache[k]
+        s1 = ease_out_back((f - 25) / 22)
+        s3 = ease_out_back((f - 55) / 22)
+        paste_center(im, l1, W * 0.30, H * 0.82, s1, a)
+        paste_center(im, l2, W * 0.50, H * 0.83, ease_out_back((f - 42) / 18), a)
+        paste_center(im, l3, W * 0.71, H * 0.82, s3, a)
+        paste_center(im, l4, W * 0.5, H * 0.08, 1.0, min(1, max(0, (f - 5) / 25)) * min(1, max(0, (n - f) / 15)))
+        return im
+    lab = cache.setdefault(("lab", ph), text_layer(LABEL[ph], 118))
+    paste_center(im, lab, W / 2, 118, ease_out_back(f / 20), 1.0)
+    c = cnt[min(f, len(cnt) - 1)]
+    key = ("cnt", c, ph)
+    if key not in cache:
+        cache.clear() if len(cache) > 400 else None
+        cache[key] = text_layer(f"{c:,}  /  {ph:,}", 46, fill=(255, 255, 255), fnt=SEMI)
+    lay = cache[key]
+    paste_center(im, lay, W / 2, 205, 1.0, min(1, f / 15))
+    # progress bar
+    bw = 560
+    x0, y0 = (W - bw) // 2, 240
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((x0, y0, x0 + bw, y0 + 10), 5, fill=(255, 255, 255, 60))
+    p = c / ph
+    if p > 0:
+        d.rounded_rectangle((x0, y0, x0 + max(10, int(bw * p)), y0 + 10), 5, fill=(*ACCENT, 255))
+    # watermark
+    wm = cache.setdefault("wm", text_layer("UNREAL TEXTURE LAB", 26, fill=(235, 235, 235), fnt=SEMI, track=8))
+    paste_center(im, wm, W - wm.width / 2 - 20, H - 40, 1.0, 0.55)
+    if ph == 10000 and f > n - 150:
+        q = cache.setdefault("q", text_layer("Which one was the most satisfying?", 64))
+        paste_center(im, q, W / 2, H * 0.88, ease_out_back((f - (n - 150)) / 20), min(1, (n - f) / 10 + 0.0001))
+    return im
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("render_dir")
+    ap.add_argument("audio")
+    ap.add_argument("out")
+    ap.add_argument("--phases", default="0,1,10,100,1000,10000")
+    ap.add_argument("--crf", default="16")
+    a = ap.parse_args()
+    phases = [int(p) for p in a.phases.split(",")]
+    offsets = []
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+           "-r", str(FPS), "-i", "-", "-i", a.audio,
+           "-c:v", "libx264", "-preset", "slow", "-crf", a.crf, "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+           "-c:a", "aac", "-b:a", "256k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-shortest", a.out]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for ph in phases:
+        data = json.load(open(os.path.join(a.render_dir, f"events_{ph}.json")))
+        cnt = counter_curve(ph, data) if ph else []
+        cache = {}
+        n = data["frames"]
+        for f in range(1, n + 1):
+            fp = os.path.join(a.render_dir, f"p{ph}_{f:04d}.png")
+            base = Image.open(fp).convert("RGBA")
+            if base.size != (W, H):
+                base = base.resize((W, H), Image.LANCZOS)
+            base.alpha_composite(overlay(ph, f, data, cnt, cache))
+            # quick white flash on phase entry
+            if ph and f <= 6:
+                fl = Image.new("RGBA", (W, H), (255, 255, 255, int(200 * (1 - f / 6))))
+                base.alpha_composite(fl)
+            p.stdin.write(base.convert("RGB").tobytes())
+        print("phase", ph, "done", flush=True)
+    p.stdin.close()
+    p.wait()
+
+
+if __name__ == "__main__":
+    main()
