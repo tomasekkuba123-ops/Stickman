@@ -43,7 +43,8 @@ def text_layer(txt, size, fill=(255, 255, 255), fnt=BOLD, shadow=True, track=0):
         sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
         sh.putalpha(im.split()[3].filter(ImageFilter.GaussianBlur(9)).point(lambda a: int(a * 0.8)))
         out = Image.new("RGBA", im.size, (0, 0, 0, 0))
-        out.alpha_composite(sh, (0, 6) if False else (0, 0))
+        out.alpha_composite(sh, (0, 0))
+        out.alpha_composite(sh, (0, 0))
         out.alpha_composite(im)
         return out
     return im
@@ -89,14 +90,18 @@ def overlay(ph, f, data, cnt, cache):
         a = min(1, max(0, (f - 25) / 20)) * min(1, max(0, (n - f) / 15))
         k = "intro"
         if k not in cache:
-            cache[k] = (text_layer("1 CUT", 150), text_layer("vs", 90, fill=ACCENT), text_layer("10,000 CUTS", 150),
+            cache[k] = (text_layer("1 CUT", 112), text_layer("vs", 72, fill=ACCENT), text_layer("10,000 CUTS", 112),
                         text_layer("UNREAL TEXTURE LAB", 34, fill=(230, 230, 230), fnt=SEMI, track=10))
         l1, l2, l3, l4 = cache[k]
-        s1 = ease_out_back((f - 25) / 22)
-        s3 = ease_out_back((f - 55) / 22)
-        paste_center(im, l1, W * 0.30, H * 0.82, s1, a)
-        paste_center(im, l2, W * 0.50, H * 0.83, ease_out_back((f - 42) / 18), a)
-        paste_center(im, l3, W * 0.71, H * 0.82, s3, a)
+        gap = 10
+        total = l1.width + l2.width + l3.width + 2 * gap
+        x = (W - total) / 2
+        cy = H * 0.84
+        paste_center(im, l1, x + l1.width / 2, cy, ease_out_back((f - 25) / 22), a)
+        x += l1.width + gap
+        paste_center(im, l2, x + l2.width / 2, cy + 6, ease_out_back((f - 42) / 18), a)
+        x += l2.width + gap
+        paste_center(im, l3, x + l3.width / 2, cy, ease_out_back((f - 55) / 22), a)
         paste_center(im, l4, W * 0.5, H * 0.08, 1.0, min(1, max(0, (f - 5) / 25)) * min(1, max(0, (n - f) / 15)))
         return im
     lab = cache.setdefault(("lab", ph), text_layer(LABEL[ph], 118))
