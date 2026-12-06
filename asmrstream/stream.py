@@ -90,9 +90,16 @@ def main():
     xf = int(XF * SR)
     tail = None
     written = 0.0
-    est = int(total / 150) + 4
+    def batches():
+        # small bounded batches: pool.imap would queue finished tracks without limit and run out of RAM
+        i = 0
+        while True:
+            for item in pool.map(make_track, [(j, a.seed) for j in range(i, i + 2 * a.workers)]):
+                yield item
+            i += 2 * a.workers
+
     with Pool(a.workers) as pool:
-        for audio, info in pool.imap(make_track, [(i, a.seed) for i in range(est * 2)]):
+        for audio, info in batches():
             start = written
             if tail is not None:
                 w = np.linspace(0, 1, xf, dtype=np.float32)
