@@ -228,11 +228,11 @@ class Track:
                         add(mel, s, int(tt * SR), r.uniform(-0.3, 0.3))
         # --- mix
         duck = 1 - 0.35 * np.clip(sc, 0, 1)
-        keys = np.vstack([lp(hp(keys[0], 90), 4200), lp(hp(keys[1], 90), 4200)]) * duck
+        keys = np.vstack([lp(hp(keys[0], 110, 4), 4200), lp(hp(keys[1], 110, 4), 4200)]) * duck
         mel = np.vstack([hp(mel[0], 150), hp(mel[1], 150)])
         bassb = lp(bassb, 300) * duck
         mix = 2.2 * keys + 1.5 * mel * duck + 0.45 * drums + 0.32 * bassb[None, :]
-        mix = np.vstack([hp(mix[0], 35), hp(mix[1], 35)])
+        mix = np.vstack([hp(mix[0], 38, 4), hp(mix[1], 38, 4)])
         # intro/outro filter sweep feel: low-passed intro
         ni = int(intro * bar * SR)
         for c in range(2):
