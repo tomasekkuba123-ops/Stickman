@@ -183,13 +183,14 @@ def hud(f, W, H, ev, cnt, cache):
         out_a = min(1, max(0, (f1 + 1 - f) / 4)) if n != 10000 else 1
         paste_center(im, lab, W / 2, H * 0.115, ease_out_back(fa / 10), out_a)
         out_a *= min(1, max(0, (ev["frames"] - 62 - f) / 6))     # counter makes room for the question
+        out_a *= min(1, max(0, fa / 6))
         key = ("cnt", c, n, W)
         if key not in cache:
             if len(cache) > 300:
                 cache.clear()
             cache[key] = text_layer(f"{c:,}  /  {n:,}", int(54 * s), fnt=SEMI)
         lay = cache[key]
-        paste_center(im, lay, W / 2, H * 0.80, 1.0, min(1, fa / 6) * out_a)
+        paste_center(im, lay, W / 2, H * 0.80, 1.0, out_a)
         bw, bh = int(520 * s), max(4, int(14 * s))
         x0, y0 = (W - bw) // 2, int(H * 0.80 + 48 * s)
         d = ImageDraw.Draw(im)
