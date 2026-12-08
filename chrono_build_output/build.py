@@ -169,12 +169,93 @@ def simple_mat(name, col, rough=0.6, noise_scale=0.0, col2=None, bump=0.0, obj_c
 
 MARBLE = marble_mat()
 TERRA = simple_mat('Terracotta', (0.42, 0.14, 0.07), 0.65, 6.0, (0.62, 0.27, 0.13), 0.2)
-ROCK = simple_mat('Rock', (0.09, 0.085, 0.08), 0.9, 2.5, (0.26, 0.25, 0.23), 1.0)
+def rock_mat():
+    m, N, L = new_mat('Rock')
+    b = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord')
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.6; nz.inputs['Detail'].default_value = 12; nz.inputs['Roughness'].default_value = 0.65
+    L.new(tc.outputs['Object'], nz.inputs['Vector'])
+    vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 1.3
+    vw = N.new('ShaderNodeVectorMath'); vw.operation = 'MULTIPLY_ADD'; vw.inputs[1].default_value = (0.5, 0.5, 0.5)
+    L.new(nz.outputs['Color'], vw.inputs[0]); L.new(tc.outputs['Object'], vw.inputs[2]); L.new(vw.outputs[0], vo.inputs['Vector'])
+    cr = N.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements
+    e[0].position = 0.3; e[0].color = (0.14, 0.125, 0.105, 1); e[1].position = 0.72; e[1].color = (0.40, 0.37, 0.32, 1)
+    L.new(nz.outputs['Fac'], cr.inputs['Fac'])
+    crack = N.new('ShaderNodeMapRange'); crack.inputs['From Min'].default_value = 0.0; crack.inputs['From Max'].default_value = 0.06
+    crack.inputs['To Min'].default_value = 0.7; crack.inputs['To Max'].default_value = 1.0
+    L.new(vo.outputs['Distance'], crack.inputs['Value'])
+    mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1.0
+    L.new(cr.outputs['Color'], mul.inputs['A']); L.new(crack.outputs['Result'], mul.inputs['B'])
+    L.new(mul.outputs['Result'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.88
+    hb = N.new('ShaderNodeMath'); hb.operation = 'MULTIPLY_ADD'; hb.inputs[1].default_value = 0.6
+    L.new(crack.outputs['Result'], hb.inputs[0]); L.new(nz.outputs['Fac'], hb.inputs[2])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.9; bp.inputs['Distance'].default_value = 0.08
+    L.new(hb.outputs[0], bp.inputs['Height']); L.new(bp.outputs['Normal'], b.inputs['Normal'])
+    return m
+ROCK = rock_mat()
 BARK = simple_mat('Bark', (0.12, 0.10, 0.08), 0.9, 8.0, (0.30, 0.27, 0.22), 0.5)
 LEAF = simple_mat('OliveLeaf', (0.17, 0.20, 0.10), 0.55, 3.0, (0.40, 0.43, 0.30), 0.0)
-LEAF_IN = simple_mat('OliveInner', (0.07, 0.08, 0.04), 0.9)
+LEAF_IN = simple_mat('OliveInner', (0.05, 0.06, 0.03), 0.9)
+def foliage_mat():
+    m, N, L = new_mat('Foliage')
+    b = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord')
+    mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, 1, 1.4)
+    L.new(tc.outputs['Object'], mp.inputs['Vector'])
+    wn = N.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 3.0; wn.inputs['Detail'].default_value = 3
+    L.new(mp.outputs[0], wn.inputs['Vector'])
+    wm = N.new('ShaderNodeVectorMath'); wm.operation = 'MULTIPLY_ADD'; wm.inputs[1].default_value = (0.08, 0.08, 0.08)
+    L.new(wn.outputs['Color'], wm.inputs[0]); L.new(mp.outputs[0], wm.inputs[2])
+    vo = N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 14.0; vo.inputs['Randomness'].default_value = 1.0
+    L.new(wm.outputs[0], vo.inputs['Vector'])
+    # leaf mask: cells -> leaves, edges -> holes; random fraction of cells dropped
+    am = N.new('ShaderNodeMapRange'); am.inputs['From Min'].default_value = 0.42; am.inputs['From Max'].default_value = 0.30
+    L.new(vo.outputs['Distance'], am.inputs['Value'])
+    keep = N.new('ShaderNodeSeparateColor'); L.new(vo.outputs['Color'], keep.inputs[0])
+    km = N.new('ShaderNodeMath'); km.operation = 'GREATER_THAN'; km.inputs[1].default_value = 0.28
+    L.new(keep.outputs[0], km.inputs[0])
+    al = N.new('ShaderNodeMath'); al.operation = 'MULTIPLY'
+    L.new(am.outputs['Result'], al.inputs[0]); L.new(km.outputs[0], al.inputs[1])
+    L.new(al.outputs[0], b.inputs['Alpha'])
+    cr = N.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements
+    e[0].position = 0.0; e[0].color = (0.05, 0.07, 0.03, 1); e[1].position = 1.0; e[1].color = (0.20, 0.24, 0.13, 1)
+    L.new(keep.outputs[1], cr.inputs['Fac'])
+    geo = N.new('ShaderNodeNewGeometry')
+    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs['B'].default_value = (0.22, 0.25, 0.18, 1)
+    L.new(geo.outputs['Backfacing'], mx.inputs['Factor']); L.new(cr.outputs['Color'], mx.inputs['A'])
+    L.new(mx.outputs['Result'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.5
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.6
+    L.new(vo.outputs['Distance'], bp.inputs['Height']); L.new(bp.outputs['Normal'], b.inputs['Normal'])
+    try: m.surface_render_method = 'DITHERED'
+    except Exception: pass
+    try: m.use_backface_culling = False
+    except Exception: pass
+    return m
+FOLIAGE = foliage_mat()
+FOLIAGE.use_transparent_shadow = False
 LEAF.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = 0.0
 GRASS = simple_mat('DryGrass', (0.46, 0.36, 0.17), 0.8, 0.15, (0.72, 0.62, 0.38), 0.0, obj_coords=False)
+gN, gL = GRASS.node_tree.nodes, GRASS.node_tree.links
+goi = gN.new('ShaderNodeObjectInfo')
+grr = gN.new('ShaderNodeValToRGB'); ge = grr.color_ramp.elements
+ge[0].position = 0.0; ge[0].color = (0.32, 0.27, 0.16, 1); ge[1].position = 1.0; ge[1].color = (0.62, 0.55, 0.38, 1)
+gL.new(goi.outputs['Random'], grr.inputs['Fac'])
+gm = gN.new('ShaderNodeMix'); gm.data_type = 'RGBA'; gm.blend_type = 'MULTIPLY'; gm.inputs['Factor'].default_value = 1.0
+gL.new(gN['Principled BSDF'].inputs['Base Color'].links[0].from_socket, gm.inputs['A']); gL.new(grr.outputs['Color'], gm.inputs['B'])
+gm2 = gN.new('ShaderNodeMath'); gm2.operation = 'MULTIPLY'
+gc = gN.new('ShaderNodeMix'); gc.data_type = 'RGBA'; gc.blend_type = 'MULTIPLY'; gc.inputs['Factor'].default_value = 1.0
+gL.new(gm.outputs['Result'], gc.inputs['A']); gc.inputs['B'].default_value = (1.7, 1.7, 1.7, 1)
+gL.new(gc.outputs['Result'], gN['Principled BSDF'].inputs['Base Color'])
+# olive leaves: silvery underside
+lN, lL = LEAF.node_tree.nodes, LEAF.node_tree.links
+lgeo = lN.new('ShaderNodeNewGeometry')
+lmx = lN.new('ShaderNodeMix'); lmx.data_type = 'RGBA'
+lL.new(lgeo.outputs['Backfacing'], lmx.inputs['Factor'])
+lL.new(lN['Principled BSDF'].inputs['Base Color'].links[0].from_socket, lmx.inputs['A'])
+lmx.inputs['B'].default_value = (0.42, 0.45, 0.36, 1)
+lL.new(lmx.outputs['Result'], lN['Principled BSDF'].inputs['Base Color'])
 for mm in (LEAF, GRASS):
     mm.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = 0.0
 
@@ -689,33 +770,47 @@ me.polygons.add(len(faces)); me.polygons.foreach_set('loop_start', np.arange(0, 
 me.update(); me.validate()
 me.shade_smooth()
 terrain = bpy.data.objects.new('terrain', me); link(terrain)
-# terrain material: rock vs dry grass by slope & noise
+# terrain material: soil, dry grass, crisp limestone patches
 m, N, L = new_mat('Ground')
 b = N['Principled BSDF']
+tc = N.new('ShaderNodeTexCoord')
 geo = N.new('ShaderNodeNewGeometry')
 sep = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'], sep.inputs[0])
-tc = N.new('ShaderNodeTexCoord')
-nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.08; nz.inputs['Detail'].default_value = 8
-L.new(tc.outputs['Object'], nz.inputs['Vector'])
-mix_f = N.new('ShaderNodeMath'); mix_f.operation = 'MULTIPLY_ADD'
-L.new(sep.outputs['Z'], mix_f.inputs[0]); mix_f.inputs[1].default_value = 1.6
-L.new(nz.outputs['Fac'], mix_f.inputs[2])
-mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = 1.85; mr.inputs['From Max'].default_value = 2.05
-L.new(mix_f.outputs[0], mr.inputs['Value'])
-nz2 = N.new('ShaderNodeTexNoise'); nz2.inputs['Scale'].default_value = 0.6; nz2.inputs['Detail'].default_value = 10
-L.new(tc.outputs['Object'], nz2.inputs['Vector'])
-rk = N.new('ShaderNodeValToRGB'); rk.color_ramp.elements[0].color = (0.16, 0.15, 0.13, 1); rk.color_ramp.elements[1].color = (0.38, 0.36, 0.32, 1)
-L.new(nz2.outputs['Fac'], rk.inputs['Fac'])
-gs = N.new('ShaderNodeValToRGB'); gs.color_ramp.elements[0].color = (0.17, 0.13, 0.06, 1); gs.color_ramp.elements[1].color = (0.40, 0.31, 0.14, 1)
-L.new(nz2.outputs['Fac'], gs.inputs['Fac'])
-mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'
-L.new(mr.outputs['Result'], mx.inputs['Factor']); L.new(rk.outputs['Color'], mx.inputs['A']); L.new(gs.outputs['Color'], mx.inputs['B'])
-L.new(mx.outputs['Result'], b.inputs['Base Color'])
-b.inputs['Roughness'].default_value = 0.92
-nz3 = N.new('ShaderNodeTexNoise'); nz3.inputs['Scale'].default_value = 3.0; nz3.inputs['Detail'].default_value = 8
-L.new(tc.outputs['Object'], nz3.inputs['Vector'])
-bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.5
-L.new(nz3.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs['Normal'], b.inputs['Normal'])
+def gnoise(scale, detail=8, rough=0.55):
+    n_ = N.new('ShaderNodeTexNoise'); n_.inputs['Scale'].default_value = scale
+    n_.inputs['Detail'].default_value = detail; n_.inputs['Roughness'].default_value = rough
+    L.new(tc.outputs['Object'], n_.inputs['Vector']); return n_
+def ramp(src, p0, c0, p1, c1):
+    r = N.new('ShaderNodeValToRGB'); e = r.color_ramp.elements
+    e[0].position = p0; e[0].color = (*c0, 1); e[1].position = p1; e[1].color = (*c1, 1)
+    L.new(src, r.inputs['Fac']); return r
+def mixc(fac, A, B):
+    mm = N.new('ShaderNodeMix'); mm.data_type = 'RGBA'
+    L.new(fac, mm.inputs['Factor']); L.new(A, mm.inputs['A']); L.new(B, mm.inputs['B']); return mm
+n_soil = gnoise(0.9, 10, 0.6)
+soil = ramp(n_soil.outputs['Fac'], 0.3, (0.13, 0.08, 0.045), 0.7, (0.27, 0.18, 0.10))
+n_gr = gnoise(0.11, 6, 0.6)
+grc = ramp(gnoise(2.5, 6).outputs['Fac'], 0.3, (0.30, 0.22, 0.09), 0.75, (0.52, 0.41, 0.19))
+grm = ramp(n_gr.outputs['Fac'], 0.38, (0, 0, 0), 0.55, (1, 1, 1))
+c1 = mixc(grm.outputs['Color'], soil.outputs['Color'], grc.outputs['Color'])
+# limestone: crisp-edged patches, more on slopes
+n_ls = gnoise(0.07, 7, 0.62)
+slope = N.new('ShaderNodeMath'); slope.operation = 'MULTIPLY_ADD'; slope.inputs[1].default_value = -0.9; slope.inputs[2].default_value = 0.9
+L.new(sep.outputs['Z'], slope.inputs[0])
+lsv = N.new('ShaderNodeMath'); lsv.operation = 'ADD'; L.new(n_ls.outputs['Fac'], lsv.inputs[0]); L.new(slope.outputs[0], lsv.inputs[1])
+lsm = ramp(lsv.outputs[0], 0.635, (0, 0, 0), 0.655, (1, 1, 1))
+lsc = ramp(gnoise(1.8, 8).outputs['Fac'], 0.3, (0.32, 0.30, 0.27), 0.7, (0.58, 0.55, 0.49))
+c2 = mixc(lsm.outputs['Color'], c1.outputs['Result'], lsc.outputs['Color'])
+L.new(c2.outputs['Result'], b.inputs['Base Color'])
+b.inputs['Roughness'].default_value = 0.9
+n_b = gnoise(4.0, 8)
+vor = N.new('ShaderNodeTexVoronoi'); vor.feature = 'DISTANCE_TO_EDGE'; vor.inputs['Scale'].default_value = 1.2
+L.new(tc.outputs['Object'], vor.inputs['Vector'])
+vr = ramp(vor.outputs['Distance'], 0.0, (0, 0, 0), 0.05, (1, 1, 1))
+hb = N.new('ShaderNodeMath'); hb.operation = 'MULTIPLY_ADD'
+L.new(lsm.outputs['Color'], hb.inputs[0]); L.new(vr.outputs['Color'], hb.inputs[1]); L.new(n_b.outputs['Fac'], hb.inputs[2])
+bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.45; bp.inputs['Distance'].default_value = 0.05
+L.new(hb.outputs[0], bp.inputs['Height']); L.new(bp.outputs['Normal'], b.inputs['Normal'])
 me.materials.append(m)
 
 # grass density vertex group (flat, near, not under temple)
@@ -733,13 +828,13 @@ for i_, ww in enumerate(w):
 gcol = bpy.data.collections.new('GrassVariants')
 sc.collection.children.link(gcol)
 variants = []
-for vi in range(6):
+for vi in range(14):
     gv = []; gf = []
-    for k in range(16):
+    for k in range(random.randint(14, 24)):
         ang = random.uniform(0, 2 * math.pi); lean = random.uniform(0.15, 0.6)
-        hgt = random.uniform(0.3, 0.75); wid = 0.03
+        hgt = random.uniform(0.2, 0.7) * (1.3 if vi % 4 == 0 else 1.0); wid = 0.018
         dx, dy = math.cos(ang), math.sin(ang)
-        rr = random.uniform(0, 0.22); pa = random.uniform(0, 2 * math.pi)
+        rr = random.uniform(0, 0.3) ** 0.7 * 0.45; pa = random.uniform(0, 2 * math.pi)
         px, py = rr * math.cos(pa), rr * math.sin(pa)
         o = len(gv)
         gv += [(px - dy * wid, py + dx * wid, 0), (px + dy * wid, py - dx * wid, 0),
@@ -750,9 +845,11 @@ for vi in range(6):
     variants.append(cl)
 ps_mod = terrain.modifiers.new('grass', 'PARTICLE_SYSTEM')
 pset = terrain.particle_systems[0].settings
-pset.type = 'HAIR'; pset.count = 34000; pset.hair_length = 1.0
+pset.type = 'HAIR'; pset.count = 40000; pset.hair_length = 1.0
 pset.render_type = 'COLLECTION'; pset.instance_collection = gcol
 pset.use_collection_pick_random = True
+pset.distribution = 'RAND'
+pset.size_random = 0.7
 pset.particle_size = 1.0; pset.size_random = 0.6
 pset.use_rotations = False
 pset.use_advanced_hair = True
@@ -762,15 +859,23 @@ terrain.show_instancer_for_render = True
 # ------------------------------------------------------------ rocks
 def rock(name, loc, size, seed):
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
+    bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1.0)
     r_ = np.random.default_rng(seed)
     sc_ = r_.uniform(0.7, 1.3, 3) * np.array([1, 1, 0.6])
+    planes = [Vector(r_.normal(size=3)).normalized() for _ in range(9)]
+    cuts = [r_.uniform(0.55, 0.85) for _ in planes]
     for v in bm.verts:
         n_ = v.co.normalized()
-        d_ = 1 + 0.25 * vnoise(np.array(n_.x * 2 + seed), np.array(n_.y * 2 + n_.z), seed) + 0.08 * vnoise(np.array(n_.x * 6), np.array(n_.y * 6 + n_.z * 3), seed + 1)
-        v.co = Vector((n_.x * d_ * sc_[0], n_.y * d_ * sc_[1], n_.z * d_ * sc_[2])) * size
+        d_ = 1 + 0.18 * vnoise(np.array(n_.x * 2 + seed), np.array(n_.y * 2 + n_.z), seed) + 0.06 * vnoise(np.array(n_.x * 7), np.array(n_.y * 7 + n_.z * 3), seed + 1)
+        p_ = n_ * d_
+        for pl, cu in zip(planes, cuts):   # chiselled facets
+            dd_ = p_.dot(pl)
+            if dd_ > cu: p_ = p_ - pl * (dd_ - cu)
+        v.co = Vector((p_.x * sc_[0], p_.y * sc_[1], p_.z * sc_[2])) * size
     me_ = bpy.data.meshes.new(name); bm.to_mesh(me_); bm.free()
     me_.shade_smooth(); me_.materials.append(ROCK)
+    try: me_.set_sharp_from_angle(angle=math.radians(40))
+    except Exception: pass
     ob = bpy.data.objects.new(name, me_); link(ob)
     ob.location = loc; ob.rotation_euler = (0, 0, r_.uniform(0, 6.28))
     return ob
@@ -796,6 +901,35 @@ for k, (x, y) in enumerate(rk_spots):
     s_ = random.uniform(0.4, 1.2) * (1.7 if random.random() < 0.2 else 1)
     rock(f'rock{k}', (x, y, ground_h(x, y) - 0.35 * s_), s_, k + 100)
 
+# limestone outcrops (large, half buried, flattened)
+oc = 0; tries = 0
+while oc < 9 and tries < 3000:
+    tries += 1
+    x = random.uniform(-24, 28); y = random.uniform(-34, 24)
+    if not clear_of_temple(x, y, 7): continue
+    if any(math.hypot(x - a_, y - b_) < 5 for a_, b_ in rk_spots): continue
+    if math.hypot(x + 17, y + 22) < 4 or math.hypot(x + 8.5, y + 28.5) < 4: continue
+    rk_spots.append((x, y))
+    s_ = random.uniform(1.6, 3.0)
+    ob = rock(f'outcrop{oc}', (x, y, ground_h(x, y) - 0.55 * s_ * 0.6), s_, 900 + oc)
+    ob.scale = (1.4, 1.0, 0.55)
+    oc += 1
+# pebbles via particles
+pb_v = []; pb_f = []
+bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.1)
+for vv in bm.verts: vv.co = Vector((vv.co.x * random.uniform(0.8, 1.3), vv.co.y * random.uniform(0.8, 1.3), vv.co.z * 0.55))
+pme = bpy.data.meshes.new('pebble'); bm.to_mesh(pme); bm.free(); pme.materials.append(ROCK)
+pebble = bpy.data.objects.new('pebble', pme); link(pebble); pebble.location = (0, 0, -520)
+terrain.modifiers.new('pebbles', 'PARTICLE_SYSTEM')
+pps = terrain.particle_systems[-1]
+pst = pps.settings
+pst.type = 'HAIR'; pst.count = 2500; pst.hair_length = 0.1
+pst.render_type = 'OBJECT'; pst.instance_object = pebble
+pst.particle_size = 1.0; pst.size_random = 0.85; pst.use_rotations = False
+pst.use_advanced_hair = True
+pps.vertex_group_density = 'grass'
+pps.seed = 11
+
 # ------------------------------------------------------------ olive trees
 def olive(name, loc, scale, seed):
     r_ = random.Random(seed)
@@ -818,89 +952,170 @@ def olive(name, loc, scale, seed):
             f.append((k * nseg + i, k * nseg + j, (k + 1) * nseg + j, (k + 1) * nseg + i))
     trunk = mesh_obj(name + '_trunk', v, f, BARK, smooth=True)
     trunk.location = loc
-    # canopy: emitter blobs with leaf particles
+    # branches + canopy clusters
     top = pts[-1]
-    leafv = [(0, -0.025, 0), (0, 0.025, 0), (0.12, 0.012, 0.01), (0.13, -0.01, 0.01)]
-    leaf = bpy.data.objects.get('leaf_inst') or mesh_obj('leaf_inst', leafv, [(0, 1, 2, 3)], LEAF)
+    leafv = [(0, 0, 0), (0.05, 0.018, 0.003), (0.13, 0.012, 0.006), (0.17, 0, 0.008), (0.13, -0.012, 0.006), (0.05, -0.018, 0.003)]
+    leaf = bpy.data.objects.get('leaf_inst') or mesh_obj('leaf_inst', leafv, [(0, 1, 2, 3, 4, 5)], LEAF)
     leaf.location = (0, 0, -510)
-    for k in range(8):
-        c = top + Vector((r_.uniform(-1.6, 1.6), r_.uniform(-1.6, 1.6), r_.uniform(-0.4, 1.0))) * scale
-        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r_.uniform(0.55, 1.0) * scale)
+    centers = []
+    for k in range(11):
+        az_ = 2 * math.pi * k / 11 + r_.uniform(-0.3, 0.3)
+        rad_ = r_.uniform(0.5, 1.7) * scale
+        c = top + Vector((math.cos(az_) * rad_, math.sin(az_) * rad_, r_.uniform(-0.2, 1.3) * scale - 0.25 * rad_))
+        centers.append(c)
+    # branches to the 5 main clusters
+    bv = []; bf = []
+    for k, c in enumerate(centers[:6]):
+        p0 = top - Vector((0, 0, 0.3 * scale)); p1 = c
+        dirv = (p1 - p0)
+        nring = 6; o = len(bv)
+        mid = (p0 + p1) / 2 + Vector((r_.uniform(-0.3, 0.3), r_.uniform(-0.3, 0.3), 0.2)) * scale
+        for j in range(4):
+            u_ = j / 3
+            pc_ = (1 - u_) ** 2 * p0 + 2 * (1 - u_) * u_ * mid + u_ * u_ * p1
+            rr_ = (0.13 * (1 - u_) + 0.03 * u_) * scale
+            tan_ = dirv.normalized(); ax1 = tan_.orthogonal().normalized(); ax2 = tan_.cross(ax1)
+            for i in range(nring):
+                an = 2 * math.pi * i / nring
+                bv.append(tuple(pc_ + (ax1 * math.cos(an) + ax2 * math.sin(an)) * rr_))
+        for j in range(3):
+            for i in range(nring):
+                i2 = (i + 1) % nring
+                bf.append((o + j * nring + i, o + j * nring + i2, o + (j + 1) * nring + i2, o + (j + 1) * nring + i))
+    br = mesh_obj(name + '_branches', bv, bf, BARK, smooth=True); br.location = loc
+    for k, c in enumerate(centers):
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r_.uniform(0.75, 1.15) * scale)
         for vv in bm.verts:
             nn = vv.co.normalized()
-            dd = 1 + 0.32 * float(vnoise(np.array(nn.x * 2.2 + k * 7 + seed), np.array(nn.y * 2.2 + nn.z * 1.7), seed + k))
+            dd = 1 + 0.35 * float(vnoise(np.array(nn.x * 2.2 + k * 7 + seed), np.array(nn.y * 2.2 + nn.z * 1.7), seed + k))
             vv.co = vv.co * dd
-            vv.co.z *= 0.65
+            vv.co.z *= 0.7
         me_ = bpy.data.meshes.new(f'{name}_c{k}'); bm.to_mesh(me_); bm.free()
-        me_.materials.append(LEAF)
-        ob = bpy.data.objects.new(f'{name}_c{k}', me_); link(ob)
-        ob.location = Vector(loc) + c
-        ob.modifiers.new('leaves', 'PARTICLE_SYSTEM')
-        st = ob.particle_systems[0].settings
-        st.type = 'HAIR'; st.count = 1500; st.hair_length = 0.2
-        st.render_type = 'OBJECT'; st.instance_object = leaf
-        st.particle_size = 2.2 * scale; st.size_random = 0.5
-        st.use_rotations = True; st.rotation_mode = 'NOR'; st.rotation_factor_random = 1.0; st.phase_factor_random = 2.0
-        st.use_advanced_hair = True
-        st.emit_from = 'FACE'
-        ob.show_instancer_for_render = False
-        # darker inner blob so gaps aren't see-through
+        me_.materials.append(FOLIAGE)
+        me_.shade_smooth()
+        for sh, shs in enumerate((1.0, 0.82)):
+            ob = bpy.data.objects.new(f'{name}_c{k}_{sh}', me_); link(ob)
+            ob.location = Vector(loc) + c; ob.scale = (shs, shs, shs)
+            ob.rotation_euler = (r_.uniform(0, 3), r_.uniform(0, 3), r_.uniform(0, 3))
         inner = bpy.data.objects.new(f'{name}_ci{k}', me_.copy()); link(inner)
-        inner.location = ob.location; inner.scale = (0.75, 0.75, 0.75)
+        inner.location = ob.location; inner.scale = (0.5, 0.5, 0.5)
         inner.data.materials[0] = LEAF_IN
 
 for k, (x, y, s_) in enumerate([(-17, -22, 1.0), (-8.5, -28.5, 0.8), (-13, 12, 1.2), (15, -9, 1.1), (21, 13, 1.0)]):
     olive(f'olive{k}', (x, y, ground_h(x, y) - 0.1), s_, k + 50)
 
 # ------------------------------------------------------------ sea & islands with distance haze
-def haze_mat(name, base_col, rough, haze_dist, glossy=False):
+def haze_mat(name, base_col, rough, haze_dist, glossy=False, haze_max=0.8, colfn=None):
     m, N, L = new_mat(name)
     b = N['Principled BSDF']
     b.inputs['Base Color'].default_value = (*base_col, 1)
     b.inputs['Roughness'].default_value = rough
+    if colfn:
+        colfn(N, L, b)
     if glossy:
         tc = N.new('ShaderNodeTexCoord')
-        mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, 2.5, 1)
+        mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, 3.0, 1)
         L.new(tc.outputs['Object'], mp.inputs['Vector'])
-        nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.06; nz.inputs['Detail'].default_value = 10
+        nz = N.new('ShaderNodeTexNoise'); nz.noise_dimensions = '4D'; nz.name = 'Waves1'
+        nz.inputs['Scale'].default_value = 0.09; nz.inputs['Detail'].default_value = 6
         L.new(mp.outputs[0], nz.inputs['Vector'])
-        bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.18
-        L.new(nz.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs['Normal'], b.inputs['Normal'])
+        mp2 = N.new('ShaderNodeMapping'); mp2.inputs['Scale'].default_value = (1, 2.0, 1)
+        mp2.inputs['Rotation'].default_value = (0, 0, 0.6)
+        L.new(tc.outputs['Object'], mp2.inputs['Vector'])
+        nz2 = N.new('ShaderNodeTexNoise'); nz2.noise_dimensions = '4D'; nz2.name = 'Waves2'
+        nz2.inputs['Scale'].default_value = 0.5; nz2.inputs['Detail'].default_value = 4
+        L.new(mp2.outputs[0], nz2.inputs['Vector'])
+        ad = N.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = 0.35
+        L.new(nz2.outputs['Fac'], ad.inputs[0]); L.new(nz.outputs['Fac'], ad.inputs[2])
+        bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.4
+        L.new(ad.outputs[0], bp.inputs['Height']); L.new(bp.outputs['Normal'], b.inputs['Normal'])
+        for nn in (nz, nz2):
+            nn.inputs['W'].default_value = 0.0; nn.inputs['W'].keyframe_insert('default_value', frame=1)
+            nn.inputs['W'].default_value = 2.2; nn.inputs['W'].keyframe_insert('default_value', frame=NF)
+        for fc in m.node_tree.animation_data.action.fcurves if hasattr(m.node_tree.animation_data.action, 'fcurves') else []:
+            for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
     cd = N.new('ShaderNodeCameraData')
     mr = N.new('ShaderNodeMath'); mr.operation = 'DIVIDE'; mr.inputs[1].default_value = haze_dist
     L.new(cd.outputs['View Distance'], mr.inputs[0])
     ex = N.new('ShaderNodeMath'); ex.operation = 'MULTIPLY'; ex.inputs[1].default_value = -1
     L.new(mr.outputs[0], ex.inputs[0])
     ex2 = N.new('ShaderNodeMath'); ex2.operation = 'EXPONENT'; L.new(ex.outputs[0], ex2.inputs[0])
-    inv = N.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 0.8
+    inv = N.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
     L.new(ex2.outputs[0], inv.inputs[1])
+    hm = N.new('ShaderNodeMath'); hm.operation = 'MULTIPLY'; hm.inputs[1].default_value = haze_max
+    L.new(inv.outputs[0], hm.inputs[0])
     em = N.new('ShaderNodeEmission'); em.name = 'HazeEm'
     em.inputs['Color'].default_value = (0.55, 0.68, 0.85, 1); em.inputs['Strength'].default_value = 1.0
     ms = N.new('ShaderNodeMixShader')
-    L.new(inv.outputs[0], ms.inputs[0]); L.new(b.outputs[0], ms.inputs[1]); L.new(em.outputs[0], ms.inputs[2])
+    L.new(hm.outputs[0], ms.inputs[0]); L.new(b.outputs[0], ms.inputs[1]); L.new(em.outputs[0], ms.inputs[2])
     out = N['Material Output']; L.new(ms.outputs[0], out.inputs['Surface'])
     return m
 
-SEA = haze_mat('Sea', (0.003, 0.05, 0.10), 0.12, 9000, glossy=True)
+def island_colors(N, L, b):
+    tc = N.new('ShaderNodeTexCoord')
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.012; nz.inputs['Detail'].default_value = 10
+    L.new(tc.outputs['Object'], nz.inputs['Vector'])
+    geo = N.new('ShaderNodeNewGeometry')
+    sep = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'], sep.inputs[0])
+    # flat-ish & low = scrub (dark olive), steep = pale limestone
+    mx = N.new('ShaderNodeMath'); mx.operation = 'MULTIPLY_ADD'; mx.inputs[1].default_value = 0.9
+    L.new(sep.outputs['Z'], mx.inputs[0]); L.new(nz.outputs['Fac'], mx.inputs[2])
+    mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = 1.05; mr.inputs['From Max'].default_value = 1.35
+    L.new(mx.outputs[0], mr.inputs['Value'])
+    cr = N.new('ShaderNodeMix'); cr.data_type = 'RGBA'
+    cr.inputs['A'].default_value = (0.30, 0.27, 0.22, 1)   # rock
+    cr.inputs['B'].default_value = (0.11, 0.12, 0.07, 1)   # maquis scrub
+    L.new(mr.outputs['Result'], cr.inputs['Factor'])
+    L.new(cr.outputs['Result'], b.inputs['Base Color'])
+    nb = N.new('ShaderNodeTexNoise'); nb.inputs['Scale'].default_value = 0.05; nb.inputs['Detail'].default_value = 12
+    L.new(tc.outputs['Object'], nb.inputs['Vector'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.6
+    L.new(nb.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs['Normal'], b.inputs['Normal'])
+
+SEA = haze_mat('Sea', (0.0, 0.055, 0.15), 0.16, 14000, glossy=True, haze_max=0.5)
 SEA.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = 1.33
-ISL = haze_mat('Island', (0.22, 0.20, 0.15), 0.9, 4200)
+SEA.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.35
+ISL = haze_mat('Island', (0.22, 0.20, 0.15), 0.9, 5200, haze_max=0.85, colfn=island_colors)
 HAZE_MATS = [SEA, ISL]
-bpy.ops.mesh.primitive_plane_add(size=16000, location=(0, 0, -44))
+bpy.ops.mesh.primitive_plane_add(size=30000, location=(0, 0, -44))
 sea = bpy.context.active_object; sea.name = 'sea'; sea.data.materials.append(SEA)
-for k, (ang, dist, wid, hgt) in enumerate([(-16, 3400, 800, 90), (3, 5600, 1700, 170), (17, 3900, 650, 70), (30, 6500, 1900, 190), (-31, 6800, 1300, 130)]):
-    base = math.degrees(math.atan2(-cam_dir.y, -cam_dir.x))
+
+def ridged(x, y, oct, seed):
+    s_ = 0; a_ = 1; f_ = 1; tot = 0
+    for o in range(oct):
+        n_ = 1 - np.abs(vnoise(x * f_, y * f_, seed + o))
+        s_ += a_ * n_ * n_; tot += a_; a_ *= 0.5; f_ *= 2.1
+    return s_ / tot
+
+ISLANDS = [  # angle offset from view centre (deg), distance, half-width, height
+    (-13, 2700, 650, 115), (11, 3300, 900, 160), (-4, 4300, 380, 55),
+    (-1, 5600, 1900, 270), (22, 6400, 1500, 210), (-23, 7200, 2100, 240),
+    (7, 9800, 3000, 380), (-17, 11000, 2600, 300),
+]
+base = math.degrees(math.atan2(-cam_dir.y, -cam_dir.x))
+GN = 150
+for k, (ang, dist, wid, hgt) in enumerate(ISLANDS):
     a = math.radians(base + ang)
     cx_, cy_ = math.cos(a) * dist, math.sin(a) * dist
-    bm = bmesh.new()
-    bmesh.ops.create_grid(bm, x_segments=48, y_segments=48, size=1.0)
-    for v in bm.verts:
-        r_ = math.hypot(v.co.x, v.co.y * 1.6)
-        hh = max(0.0, 1 - r_) ** 1.5
-        hh *= 1 + 0.35 * float(vnoise(np.array(v.co.x * 5 + k * 3), np.array(v.co.y * 5), k + 200))
-        v.co = Vector((v.co.x * wid, v.co.y * wid * 0.6, hh * hgt - 5))
-    me_ = bpy.data.meshes.new(f'isl{k}'); bm.to_mesh(me_); bm.free(); me_.shade_smooth(); me_.materials.append(ISL)
+    U, V = np.meshgrid(np.linspace(-1.15, 1.15, GN), np.linspace(-1.15, 1.15, GN), indexing='ij')
+    Uw = U + 0.28 * fbm(U * 1.5 + k * 5.3, V * 1.5, 4, 300 + k)
+    Vw = V + 0.28 * fbm(U * 1.5, V * 1.5 + k * 2.1, 4, 400 + k)
+    r_ = np.hypot(Uw, Vw * 1.8)
+    mask = np.clip(1 - r_, 0, 1)
+    peak = 0.55 + 0.45 * ridged(U * 2.2 + k, V * 2.2, 5, 500 + k)
+    Hh = (mask ** 0.75) * peak * hgt
+    Hh = Hh + np.where(mask > 0, 6 + 10 * smooth(0.0, 0.06, mask), -8)   # cliffy coastline
+    Hh = Hh + fbm(U * 12, V * 12, 3, 600 + k) * 4 * (mask > 0)
+    vs = np.stack([U * wid, V * wid * 0.55, Hh - 2], -1).reshape(-1, 3)
+    idg_ = np.arange(GN * GN).reshape(GN, GN)
+    fs = np.stack([idg_[:-1, :-1].ravel(), idg_[1:, :-1].ravel(), idg_[1:, 1:].ravel(), idg_[:-1, 1:].ravel()], -1)
+    me_ = bpy.data.meshes.new(f'isl{k}')
+    me_.vertices.add(len(vs)); me_.vertices.foreach_set('co', vs.ravel())
+    me_.loops.add(fs.size); me_.loops.foreach_set('vertex_index', fs.ravel())
+    me_.polygons.add(len(fs)); me_.polygons.foreach_set('loop_start', np.arange(0, fs.size, 4))
+    me_.update(); me_.validate(); me_.shade_smooth(); me_.materials.append(ISL)
     ob = bpy.data.objects.new(f'isl{k}', me_); link(ob); ob.location = (cx_, cy_, -44)
-    ob.rotation_euler = (0, 0, a + math.pi / 2)
+    ob.rotation_euler = (0, 0, a + math.pi / 2 + random.uniform(-0.3, 0.3))
 
 # ------------------------------------------------------------ camera
 cam_d = cam_dir * 1.0
@@ -931,12 +1146,50 @@ WN, WL = world.node_tree.nodes, world.node_tree.links
 for n_ in list(WN): WN.remove(n_)
 sky = WN.new('ShaderNodeTexSky'); sky.sky_type = 'MULTIPLE_SCATTERING'
 sky.sun_disc = False
-sky.altitude = 120; sky.air_density = 1.1; sky.aerosol_density = 0.5; sky.ozone_density = 1.0
+sky.altitude = 120; sky.air_density = 1.3; sky.aerosol_density = 0.35; sky.ozone_density = 1.0
 bgn = WN.new('ShaderNodeBackground'); bgn.inputs['Strength'].default_value = 0.22
 wo = WN.new('ShaderNodeOutputWorld')
 tintn = WN.new('ShaderNodeMix'); tintn.data_type = 'RGBA'; tintn.blend_type = 'MULTIPLY'
 tintn.inputs['B'].default_value = (1.0, 0.62, 0.38, 1)
-WL.new(sky.outputs[0], tintn.inputs['A']); WL.new(tintn.outputs['Result'], bgn.inputs[0]); WL.new(bgn.outputs[0], wo.inputs[0])
+wtc = WN.new('ShaderNodeTexCoord')
+wsep = WN.new('ShaderNodeSeparateXYZ'); WL.new(wtc.outputs['Generated'], wsep.inputs[0])
+zc = WN.new('ShaderNodeMath'); zc.operation = 'MAXIMUM'; zc.inputs[1].default_value = 0.012
+WL.new(wsep.outputs['Z'], zc.inputs[0])
+px = WN.new('ShaderNodeMath'); px.operation = 'DIVIDE'; WL.new(wsep.outputs['X'], px.inputs[0]); WL.new(zc.outputs[0], px.inputs[1])
+py = WN.new('ShaderNodeMath'); py.operation = 'DIVIDE'; WL.new(wsep.outputs['Y'], py.inputs[0]); WL.new(zc.outputs[0], py.inputs[1])
+pc = WN.new('ShaderNodeCombineXYZ'); WL.new(px.outputs[0], pc.inputs[0]); WL.new(py.outputs[0], pc.inputs[1])
+cn = WN.new('ShaderNodeTexNoise'); cn.noise_dimensions = '4D'; cn.name = 'CloudNoise'
+cn.inputs['Scale'].default_value = 0.3; cn.inputs['Detail'].default_value = 7; cn.inputs['Roughness'].default_value = 0.62
+cn.inputs['Lacunarity'].default_value = 2.1
+WL.new(pc.outputs[0], cn.inputs['Vector'])
+cr = WN.new('ShaderNodeValToRGB'); cr.name = 'CloudRamp'
+cr.color_ramp.elements[0].position = 0.47; cr.color_ramp.elements[0].color = (0, 0, 0, 1)
+cr.color_ramp.elements[1].position = 0.66; cr.color_ramp.elements[1].color = (1, 1, 1, 1)
+WL.new(cn.outputs['Fac'], cr.inputs['Fac'])
+# shading: sample noise again shifted toward the sun side -> darker undersides
+cn2 = WN.new('ShaderNodeTexNoise'); cn2.noise_dimensions = '4D'; cn2.name = 'CloudNoise2'
+cn2.inputs['Scale'].default_value = 0.3; cn2.inputs['Detail'].default_value = 7; cn2.inputs['Roughness'].default_value = 0.62
+cn2.inputs['Lacunarity'].default_value = 2.1
+off = WN.new('ShaderNodeVectorMath'); off.operation = 'ADD'; off.inputs[1].default_value = (0.35, 0.35, 0)
+WL.new(pc.outputs[0], off.inputs[0]); WL.new(off.outputs[0], cn2.inputs['Vector'])
+shd = WN.new('ShaderNodeMapRange'); shd.inputs['From Min'].default_value = 0.45; shd.inputs['From Max'].default_value = 0.75
+shd.inputs['To Min'].default_value = 1.0; shd.inputs['To Max'].default_value = 0.0
+WL.new(cn2.outputs['Fac'], shd.inputs['Value'])
+ccol = WN.new('ShaderNodeMix'); ccol.data_type = 'RGBA'; ccol.name = 'CloudCol'
+ccol.inputs['A'].default_value = (3.4, 3.6, 4.0, 1); ccol.inputs['B'].default_value = (7.0, 6.8, 6.4, 1)
+WL.new(shd.outputs['Result'], ccol.inputs['Factor'])
+fadeh = WN.new('ShaderNodeMapRange'); fadeh.inputs['From Min'].default_value = 0.012; fadeh.inputs['From Max'].default_value = 0.07
+WL.new(wsep.outputs['Z'], fadeh.inputs['Value'])
+dens = WN.new('ShaderNodeMath'); dens.operation = 'MULTIPLY'
+WL.new(cr.outputs['Color'], dens.inputs[0]); WL.new(fadeh.outputs['Result'], dens.inputs[1])
+dens2 = WN.new('ShaderNodeMath'); dens2.operation = 'MULTIPLY'; dens2.inputs[1].default_value = 0.92
+WL.new(dens.outputs[0], dens2.inputs[0])
+cmix = WN.new('ShaderNodeMix'); cmix.data_type = 'RGBA'
+WL.new(dens2.outputs[0], cmix.inputs['Factor']); WL.new(sky.outputs[0], cmix.inputs['A']); WL.new(ccol.outputs['Result'], cmix.inputs['B'])
+for nn in (cn, cn2):
+    nn.inputs['W'].default_value = 0.0; nn.inputs['W'].keyframe_insert('default_value', frame=1)
+    nn.inputs['W'].default_value = 0.25; nn.inputs['W'].keyframe_insert('default_value', frame=NF)
+WL.new(cmix.outputs['Result'], tintn.inputs['A']); WL.new(tintn.outputs['Result'], bgn.inputs[0]); WL.new(bgn.outputs[0], wo.inputs[0])
 
 sund = bpy.data.lights.new('sun', 'SUN'); sund.angle = math.radians(2.2)
 sun = bpy.data.objects.new('sun', sund); link(sun)
@@ -947,8 +1200,8 @@ def sun_dir(el, az):
 
 cam_az = math.atan2(cam_dir.y, cam_dir.x)
 SUN_KEYS = [  # (t, elevation deg, az offset from camera dir deg, strength, color, sky strength, haze col)
-    (0.0, 30, -62, 4.6, (1.0, 0.93, 0.84), 0.2, (0.45, 0.62, 0.85)),
-    (12.4, 27, -60, 4.6, (1.0, 0.92, 0.82), 0.2, (0.45, 0.62, 0.85)),
+    (0.0, 30, -62, 4.6, (1.0, 0.93, 0.84), 0.13, (0.42, 0.58, 0.82)),
+    (12.4, 27, -60, 4.6, (1.0, 0.92, 0.82), 0.13, (0.42, 0.58, 0.82)),
     (14.3, 3.0, -72, 4.8, (1.0, 0.45, 0.18), 0.26, (0.95, 0.55, 0.38)),
     (15.0, 3.0, -72, 4.8, (1.0, 0.45, 0.18), 0.26, (0.95, 0.55, 0.38)),
 ]
@@ -979,12 +1232,17 @@ for fr in key_frames:
     sky.keyframe_insert('sun_rotation', frame=fr)
     bgn.inputs['Strength'].default_value = sks; bgn.inputs['Strength'].keyframe_insert('default_value', frame=fr)
     uu = min(1.0, max(0.0, (t - 12.4) / 1.9)); uu = uu * uu * (3 - 2 * uu)
+    ccA = [lerp(x0, x1, uu) for x0, x1 in zip((5.0, 5.3, 5.9), (2.2, 1.5, 1.7))]
+    ccB = [lerp(x0, x1, uu) for x0, x1 in zip((9.5, 9.4, 9.0), (7.0, 4.8, 3.2))]
+    ccol.inputs['A'].default_value = (*ccA, 1); ccol.inputs['A'].keyframe_insert('default_value', frame=fr)
+    ccol.inputs['B'].default_value = (*ccB, 1); ccol.inputs['B'].keyframe_insert('default_value', frame=fr)
     tintn.inputs['Factor'].default_value = 0.6 * uu; tintn.inputs['Factor'].keyframe_insert('default_value', frame=fr)
     for hm in HAZE_MATS:
         em = hm.node_tree.nodes['HazeEm']
         em.inputs['Color'].default_value = (*hz, 1)
         em.inputs['Color'].keyframe_insert('default_value', frame=fr)
-        em.inputs['Strength'].default_value = 1.0 if t < 13 else lerp(1.0, 0.75, min(1, (t - 12.4) / 1.9))
+        hk = 0.8 if hm is ISL else 1.0
+        em.inputs['Strength'].default_value = hk * (1.0 if t < 13 else lerp(1.0, 0.75, min(1, (t - 12.4) / 1.9)))
         em.inputs['Strength'].keyframe_insert('default_value', frame=fr)
 
 # ------------------------------------------------------------ render settings
