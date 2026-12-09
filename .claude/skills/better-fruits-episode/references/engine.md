@@ -27,3 +27,7 @@ Fruit City street (road, neon buildings with window textures, palms, streetlight
 
 ## Shots and HUD
 `shot(t, ts)` returns `{pos, look, where, focus}` per time range; camera shake added in `renderAt`. `overlay(t, ts, where)` draws captions (big italic Inter Black, pop scale), `drawStar` wanted stars, minimap.
+
+## Neon glow (bloom) — added in EP3, reuse in every episode
+Copy the `neon glow (bloom)` block from the top of the EP3 tail (EffectComposer + RenderPass + UnrealBloomPass(strength 0.8, radius 0.4, threshold 2.2) + OutputPass, MSAA render target) and the "make neon HDR-bright" traversal before `window.renderAt`; call `composer.render()` instead of `renderer.render()`. Only unlit neon (`MeshBasicMaterial`, `toneMapped:false`, no map ×3.2, signs with a map ×1.25) crosses the threshold, so eyes, teeth and text stay clean. Cars are excluded (headlights glare). `?bloom=0` turns it off for fast previews. Cost: ~+20 % render time.
+Per-shot `fov` can be returned from `shot()` (e.g. 48-50 for wide group shots in small rooms).

@@ -15,7 +15,7 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 - Interior kit (walls, doors, shelves) to build new rooms faster.
 
 ### Visuals
-- Bloom on neon and glowing eyes (UnrealBloomPass, check render time on SwiftShader first).
+- ~~Bloom on neon~~ done in EP3 (selective by brightness, see engine.md).
 - Motion blur / speed lines in chases.
 - Squash & stretch on jumps and landings; secondary motion on leaves, hood strings and headphones.
 - Better caption animation (word-by-word highlight).
@@ -26,4 +26,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 |---|---|---|---|
 | EP1 The Last Console | Fruit City, cars, police, wanted HUD (before budget rule) | – | |
 | EP2 The Secret Recipe | juice bar + blender SFX (before budget rule) | – | |
-| EP3 Prison Break | character voices (Kokoro, pitched up, mouth envelopes) | ~40 min | built fast by reusing EP2 street/cars; render ~22 min; one partial re-render of 55 frames for a caption fix |
+| EP3 Prison Break | character voices (Kokoro, pitched up, mouth envelopes) + bonus with spare time: neon bloom, reframed reveal shots | ~85 min | built fast by reusing EP2 street/cars; render ~22 min; one partial re-render of 55 frames for a caption fix |

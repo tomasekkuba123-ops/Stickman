@@ -40,6 +40,7 @@ Rules that keep it under 3 h:
 - If the upgrade isn't working after its 45 min, drop it (put it back in the backlog with a note) and ship the episode without it. A finished episode on time is worth more than a half-built upgrade.
 - Reuse sets, props and code from earlier episodes; new sets only when the story needs them, and then make them reusable.
 - At most 2 full renders. Find problems with low-res stills, not with full renders.
+- **Spare time is for polish.** If the episode is done well before the limit, the user wants the rest used to make it better (next backlog upgrade, weak shots reframed, small gags), then a second render. Still at most 2 full renders and within the 3 hours.
 - Log the real time per step at the end in `references/upgrades.md`. If an episode went over, write why and what to cut next time.
 
 ## Workflow

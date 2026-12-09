@@ -830,6 +830,17 @@ function drawStar(g, x, y, r, filled) {
 }
 const VO = {"pa": {"t0": 5.2, "env": [0.69, 1, 1, 0.93, 0.6, 0.31, 0.32, 0.69, 0.95, 1, 1, 0.96, 0.91, 0.97, 0.92, 0.82, 0.64, 0.3, 0.71, 0.91, 0.82, 0.78, 0.73, 0.68, 0.57, 0.47, 0.27, 0.11, 0.06]}, "sb": {"t0": 6.85, "env": [0.4, 0.6, 0.65, 0.83, 0.98, 0.35, 1, 0.18, 0.09, 0.11, 0.83, 1, 0.94, 0.88, 0.7, 0.52, 0.39, 0.38, 0.38, 0.25, 0.07]}, "bn": {"t0": 25.4, "env": [0.27, 0.58, 0.78, 0.62, 0.38, 0.12, 0.55, 1, 1, 1, 0.94, 0.91, 0.95, 0.97, 0.43, 0.31, 0.47, 0.51, 0.35, 0.49, 0.42, 0.28, 0.61, 0.6, 0.65, 0.7, 0.32, 0.03, 0.09, 0.35, 0.3, 0.21, 0.2, 0.14, 0.12, 0.04]}};
 /* ================= EP3 tail: "PRISON BREAK" — jail front, cell, tunnel ================= */
+/* ---------- neon glow (bloom) — reusable visual upgrade ---------- */
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+const BLOOM = params.get("bloom") !== "0";
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * SCALE, H * SCALE, { type: THREE.HalfFloatType, samples: 4 }));
+composer.setPixelRatio(1); composer.setSize(W * SCALE, H * SCALE);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(W * SCALE / 2, H * SCALE / 2), 0.8, 0.4, 2.2); composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
 const CX = -300, TX = -400, LANE2 = SX + 2.5;
 INSIDE.visible = false;
 function setArmWorld(c, i, wp, pole) { c.root.updateMatrixWorld(true); c.arms[i].target.copy(c.torso.worldToLocal(wp.clone())); if (pole) c.arms[i].pole.copy(pole); }
@@ -1005,9 +1016,9 @@ function animSB(c, ts) {
   } else if (ts < 19) { crawl(c, ts, 0, 0.9, 0.42, 1.15); f = { ...f, open: 0.9, ly: -0.2, mouth: "angry", mo: 0.6 }; }
   else { // pops out of the hole, realizes, fury
     riseFromHole(c, ts, 19.0, null, 0.2);
-    if (ts > 19.7) { const k = walkTo(c, ts, 19.7, 20.3, V(HOLE.x, 0, HOLE.z), cellP(-0.7, 0.2), 0.1); }
-    if (ts >= 24) { const k = ss(seg(ts, 24, 24.5)); placeIn(c, CELL, 0, 0, 0, lerp(0.1, 0.45, k)); c.root.position.copy(cellP(-0.7, 0.2)); }
-    if (ts >= 26.2) { const k = ss(seg(ts, 26.2, 26.8)); c.root.position.copy(lerpV(cellP(-0.7, 0.2), cellP(-0.55, 1.95), k)); c.root.rotation.y = lerp(0.45, 0.05, k); if (k > 0 && k < 1) c.legs.forEach((L, i) => { const q = ts * PI * 2 * 1.8 + i * PI; L.foot.set(L.s * 0.28, Math.max(0, S(q)) * 0.12, 0.18 * C(q)); }); }
+    if (ts > 19.7) { const k = walkTo(c, ts, 19.7, 20.3, V(HOLE.x, 0, HOLE.z), cellP(-0.8, -1.3), 0.1); }
+    if (ts >= 24) { const k = ss(seg(ts, 24, 24.5)); placeIn(c, CELL, 0, 0, 0, lerp(0.1, 0.45, k)); c.root.position.copy(cellP(-0.8, -1.3)); }
+    if (ts >= 25.7) { const k = ss(seg(ts, 25.7, 26.6)); c.root.position.copy(lerpV(cellP(-0.8, -1.3), cellP(-0.55, 1.95), k)); c.root.rotation.y = lerp(0.45, 0.05, k); if (k > 0 && k < 1) c.legs.forEach((L, i) => { const q = ts * PI * 2 * 1.8 + i * PI; L.foot.set(L.s * 0.28, Math.max(0, S(q)) * 0.12, 0.18 * C(q)); }); }
     c.torso.rotation.set(0, 0, 0); c.neck.rotation.set(0, 0, 0);
     if (ts < 19.6) { arms(c, V(-0.6, 1.0, 0.3), V(0.6, 1.25, 0.3)); f = { open: 0.9, slant: -0.2, brow: -0.3, mouth: "grin", mo: 1.0, lx: 0, ly: 0.1 }; }
     else if (ts < 20.9) { arms(c, V(-0.7, 1.15, 0.2), V(0.7, 1.35, 0.25)); f = { open: 0.95, slant: -0.25, brow: -0.35, mouth: "grin", mo: 1.1 + 0.1 * S(ts * 20), mw: 0.08, lx: 0.3 * S(ts * 3), ly: 0.1 }; }
@@ -1045,7 +1056,7 @@ function animBN(c, ts) {
       arms(c, V(-0.55, 0.9 + 0.5 * S(PI * fall), 0.1), V(0.55, 0.9 + 0.5 * S(PI * fall), 0.1));
       f = fall > 0 && fall < 1 ? { ...horror, mo: 1.0 } : { open: 0.6, slant: -0.3, brow: -0.3, mouth: "grin", mo: 0.6, lx: 0, ly: 0 };
       if (ts >= 25.0) { // turns around (now outside), "Uh... guys?"
-        const k = ss(seg(ts, 25.0, 25.4)); c.root.rotation.y = lerp(PI, 0.1, k) + 0; c.torso.rotation.set(0, 0, 0);
+        const k = ss(seg(ts, 25.0, 25.4)); c.root.rotation.y = ts < 26.2 ? lerp(PI, PI + 0.38, k) : 0.1; c.torso.rotation.set(0, 0, 0);
         const tk = talk("bn", ts); arms(c, V(-0.25, 0.85, 0.35), V(0.55, 1.35, 0.3)); c.arms[1].point = ts > 25.4;
         f = { open: 0.9, slant: -0.3, brow: -0.45, browY: 0.04, mouth: "grin", mo: 0.35 + 0.9 * tk, mw: -0.15, lx: 0.3, ly: 0 };
         if (!speaking("bn", ts) && ts > 26.8) f = { open: 0.9, slant: -0.3, brow: -0.45, browY: 0.04, mouth: "grin", mo: 0.55, mw: -0.2, lx: 0.45, ly: 0 };
@@ -1078,10 +1089,10 @@ function animPA(c, ts) {
   else {
     if (ts < 20.2) { placeIn(c, CELL, HOLE.x, -3, HOLE.z, 0); standLegs(c); }
     else riseFromHole(c, ts, 20.2, null, -0.2);
-    if (ts > 20.8) walkTo(c, ts, 20.8, 21.4, V(HOLE.x, 0, HOLE.z), cellP(1.05, 0.0), -0.2);
+    if (ts > 20.8) walkTo(c, ts, 20.8, 21.4, V(HOLE.x, 0, HOLE.z), cellP(1.0, -1.2), -0.2);
     c.torso.rotation.set(0, 0, 0); c.neck.rotation.set(0, 0, 0); arms(c, V(-0.4, 0.6, 0.3), V(0.4, 0.6, 0.3));
     f = ts < 21.6 ? { open: 0.9, slant: -0.1, brow: -0.1, mouth: "grin", mo: 0.9, lx: -0.3, ly: 0 } : ts < 24 ? { ...horror, mo: 0.4, lx: -0.4 } : { ...horror, mo: 0.6, lx: -0.6 };
-    if (ts >= 26.2) { const k = ss(seg(ts, 26.2, 26.8)); c.root.position.copy(lerpV(cellP(1.05, 0.0), cellP(0.45, 2.0), k)); c.root.rotation.y = lerp(-0.2, -0.15, k); arms(c, V(-0.6, 1.15 + 0.08 * S(ts * 20), 0.3), V(0.6, 1.2 + 0.08 * S(ts * 20 + 1), 0.3)); f = { ...horror, mo: 1.3 + 0.12 * S(ts * 30), mw: 0.12, lx: -0.3 }; jig(0.3); }
+    if (ts >= 25.8) { const k = ss(seg(ts, 25.8, 26.7)); c.root.position.copy(lerpV(cellP(1.0, -1.2), cellP(0.45, 2.0), k)); c.root.rotation.y = lerp(-0.2, -0.15, k); arms(c, V(-0.6, 1.15 + 0.08 * S(ts * 20), 0.3), V(0.6, 1.2 + 0.08 * S(ts * 20 + 1), 0.3)); f = { ...horror, mo: 1.3 + 0.12 * S(ts * 30), mw: 0.12, lx: -0.3 }; jig(0.3); }
   }
   c.setFace(f);
 }
@@ -1107,9 +1118,9 @@ function shot(t, ts) {
   if (tt < 9) { const k = eio(seg(tt, 6.6, 9)); return { where: "cell", pos: lerpV(V(CX - 0.6, 1.9, 3.0), V(CX - 0.9, 1.95, 2.6), k), look: lerpV(V(CX - 1.4, 1.45, -1.8), V(CX - 1.6, 1.6, -3.2), k), focus: V(CX - 1, 0, -2) }; }
   if (tt < 15) { const k = (tt - 9) / 6; return { where: "cell", pos: V(CX + 1.3 + 0.2 * k, 1.75, 3.25 - 0.3 * k), look: V(CX + 2.25, 1.35, -2.2), focus: V(CX + 2, 0, -2) }; }
   if (tt < 19) { const z = 0.9 * (tt - 15); return { where: "tunnel", pos: V(TX + 0.2, 1.4, z + 4.8), look: V(TX, 0.75, z - 1.8), focus: V(TX, 0, z) }; }
-  if (tt < 21.7) { const k = eio(seg(tt, 19, 21.7)); return { where: "cell", pos: lerpV(V(CX + 0.6, 1.9, 2.9), V(CX + 0.45, 2.1, 3.25), k), look: V(CX + 0.1, 1.05, -0.9), focus: V(CX, 0, 0) }; }
-  if (tt < 23.6) return { where: "cell", pos: V(CX + 0.6, 2.0, 3.25), look: V(CX - 0.2, 1.1, -0.4), focus: V(CX, 0, 0) };
-  if (tt < 26.2) { const k = eio(seg(tt, 23.6, 26.2)); return { where: "cell", pos: lerpV(V(CX - 2.95, 1.9, 0.2), V(CX - 2.95, 1.85, 0.7), k), look: V(CX - 1.8, 1.2, 3.8), focus: V(CX - 1, 0, 2) }; }
+  if (tt < 21.7) { const k = eio(seg(tt, 19, 21.7)); return { where: "cell", pos: lerpV(V(CX + 0.5, 1.9, 2.9), V(CX + 0.3, 2.05, 3.25), k), look: V(CX + 0.1, 1.05, -1.1), focus: V(CX, 0, 0), fov: 48 }; }
+  if (tt < 23.6) return { where: "cell", pos: V(CX + 0.2, 2.1, 3.3), look: V(CX + 0.1, 1.05, -1.2), focus: V(CX, 0, 0), fov: 50 };
+  if (tt < 26.2) { const k = eio(seg(tt, 23.6, 26.2)); return { where: "cell", pos: lerpV(V(CX - 2.95, 1.9, 0.2), V(CX - 2.9, 2.1, -0.7), k), look: lerpV(V(CX - 1.8, 1.2, 3.8), V(CX - 1.6, 1.45, 4.2), k), focus: V(CX - 1, 0, 2) }; }
   const k = eio(seg(tt, 26.2, 28.6)); return { where: "cell", pos: lerpV(V(CX - 0.8, 1.85, 9.85), V(CX - 0.85, 1.8, 9.4), k), look: V(CX - 0.85, 1.3, 2.0), focus: V(CX - 0.6, 0, 3) };
 }
 
@@ -1165,16 +1176,19 @@ function renderAt(t) {
   puffs.forEach((p) => (p.visible = false)); stars.forEach((s) => (s.visible = false));
   // dirt puffs while digging
   if (ts > 9.2 && ts < 15 && !(ts > 12.25 && ts < 13)) for (let i = 0; i < 6; i++) { const p = puffs[i], u = ((ts * 2.2 + i / 6) % 1); p.visible = true; p.material.color.set("#a07850"); p.material.opacity = 0.8 * (1 - u); p.position.copy(DIG).add(V(-0.35 - u * 0.6, 0.1 + u * 0.4 * hash(i * 3), 0.2 + u * 0.6 * (hash(i) - 0.3))); p.scale.setScalar(0.12 + u * 0.25); }
+  if (camera.fov !== (sh.fov || 40)) { camera.fov = sh.fov || 40; camera.updateProjectionMatrix(); }
   camera.position.copy(sh.pos); camera.lookAt(sh.look);
   if (t >= 2 && t < FREEZE) { const k = (ts > 26.4 ? 0.012 : 0) + (speaking("pa", ts) ? 0.01 : 0); camera.position.x += noise1(t * 1.3) * 0.02 + noise1(t * 31) * k; camera.position.y += noise1(t * 1.1 + 9) * 0.015 + noise1(t * 29 + 4) * k; }
   if (params.get("cam")) { const q = params.get("cam").split(",").map(Number); camera.position.set(q[0], q[1], q[2]); camera.lookAt(q[3], q[4], q[5]); }
   SKY.position.copy(camera.position); SUN.position.copy(camera.position).add(V(0, 12, -200)); SUN.lookAt(camera.position);
-  renderer.render(scene, camera);
+  if (BLOOM) composer.render(); else renderer.render(scene, camera);
   octx.drawImage(renderer.domElement, 0, 0);
   const g = octx, w = out.width, h = out.height, vg = g.createRadialGradient(w / 2, h * 0.48, w * 0.35, w / 2, h / 2, h * 0.65);
   vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, `rgba(0,0,0,${sh.where === "tunnel" ? 0.7 : 0.45})`); g.fillStyle = vg; g.fillRect(0, 0, w, h);
   overlay(t, ts, sh.where);
 }
+// make neon (unlit, non-tone-mapped) materials HDR-bright so only they cross the bloom threshold
+if (BLOOM) { const seen = new Set(); scene.traverse((o) => { const m = o.material; if (!m || Array.isArray(m) || seen.has(m)) return; seen.add(m); if (!(m.isMeshBasicMaterial && m.toneMapped === false && m.fog !== false)) return; for (let q = o; q; q = q.parent) if (q === CAR || COPS.includes(q)) return; m.color.multiplyScalar(m.map ? 1.25 : 3.2); }); }
 window.renderAt = renderAt; window.CH = { SB, BN, PA };
 window.DUR = DUR;
 window.frameData = () => out.toDataURL("image/jpeg", 0.95);
