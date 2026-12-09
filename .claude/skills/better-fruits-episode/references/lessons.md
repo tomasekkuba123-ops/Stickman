@@ -14,3 +14,5 @@
 - **Foreground blocking:** a character walking from A to B can cross right in front of the camera; check a still in the middle of every walk.
 - **Captions over faces:** with close shots, put secondary captions at the bottom (y≈1500) instead of under the main title.
 - **Render time:** 900 frames ≈ 22-25 min on SwiftShader, not 15. Plan for it.
+- **Bloom veil:** a white haze over half the frame that disappears with `?bloom=0` comes from glossy surfaces (clearcoat road, car paint) whose specular highlights cross the bloom threshold. Make the road matte (roughness 0.95, clearcoat 0, envMapIntensity 0) and tame car paint (clearcoat ≤0.15, envMapIntensity 0.35, roughness ≥0.45). Debug with `?dbg=` toggles that hide one thing at a time.
+- **Sfx folder is write-denied from the shell:** synthesize new sounds in the scratchpad, then `cp` them into `sfx/`.

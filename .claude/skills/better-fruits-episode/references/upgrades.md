@@ -20,6 +20,7 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 - Squash & stretch on jumps and landings; secondary motion on leaves, hood strings and headphones.
 - Better caption animation (word-by-word highlight).
 - Depth of field on close-ups.
+- (done EP4) rain + wet neon street.
 
 ## Log
 | episode | upgrade | time total | notes |
@@ -27,3 +28,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP1 The Last Console | Fruit City, cars, police, wanted HUD (before budget rule) | – | |
 | EP2 The Secret Recipe | juice bar + blender SFX (before budget rule) | – | |
 | EP3 Prison Break | character voices (Kokoro, pitched up, mouth envelopes) + bonus with spare time: neon bloom, reframed reveal shots | ~85 min | built fast by reusing EP2 street/cars; render ~22 min; one partial re-render of 55 frames for a caption fix |
+| EP4 Getaway Driver | environment: rain (instanced drops, wet-road neon reflections, ripples, lens drops) | ~110 min | reuses street/cars/HQ; road specular and glossy car paint caused a bloom veil, fixed with matte materials |

@@ -14,3 +14,7 @@ Output: `02-videos/better-fruits/better_fruits_test.mp4`
 - `ep3.html` / `ep3.js`: HEIST CLUB EP3 "Prison Break" (30 s, jail front on the Fruit City street, neon cell block, tunnel, first character voices). Render: `PAGE=ep3.html DUR=30 node capture.js frames 1 30`
   - voices: `python3 make_vo.py voices.json` (Kokoro TTS, pitched up) -> `vo_*.wav` + `ep3_vo.js` mouth envelopes; `ep3.js` = heist head + EP2 part A + setScene/drawStar + `ep3_vo.js` + EP3 tail
   - audio: `python3 ../../../.claude/skills/better-fruits-episode/scripts/mix_audio.py e3_audio.json e3_mix.wav`
+- `ep4.html` / `ep4.js`: HEIST CLUB EP4 "Getaway Driver" (30 s, rainy neon street, cautious banana driver, traffic lights, ramp jump, twist: it was a game on the HQ TV). Render: `PAGE=ep4.html DUR=30 node capture.js frames 1 30`
+  - `ep4.js` = heist head + EP2 part A + setScene/drawStar + `ep4_vo.js` (from `make_vo.py voices4.json ep4_vo.js`) + `fx.js` (shared bloom/voice helpers) + EP4 tail
+  - rain upgrade: instanced rain around the camera, matte wet road + neon reflection planes, ripples, drops on the lens
+  - audio: `mix_audio.py e4_audio.json e4_mix.wav` (new sfx: rain, screech, gameover)
