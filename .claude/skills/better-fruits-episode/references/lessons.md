@@ -16,3 +16,6 @@
 - **Render time:** 900 frames ≈ 22-25 min on SwiftShader, not 15. Plan for it.
 - **Bloom veil:** a white haze over half the frame that disappears with `?bloom=0` comes from glossy surfaces (clearcoat road, car paint) whose specular highlights cross the bloom threshold. Make the road matte (roughness 0.95, clearcoat 0, envMapIntensity 0) and tame car paint (clearcoat ≤0.15, envMapIntensity 0.35, roughness ≥0.45). Debug with `?dbg=` toggles that hide one thing at a time.
 - **Sfx folder is write-denied from the shell:** synthesize new sounds in the scratchpad, then `cp` them into `sfx/`.
+- **Blender here:** `pip install bpy` works (Blender 5.x as a Python module, CPU only). Use it for single stills (panoramas, baked textures, GLB props), never for all 900 frames. Test at 512-768 px with 8 samples (~35 s) before the 4K render. Use "Standard" view transform for saturated neon (AgX washes it out). Window grids need world-position coordinates (x+y, z) or they stretch with the object scale.
+- **Async textures:** when a page loads an image, set `window.ready = false` and only set it true in the loader callback, otherwise capture.js renders frames before the texture arrives.
+- **Laser posts / poles in the foreground:** a thin vertical prop between the camera and the characters reads as a black bar; check every shot for them and remove or move the prop.

@@ -18,3 +18,6 @@ Output: `02-videos/better-fruits/better_fruits_test.mp4`
   - `ep4.js` = heist head + EP2 part A + setScene/drawStar + `ep4_vo.js` (from `make_vo.py voices4.json ep4_vo.js`) + `fx.js` (shared bloom/voice helpers) + EP4 tail
   - rain upgrade: instanced rain around the camera, matte wet road + neon reflection planes, ripples, drops on the lens
   - audio: `mix_audio.py e4_audio.json e4_mix.wav` (new sfx: rain, screech, gameover)
+- `ep5.html` / `ep5.js`: HEIST CLUB EP5 "Undercover" (30 s, disguises in HQ, VIP penthouse over Fruit City, golden controller, laser grid, twist: WANTED screen "THE MOUSTACHE GANG"). Render: `PAGE=ep5.html DUR=30 node capture.js frames 1 30`
+  - Blender upgrade: `pip install bpy` then `python3 blender/city_pano.py pano.png 4096 24` renders a 360° neon city panorama with Cycles (CPU, ~15 min at 4K). Converted to `pano_city.jpg`, it is the penthouse background and reflection environment (`scene.background` / `scene.environment` via PMREM; `?prot=` rotates it)
+  - audio: `mix_audio.py e5_audio.json e5_mix.wav` (new sfx: alarm)

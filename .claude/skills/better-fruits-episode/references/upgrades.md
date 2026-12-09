@@ -21,6 +21,7 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 - Better caption animation (word-by-word highlight).
 - Depth of field on close-ups.
 - (done EP4) rain + wet neon street.
+- (done EP5) Blender Cycles panorama as background + reflections. Next Blender ideas: detailed car/prop models exported to GLB, baked lighting for interiors.
 
 ## Log
 | episode | upgrade | time total | notes |
@@ -29,3 +30,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP2 The Secret Recipe | juice bar + blender SFX (before budget rule) | – | |
 | EP3 Prison Break | character voices (Kokoro, pitched up, mouth envelopes) + bonus with spare time: neon bloom, reframed reveal shots | ~85 min | built fast by reusing EP2 street/cars; render ~22 min; one partial re-render of 55 frames for a caption fix |
 | EP4 Getaway Driver | environment: rain (instanced drops, wet-road neon reflections, ripples, lens drops) | ~110 min | reuses street/cars/HQ; road specular and glossy car paint caused a bloom veil, fixed with matte materials |
+| EP5 Undercover | visuals: Blender (bpy 5.3) Cycles 360° city panorama as background + env map | ~75 min | bpy installs with pip; one 4K still is ~15 min on 4 CPUs; never Blender for the 900 frames (no GPU) |
