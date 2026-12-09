@@ -1124,14 +1124,14 @@ function disguises(ts) {
 }
 
 /* ---------- scene switching ---------- */
-function setScene5(where, focus) {
+function setScene5(where, focus, prot) {
   scene.background = BG; scene.environment = ENV0; scene.environmentIntensity = 0.45;
   setScene(where === "hq" ? "hq" : "pent", focus);
   INSIDE.visible = false; insideLight.intensity = 0; pedLight.intensity = 0; alarm.intensity = 0; lasers.forEach((L) => (L.gp.visible = false));
   copLights.forEach((l) => (l.intensity = 0));
   PENT.visible = where !== "hq";
   if (where !== "hq") {
-    if (panoTex) { scene.background = panoTex; scene.environment = panoEnv; scene.environmentIntensity = 0.7; scene.backgroundRotation.set(0, PANO_ROT, 0); scene.environmentRotation.set(0, PANO_ROT, 0); }
+    if (panoTex) { scene.background = panoTex; scene.environment = panoEnv; scene.environmentIntensity = 0.7; const pr = prot ?? PANO_ROT; scene.backgroundRotation.set(0, pr, 0); scene.environmentRotation.set(0, pr, 0); }
     scene.fog.near = 40; scene.fog.far = 120; key.intensity = 1.5; key.color.set("#ffd8f0");
   }
 }
@@ -1140,7 +1140,7 @@ const PANO_ROT = parseFloat(params.get("prot") || "0");
 /* ---------- camera ---------- */
 function shot(t, ts) {
   const tt = t < 2 || t >= FREEZE ? FREEZE - 0.001 : t;
-  if (tt < 5) { const k = eio(seg(tt, 2, 5)), p = V(PX - 4.6, 1.9, lerp(0.6, -0.4, k)); return { where: "pent", pos: p, look: p.clone().add(V(-1, 0.06, lerp(-0.55, 0.45, k))), focus: V(PX - 4, 0, 0), fov: 58 }; }
+  if (tt < 5) { const k = eio(seg(tt, 2, 5)), p = V(PX - 4.6, 1.9, lerp(0.6, -0.4, k)); return { where: "pent", pos: p, look: p.clone().add(V(-1, 0.06, lerp(-0.55, 0.45, k))), focus: V(PX - 4, 0, 0), fov: 58, prot: 3.14 }; }
   if (tt < 9.8) { const k = eio(seg(tt, 5, 9.8)); return { where: "hq", pos: lerpV(V(0, 1.85, 6.4), V(0, 1.8, 5.8), k), look: V(0, 1.25, 0), focus: V(), fov: 46 }; }
   if (tt < 14.6) { const k = eio(seg(tt, 9.8, 14.6)); return { where: "pent", pos: lerpV(V(PX + 5.6, 2.0, 2.0), V(PX + 5.5, 1.9, 1.1), k), look: V(PX + 5.1, 1.3, -4.6), focus: V(PX + 5, 0, -4.5), fov: 50 }; }
   if (tt < 23.9) { const k = eio(seg(tt, 14.6, 23.9)); return { where: "pent", pos: lerpV(V(PX - 1.9, 2.3, -5.7), V(PX - 1.5, 2.2, -5.2), k), look: V(PX + 2.1, 1.1, -0.8), focus: V(PX + 2.2, 0, -1), fov: 50 }; }
@@ -1181,7 +1181,7 @@ function renderAt(t) {
   disguises(ts);
   const sh = shot(t, ts);
   if (camera.fov !== (sh.fov || 40)) { camera.fov = sh.fov || 40; camera.updateProjectionMatrix(); }
-  setScene5(sh.where, sh.focus || V());
+  setScene5(sh.where, sh.focus || V(), sh.prot);
   // penthouse state
   const pent = sh.where !== "hq";
   const open = ss(seg(ts, 10.2, 10.9)) * (1 - ss(seg(ts, 12.6, 13.2)));
