@@ -1044,6 +1044,7 @@ function shot(t, ts) {
   if (tt < 6.4) { const k = eio(seg(tt, 3.6, 6.4)); return { pos: lerpV(W_(-0.3, 1.8, -1.3), W_(-0.5, 1.75, -1.8), k), look: W_(-1.3, 1.45, -4.3), focus: W_(-1.5, 0, -4.2), fov: 44 }; }
   if (tt < 8.0) { const k = eio(seg(tt, 6.4, 8.0)); return { pos: lerpV(W_(1.2, 2.0, 1.4), W_(1.3, 1.95, 0.8), k), look: W_(1.3, 1.4, -5.3), focus: W_(1.3, 0, -5.2), fov: 50 }; }
   if (tt < 10.0) { const k = eio(seg(tt, 8.0, 10.0)); return { pos: lerpV(W_(0.6, 2.0, 1.6), W_(0.5, 1.95, 1.0), k), look: W_(0.2, 1.4, -5), focus: W_(0, 0, -4), fov: 52 }; }
+  if (tt >= 11.5 && tt < 13.4) { const k = eio(seg(tt, 11.5, 13.4)); return { pos: lerpV(W_(-0.2, 1.95, -0.4), W_(-0.35, 1.9, -0.9), k), look: W_(-1.4, 1.5, -4.2), focus: W_(-1.5, 0, -4.2), fov: 50 }; }
   if (tt < 15.4) { const k = eio(seg(tt, 10.0, 15.4)); return { pos: lerpV(W_(-0.2, 1.9, 1.3), W_(0.2, 1.8, 0.1), k), look: W_(0, 1.35, -4.6), focus: W_(0, 0, -4), fov: 52 }; }
   if (tt < 20.0) { const k = eio(seg(tt, 15.4, 20.0)); return { pos: lerpV(W_(0, 1.75, 3.6), W_(0.2, 1.7, 2.8), k), look: W_(0.3, 1.0, -3.4), focus: W_(0, 0, -2.6), fov: 56 }; }
   if (tt < 21.9) { const k = eio(seg(tt, 20.0, 21.9)); return { pos: lerpV(W_(2.45, 2.0, -3.9), W_(2.3, 1.95, -4.3), k), look: W_(1.5, 1.95, -5.73), focus: W_(1.5, 0, -5.7), fov: 30 }; }
@@ -1068,8 +1069,8 @@ function overlay(t, ts) {
   if (t > 6.5 && t < 8.0) big("*LISTENING*", 1500, 70, "#ffffff", 1 - seg(t, 7.85, 8.0), 0.02, pop(6.5));
   if (t > 8.1 && t < 10.0) big("ACCESS DENIED", 300, 110, "#ff3355", 1 - seg(t, 9.85, 10.0), -0.04, pop(8.1));
   if (t > 8.3 && t < 10.0) big("*SNAP*", 1500, 90, "#ffffff", 1 - seg(t, 9.85, 10.0), 0.03, pop(8.3));
-  vb("sb", 1, "WHY WON'T IT OPEN?!", 300, 110, "#ff3355");
-  if (t > 12.6 && t < 15.3) big("Z z z . . .", 1500, 80, "#bfe8ff", 1 - seg(t, 15.1, 15.3), 0.03, pop(12.6));
+  vb("sb", 1, "WHY WON'T IT OPEN?!", 300, 86, "#ff3355");
+  if (t > 13.4 && t < 15.3) big("Z z z . . .", 1500, 80, "#bfe8ff", 1 - seg(t, 15.1, 15.3), 0.03, pop(13.4));
   if (t > 20.2 && t < 21.9) big("...PULL?", 300, 120, "#ffe14a", 1 - seg(t, 21.75, 21.9), -0.04, pop(20.2));
   if (t > 22.0 && t < 24.0) big("*CLICK*", 300, 120, "#ffffff", 1 - seg(t, 23.85, 24.0), 0.04, pop(22.0));
   vb("sb", 2, "IT SAID PULL?!", 300, 130, "#ff3355");
