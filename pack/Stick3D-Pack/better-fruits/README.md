@@ -9,4 +9,5 @@ Output: `02-videos/better-fruits/better_fruits_test.mp4`
 ## Episodes
 - `lag.html` / `lag.js`: "LAG" (30 s). Render: `PAGE=lag.html DUR=30 node capture.js frames 1 30`
 - `heist.html` / `heist.js`: HEIST CLUB EP1 "The Last Console" (30 s, neon Fruit City, car chase). Render: `PAGE=heist.html DUR=30 node capture.js frames 1 30`
+- `ep2.html` / `ep2.js`: HEIST CLUB EP2 "The Secret Recipe" (30 s, juice bar + giant blender). Render: `PAGE=ep2.html DUR=30 node capture.js frames 1 30`
 - music: `tools/music_bed.py <ep>_sections.json music.wav 30`, SFX from `sfx/`
