@@ -17,16 +17,37 @@ Source of truth: `pack/Stick3D-Pack/better-fruits/` (README lists each episode).
 
 Unused series ideas: "Getaway Driver", "Undercover", "Prison Break".
 
+## Time budget: one episode ≤ 2 hours
+
+The user wants every episode to be a bit better than the last one, but one episode must never take more than 2 hours of work (wall clock, renders included). Plan the time like this:
+
+| step | budget |
+|---|---|
+| plan + user OK | 10 min |
+| build the story (reuse everything possible) | 45 min |
+| **one upgrade** (see below) | 25 min |
+| stills check + fixes | 15 min |
+| audio | 10 min |
+| final render (background) + contact sheet + delivery | 15 min |
+
+Rules that keep it under 2 h:
+- **Exactly one upgrade per episode**, picked from `references/upgrades.md` (backlog). Rotate categories: environment → voices → visuals → environment… Small and reusable beats big and one-off: an upgrade goes into the shared head or a reusable builder so all later episodes get it for free.
+- If the upgrade isn't working after its 25 min, drop it (put it back in the backlog with a note) and ship the episode without it. A finished episode on time is worth more than a half-built upgrade.
+- Reuse sets, props and code from earlier episodes; new sets only when the story needs them, and then make them reusable.
+- At most 2 full renders. Find problems with low-res stills, not with full renders.
+- Log the real time per step at the end in `references/upgrades.md`. If an episode went over, write why and what to cut next time.
+
 ## Workflow
 
-1. **Plan first, then wait.** Write a short plan in Czech: title, hook (first 1.5 s), beats with timestamps for 30 s, the twist ending, which sets/props are reused and which are new, risks. Wait for the user's OK; the repo rules require it, and the user likes to approve the story.
+1. **Plan first, then wait.** Write a short plan in Czech: title, hook (first 1.5 s), beats with timestamps for 30 s, the twist ending, which sets/props are reused and which are new, **the one upgrade for this episode and its time estimate**, risks. Wait for the user's OK; the repo rules require it, and the user likes to approve the story.
 2. **Work in the scratchpad**, not in the pack (renders and frames inside the pack are Read-denied, so you could not look at them). Set up `<scratch>/fruit/`: copy `capture.js`, `index.html`, the base episode `.js`; `npm i three@0.170.0`; serve with `python3 -m http.server 8765` (restart it if curl gives 000).
 3. **Build the episode file** = the shared head + a new tail. The head is everything in `heist.js` above the line `/* ================= HEIST CLUB EP1`, i.e. renderer, helpers, `Char` rig, the three builders, HQ room, puffs/stars. Take city/street/car/`setScene`/`drawStar` code from `heist.js` or `ep2.js` when the episode needs them. Make the page with `sed 's#./fruits.js#./epN.js#' index.html > epN.html`. See `references/engine.md` for the API.
 4. **Check stills before the full render.** `PAGE=epN.html node capture.js stills 0.5 stills 0.5,2.5,5,...` (scale 0.5 = fast) and look at them with Read. Debug a framing with `CAM=x,y,z,lx,ly,lz`. Fix and repeat; it is far cheaper than re-rendering 900 frames.
 5. **Audio:** write `eN_sections.json` (moods: playful, soar, tense, quirky, mystery, warm) and an events file, then `python3 scripts/mix_audio.py eN_audio.json eN_mix.wav`. SFX come from `pack/Stick3D-Pack/sfx/` (whoosh, pop, impact, slam, thud2, zap, ping, sparkle, rumble, blender, typing, beeps, click, tick, hum, riser, success…). A missing sound is synthesized with ffmpeg `aevalsrc` and saved there for reuse; never download sounds or music.
 6. **Final render:** `bash scripts/render.sh epN.html eN_mix.wav <pack>/02-videos/better-fruits/<name>.mp4` (900 frames take several minutes on SwiftShader; run it in the background). It must report 1080x1920, 30/1, 30.0 s.
 7. **Verify:** make a contact sheet (`ffmpeg -i out.mp4 -vf "fps=2/3,scale=216:-1,tile=10x2" -frames:v 1 sheet.jpg` in the scratchpad) and look at it: hook readable, faces visible, captions not over faces, no props through bodies, loop end = start.
-8. **Deliver + save:** send the mp4 with SendUserFile (display render), summarize in Czech in a few lines. Copy the episode `.js`, `.html`, sections json, and any new sfx into the pack, update the README, commit and push to the session branch. mp4s are gitignored, so the user downloads them from the chat.
+8. **Ask for feedback** in one line with the delivery ("co vylepšit příště?") and add the answer to the backlog.
+9. **Deliver + save:** send the mp4 with SendUserFile (display render), summarize in Czech in a few lines. Copy the episode `.js`, `.html`, sections json, and any new sfx into the pack, update the README, commit and push to the session branch. mp4s are gitignored, so the user downloads them from the chat.
 
 ## Style rules (why they matter)
 
@@ -39,4 +60,4 @@ Unused series ideas: "Getaway Driver", "Undercover", "Prison Break".
 
 ## Lessons learned
 
-Read `references/lessons.md` before building something new. It lists the bugs that already cost hours (inverted sweep winding, raycast warm-up, angry faces reading as sad, characters blocking the camera, negative modulo…).
+Read `references/lessons.md` before building something new, and add every new bug you fix to it. It lists the bugs that already cost hours (inverted sweep winding, raycast warm-up, angry faces reading as sad, characters blocking the camera, negative modulo…).
