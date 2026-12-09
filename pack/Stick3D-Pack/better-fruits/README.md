@@ -1,0 +1,7 @@
+# Better Fruits 3D (strawberry, banana, pineapple)
+Procedural three.js models of the three gamer fruits + a 12.5 s 9:16 test animation.
+- `fruits.js`: models, rig (2-bone IK arms and legs), faces/expressions, room set, animation timeline, camera, text overlays
+- `index.html`: open it via a local server (`npm i three@0.170.0 && python3 -m http.server 8765`), then visit `?play=1` for live playback or `?t=5` for one frame
+- `capture.js`: `node capture.js frames 1 30` renders every frame (1080x1920, 30 fps) through headless Chromium
+- `sections.json`: music moods for `tools/music_bed.py`; SFX from `sfx/`
+Output: `02-videos/better-fruits/better_fruits_test.mp4`
