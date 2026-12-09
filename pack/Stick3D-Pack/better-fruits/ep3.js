@@ -1126,7 +1126,7 @@ function overlay(t, ts, where) {
   if (t < 3.5) big("3 DAYS EARLIER...", 250, 72, "#ffffff", seg(t, 2.0, 2.2) * (1 - seg(t, 3.3, 3.5)));
   if (t > 3.6 && t < 5) { big("BUSTED.", 320, 190, "#ff3344", 1 - seg(t, 4.85, 5), -0.05, pop(3.6)); big("HEIST CLUB  EP.3", 420, 60, "#ffffff", seg(t, 3.9, 4.1) * (1 - seg(t, 4.85, 5)), -0.05); }
   const vb = (who, txt, y, size, col) => { const v = VO[who]; if (!v) return; const t1 = v.t0 + v.env.length / 30 + 0.35; if (t > v.t0 && t < t1) big(txt, y, size, col, 1 - seg(t, t1 - 0.15, t1), -0.04, pop(v.t0)); };
-  vb("pa", "LET US OUT!!!", 290, 150, "#ffd23a");
+  vb("pa", "LET US OUT!!!", 290, 122, "#ffd23a");
   vb("sb", "\"I HAVE A PLAN.\"", 280, 96, "#ffffff");
   if (t > 8.0 && t < 9) big("THE PLAN", 280, 150, "#ff4fd8", 1 - seg(t, 8.85, 9), -0.04, pop(8.0));
   [[9.15, 11, "DAY 1"], [11.25, 13, "DAY 2"], [13.25, 15, "DAY 3"]].forEach(([a, b, txt]) => { if (t > a && t < b) big(txt, 290, 170, "#36e2ff", 1 - seg(t, b - 0.15, b), -0.04, pop(a)); });

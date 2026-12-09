@@ -5,7 +5,7 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 ## Backlog
 
 ### Voices
-- Character voices with Kokoro TTS (already installed in the pack, `tools/tts.py`): one distinct voice per fruit for 1-3 short lines per episode ("WHERE IS THE CONSOLE?!"). First time: render 3 sample voices per character and let the user pick; save the choice to `assets/voice/FRUITS_VOICES.json` and never change it. Mouth: open/close `mo` by voice loudness (no Rhubarb needed for the stylized mouths).
+- ~~Character voices~~ done in EP3 (`better-fruits/voices.json`, `make_vo.py`). Next voice idea: a short line per character in every episode, plus the user's final voice pick if they change it.
 - Short reaction sounds per character (grunt, laugh, yell) synthesized once, saved in `sfx/`.
 
 ### Environment
@@ -26,3 +26,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 |---|---|---|---|
 | EP1 The Last Console | Fruit City, cars, police, wanted HUD (before budget rule) | – | |
 | EP2 The Secret Recipe | juice bar + blender SFX (before budget rule) | – | |
+| EP3 Prison Break | character voices (Kokoro, pitched up, mouth envelopes) | ~40 min | built fast by reusing EP2 street/cars; render ~22 min; one partial re-render of 55 frames for a caption fix |
