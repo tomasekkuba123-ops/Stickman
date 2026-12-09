@@ -8,9 +8,9 @@ const fs = require("fs");
   const page = await browser.newPage({ viewport: { width: 540, height: 960 } });
   page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") console.log("[page]", m.text()); });
   page.on("pageerror", (e) => console.log("[pageerror]", e.message));
-  await page.goto(`http://localhost:8765/index.html?scale=${scale}` + (process.env.CAM ? `&cam=${process.env.CAM}` : ""));
+  await page.goto(`http://localhost:8765/${process.env.PAGE || "index.html"}?scale=${scale}` + (process.env.CAM ? `&cam=${process.env.CAM}` : ""));
   await page.waitForFunction(() => window.ready === true, null, { timeout: 120000 });
-  const times = mode === "stills" ? list.split(",").map(Number) : (() => { const fps = Number(mode), n = Math.round(12.5 * fps); return Array.from({ length: n }, (_, i) => i / fps); })();
+  const times = mode === "stills" ? list.split(",").map(Number) : (() => { const fps = Number(mode), n = Math.round((process.env.DUR ? Number(process.env.DUR) : 12.5) * fps); return Array.from({ length: n }, (_, i) => i / fps); })();
   const t0 = Date.now();
   for (let i = 0; i < times.length; i++) {
     const data = await page.evaluate((t) => { window.renderAt(t); return window.frameData(); }, times[i]);

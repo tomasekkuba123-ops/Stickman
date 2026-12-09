@@ -5,3 +5,8 @@ Procedural three.js models of the three gamer fruits + a 12.5 s 9:16 test animat
 - `capture.js`: `node capture.js frames 1 30` renders every frame (1080x1920, 30 fps) through headless Chromium
 - `sections.json`: music moods for `tools/music_bed.py`; SFX from `sfx/`
 Output: `02-videos/better-fruits/better_fruits_test.mp4`
+
+## Episodes
+- `lag.html` / `lag.js`: "LAG" (30 s). Render: `PAGE=lag.html DUR=30 node capture.js frames 1 30`
+- `heist.html` / `heist.js`: HEIST CLUB EP1 "The Last Console" (30 s, neon Fruit City, car chase). Render: `PAGE=heist.html DUR=30 node capture.js frames 1 30`
+- music: `tools/music_bed.py <ep>_sections.json music.wav 30`, SFX from `sfx/`
