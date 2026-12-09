@@ -1041,7 +1041,7 @@ function animSB(c, ts) {
   } else {
     placeIn(c, scene, PX + FINAL.SB.x, 0, FINAL.SB.z, 0.15); standLegs(c); c.torso.rotation.set(0, 0, 0); c.neck.rotation.set(0, 0, 0);
     arms(c, V(-0.42, 1.4, 0.3), V(0.42, 1.4, 0.3)); f = { open: 1, slant: -0.1, brow: -0.45, browY: 0.04, mouth: "yell", mo: 0.9 + 0.05 * S(ts * 20), lx: 0.2, ly: 0 };
-    if (ts > 27.2) { const k = ss(seg(ts, 27.2, 27.5)); arms(c, V(-0.4, 0.62, 0.2), lerpV(V(0.42, 1.4, 0.3), V(0.06, 1.38, 0.5), k)); c.neck.rotation.set(0.25 * k, 0, 0); f = { open: 0.15, slant: 0.8, brow: 0.8, mouth: "angry", mo: 0.6, mw: 0.1, lx: 0, ly: 0 }; }
+    if (ts > 27.2) { const k = ss(seg(ts, 27.2, 27.5)); arms(c, V(-0.45, 0.75, 0.2), lerpV(V(0.42, 1.4, 0.3), V(0.85, 1.25, 0.4), k)); c.arms[1].point = true; c.neck.rotation.set(0, 0.45 * k, 0); f = { open: 0.75, slant: 0.85, brow: 0.8, mouth: "angry", mo: 0.9, mw: 0.12, lx: 0.8, ly: 0, glow: 1 }; }
   }
   c.setFace(f);
 }
@@ -1199,8 +1199,8 @@ function renderAt(t) {
   goldCtrl.rotation.set(0.25, ts * 0.8, 0); goldCtrl.position.y = 1.32 + 0.04 * S(ts * 2);
   const alarmOn = ts >= 21.45 && ts < 23.9, lightsOn = ts >= 23.9;
   const strobe = alarmOn ? (Math.floor(t * 6) % 2 ? 1 : 0.15) : 0;
-  pLasers.forEach((L) => { L.core.material.color.set(alarmOn && strobe > 0.5 ? "#ffffff" : "#ff1a3a").multiplyScalar(BLOOM ? 3.2 : 1); });
-  pentAmb.intensity = pent ? (lightsOn ? 6 : 14) : 0; pentRed.intensity = pent ? 40 * strobe : 0;
+  pLasers.forEach((L) => { L.core.material.color.set(alarmOn && strobe > 0.5 ? "#ff7088" : "#ff1a3a").multiplyScalar(BLOOM ? 3.2 : 1); });
+  pentAmb.intensity = pent ? (lightsOn ? 6 : 14) : 0; pentRed.intensity = pent ? 24 * strobe : 0;
   pentAll.intensity = pent && lightsOn ? 10 + 25 * Math.exp(-(ts - 23.9) * 6) : 0;
   ctrlSpot.intensity = pent ? 18 : 0; posterSpot.intensity = pent && lightsOn ? 14 : 0;
   const pOn = ts >= 23.9 ? 1 : 0.06; posterMat.color.setScalar(pOn * (BLOOM ? 1.25 : 1) * (ts >= 23.9 && ts < 24.2 ? 1.6 : 1));
@@ -1211,7 +1211,7 @@ function renderAt(t) {
   octx.drawImage(renderer.domElement, 0, 0);
   const g = octx, w = out.width, h = out.height, vg = g.createRadialGradient(w / 2, h * 0.48, w * 0.35, w / 2, h / 2, h * 0.65);
   vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.45)"); g.fillStyle = vg; g.fillRect(0, 0, w, h);
-  if (alarmOn) { g.fillStyle = `rgba(255,20,40,${0.12 * strobe})`; g.fillRect(0, 0, w, h); }
+  if (alarmOn) { g.fillStyle = `rgba(255,20,40,${0.08 * strobe})`; g.fillRect(0, 0, w, h); }
   overlay(t, ts, sh.where);
 }
 window.renderAt = renderAt; window.CH = { SB, BN, PA };
