@@ -1,0 +1,42 @@
+---
+name: better-fruits-episode
+description: Make a new 3D animated short (9:16, 1080x1920, 30 fps, ~30 s) with the user's Better Fruits gamer characters (angry strawberry, happy banana, yelling pineapple) in three.js: plan the script, build scenes and animation, render frames headless, synthesize music + SFX, encode the mp4 and deliver it. Use this whenever the user asks for a new episode, a next "díl"/"epizoda", a HEIST CLUB / Fruit City / GTA-style fruit video, a 3D fruit animation, a remake or fix of LAG / EP1 / EP2, or anything with "Better Fruits", strawberry/banana/pineapple characters, even if they only say "udělej další" after a fruit episode.
+---
+
+# Better Fruits 3D episodes
+
+The user (writes in Czech, answer in Czech; on-screen captions in English) owns three characters built procedurally in three.js. Every episode is one standalone page that renders deterministically at any time `t`, captured frame by frame in headless Chromium and encoded with ffmpeg. No AI video, the user explicitly wants real 3D animation.
+
+Source of truth: `pack/Stick3D-Pack/better-fruits/` (README lists each episode). Finished episodes:
+| file | episode | where |
+|---|---|---|
+| `fruits.js` | 12.5 s test | HQ gamer room |
+| `lag.js` | "LAG" | HQ room, TV, phone |
+| `heist.js` | HEIST CLUB EP1 "The Last Console" | HQ → Fruit City street → store → chase |
+| `ep2.js` | HEIST CLUB EP2 "The Secret Recipe" | juice bar, giant blender |
+
+Unused series ideas: "Getaway Driver", "Undercover", "Prison Break".
+
+## Workflow
+
+1. **Plan first, then wait.** Write a short plan in Czech: title, hook (first 1.5 s), beats with timestamps for 30 s, the twist ending, which sets/props are reused and which are new, risks. Wait for the user's OK; the repo rules require it, and the user likes to approve the story.
+2. **Work in the scratchpad**, not in the pack (renders and frames inside the pack are Read-denied, so you could not look at them). Set up `<scratch>/fruit/`: copy `capture.js`, `index.html`, the base episode `.js`; `npm i three@0.170.0`; serve with `python3 -m http.server 8765` (restart it if curl gives 000).
+3. **Build the episode file** = the shared head + a new tail. The head is everything in `heist.js` above the line `/* ================= HEIST CLUB EP1`, i.e. renderer, helpers, `Char` rig, the three builders, HQ room, puffs/stars. Take city/street/car/`setScene`/`drawStar` code from `heist.js` or `ep2.js` when the episode needs them. Make the page with `sed 's#./fruits.js#./epN.js#' index.html > epN.html`. See `references/engine.md` for the API.
+4. **Check stills before the full render.** `PAGE=epN.html node capture.js stills 0.5 stills 0.5,2.5,5,...` (scale 0.5 = fast) and look at them with Read. Debug a framing with `CAM=x,y,z,lx,ly,lz`. Fix and repeat; it is far cheaper than re-rendering 900 frames.
+5. **Audio:** write `eN_sections.json` (moods: playful, soar, tense, quirky, mystery, warm) and an events file, then `python3 scripts/mix_audio.py eN_audio.json eN_mix.wav`. SFX come from `pack/Stick3D-Pack/sfx/` (whoosh, pop, impact, slam, thud2, zap, ping, sparkle, rumble, blender, typing, beeps, click, tick, hum, riser, success…). A missing sound is synthesized with ffmpeg `aevalsrc` and saved there for reuse; never download sounds or music.
+6. **Final render:** `bash scripts/render.sh epN.html eN_mix.wav <pack>/02-videos/better-fruits/<name>.mp4` (900 frames take several minutes on SwiftShader; run it in the background). It must report 1080x1920, 30/1, 30.0 s.
+7. **Verify:** make a contact sheet (`ffmpeg -i out.mp4 -vf "fps=2/3,scale=216:-1,tile=10x2" -frames:v 1 sheet.jpg` in the scratchpad) and look at it: hook readable, faces visible, captions not over faces, no props through bodies, loop end = start.
+8. **Deliver + save:** send the mp4 with SendUserFile (display render), summarize in Czech in a few lines. Copy the episode `.js`, `.html`, sections json, and any new sfx into the pack, update the README, commit and push to the session branch. mp4s are gitignored, so the user downloads them from the chat.
+
+## Style rules (why they matter)
+
+- **Format:** 1080x1920, 30 fps, 30 s, hook in the first 1.5 s, big italic captions with a pop-in, a vignette. Short-form viewers decide in a second.
+- **Seamless loop:** for `t < 2` and `t ≥ FREEZE` (≈28.6) render the state at FREEZE, so the last frame is the first frame and the Short replays without a cut. The episode opens on the cliffhanger ("HOW DID WE GET HERE?") and flashes back.
+- **Every episode ends with a twist** (empty box, "WE ARE THE RECIPE?!").
+- **Personalities:** strawberry = angry leader (slanted lids, angry brows, glowing red irises when furious); banana = happy, clumsy; pineapple = yelling, big gestures.
+- **GTA *style*, not GTA:** neon Fruit City, wanted stars, minimap, chase. Never the GTA/Rockstar name, logo or font, real characters, "WASTED" or "MISSION PASSED". Use our own wording ("HEIST COMPLETE", "FRUIT PD"). No PlayStation/Xbox logos on props. This keeps the channel safe from copyright strikes.
+- Sound and music are always self-synthesized (no license problems).
+
+## Lessons learned
+
+Read `references/lessons.md` before building something new. It lists the bugs that already cost hours (inverted sweep winding, raycast warm-up, angry faces reading as sad, characters blocking the camera, negative modulo…).
