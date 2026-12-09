@@ -11,3 +11,6 @@ Output: `02-videos/better-fruits/better_fruits_test.mp4`
 - `heist.html` / `heist.js`: HEIST CLUB EP1 "The Last Console" (30 s, neon Fruit City, car chase). Render: `PAGE=heist.html DUR=30 node capture.js frames 1 30`
 - `ep2.html` / `ep2.js`: HEIST CLUB EP2 "The Secret Recipe" (30 s, juice bar + giant blender). Render: `PAGE=ep2.html DUR=30 node capture.js frames 1 30`
 - music: `tools/music_bed.py <ep>_sections.json music.wav 30`, SFX from `sfx/`
+- `ep3.html` / `ep3.js`: HEIST CLUB EP3 "Prison Break" (30 s, jail front on the Fruit City street, neon cell block, tunnel, first character voices). Render: `PAGE=ep3.html DUR=30 node capture.js frames 1 30`
+  - voices: `python3 make_vo.py voices.json` (Kokoro TTS, pitched up) -> `vo_*.wav` + `ep3_vo.js` mouth envelopes; `ep3.js` = heist head + EP2 part A + setScene/drawStar + `ep3_vo.js` + EP3 tail
+  - audio: `python3 ../../../.claude/skills/better-fruits-episode/scripts/mix_audio.py e3_audio.json e3_mix.wav`

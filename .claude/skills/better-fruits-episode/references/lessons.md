@@ -10,3 +10,7 @@
 - **Long renders:** run capture in the background and poll the frame count; a watcher with a timeout may be killed while the render continues, so check `ls frames | wc -l` before re-starting.
 - **Loop:** anything driven by real `t` instead of `ts` (spinners, blinking lights) differs between first and last frame; keep it subtle or drive it with `ts`.
 - **Don't** `ls node_modules` (denied); don't read frames inside the pack (denied) — work in the scratchpad.
+- **Character facing:** a `Char` faces +z at `ry = 0`. Before posing a character at a wall, check that its face is toward the camera; a 3/4 back view reads as "no face". Rotate the root toward the camera and let the arm reach sideways instead.
+- **Foreground blocking:** a character walking from A to B can cross right in front of the camera; check a still in the middle of every walk.
+- **Captions over faces:** with close shots, put secondary captions at the bottom (y≈1500) instead of under the main title.
+- **Render time:** 900 frames ≈ 22-25 min on SwiftShader, not 15. Plan for it.

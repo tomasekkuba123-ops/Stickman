@@ -25,7 +25,7 @@ args = ["ffmpeg", "-y", "-loglevel", "error", "-i", music]
 fc = [f"[0]volume='{expr}':eval=frame[m]"]
 ev = cfg.get("sfx", [])
 for i, (n, t, v) in enumerate(ev):
-    args += ["-i", f"{PACK}/sfx/{n}.wav"]; d = int(t * 1000)
+    args += ["-i", n if n.endswith(".wav") else f"{PACK}/sfx/{n}.wav"]; d = int(t * 1000)
     fc.append(f"[{i+1}]aformat=sample_rates=48000:channel_layouts=stereo,volume={v},adelay={d}|{d}[s{i}]")
 fc.append("[m]" + "".join(f"[s{i}]" for i in range(len(ev))) +
           f"amix=inputs={len(ev)+1}:normalize=0,atrim=0:{dur},loudnorm=I=-14:TP=-1.5[a]")

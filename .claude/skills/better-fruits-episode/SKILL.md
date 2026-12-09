@@ -26,13 +26,13 @@ The user wants every episode to be a bit better than the last one, but one episo
 | plan + user OK | 10 min |
 | build the story (reuse everything possible) | 70 min |
 | **one upgrade** (see below) | 45 min |
-| stills check + fixes | 25 min |
-| audio | 15 min |
-| final render (background) + contact sheet + delivery | 15 min |
+| stills check + fixes | 20 min |
+| audio (while the render runs) | 10 min |
+| final render (~25 min, background) + contact sheet + delivery | 30 min |
 
 **Hard limit, not a goal.** The user does not want any episode to take longer than 3 hours (2 hours was too tight for good quality). Enforce it with the clock:
-- Right after the user approves the plan: `bash scripts/timer.sh start EP3`. Run `bash scripts/timer.sh check` after every workflow step and obey what it prints: at 90 min the story must be built, at 140 min drop the upgrade and unfinished beats and start the final render, at 165 min deliver what exists.
-- The final render takes ~15 min, so it must start by minute 155 at the latest.
+- Right after the user approves the plan: `bash scripts/timer.sh start EP3`. Run `bash scripts/timer.sh check` after every workflow step and obey what it prints: at 90 min the story must be built, at 130 min drop the upgrade and unfinished beats and start the final render, at 165 min deliver what exists.
+- The final render takes ~25 min (900 frames at ~1.5 s each on SwiftShader), so it must start by minute 140 at the latest. Start it as soon as the stills look right and do the audio while it runs.
 - If the plan itself looks bigger than 3 hours, shrink it in the plan (fewer locations, reuse more) before asking for the OK, and tell the user what was cut.
 
 Rules that keep it under 3 h:
@@ -49,10 +49,14 @@ Rules that keep it under 3 h:
 3. **Build the episode file** = the shared head + a new tail. The head is everything in `heist.js` above the line `/* ================= HEIST CLUB EP1`, i.e. renderer, helpers, `Char` rig, the three builders, HQ room, puffs/stars. Take city/street/car/`setScene`/`drawStar` code from `heist.js` or `ep2.js` when the episode needs them. Make the page with `sed 's#./fruits.js#./epN.js#' index.html > epN.html`. See `references/engine.md` for the API.
 4. **Check stills before the full render.** `PAGE=epN.html node capture.js stills 0.5 stills 0.5,2.5,5,...` (scale 0.5 = fast) and look at them with Read. Debug a framing with `CAM=x,y,z,lx,ly,lz`. Fix and repeat; it is far cheaper than re-rendering 900 frames.
 5. **Audio:** write `eN_sections.json` (moods: playful, soar, tense, quirky, mystery, warm) and an events file, then `python3 scripts/mix_audio.py eN_audio.json eN_mix.wav`. SFX come from `pack/Stick3D-Pack/sfx/` (whoosh, pop, impact, slam, thud2, zap, ping, sparkle, rumble, blender, typing, beeps, click, tick, hum, riser, success…). A missing sound is synthesized with ffmpeg `aevalsrc` and saved there for reuse; never download sounds or music.
-6. **Final render** (start by minute 155): `bash scripts/render.sh epN.html eN_mix.wav <pack>/02-videos/better-fruits/<name>.mp4` (900 frames take several minutes on SwiftShader; run it in the background). It must report 1080x1920, 30/1, 30.0 s.
+6. **Final render** (start by minute 140): `bash scripts/render.sh epN.html eN_mix.wav <pack>/02-videos/better-fruits/<name>.mp4` (~25 min for 900 frames; run it in the background). It must report 1080x1920, 30/1, 30.0 s.
 7. **Verify:** make a contact sheet (`ffmpeg -i out.mp4 -vf "fps=2/3,scale=216:-1,tile=10x2" -frames:v 1 sheet.jpg` in the scratchpad) and look at it: hook readable, faces visible, captions not over faces, no props through bodies, loop end = start.
 8. **Ask for feedback** in one line with the delivery ("co vylepšit příště?") and add the answer to the backlog.
 9. **Deliver + save:** send the mp4 with SendUserFile (display render), summarize in Czech in a few lines. Copy the episode `.js`, `.html`, sections json, and any new sfx into the pack, update the README, commit and push to the session branch. mp4s are gitignored, so the user downloads them from the chat.
+
+## Character voices (from EP3 on)
+
+Kokoro TTS (`pip install kokoro-onnx soundfile`, weights in `/opt/tools/`, see `00-setup/install_v4_tools.sh`; reinstall if a fresh container lacks them, ~1 min). Voices + pitch are saved in `pack/Stick3D-Pack/better-fruits/voices.json`; use the same voices in every episode. `make_vo.py voices.json` renders each line (pitched up so the fruits sound small), trims silence and writes `ep3_vo.js` with 30 fps loudness envelopes; `talk(who, ts)` in the episode drives the mouth (`mo`). Keep it to 1-3 short lines per episode and show the line as a caption too (many viewers watch muted).
 
 ## Style rules (why they matter)
 
@@ -60,7 +64,7 @@ Rules that keep it under 3 h:
 - **Seamless loop:** for `t < 2` and `t ≥ FREEZE` (≈28.6) render the state at FREEZE, so the last frame is the first frame and the Short replays without a cut. The episode opens on the cliffhanger ("HOW DID WE GET HERE?") and flashes back.
 - **Every episode ends with a twist** (empty box, "WE ARE THE RECIPE?!").
 - **Personalities:** strawberry = angry leader (slanted lids, angry brows, glowing red irises when furious); banana = happy, clumsy; pineapple = yelling, big gestures.
-- **GTA *style*, not GTA:** neon Fruit City, wanted stars, minimap, chase. Never the GTA/Rockstar name, logo or font, real characters, "WASTED" or "MISSION PASSED". Use our own wording ("HEIST COMPLETE", "FRUIT PD"). No PlayStation/Xbox logos on props. This keeps the channel safe from copyright strikes.
+- **GTA *style*, not GTA:** the user wants every location to feel like the neon Vice-style Fruit City (pink/cyan neon strips, purple fog, sunset sky, palms in windows), indoors too. Neon Fruit City, wanted stars, minimap, chase. Never the GTA/Rockstar name, logo or font, real characters, "WASTED" or "MISSION PASSED". Use our own wording ("HEIST COMPLETE", "FRUIT PD"). No PlayStation/Xbox logos on props. This keeps the channel safe from copyright strikes.
 - Sound and music are always self-synthesized (no license problems).
 
 ## Lessons learned

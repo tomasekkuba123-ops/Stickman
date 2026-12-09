@@ -1,0 +1,2 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.10, "speed": 1.1}},
+ "lines": {"pa": {"t0": 5.2, "text": "LET US OUT!!!"}, "sb": {"t0": 6.85, "text": "I have a plan."}, "bn": {"t0": 25.4, "text": "Uh... guys? It was open."}}}
