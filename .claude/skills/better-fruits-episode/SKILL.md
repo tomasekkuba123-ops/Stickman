@@ -51,13 +51,23 @@ Rules that keep it under 3 h:
 4. **Check stills before the full render.** `PAGE=epN.html node capture.js stills 0.5 stills 0.5,2.5,5,...` (scale 0.5 = fast) and look at them with Read. Debug a framing with `CAM=x,y,z,lx,ly,lz`. Fix and repeat; it is far cheaper than re-rendering 900 frames.
 5. **Audio:** write `eN_sections.json` (moods: playful, soar, tense, quirky, mystery, warm) and an events file, then `python3 scripts/mix_audio.py eN_audio.json eN_mix.wav`. SFX come from `pack/Stick3D-Pack/sfx/` (whoosh, pop, impact, slam, thud2, zap, ping, sparkle, rumble, blender, typing, beeps, click, tick, hum, riser, success…). A missing sound is synthesized with ffmpeg `aevalsrc` and saved there for reuse; never download sounds or music.
 6. **Final render** (start by minute 140): `bash scripts/render.sh epN.html eN_mix.wav <pack>/02-videos/better-fruits/<name>.mp4` (~25 min for 900 frames; run it in the background). It must report 1080x1920, 30/1, 30.0 s.
-7. **Verify:** make a contact sheet (`ffmpeg -i out.mp4 -vf "fps=2/3,scale=216:-1,tile=10x2" -frames:v 1 sheet.jpg` in the scratchpad) and look at it: hook readable, faces visible, captions not over faces, no props through bodies, loop end = start.
+7. **Verify like a viewer, not like the builder.** Make 2 fps sheets of the finished mp4 (`ffmpeg -ss 0/10/20 -t 10 -i out.mp4 -vf "fps=2,scale=200:-1,tile=10x2" -frames:v 1 viewN.jpg`), look at every one and pretend you have never seen the script. Answer the checklist in `references/viewer_check.md` honestly; anything that fails gets fixed (re-render only those frames) before delivery. Technical checks too: 1080x1920, 30/1, 30.0 s, loop end = start, voice lines audible.
 8. **Ask for feedback** in one line with the delivery ("co vylepšit příště?") and add the answer to the backlog.
 9. **Deliver + save:** send the mp4 with SendUserFile (display render), summarize in Czech in a few lines. Copy the episode `.js`, `.html`, sections json, and any new sfx into the pack, update the README, commit and push to the session branch. mp4s are gitignored, so the user downloads them from the chat.
 
 ## Character voices (from EP3 on)
 
 Kokoro TTS (`pip install kokoro-onnx soundfile`, weights in `/opt/tools/`, see `00-setup/install_v4_tools.sh`; reinstall if a fresh container lacks them, ~1 min). Voices + pitch are saved in `pack/Stick3D-Pack/better-fruits/voices.json`; use the same voices in every episode. `make_vo.py voices.json` renders each line (pitched up so the fruits sound small), trims silence and writes `ep3_vo.js` with 30 fps loudness envelopes; `talk(who, ts)` in the episode drives the mouth (`mo`). Keep it to 1-3 short lines per episode and show the line as a caption too (many viewers watch muted).
+
+## Story staging rules (from viewer reviews)
+
+- **Show, don't caption.** A caption may name what happens, never replace it. If a gag is only readable from the caption, stage it again.
+- **Every key gag gets its own clear shot**: the character doing it is centered, nothing in front, the cause and the effect in the same or consecutive shots (sneeze → moustache flies → laser hits → alarm).
+- **The goal of the heist is shown big** (a 1 s insert shot) before the characters go for it.
+- **Phone-size props:** a prop the joke depends on (disguise, loot, key item) must be at least ~1/10 of the frame width in the shot where it matters; scale it up cartoonishly rather than realistically.
+- **No dead air:** no shot longer than ~3 s without a new action, a camera move or a reaction; no empty establishing shot longer than ~1.2 s right after the hook; never an empty frame or a character crossing the lens at a cut.
+- **Twist needs a reaction:** after the reveal, give the characters a physical reaction (grab, look at each other, faint) not only a yell.
+- **Night neon look:** skies and panoramas dark enough to read as night; watch for bright floor hotspots from spot lights on glossy floors.
 
 ## Style rules (why they matter)
 
