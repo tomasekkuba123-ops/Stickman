@@ -906,7 +906,7 @@ let FOAM, CLEAT, ROPE = [], BOAT, bwheel;
   const frondG = sweep(new THREE.CubicBezierCurve3(V(0, 0, 0), V(1.0, 0.9, 0), V(2.2, 0.5, 0), V(3.0, -1.0, 0)), 18, 6, (t) => [0.02, 0.05 + 0.42 * S(PI * Math.min(1, t * 1.1))]);
   const frondM = mat("#2f8a4a", { roughness: 0.6, side: THREE.DoubleSide, sheen: 0.4, sheenColor: new THREE.Color("#9affc0") });
   for (let i = 0; i < 26; i++) {
-    const x = -60 + i * 5 + hash(i) * 2; if (x > -16 && x < 12) continue;
+    const x = -60 + i * 5 + hash(i) * 2; if (x > -16 && x < 22) continue;
     const p = new THREE.Group(); p.position.set(x, 0.3, 8 + hash(i * 3) * 9); p.rotation.y = hash(i * 5) * PI * 2; BEACH.add(p);
     p.add(mesh(trunkG, trunkM)); for (let k = 0; k < 9; k++) { const f = mesh(frondG, frondM); f.position.set(0.7, 6.5, 0); f.rotation.set(hash(k + i) * 0.3, (k / 9) * PI * 2, 0); f.scale.setScalar(0.9 + hash(k * 3 + i) * 0.3); p.add(f); }
   }
@@ -1038,8 +1038,8 @@ function shot(t, ts) {
   if (tt < 16.4) { const k = eio(seg(tt, 14.9, 16.4)); return { pos: lerpV(W_(5.3, 1.9, -5.2), W_(5.5, 1.8, -5.8), k), look: W_(7.3, 1.0, -9.6), focus: W_(6.9, 0, -8.2), fov: 40 }; }
   if (tt < 19.1) { const k = eio(seg(tt, 16.4, 19.1)); return { pos: bp.clone().add(lerpV(V(0.5, 3.0, -6.0), V(0.3, 2.9, -5.4), k)), look: bp.clone().add(V(0, 1.1, 0.6)), focus: bp, fov: 46 }; }
   if (tt < 22.6) return { pos: bp.clone().add(V(9, 1.4, -2)), look: bp.clone().add(V(0, 0.8, 0)), focus: bp, fov: 54 };
-  if (tt < 26.3) { const k = eio(seg(tt, 22.6, 26.3)); return { pos: lerpV(W_(3.0, 2.6, 7.0), W_(3.6, 2.5, 8.2), k), look: W_(9.8, 1.2, 18.5), focus: W_(8.6, 0, 16), fov: 50 }; }
-  const k = eio(seg(tt, 26.3, 28.6)); return { pos: lerpV(W_(11.6, 3.4, 9.4), W_(11.3, 3.3, 10.2), k), look: W_(7.0, 1.4, 18.5), focus: W_(8.6, 0, 16), fov: 52 };
+  if (tt < 24.6) { const k = eio(seg(tt, 22.6, 24.6)); return { pos: lerpV(W_(3.0, 2.6, 7.0), W_(3.6, 2.5, 8.2), k), look: W_(9.8, 1.2, 18.5), focus: W_(8.6, 0, 16), fov: 50 }; }
+  const k = eio(seg(tt, 24.6, 28.6)); return { pos: lerpV(W_(11.6, 3.4, 9.4), W_(11.3, 3.3, 10.2), k), look: W_(7.0, 1.4, 18.5), focus: W_(8.6, 0, 16), fov: 52 };
 }
 
 /* ---------- overlay ---------- */
@@ -1058,7 +1058,7 @@ function overlay(t, ts) {
   vb("pa", 0, "HOLD ON!", 300, 140, "#ffd23a");
   if (t > 9.5 && t < 13.5) big("WE'RE FREE!!!", 300, 130, "#7dff6a", 1 - seg(t, 13.3, 13.5), -0.05, pop(9.5));
   vb("bn", 0, "\"UH... GUYS?\"", 300, 110, "#ffe14a");
-  if (t > 16.0 && t < 19.0) big("*SNAP*", 300, 150, "#ffffff", 1 - seg(t, 18.8, 19.0), 0.05, pop(16.0));
+  if (t > 16.0 && t < 19.0) big("*YANK!*", 300, 150, "#ffffff", 1 - seg(t, 18.8, 19.0), 0.05, pop(16.0));
   vb("pa", 1, "WHEEEEE!", 300, 140, "#ffd23a");
   if (t > 22.5 && t < 24.6) big("*CRASH*", 300, 150, "#ff3344", 1 - seg(t, 24.4, 24.6), 0.04, pop(22.5));
   vb("sb", 1, "YOU FORGOT", 280, 110, "#ff3344"); vb("sb", 1, "THE ROPE?!", 395, 110, "#ff3344");

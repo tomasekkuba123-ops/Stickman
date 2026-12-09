@@ -30,3 +30,5 @@
 - A CPU ocean grid that follows the camera will poke through a low beach; fade waves to zero and push the grid under the sand near the shore.
 - Front shots of three in a small boat: the back-row character disappears. Stand them up on a raised rear bench, and give them their own close shot for their line.
 - Runners in a beach/street run shot: track the camera with the group (pos = group + offset), and remove palms/props between the camera path and the runners.
+- A caption has to name what really happens on screen: the rope in EP7 never broke, so "*SNAP*" was wrong ("*YANK!*").
+- A follow camera with a big side offset can pass through palms near the beach: clear props along the whole camera path, not only near the characters.
