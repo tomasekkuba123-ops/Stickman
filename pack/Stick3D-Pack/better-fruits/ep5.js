@@ -868,7 +868,7 @@ const neonM = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false }
 let doorL, doorR, scanPlane, scanEmitter, poster, posterMat, goldCtrl, pedRing;
 const pLasers = [];
 {
-  const fl = mesh(new THREE.PlaneGeometry(14, 14), mat("#2a1a3c", { roughness: 0.22, metalness: 0.3, clearcoat: 0.6 }), false); fl.rotation.x = -PI / 2; PENT.add(fl);
+  const fl = mesh(new THREE.PlaneGeometry(14, 14), mat("#2a1a3c", { roughness: 0.45, metalness: 0.3, clearcoat: 0.2 }), false); fl.rotation.x = -PI / 2; PENT.add(fl);
   // inlaid neon lines on the floor
   for (const x of [-5, 5]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 13), neonM("#ff4fd8")); l.rotation.x = -PI / 2; l.position.set(x, 0.01, 0); PENT.add(l); }
   const wallM = mat("#2b1f42", { roughness: 0.55 });
@@ -966,8 +966,8 @@ const DIS = {};
 for (const [k, c] of [["SB", SB], ["BN", BN], ["PA", PA]]) {
   const F = c.face, eL = F.eyeL.position, eR = F.eyeR.position, E = eL.clone().add(eR).multiplyScalar(0.5), d = eL.distanceTo(eR);
   const M = (F.mouths.grin || Object.values(F.mouths)[0]).position;
-  const st = makeStache(d / 0.36); st.position.copy(lerpV(E, M, 0.62)).add(V(0, 0, 0.07)); c.head.add(st);
-  const sh = makeShades(d); sh.position.copy(E).add(V(0, 0.01, 0.1)); c.head.add(sh);
+  const st = makeStache(2.1 * d / 0.36); st.position.copy(lerpV(E, M, 0.66)).add(V(0, 0, 0.12)); c.head.add(st);
+  const sh = makeShades(d * 1.25); sh.position.copy(E).add(V(0, 0.01, 0.17)); c.head.add(sh);
   DIS[k] = { st, sh, st0: st.position.clone() };
 }
 { // SB fedora
@@ -978,9 +978,9 @@ for (const [k, c] of [["SB", SB], ["BN", BN], ["PA", PA]]) {
   hat.position.set(0, 1.3, -0.05); hat.rotation.set(-0.12, 0, 0.12); SB.head.add(hat); DIS.SB.hat = hat;
 }
 // BN's flying moustache (a copy that leaves the face when he sneezes)
-const FLY = makeStache(DIS.BN.st.children.length ? (BN.face.eyeL.position.distanceTo(BN.face.eyeR.position) / 0.36) : 1); scene.add(FLY); FLY.visible = false;
+const FLY = makeStache(2.1 * BN.face.eyeL.position.distanceTo(BN.face.eyeR.position) / 0.36); scene.add(FLY); FLY.visible = false;
 // spare moustache in PA's fist at the start
-const SPARE = makeStache(1.3); scene.add(SPARE);
+const SPARE = makeStache(2.6); scene.add(SPARE);
 
 /* ---------- lights ---------- */
 const pentAmb = new THREE.PointLight("#b27bff", 0, 22, 1.0); pentAmb.position.set(PX, 4.2, -2); scene.add(pentAmb);
@@ -1002,18 +1002,19 @@ function follow(c, ts, keys, tip = false) { // keys: [t, x, z, ry] in penthouse 
   if (moving) { runLegs(c, ts * (tip ? 0.55 : 0.8), tip ? 0.45 : 0.6); c.torso.rotation.set(tip ? 0.18 : 0.06, 0, 0); } else { standLegs(c); c.torso.rotation.set(0, 0, 0); }
   return moving;
 }
+function hop(ts, t0) { return 0.28 * Math.max(0, S(PI * seg(ts, t0, t0 + 0.4))) * (ts > t0 ? 1 : 0); }
 function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 const relax = (c) => { const x = c.o.shoulderX + 0.1, y = c.o.shoulderY - 0.62; arms(c, V(-x, y, 0.08), V(x, y, 0.08)); };
 const creep = (c, ts) => { const y = c.o.shoulderY - 0.1, b = 0.04 * S(ts * 5); arms(c, V(-0.32, y + b, 0.38), V(0.32, y - b, 0.38)); };
 const shock = (c) => { const y = c.o.shoulderY + 0.32; arms(c, V(-0.3, y, 0.3), V(0.3, y, 0.3)); };
-function puff(p, pos, t0, ts) { const u = (ts - t0) / 0.45; p.visible = u > 0 && u < 1; if (!p.visible) return; p.position.copy(pos); p.scale.setScalar(0.4 + 1.1 * u); p.material.opacity = 0.9 * (1 - u); }
+function puff(p, pos, t0, ts) { const u = (ts - t0) / 0.45; p.visible = u > 0 && u < 1; if (!p.visible) return; p.position.copy(pos); p.scale.setScalar(0.7 + 1.9 * u); p.material.opacity = 0.9 * (1 - u); }
 const headW = (c) => { const v = V(); c.head.getWorldPosition(v); return v; };
 
 /* ---------- character paths (penthouse coords) ---------- */
 const PATH = {
-  SB: [[10.6, 5.0, -7.4, 0], [12.0, 4.2, -4.2, 0], [14.3, 4.2, -4.2, 0], [16.2, 2.0, -0.95, PI], [17.4, 2.0, -0.95, PI], [18.0, 2.0, -1.2, PI]],
-  BN: [[10.9, 5.0, -7.4, 0], [12.3, 5.15, -4.8, 0], [14.5, 5.15, -4.8, 0], [16.4, 3.3, -0.5, PI], [17.6, 3.3, -0.5, PI], [18.2, 3.3, -0.65, PI]],
-  PA: [[11.2, 5.0, -7.4, 0], [12.5, 6.0, -4.3, -0.2], [14.4, 6.0, -4.3, -0.2], [16.3, 0.9, -0.6, PI], [17.5, 0.9, -0.6, PI], [18.1, 0.9, -0.8, PI]],
+  SB: [[10.6, 5.0, -7.4, 0], [12.0, 4.2, -4.2, 0], [15.5, 4.2, -4.2, 0], [16.9, 2.0, -0.95, PI], [17.6, 2.0, -0.95, PI], [18.1, 2.0, -1.2, PI]],
+  BN: [[10.9, 5.0, -7.4, 0], [12.3, 5.15, -4.8, 0], [15.6, 5.15, -4.8, 0], [17.1, 3.3, -0.5, PI], [17.8, 3.3, -0.5, PI], [18.3, 3.3, -0.65, PI]],
+  PA: [[11.2, 5.0, -7.4, 0], [12.5, 6.0, -4.3, -0.2], [15.55, 6.0, -4.3, -0.2], [17.0, 0.9, -0.6, PI], [17.7, 0.9, -0.6, PI], [18.2, 0.9, -0.8, PI]],
 };
 const FINAL = { SB: V(-2.55, 0, -4.7), BN: V(-1.6, 0, -5.1), PA: V(-0.65, 0, -4.7) };
 const HQP = { SB: [-1.0, 0.3, 0.2], BN: [0, 0.0, 0], PA: [1.0, 0.3, -0.2] };
@@ -1025,7 +1026,7 @@ function animSB(c, ts) {
   let f = { open: 0.8 * blink(ts, 0.3), slant: 0.5, brow: 0.4, mouth: "angry", mo: 0.4, lx: 0, ly: 0 };
   const st = stageOf(ts);
   if (st === "hq") {
-    const p = HQP.SB; placeIn(c, scene, p[0], 0, p[1], p[2]); standLegs(c); c.torso.rotation.set(0, 0, 0); c.neck.rotation.set(0, 0, 0); relax(c);
+    const p = HQP.SB; placeIn(c, scene, p[0], 0, p[1], p[2]); c.root.position.y += hop(ts, 6.4); standLegs(c); c.torso.rotation.set(0, 0, 0); c.neck.rotation.set(0, 0, 0); relax(c);
     if (ts < 6.4) f = { ...f, lx: 0.6 };
     else if (ts < 8.2) { f = { open: 0.9, slant: 0.2, brow: 0.1, mouth: "grin", mo: 0.6, lx: 0.2, ly: 0 }; arms(c, V(-0.25, 1.35, 0.35), V(0.42, 0.62, 0.1)); }
     else { const tk = talk("sb", ts); arms(c, V(-0.3, 0.82, 0.38), V(0.3, 0.82, 0.38)); f = { open: 0.75, slant: 0.55, brow: 0.5, mouth: speaking("sb", ts) ? "yell" : "angry", mo: speaking("sb", ts) ? 0.35 + 0.8 * tk : 0.5, mw: -0.05, lx: 0, ly: 0 }; }
@@ -1040,6 +1041,7 @@ function animSB(c, ts) {
   } else {
     placeIn(c, scene, PX + FINAL.SB.x, 0, FINAL.SB.z, 0.15); standLegs(c); c.torso.rotation.set(0, 0, 0); c.neck.rotation.set(0, 0, 0);
     arms(c, V(-0.42, 1.4, 0.3), V(0.42, 1.4, 0.3)); f = { open: 1, slant: -0.1, brow: -0.45, browY: 0.04, mouth: "yell", mo: 0.9 + 0.05 * S(ts * 20), lx: 0.2, ly: 0 };
+    if (ts > 27.2) { const k = ss(seg(ts, 27.2, 27.5)); arms(c, V(-0.4, 0.62, 0.2), lerpV(V(0.42, 1.4, 0.3), V(0.06, 1.38, 0.5), k)); c.neck.rotation.set(0.25 * k, 0, 0); f = { open: 0.15, slant: 0.8, brow: 0.8, mouth: "angry", mo: 0.6, mw: 0.1, lx: 0, ly: 0 }; }
   }
   c.setFace(f);
 }
@@ -1050,14 +1052,14 @@ function animBN(c, ts) {
   let f = { open: 0.9 * blink(ts, 1.1), slant: -0.2, brow: -0.25, mouth: "grin", mo: 0.85, lx: 0, ly: 0 };
   const st = stageOf(ts); const D = DIS.BN.st; D.position.copy(DIS.BN.st0); D.rotation.set(0, 0, 0); D.visible = true;
   if (st === "hq") {
-    const p = HQP.BN; placeIn(c, scene, p[0], 0, p[1], p[2]); standLegs(c); c.torso.rotation.set(0, 0, 0); c.neck.rotation.set(0, 0, 0.05 * S(ts * 3)); relax(c);
+    const p = HQP.BN; placeIn(c, scene, p[0], 0, p[1], p[2]); c.root.position.y += hop(ts, 6.9); standLegs(c); c.torso.rotation.set(0, 0, 0); c.neck.rotation.set(0, 0, 0.05 * S(ts * 3)); relax(c);
     if (ts > 6.9) { arms(c, V(-0.5, 1.45, 0.25), V(0.5, 1.45, 0.25)); f = { open: 0.95, slant: -0.3, brow: -0.45, mouth: "grin", mo: 1.0, lx: 0, ly: 0.1 }; }
   } else if (st === "pent") {
     const mv = follow(c, ts, PATH.BN, ts > 14.5); c.neck.rotation.set(0, 0, 0);
     if (ts < 14.5) {
       relax(c);
       const slip = ss(seg(ts, 12.5, 12.9)) * (1 - ss(seg(ts, 13.4, 13.6)));
-      D.rotation.z = 0.75 * slip; D.position.y -= 0.06 * slip; D.position.x += 0.04 * slip;
+      D.rotation.z = 1.25 * slip; D.position.y -= 0.14 * slip; D.position.x += 0.1 * slip;
       if (ts > 12.5 && ts < 13.7) { f = { ...f, open: 1, mouth: "grin", mo: 0.5, mw: -0.2, lx: -0.3, ly: -0.5, brow: 0.3 }; }
       if (ts > 13.25 && ts < 13.75) arms(c, V(-0.42, 1.0, 0.08), V(0.12, 1.58, 0.42));
     } else if (ts < 19.8) { creep(c, ts); f = { open: 0.8, slant: -0.1, brow: -0.1, mouth: "grin", mo: 0.45, mw: -0.2, lx: 0.1, ly: 0 }; }
@@ -1074,6 +1076,7 @@ function animBN(c, ts) {
     D.visible = false;
     placeIn(c, scene, PX + FINAL.BN.x, 0, FINAL.BN.z, 0); standLegs(c); c.torso.rotation.set(0, 0, 0); c.neck.rotation.set(0, 0, 0.06);
     arms(c, V(-0.5, 1.5, 0.3), V(0.5, 1.5, 0.3)); f = { open: 1, slant: -0.3, brow: -0.5, browY: 0.05, mouth: "grin", mo: 1.1, mw: 0.1, lx: 0, ly: 0.1 };
+    if (ts > 27.2) { const k = ss(seg(ts, 27.2, 27.5)); relax(c); arms(c, V(-0.42, 1.0, 0.08), lerpV(V(0.5, 1.5, 0.3), V(0.38, 1.55, 0.45), k)); c.arms[1].point = false; c.neck.rotation.set(-0.1 * k, 0, 0.1); f = { open: 0.6, slant: -0.4, brow: -0.5, mouth: "grin", mo: 1.2, mw: 0.25, lx: 0, ly: 0 }; }
   }
   c.setFace(f);
 }
@@ -1087,7 +1090,7 @@ function animPA(c, ts) {
   jig(0.06);
   const st = stageOf(ts);
   if (st === "hq") {
-    const p = HQP.PA; placeIn(c, scene, p[0], 0, p[1], p[2]); standLegs(c); c.torso.rotation.set(0, 0, 0); c.neck.rotation.set(0, 0, 0);
+    const p = HQP.PA; placeIn(c, scene, p[0], 0, p[1], p[2]); c.root.position.y += hop(ts, 7.4); standLegs(c); c.torso.rotation.set(0, 0, 0); c.neck.rotation.set(0, 0, 0);
     if (ts < 6.3) { arms(c, V(-0.35, 0.7, 0.2), V(0.25, 1.45 + 0.05 * S(ts * 12), 0.4)); f = { ...yell, mo: 1.0 + 0.2 * S(ts * 14) }; jig(0.25); }
     else if (ts < 8.2) { arms(c, V(-0.6, 1.2, 0.25), V(0.6, 1.2, 0.25)); f = { open: 1, slant: -0.2, brow: -0.3, mouth: "grin", mo: 1.1, lx: 0, ly: 0 }; jig(0.2); }
     else { relax(c); f = { ...f, slant: 0.5, brow: 0.5, mouth: "grin", mo: 0.6, lx: -0.5 }; }
@@ -1115,23 +1118,24 @@ function disguises(ts) {
   puffs.forEach((p) => (p.visible = false)); stars.forEach((s) => (s.visible = false));
   if (ts < 9.8) [["SB", 6.4], ["BN", 6.9], ["PA", 7.4]].forEach(([k, t0], i) => { const c = { SB, BN, PA }[k]; puff(puffs[i], headW(c).add(V(0, k === "BN" ? 1.3 : 0.55, 0.3)), t0, ts); });
   // BN's moustache flies into the lasers
+  puff(puffs[3], V(PX + 2.25, 1.15, -1.9), 21.45, ts); if (puffs[3].visible) { puffs[3].material.color.set("#ff6070"); puffs[3].scale.multiplyScalar(0.35); } else puffs[3].material.color.set("#ffffff");
   FLY.visible = ts >= 21.12 && ts < 26.3;
   if (FLY.visible) {
-    const a = V(PX + 3.3, 1.72, -0.85), b = V(PX + 2.7, 1.15, -1.9), fl = V(PX + 2.55, 0.03, -2.15);
-    if (ts < 21.45) { const k = seg(ts, 21.12, 21.45); FLY.position.copy(lerpV(a, b, k)); FLY.position.y += 0.25 * S(PI * k); FLY.rotation.set(0, PI, k * 6); }
+    const a = V(PX + 3.3, 1.72, -0.85), b = V(PX + 2.25, 1.15, -1.9), fl = V(PX + 2.1, 0.03, -2.15);
+    if (ts < 21.45) { const k = seg(ts, 21.12, 21.45); FLY.position.copy(lerpV(a, b, k)); FLY.position.y += 0.45 * S(PI * k); FLY.rotation.set(0, PI, k * 6); }
     else { const k = ss(seg(ts, 21.45, 21.95)); FLY.position.copy(lerpV(b, fl, k)); FLY.rotation.set(-PI / 2 * k, PI, 6 + k * 2); }
   }
 }
 
 /* ---------- scene switching ---------- */
 function setScene5(where, focus, prot) {
-  scene.background = BG; scene.environment = ENV0; scene.environmentIntensity = 0.45;
+  scene.background = BG; scene.backgroundIntensity = 1; scene.environment = ENV0; scene.environmentIntensity = 0.45;
   setScene(where === "hq" ? "hq" : "pent", focus);
   INSIDE.visible = false; insideLight.intensity = 0; pedLight.intensity = 0; alarm.intensity = 0; lasers.forEach((L) => (L.gp.visible = false));
   copLights.forEach((l) => (l.intensity = 0));
   PENT.visible = where !== "hq";
   if (where !== "hq") {
-    if (panoTex) { scene.background = panoTex; scene.environment = panoEnv; scene.environmentIntensity = 0.7; const pr = prot ?? PANO_ROT; scene.backgroundRotation.set(0, pr, 0); scene.environmentRotation.set(0, pr, 0); }
+    if (panoTex) { scene.background = panoTex; scene.environment = panoEnv; scene.environmentIntensity = 0.7; scene.backgroundIntensity = 0.55; const pr = prot ?? PANO_ROT; scene.backgroundRotation.set(0, pr, 0); scene.environmentRotation.set(0, pr, 0); }
     scene.fog.near = 40; scene.fog.far = 120; key.intensity = 1.5; key.color.set("#ffd8f0");
   }
 }
@@ -1140,10 +1144,13 @@ const PANO_ROT = parseFloat(params.get("prot") || "0");
 /* ---------- camera ---------- */
 function shot(t, ts) {
   const tt = t < 2 || t >= FREEZE ? FREEZE - 0.001 : t;
-  if (tt < 5) { const k = eio(seg(tt, 2, 5)), p = V(PX - 4.6, 1.9, lerp(0.6, -0.4, k)); return { where: "pent", pos: p, look: p.clone().add(V(-1, 0.06, lerp(-0.55, 0.45, k))), focus: V(PX - 4, 0, 0), fov: 58, prot: 3.14 }; }
-  if (tt < 9.8) { const k = eio(seg(tt, 5, 9.8)); return { where: "hq", pos: lerpV(V(0, 1.85, 6.4), V(0, 1.8, 5.8), k), look: V(0, 1.25, 0), focus: V(), fov: 46 }; }
+  if (tt < 3.3) { const k = eio(seg(tt, 2, 3.3)), p = V(PX - 4.6, 1.9, lerp(0.6, 0.1, k)); return { where: "pent", pos: p, look: p.clone().add(V(-1, 0.06, lerp(-0.4, 0.0, k))), focus: V(PX - 4, 0, 0), fov: 58, prot: 3.14 }; }
+  if (tt < 9.8) { const k = eio(seg(tt, 3.3, 9.8)); return { where: "hq", pos: lerpV(V(0, 1.85, 6.4), V(0, 1.75, 5.2), k), look: V(0, 1.25, 0), focus: V(), fov: 46 }; }
   if (tt < 14.6) { const k = eio(seg(tt, 9.8, 14.6)); return { where: "pent", pos: lerpV(V(PX + 5.6, 2.0, 2.0), V(PX + 5.5, 1.9, 1.1), k), look: V(PX + 5.1, 1.3, -4.6), focus: V(PX + 5, 0, -4.5), fov: 50 }; }
-  if (tt < 23.9) { const k = eio(seg(tt, 14.6, 23.9)); return { where: "pent", pos: lerpV(V(PX - 1.9, 2.3, -5.7), V(PX - 1.5, 2.2, -5.2), k), look: V(PX + 2.1, 1.1, -0.8), focus: V(PX + 2.2, 0, -1), fov: 50 }; }
+  if (tt < 16.0) { const k = eio(seg(tt, 14.6, 16.0)); return { where: "pent", pos: lerpV(V(PX + 3.7, 1.85, -0.2), V(PX + 3.4, 1.75, -0.7), k), look: V(PX + 2.2, 1.3, -3.0), focus: V(PX + 2.2, 0, -3), fov: 34 }; }
+  if (tt < 19.8) { const k = eio(seg(tt, 16.0, 19.8)); return { where: "pent", pos: lerpV(V(PX - 1.9, 2.3, -5.7), V(PX - 1.0, 2.0, -4.6), k), look: V(PX + 2.1, 1.1, -0.8), focus: V(PX + 2.2, 0, -1), fov: 50 }; }
+  if (tt < 21.9) { const k = eio(seg(tt, 19.8, 21.9)); return { where: "pent", pos: lerpV(V(PX + 2.3, 2.0, -4.3), V(PX + 2.4, 1.95, -4.0), k), look: V(PX + 3.1, 1.65, -0.6), focus: V(PX + 3.2, 0, -0.6), fov: 40 }; }
+  if (tt < 23.9) { const k = eio(seg(tt, 21.9, 23.9)); return { where: "pent", pos: lerpV(V(PX - 1.4, 2.2, -5.3), V(PX - 1.1, 2.1, -4.9), k), look: V(PX + 2.1, 1.1, -0.8), focus: V(PX + 2.2, 0, -1), fov: 50 }; }
   if (tt < 26.3) { const k = eio(seg(tt, 23.9, 26.3)); return { where: "pent", pos: lerpV(V(PX - 1.6, 1.9, -0.6), V(PX - 1.6, 2.7, -3.0), k), look: V(PX - 1.6, 3.2, -7), focus: V(PX - 1.6, 0, -5), fov: 50 }; }
   const k = eio(seg(tt, 26.3, 28.6)); return { where: "pent", pos: lerpV(V(PX - 1.6, 1.45, 1.2), V(PX - 1.6, 1.5, 0.6), k), look: V(PX - 1.6, 2.45, -6.5), focus: V(PX - 1.6, 0, -5.6), fov: 54 };
 }
@@ -1157,14 +1164,14 @@ function overlay(t, ts, where) {
   // wanted stars once the alarm goes off
   if (ts >= 21.45 && where !== "hq") { const n = Math.min(5, 1 + Math.floor((ts - 21.45) * 5)); const fl = ts < 23.9 ? Math.floor(t * 8) % 2 : 1; for (let i = 0; i < 5; i++) drawStar(g, w - (70 + (4 - i) * 78) * s, 110 * s, 32 * s, i < n && fl); }
   if (frozen) { big("NOBODY WILL", 1440, 105, "#ffffff", 1, -0.05); big("KNOW IT'S US...", 1560, 105, "#ffd23a", 1, -0.05, 1 + 0.02 * S(t * 6)); return; }
-  if (t > 2.2 && t < 4.8) { big("UNDERCOVER", 300, 135, "#ff4fd8", seg(t, 2.2, 2.4) * (1 - seg(t, 4.6, 4.8)), -0.04, pop(2.2)); big("HEIST CLUB  EP.5", 400, 60, "#ffffff", seg(t, 2.5, 2.7) * (1 - seg(t, 4.6, 4.8)), -0.04); }
-  if (t > 5.2 && t < 6.4) big("DISGUISE TIME!", 300, 120, "#ffd23a", 1 - seg(t, 6.2, 6.4), -0.04, pop(5.2));
+  if (t > 2.1 && t < 4.8) { big("UNDERCOVER", 300, 135, "#ff4fd8", seg(t, 2.2, 2.4) * (1 - seg(t, 4.6, 4.8)), -0.04, pop(2.2)); big("HEIST CLUB  EP.5", 400, 60, "#ffffff", seg(t, 2.5, 2.7) * (1 - seg(t, 4.6, 4.8)), -0.04); }
+  if (t > 5.0 && t < 6.4) big("DISGUISE TIME!", 300, 120, "#ffd23a", 1 - seg(t, 6.2, 6.4), -0.04, pop(5.0));
   const vb = (who, txt, y, size, col) => { const v = VO[who]; if (!v) return; const t1 = v.t0 + v.env.length / 30 + 0.35; if (t > v.t0 && t < t1) big(txt, y, size, col, 1 - seg(t, t1 - 0.15, t1), -0.04, pop(v.t0)); };
   vb("sb", "\"NOBODY WILL", 280, 96, "#ffffff"); vb("sb", "RECOGNIZE US.\"", 380, 96, "#ffffff");
   if (t > 12.0 && t < 13.7) big("SCANNING...", 300, 120, "#3dffb0", 1 - seg(t, 13.5, 13.7), 0, pop(12.0));
   if (t > 12.6 && t < 13.6) big("*MOUSTACHE SLIPPING*", 1500, 62, "#ffffff", 1 - seg(t, 13.4, 13.6), 0.02, pop(12.6));
-  if (t > 13.75 && t < 15.6) big("ACCESS GRANTED", 300, 112, "#7dff6a", 1 - seg(t, 15.4, 15.6), -0.04, pop(13.75));
-  if (t > 16.3 && t < 19.6) { big("THE GOLDEN", 280, 100, "#ffd23a", 1 - seg(t, 19.4, 19.6), -0.04, pop(16.3)); big("CONTROLLER", 385, 100, "#ffd23a", 1 - seg(t, 19.4, 19.6), -0.04, pop(16.3)); }
+  if (t > 13.75 && t < 14.6) big("ACCESS GRANTED", 300, 112, "#7dff6a", 1 - seg(t, 14.45, 14.6), -0.04, pop(13.75));
+  if (t > 14.7 && t < 16.0) { big("THE GOLDEN", 280, 110, "#ffd23a", 1 - seg(t, 15.85, 16.0), -0.04, pop(14.7)); big("CONTROLLER", 395, 110, "#ffd23a", 1 - seg(t, 15.85, 16.0), -0.04, pop(14.7)); }
   vb("bn", "AH... AH...", 300, 110, "#ffe14a");
   if (t > 21.1 && t < 21.9) big("ACHOO!!!", 300, 190, "#ffe14a", 1 - seg(t, 21.7, 21.9), 0.06, pop(21.1));
   if (t > 21.9 && t < 23.9) big("ALARM!!!", 300, 170, Math.floor(t * 8) % 2 ? "#ff3344" : "#ffffff", 1, -0.04, pop(21.9));
@@ -1195,7 +1202,7 @@ function renderAt(t) {
   pLasers.forEach((L) => { L.core.material.color.set(alarmOn && strobe > 0.5 ? "#ffffff" : "#ff1a3a").multiplyScalar(BLOOM ? 3.2 : 1); });
   pentAmb.intensity = pent ? (lightsOn ? 6 : 14) : 0; pentRed.intensity = pent ? 40 * strobe : 0;
   pentAll.intensity = pent && lightsOn ? 10 + 25 * Math.exp(-(ts - 23.9) * 6) : 0;
-  ctrlSpot.intensity = pent ? 35 : 0; posterSpot.intensity = pent && lightsOn ? 14 : 0;
+  ctrlSpot.intensity = pent ? 18 : 0; posterSpot.intensity = pent && lightsOn ? 14 : 0;
   const pOn = ts >= 23.9 ? 1 : 0.06; posterMat.color.setScalar(pOn * (BLOOM ? 1.25 : 1) * (ts >= 23.9 && ts < 24.2 ? 1.6 : 1));
   camera.position.copy(sh.pos); camera.lookAt(sh.look);
   if (t >= 2 && t < FREEZE) { const k = alarmOn ? 0.03 : 0; camera.position.x += noise1(t * 1.3) * 0.02 + noise1(t * 31) * k; camera.position.y += noise1(t * 1.1 + 9) * 0.015 + noise1(t * 29 + 4) * k; }
