@@ -1,6 +1,6 @@
 # Upgrades: backlog + log
 
-One upgrade per episode (≤ 25 min), rotate categories. When done, move the line to the log with the episode name.
+One upgrade per episode (≤ 45 min), rotate categories. When done, move the line to the log with the episode name.
 
 ## Backlog
 

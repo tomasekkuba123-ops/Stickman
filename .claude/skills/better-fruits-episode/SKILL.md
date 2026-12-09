@@ -17,27 +17,27 @@ Source of truth: `pack/Stick3D-Pack/better-fruits/` (README lists each episode).
 
 Unused series ideas: "Getaway Driver", "Undercover", "Prison Break".
 
-## Time budget: one episode ≤ 2 hours
+## Time budget: one episode ≤ 3 hours
 
-The user wants every episode to be a bit better than the last one, but one episode must never take more than 2 hours of work (wall clock, renders included). Plan the time like this:
+The user wants every episode to be a bit better than the last one, but one episode must never take more than 3 hours of work (wall clock, renders included). Plan the time like this:
 
 | step | budget |
 |---|---|
 | plan + user OK | 10 min |
-| build the story (reuse everything possible) | 45 min |
-| **one upgrade** (see below) | 25 min |
-| stills check + fixes | 15 min |
-| audio | 10 min |
+| build the story (reuse everything possible) | 70 min |
+| **one upgrade** (see below) | 45 min |
+| stills check + fixes | 25 min |
+| audio | 15 min |
 | final render (background) + contact sheet + delivery | 15 min |
 
-**Hard limit, not a goal.** The user does not want any episode to take longer than 2 hours. Enforce it with the clock:
-- Right after the user approves the plan: `bash scripts/timer.sh start EP3`. Run `bash scripts/timer.sh check` after every workflow step and obey what it prints: at 60 min the story must be built, at 90 min drop the upgrade and unfinished beats and start the final render, at 105 min deliver what exists.
-- The final render takes ~15 min, so it must start by minute 100 at the latest.
-- If the plan itself looks bigger than 2 hours, shrink it in the plan (fewer locations, reuse more) before asking for the OK, and tell the user what was cut.
+**Hard limit, not a goal.** The user does not want any episode to take longer than 3 hours (2 hours was too tight for good quality). Enforce it with the clock:
+- Right after the user approves the plan: `bash scripts/timer.sh start EP3`. Run `bash scripts/timer.sh check` after every workflow step and obey what it prints: at 90 min the story must be built, at 140 min drop the upgrade and unfinished beats and start the final render, at 165 min deliver what exists.
+- The final render takes ~15 min, so it must start by minute 155 at the latest.
+- If the plan itself looks bigger than 3 hours, shrink it in the plan (fewer locations, reuse more) before asking for the OK, and tell the user what was cut.
 
-Rules that keep it under 2 h:
+Rules that keep it under 3 h:
 - **Exactly one upgrade per episode**, picked from `references/upgrades.md` (backlog). Rotate categories: environment → voices → visuals → environment… Small and reusable beats big and one-off: an upgrade goes into the shared head or a reusable builder so all later episodes get it for free.
-- If the upgrade isn't working after its 25 min, drop it (put it back in the backlog with a note) and ship the episode without it. A finished episode on time is worth more than a half-built upgrade.
+- If the upgrade isn't working after its 45 min, drop it (put it back in the backlog with a note) and ship the episode without it. A finished episode on time is worth more than a half-built upgrade.
 - Reuse sets, props and code from earlier episodes; new sets only when the story needs them, and then make them reusable.
 - At most 2 full renders. Find problems with low-res stills, not with full renders.
 - Log the real time per step at the end in `references/upgrades.md`. If an episode went over, write why and what to cut next time.
@@ -49,7 +49,7 @@ Rules that keep it under 2 h:
 3. **Build the episode file** = the shared head + a new tail. The head is everything in `heist.js` above the line `/* ================= HEIST CLUB EP1`, i.e. renderer, helpers, `Char` rig, the three builders, HQ room, puffs/stars. Take city/street/car/`setScene`/`drawStar` code from `heist.js` or `ep2.js` when the episode needs them. Make the page with `sed 's#./fruits.js#./epN.js#' index.html > epN.html`. See `references/engine.md` for the API.
 4. **Check stills before the full render.** `PAGE=epN.html node capture.js stills 0.5 stills 0.5,2.5,5,...` (scale 0.5 = fast) and look at them with Read. Debug a framing with `CAM=x,y,z,lx,ly,lz`. Fix and repeat; it is far cheaper than re-rendering 900 frames.
 5. **Audio:** write `eN_sections.json` (moods: playful, soar, tense, quirky, mystery, warm) and an events file, then `python3 scripts/mix_audio.py eN_audio.json eN_mix.wav`. SFX come from `pack/Stick3D-Pack/sfx/` (whoosh, pop, impact, slam, thud2, zap, ping, sparkle, rumble, blender, typing, beeps, click, tick, hum, riser, success…). A missing sound is synthesized with ffmpeg `aevalsrc` and saved there for reuse; never download sounds or music.
-6. **Final render** (start by minute 100): `bash scripts/render.sh epN.html eN_mix.wav <pack>/02-videos/better-fruits/<name>.mp4` (900 frames take several minutes on SwiftShader; run it in the background). It must report 1080x1920, 30/1, 30.0 s.
+6. **Final render** (start by minute 155): `bash scripts/render.sh epN.html eN_mix.wav <pack>/02-videos/better-fruits/<name>.mp4` (900 frames take several minutes on SwiftShader; run it in the background). It must report 1080x1920, 30/1, 30.0 s.
 7. **Verify:** make a contact sheet (`ffmpeg -i out.mp4 -vf "fps=2/3,scale=216:-1,tile=10x2" -frames:v 1 sheet.jpg` in the scratchpad) and look at it: hook readable, faces visible, captions not over faces, no props through bodies, loop end = start.
 8. **Ask for feedback** in one line with the delivery ("co vylepšit příště?") and add the answer to the backlog.
 9. **Deliver + save:** send the mp4 with SendUserFile (display render), summarize in Czech in a few lines. Copy the episode `.js`, `.html`, sections json, and any new sfx into the pack, update the README, commit and push to the session branch. mp4s are gitignored, so the user downloads them from the chat.
