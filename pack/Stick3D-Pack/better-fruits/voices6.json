@@ -1,0 +1,9 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "vo6",
+ "lines": [
+  {"who": "sb", "t0": 3.6, "text": "Hacking the mainframe.", "fx": "echo"},
+  {"who": "sb", "t0": 11.6, "text": "Why won't it OPEN?!", "fx": "shout+echo", "speed": 1.1},
+  {"who": "pa", "t0": 20.5, "text": "Pull?", "fx": "whisper+echo", "speed": 0.9},
+  {"who": "sb", "t0": 24.2, "text": "It said PULL?!", "fx": "shout+echo"},
+  {"who": "bn", "t0": 25.9, "text": "Three... hours...", "fx": "whisper+echo", "speed": 0.8}
+ ]}

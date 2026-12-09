@@ -1,0 +1,9 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "vo7",
+ "lines": [
+  {"who": "sb", "t0": 5.6, "text": "Go! Go! GO!", "fx": "shout", "speed": 1.15},
+  {"who": "pa", "t0": 7.2, "text": "Hold on!", "fx": "shout"},
+  {"who": "bn", "t0": 14.4, "text": "Uh... guys?", "fx": "whisper", "speed": 0.9},
+  {"who": "pa", "t0": 19.6, "text": "Wheeeee!", "speed": 0.9},
+  {"who": "sb", "t0": 26.5, "text": "You forgot the ROPE?!", "fx": "shout"}
+ ]}

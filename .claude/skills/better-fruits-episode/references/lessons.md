@@ -21,5 +21,12 @@
 - **Laser posts / poles in the foreground:** a thin vertical prop between the camera and the characters reads as a black bar; check every shot for them and remove or move the prop.
 - **Check the finished mp4, not only stills:** contact sheet + full-res frames at every key beat + loudness at each voice line. Fix only what is wrong by re-rendering just those frames as stills (`capture.js dir 1 stills <t list>`, rename to f%04d by round(t*30)) and re-encoding; much cheaper than a full render.
 - **Partial re-render:** `bash scripts/rerender.sh epN.html frames_epN eN_mix.wav out.mp4 0-59 640-718` (frame index ranges) replaces only those frames and re-encodes. Restart the http server first if curl gives 000.
-- **arms() targets are root-relative** (from the character root, not the hips or the shoulder). Big heads swallow hands: a facepalm on the strawberry does not read; use a point or a gesture away from the head instead.
+- **arms() targets are torso-local** (origin at the hips, see setArmWorld). Big heads swallow hands: a facepalm on the strawberry does not read; use a point or a gesture away from the head instead.
 - **EP5 viewer review (what went wrong):** the sneeze gag happened at the frame edge behind another character, the golden controller was out of frame, moustaches/glasses were too small to read on a phone, a 3 s empty skyline followed the hook, 5 s static sneak shot, a character crossed the lens at a cut, glossy floor hotspot. Rule: run `viewer_check.md` and stage every gag in its own clear shot.
+
+- Scale-0.3 stills can show a bloom whiteout that does not exist at 0.5 or 1.0 (EP6 door). Judge bloom at scale 0.5+.
+- `setScene()` calls `scene.background.set(...)`: if a panorama texture is the background, put the Color back first (`scene.background = BG`) or it throws.
+- `setScene()` hides all COPS: set cop visibility after it, not before.
+- A CPU ocean grid that follows the camera will poke through a low beach; fade waves to zero and push the grid under the sand near the shore.
+- Front shots of three in a small boat: the back-row character disappears. Stand them up on a raised rear bench, and give them their own close shot for their line.
+- Runners in a beach/street run shot: track the camera with the group (pos = group + offset), and remove palms/props between the camera path and the runners.

@@ -1,18 +1,34 @@
-# usage: python3 make_vo.py voices.json  -> vo_<who>.wav + ep3_vo.js (mouth envelopes, 30 fps)
+# usage: python3 make_vo.py voices.json [out.js]
+# -> <prefix>_<who>[_<n>].wav + out.js with `const VO = {who: [{t0, env, len}], ...}` (mouth envelopes, 30 fps)
+# "lines" may be the old dict {who: {t0, text}} (one line each) or a list of
+#   {who, t0, text, speed?, pitch?, fx?}  with fx: "shout" | "whisper" | "echo" | "shout+echo" | "whisper+echo"
 import json, sys, subprocess, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 cfg = json.load(open(sys.argv[1]))
 k = Kokoro("/opt/tools/kokoro-v1.0.int8.onnx", "/opt/tools/voices-v1.0.bin")
-out = {}
-for who, L in cfg["lines"].items():
-    v = cfg["voices"][who]
-    a, sr = k.create(L["text"], voice=v["voice"], speed=v.get("speed", 1.0), lang="en-gb" if v["voice"].startswith("b") else "en-us")
+lines = cfg["lines"]
+if isinstance(lines, dict): lines = [{"who": w, **L} for w, L in lines.items()]
+FX = {
+    "shout": "acompressor=threshold=-20dB:ratio=6:attack=5:release=60,volume=2.2,alimiter=limit=0.95",
+    "whisper": "highpass=f=500,volume=0.55",
+    "echo": "aecho=0.8:0.6:70|140:0.35|0.2",
+}
+out, count = {}, {}
+for L in lines:
+    who = L["who"]; v = cfg["voices"][who]
+    speed = L.get("speed", v.get("speed", 1.0)); p = L.get("pitch", v.get("pitch", 1.12))
+    a, sr = k.create(L["text"], voice=v["voice"], speed=speed, lang="en-gb" if v["voice"].startswith("b") else "en-us")
     sf.write("vo_raw.wav", a, sr)
-    p = v.get("pitch", 1.12)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "vo_raw.wav", "-af", f"asetrate={sr}*{p},aresample=48000,atempo={1/p:.4f},silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse", "-ar", "48000", "-ac", "1", f"vo_{who}.wav"], check=True)
-    y, sr2 = sf.read(f"vo_{who}.wav"); n = sr2 // 30
+    n_ = count.get(who, 0); count[who] = n_ + 1
+    name = f"{cfg.get('prefix', 'vo')}_{who}" + (f"_{n_}" if n_ else "") + ".wav"
+    chain = [f"asetrate={sr}*{p}", "aresample=48000", f"atempo={1/p:.4f}",
+             "silenceremove=start_periods=1:start_threshold=-45dB", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse"]
+    chain += [FX[f] for f in L.get("fx", "").split("+") if f]
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "vo_raw.wav", "-af", ",".join(chain), "-ar", "48000", "-ac", "1", name], check=True)
+    y, sr2 = sf.read(name); n = sr2 // 30
     env = [float(np.sqrt(np.mean(y[i:i + n] ** 2))) for i in range(0, len(y), n)]
     m = max(env) or 1; env = [round(min(1, e / m * 1.2), 2) for e in env]
-    out[who] = {"t0": L["t0"], "env": env}
-    print(who, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}")
-open("ep3_vo.js", "w").write("const VO = " + json.dumps(out) + ";\n")
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wav": name})
+    print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
+for who in out: out[who].sort(key=lambda x: x["t0"])
+open(sys.argv[2] if len(sys.argv) > 2 else "vo.js", "w").write("const VO = " + json.dumps(out) + ";\n")
