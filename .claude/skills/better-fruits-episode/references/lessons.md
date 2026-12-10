@@ -36,3 +36,5 @@
 - Characters are much bigger than small vehicles (kiddie train, boat): the one in front hides the one behind in every front shot. Turn the speaker's seat toward a side camera (placeIn ry) for their line.
 - A twist sign/plaque must not be readable before the reveal: frame earlier shots so it is edge-on or out of frame.
 - Face-down "rope drop" poses hide the face: tilt the body back (~1.05 rad) and lift the neck when the character has to react.
+- A fixed camera next to a moving vehicle empties out once it passes (EP9 cop POV): end the shot before the vehicle leaves, or cut to the next speaker.
+- Moving a voice line to match the picture is cheap: change t0 in voices json, epN_vo.js and the audio json, remix, partial re-render.

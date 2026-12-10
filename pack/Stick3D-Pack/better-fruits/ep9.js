@@ -828,7 +828,7 @@ function drawStar(g, x, y, r, filled) {
   g.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, a = -PI / 2 + (i / 10) * PI * 2; i ? g.lineTo(x + C(a) * rr, y + S(a) * rr) : g.moveTo(x + C(a) * rr, y + S(a) * rr); } g.closePath();
   g.lineWidth = r * 0.22; g.strokeStyle = "#0b0912"; g.stroke(); g.fillStyle = filled ? "#ffe14a" : "rgba(255,255,255,0.18)"; g.fill();
 }
-const VO = {"pa": [{"t0": 4.6, "env": [0.94, 1, 0.68, 0.73, 0.64, 0.56, 1, 1, 0.91, 0.92, 0.99, 1, 1, 1, 1, 1, 0.79, 1, 0.96, 0.85, 0.97, 0.97, 0.93, 0.9, 0.95, 1.0, 0.94, 0.9, 0.92, 0.81, 0.54], "wav": "vo9_pa.wav"}, {"t0": 11.2, "env": [0.89, 1, 1, 1, 1, 1, 1, 0.9, 0.92, 0.88, 0.85, 1, 0.72, 0.26, 0.28, 1, 0.97, 0.98, 0.94, 0.89, 0.83, 0.55, 0.21], "wav": "vo9_pa_1.wav"}], "sb": [{"t0": 8.4, "env": [0.81, 1, 1, 0.99, 0.8, 0.53, 0.71, 0.45, 0.01, 0.76, 1, 1, 1, 1, 0.85, 0.83, 0.7, 0.51, 0.41, 0.33, 0.2], "wav": "vo9_sb.wav"}, {"t0": 22.4, "env": [0.74, 0.98, 0.85, 0.83, 0.85, 0.85, 0.95, 0.95, 1, 0.83, 0.51, 0.55, 1, 0.92, 0.95, 0.91, 1.0, 1, 0.88, 0.91, 0.62, 0.65, 0.67, 0.7, 0.87, 0.92, 0.81, 0.49, 0.05, 0.3, 0.63, 0.68, 0.47, 0.36, 0.29, 0.2, 0.32, 0.3, 0.21], "wav": "vo9_sb_1.wav"}], "bn": [{"t0": 18.6, "env": [0.22, 0.58, 0.72, 0.81, 1, 1, 0.59, 0.2, 0.83, 1, 0.81, 0.64, 0.46, 0.38, 0.25, 0.16, 0.08, 0.04], "wav": "vo9_bn.wav"}, {"t0": 26.5, "env": [0.09, 0.25, 0.87, 1, 1, 0.51, 0.15, 0.27, 0.67, 1, 1, 0.93, 0.66, 0.48, 0.35, 0.23, 0.15, 0.08, 0.03], "wav": "vo9_bn_1.wav"}]};
+const VO = {"pa": [{"t0": 4.6, "env": [0.94, 1, 0.68, 0.73, 0.64, 0.56, 1, 1, 0.91, 0.92, 0.99, 1, 1, 1, 1, 1, 0.79, 1, 0.96, 0.85, 0.97, 0.97, 0.93, 0.9, 0.95, 1.0, 0.94, 0.9, 0.92, 0.81, 0.54], "wav": "vo9_pa.wav"}, {"t0": 11.2, "env": [0.89, 1, 1, 1, 1, 1, 1, 0.9, 0.92, 0.88, 0.85, 1, 0.72, 0.26, 0.28, 1, 0.97, 0.98, 0.94, 0.89, 0.83, 0.55, 0.21], "wav": "vo9_pa_1.wav"}], "sb": [{"t0": 8.4, "env": [0.81, 1, 1, 0.99, 0.8, 0.53, 0.71, 0.45, 0.01, 0.76, 1, 1, 1, 1, 0.85, 0.83, 0.7, 0.51, 0.41, 0.33, 0.2], "wav": "vo9_sb.wav"}, {"t0": 22.4, "env": [0.74, 0.98, 0.85, 0.83, 0.85, 0.85, 0.95, 0.95, 1, 0.83, 0.51, 0.55, 1, 0.92, 0.95, 0.91, 1.0, 1, 0.88, 0.91, 0.62, 0.65, 0.67, 0.7, 0.87, 0.92, 0.81, 0.49, 0.05, 0.3, 0.63, 0.68, 0.47, 0.36, 0.29, 0.2, 0.32, 0.3, 0.21], "wav": "vo9_sb_1.wav"}], "bn": [{"t0": 19.35, "env": [0.22, 0.58, 0.72, 0.81, 1, 1, 0.59, 0.2, 0.83, 1, 0.81, 0.64, 0.46, 0.38, 0.25, 0.16, 0.08, 0.04], "wav": "vo9_bn.wav"}, {"t0": 26.5, "env": [0.09, 0.25, 0.87, 1, 1, 0.51, 0.15, 0.27, 0.67, 1, 1, 0.93, 0.66, 0.48, 0.35, 0.23, 0.15, 0.08, 0.03], "wav": "vo9_bn_1.wav"}]};
 /* ================= shared FX (from EP3): neon bloom, voice envelopes, arm helper =================
 /* ---------- neon glow (bloom) — reusable visual upgrade ---------- */
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -972,7 +972,7 @@ const bob = (ts, ph) => 0.03 * S(ts * 9 + ph);
 function animSB(c, ts) {
   c.arms.forEach((A) => (A.point = false)); c.ctrlHeld = false;
   let f = { open: 0.8 * blink(ts, 0.3), slant: 0.5, brow: 0.4, mouth: "angry", mo: 0.4, lx: 0, ly: 0 };
-  const st = trainAnim(c, "SB", ts, 0, (ts > 8.2 && ts < 10.6) || (ts > 21.8 && ts < 23.6) ? 1.0 : 0); const tk = talk("sb", ts), sp = speaking("sb", ts);
+  const st = trainAnim(c, "SB", ts, 0, (ts > 8.2 && ts < 10.6) || (ts > 20.2 && ts < 23.6) ? 1.0 : 0); const tk = talk("sb", ts), sp = speaking("sb", ts);
   if (st !== "ride") { arms(c, V(-0.5, 0.75, 0.25), V(0.5, 0.55, 0.15)); f = { ...yellF, mo: 0.8 }; }
   else if (ts < 13.4) { arms(c, V(-0.6, 1.25 + 0.1 * S(ts * 9), 0.2), V(0.6, 1.25 + 0.1 * S(ts * 9 + 1), 0.2)); f = sp ? { ...yellF, mo: 0.5 + 0.9 * tk, slant: 0.4, brow: 0.5 } : { ...grinF, mo: 0.9 + 0.4 * tk }; }
   else if (ts < 20.4) { arms(c, V(-0.4, 0.45, 0.35), V(0.4, 0.45, 0.35)); f = { ...grinF, mo: 0.7 }; if (ts > 17.0) { c.neck.rotation.set(0, -0.6, 0); f = { open: 1, slant: 0, brow: -0.3, mouth: "grin", mo: 0.4, mw: -0.2, lx: -0.6, ly: 0 }; } }
@@ -1023,10 +1023,11 @@ function shot(t, ts) {
   if (tt < 13.4) return { pos: rel(0, 1.4, 1.5, 1.6), look: rel(1, 0, 1.4, 0), focus: rel(1, 0, 0, 0), fov: 62, fast: 1 };
   if (tt < 16.4) { const k = eio(seg(tt, 13.4, 16.4)); return { pos: lerpV(rel(0, 1.4, 1.5, 1.6), W_(0.5, 8.5, 12.5), k), look: lerpV(rel(1, 0, 1.4, 0), W_(0, 0.8, 0), k), focus: W_(0, 0, 0), fov: lerp(62, 50, k) }; }
   if (tt < 18.2) { const k = eio(seg(tt, 16.4, 18.2)); return { pos: lerpV(W_(1.8, 1.25, 7.4), W_(1.65, 1.15, 6.4), k), look: W_(1.55, 1.08, 5.05), focus: W_(1.5, 0, 5), fov: 44 }; }
-  if (tt < 21.8) { const k = eio(seg(tt, 18.2, 21.8)); return { pos: lerpV(W_(-2.6, 0.7, 6.6), W_(-2.4, 0.75, 6.2), k), look: W_(0, 1.1, 2.6), focus: W_(0, 0, 3), fov: 52, dof: 0 }; }
+  if (tt < 20.2) { const k = eio(seg(tt, 18.2, 20.2)); return { pos: lerpV(W_(-2.6, 0.7, 6.6), W_(-2.4, 0.75, 6.2), k), look: W_(0, 1.1, 2.6), focus: W_(0, 0, 3), fov: 52 }; }
+  if (tt < 21.8) return { pos: rel(1, 2.0, 1.8, 0.9), look: rel(1, 0, 1.55, 0.1), focus: rel(1, 0, 0, 0), fov: 52 };
   if (tt >= 23.6 && tt < 26.3) return { pos: rel(0, 1.7, 1.65, 1.6), look: rel(0, 0, 1.15, -0.4), focus: rel(0, 0, 0, 0), fov: 56 };
   if (tt < 26.3) return { pos: rel(1, 2.1, 1.85, 1.1), look: rel(1, 0, 1.5, 0.2), focus: rel(1, 0, 0, 0), fov: 58 };
-  const k = eio(seg(tt, 26.3, 28.6)), m = carPose(1, tt), ux = C(m.a), uz = S(m.a); return { pos: lerpV(W_(m.x + ux * 6.8 - uz * 1.5, 3.3, m.z + uz * 6.8 + ux * 1.5), W_(m.x + ux * 6.1 - uz * 1.4, 3.1, m.z + uz * 6.1 + ux * 1.4), k), look: W_(m.x * 0.7, 1.0, m.z * 0.7), focus: W_(m.x, 0, m.z), fov: 52 };
+  const k = eio(seg(tt, 26.3, 28.6)), m = carPose(1, tt), ux = C(m.a), uz = S(m.a); return { pos: lerpV(W_(m.x + ux * 6.8 + uz * 1.5, 3.3, m.z + uz * 6.8 - ux * 1.5), W_(m.x + ux * 6.1 + uz * 1.4, 3.1, m.z + uz * 6.1 - ux * 1.4), k), look: W_(m.x * 0.7, 1.0, m.z * 0.7), focus: W_(m.x, 0, m.z), fov: 52 };
 }
 
 /* ---------- overlay ---------- */

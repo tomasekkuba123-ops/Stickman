@@ -4,7 +4,7 @@
   {"who": "pa", "t0": 4.6, "text": "A train! Get on!", "fx": "shout"},
   {"who": "sb", "t0": 8.4, "text": "Full speed!", "fx": "shout"},
   {"who": "pa", "t0": 11.2, "text": "We lost them!", "fx": "shout"},
-  {"who": "bn", "t0": 18.6, "text": "Hi again!"},
+  {"who": "bn", "t0": 19.35, "text": "Hi again!"},
   {"who": "sb", "t0": 22.4, "text": "Why are we going in CIRCLES?!", "fx": "shout", "speed": 1.1},
   {"who": "bn", "t0": 26.5, "text": "Choo choo!"}
  ]}
