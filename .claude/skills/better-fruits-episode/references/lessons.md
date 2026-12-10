@@ -32,3 +32,7 @@
 - Runners in a beach/street run shot: track the camera with the group (pos = group + offset), and remove palms/props between the camera path and the runners.
 - A caption has to name what really happens on screen: the rope in EP7 never broke, so "*SNAP*" was wrong ("*YANK!*").
 - A follow camera with a big side offset can pass through palms near the beach: clear props along the whole camera path, not only near the characters.
+- Big heads swallow everything near them: a prop held at chest/shoulder height or a camera close to the head ends up inside the head. Hold props low (torso-local y ≈ 0.25) or out to the side, and keep cameras ≥1.5 m from a head.
+- Characters are much bigger than small vehicles (kiddie train, boat): the one in front hides the one behind in every front shot. Turn the speaker's seat toward a side camera (placeIn ry) for their line.
+- A twist sign/plaque must not be readable before the reveal: frame earlier shots so it is edge-on or out of frame.
+- Face-down "rope drop" poses hide the face: tilt the body back (~1.05 rad) and lift the neck when the character has to react.

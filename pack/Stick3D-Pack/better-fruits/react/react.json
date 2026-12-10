@@ -1,0 +1,7 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "react/r",
+ "lines": [
+  {"who": "sb", "t0": 0, "text": "Ha! Ha! Ha!", "fx": "shout"}, {"who": "sb", "t0": 1, "text": "Yes!", "fx": "shout"}, {"who": "sb", "t0": 2, "text": "Whoa!", "fx": "shout"}, {"who": "sb", "t0": 3, "text": "Ugh.", "speed": 0.8}, {"who": "sb", "t0": 4, "text": "Hmm?"},
+  {"who": "bn", "t0": 0, "text": "Hee hee hee!"}, {"who": "bn", "t0": 1, "text": "Yay!", "fx": "shout"}, {"who": "bn", "t0": 2, "text": "Whoa!", "fx": "shout"}, {"who": "bn", "t0": 3, "text": "Uh oh.", "speed": 0.85}, {"who": "bn", "t0": 4, "text": "Hmm?"},
+  {"who": "pa", "t0": 0, "text": "HA HA HA!", "fx": "shout"}, {"who": "pa", "t0": 1, "text": "YEAH!", "fx": "shout"}, {"who": "pa", "t0": 2, "text": "WHOA!", "fx": "shout"}, {"who": "pa", "t0": 3, "text": "Ugh!", "fx": "shout"}, {"who": "pa", "t0": 4, "text": "Huh?"}
+ ]}
