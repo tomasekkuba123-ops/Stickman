@@ -1015,6 +1015,7 @@ function shot(t, ts) {
   if (tt < 14.0) { const k = eio(seg(tt, 11.0, 14.0)); return { pos: lerpV(W_(-2.5, 1.55, 1.3), W_(-2.3, 1.5, 1.1), k), look: W_(-0.45, 1.3, -0.85), focus: W_(0, 0, 0), fov: 50, in: true }; }
   if (tt < 16.2) { const k = eio(seg(tt, 14, 16.2)); return { pos: lerpV(W_(2.2, 1.0, 3.2), W_(2.4, 0.9, 3.6), k), look: W_(0, RY - 1.0, HZ), focus: W_(0, 0, 0), fov: 62, in: true }; }
   if (tt < 19.5) { const k = eio(seg(tt, 16.2, 19.5)); return { pos: lerpV(W_(0.3, RY + 2.2, 8.6), W_(0.3, RY + 2.0, 7.8), k), look: W_(0.1, RY + 1.4, 2.4), focus: W_(0, RY, 2.4), fov: 50 }; }
+  if (tt >= 20.3 && tt < 21.6) return { pos: W_(0.9, RY + 2.3, 4.9), look: W_(1.5, RY + 1.9, 2.2), focus: W_(1.5, RY, 2.2), fov: 46 };
   if (tt < 22.5) { const k = eio(seg(tt, 19.5, 22.5)); return { pos: lerpV(W_(0.65, RY + 1.55, 4.8), W_(0.55, RY + 1.5, 4.5), k), look: W_(0.1, RY + 1.15, 3.1), focus: W_(0, RY, 2.6), fov: 44, dof: 1.5 }; }
   if (tt < 24.5) { const k = eio(seg(tt, 22.5, 24.5)); return { pos: lerpV(W_(0.15, 0.95, PED.z + 2.0), W_(0.05, 0.8, PED.z + 1.25), k), look: W_(0, 0.74, PED.z + 0.4), focus: W_(0, 0, 0), fov: 44, in: true }; }
   if (tt < 26.3) { const k = eio(seg(tt, 24.5, 26.3)); return { pos: lerpV(W_(0.2, RY + 1.9, 5.4), W_(0.2, RY + 1.85, 5.0), k), look: W_(0.15, RY + 1.2, 2.6), focus: W_(0, RY, 2.6), fov: 48 }; }
