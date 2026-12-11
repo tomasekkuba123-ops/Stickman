@@ -280,3 +280,124 @@ function pipView(view, o = {}) {
   g.restore();
   camera.position.copy(sp); camera.quaternion.copy(sq); camera.fov = sf; camera.updateProjectionMatrix();
 }
+
+/* EP38 visuals upgrade: TELESTRATOR — sports-replay marker strokes that draw themselves on, plus the replay badge and wipe.
+   marks: [{type:"circle"|"arrow"|"text"|"x", t0, dur, t1, col, lw, at|from|to (Vector3 = tracked in 3D, [x,y] = 1080x1920 px), r, ex, text, size}] */
+function telestrator(t, marks) {
+  const g = octx, w = out.width, h = out.height, s = SCALE;
+  const pt = (p) => (p && p.isVector3 ? screenOf(p, w, h) : { x: p[0] * s, y: p[1] * s });
+  for (const m of marks) {
+    if (t < m.t0 || (m.t1 && t > m.t1)) continue;
+    const k = Math.min(1, (t - m.t0) / (m.dur || 0.45)), col = m.col || "#ffe14a", lw = (m.lw || 13) * s;
+    g.save(); g.lineCap = "round"; g.lineJoin = "round";
+    const stroke = (path) => { g.lineWidth = lw * 1.8; g.strokeStyle = "rgba(0,0,0,0.45)"; path(); g.stroke(); g.lineWidth = lw; g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 14 * s; path(); g.stroke(); };
+    if (m.type === "circle") {
+      const c = pt(m.at), r = m.r * s, ex = m.ex || 1, N = 60, n = Math.max(2, Math.floor(N * 1.1 * k));
+      stroke(() => { g.beginPath(); for (let i = 0; i <= n; i++) { const a = -2.2 + (i / N) * PI * 2, rr = r * (1 + 0.05 * S(a * 3 + 1) + 0.04 * i / N); const x = c.x + C(a) * rr * ex, y = c.y + S(a) * rr; i ? g.lineTo(x, y) : g.moveTo(x, y); } });
+    } else if (m.type === "arrow") {
+      const a = pt(m.from), b = pt(m.to), dx = b.x - a.x, dy = b.y - a.y, bend = m.bend ?? 0.25, cx = (a.x + b.x) / 2 - dy * bend, cy = (a.y + b.y) / 2 + dx * bend, N = 30, n = Math.max(2, Math.floor(N * k));
+      const q = (u) => ({ x: (1 - u) * (1 - u) * a.x + 2 * u * (1 - u) * cx + u * u * b.x, y: (1 - u) * (1 - u) * a.y + 2 * u * (1 - u) * cy + u * u * b.y });
+      stroke(() => { g.beginPath(); for (let i = 0; i <= n; i++) { const p = q(i / N); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); } if (k >= 1) { const p = q(1), p0 = q(0.92), an = Math.atan2(p.y - p0.y, p.x - p0.x), L = lw * 3.2; g.moveTo(p.x + C(an + 2.6) * L, p.y + S(an + 2.6) * L); g.lineTo(p.x, p.y); g.lineTo(p.x + C(an - 2.6) * L, p.y + S(an - 2.6) * L); } });
+    } else if (m.type === "x") {
+      const c = pt(m.at), r = (m.r || 60) * s;
+      stroke(() => { g.beginPath(); g.moveTo(c.x - r, c.y - r); g.lineTo(c.x - r + 2 * r * Math.min(1, k * 2), c.y - r + 2 * r * Math.min(1, k * 2)); if (k > 0.5) { const k2 = (k - 0.5) * 2; g.moveTo(c.x + r, c.y - r); g.lineTo(c.x + r - 2 * r * k2, c.y - r + 2 * r * k2); } });
+    } else if (m.type === "text") {
+      const c = pt(m.at), txt = m.text.slice(0, Math.ceil(m.text.length * k)), size = (m.size || 64) * s;
+      g.translate(c.x, c.y); g.rotate(m.rot ?? -0.06); g.font = `italic 900 ${size}px Inter`; g.textAlign = m.align || "center";
+      g.lineWidth = size * 0.2; g.strokeStyle = "#0b0912"; g.strokeText(txt, 0, 0); g.fillStyle = col; g.fillText(txt, 0, 0);
+    }
+    g.restore();
+  }
+}
+/* replay badge (top-left, blinking dot + speed) and a striped wipe; k = wipe progress 0..1 (draw over everything) */
+function replayBadge(t, o = {}) {
+  const g = octx, s = SCALE, x = 46 * s, y = (o.y || 150) * s;
+  g.save(); g.fillStyle = "rgba(10,8,20,0.78)"; g.beginPath(); g.roundRect(x, y, 470 * s, 88 * s, 16 * s); g.fill();
+  g.fillStyle = "#e11d2e"; g.beginPath(); g.roundRect(x, y, 120 * s, 88 * s, [16 * s, 0, 0, 16 * s]); g.fill();
+  g.fillStyle = Math.floor(t * 2.5) % 2 ? "#ffffff" : "#ffb3b3"; g.font = `italic 900 ${44 * s}px Inter`; g.textAlign = "center"; g.fillText("▶▶", x + 60 * s, y + 60 * s);
+  g.textAlign = "left"; g.fillStyle = "#ffffff"; g.font = `italic 900 ${44 * s}px Inter`; g.fillText(o.label || "INSTANT REPLAY", x + 140 * s, y + 58 * s);
+  if (o.speed) { g.fillStyle = "#ffe14a"; g.font = `900 ${40 * s}px Inter`; g.fillText(o.speed, x + 20 * s, y + 140 * s); }
+  g.restore();
+}
+function replayWipe(k, col = "#e11d2e") {
+  if (k <= 0 || k >= 1) return; const g = octx, w = out.width, h = out.height, e = k < 0.5 ? k * 2 : (1 - k) * 2;
+  g.save(); g.translate(w / 2, h / 2); g.rotate(-0.35);
+  for (let i = 0; i < 7; i++) { const bw = (w * 1.8) * Math.min(1, Math.max(0, e * 1.6 - i * 0.08)); g.fillStyle = i % 2 ? "#ffffff" : col; g.fillRect(-w * 0.9, -h * 0.8 + i * h * 0.23, bw, h * 0.23); }
+  if (e > 0.6) { g.rotate(0.35); g.fillStyle = "#0b0912"; g.font = `italic 900 ${150 * SCALE}px Inter`; g.textAlign = "center"; g.fillText("REPLAY", 0, 50 * SCALE); }
+  g.restore();
+}
+
+/* EP41 visuals upgrade: CHAT VIEW — a messenger-style group chat drawn over the frame.
+   o = {a (0..1 slide-in), x, y, w, h (1080x1920 px), title (string or fn(t)), members, msgs:[{t, from, text, col, me?, sys?, typing?:t0, img?:canvas}]}
+   Messages pop in at t (typing dots from msg.typing), the list scrolls so the newest one is always visible. */
+function chatView(t, o) {
+  const a = o.a ?? 1; if (a <= 0) return;
+  const g = octx, s = SCALE, X = (o.x ?? 110) * s, W = (o.w ?? 860) * s, H = (o.h ?? 1100) * s, Y = ((o.y ?? 380) + (1 - ss(a)) * 900) * s;
+  g.save(); g.globalAlpha = Math.min(1, a * 1.5);
+  g.fillStyle = "rgba(0,0,0,0.35)"; g.beginPath(); g.roundRect(X + 10 * s, Y + 16 * s, W, H, 46 * s); g.fill();
+  g.fillStyle = "#101018"; g.beginPath(); g.roundRect(X, Y, W, H, 46 * s); g.fill();
+  g.fillStyle = "#f3f1f7"; g.beginPath(); g.roundRect(X + 14 * s, Y + 14 * s, W - 28 * s, H - 28 * s, 34 * s); g.fill();
+  g.save(); g.beginPath(); g.roundRect(X + 14 * s, Y + 14 * s, W - 28 * s, H - 28 * s, 34 * s); g.clip();
+  // header
+  const hh = 150 * s, title = typeof o.title === "function" ? o.title(t) : o.title || "GROUP";
+  g.fillStyle = o.headCol || "#5a3fd8"; g.fillRect(X, Y, W, hh + 14 * s);
+  g.fillStyle = "#ffffff"; g.beginPath(); g.arc(X + 90 * s, Y + 82 * s, 40 * s, 0, PI * 2); g.fill(); g.fillStyle = o.headCol || "#5a3fd8"; g.font = `900 ${40 * s}px Inter`; g.textAlign = "center"; g.fillText(title[0], X + 90 * s, Y + 96 * s);
+  g.textAlign = "left"; g.fillStyle = "#ffffff"; g.font = `900 ${46 * s}px Inter`; g.fillText(title, X + 150 * s, Y + 82 * s);
+  g.font = `600 ${28 * s}px Inter`; g.fillStyle = "rgba(255,255,255,0.8)"; g.fillText(typeof o.members === "function" ? o.members(t) : o.members || "", X + 150 * s, Y + 122 * s);
+  // messages (laid out bottom-up)
+  const pad = 34 * s, maxW = W * 0.74, fs = 50 * s, lh = 62 * s, items = [];
+  g.font = `700 ${fs}px Inter`;
+  const wrap = (txt) => { const words = txt.split(" "), lines = []; let cur = ""; for (const w_ of words) { const tryS = cur ? cur + " " + w_ : w_; if (g.measureText(tryS).width > maxW - 2 * pad && cur) { lines.push(cur); cur = w_; } else cur = tryS; } lines.push(cur); return lines; };
+  for (const m of o.msgs) {
+    if (m.typing !== undefined && t >= m.typing && t < m.t) items.push({ m, typing: true, h: 84 * s });
+    else if (t >= m.t) { if (m.sys) items.push({ m, h: 76 * s, lines: [m.text] }); else if (m.img) items.push({ m, h: (m.from ? 46 * s : 0) + maxW * 0.75 + 30 * s }); else { const L = wrap(m.text); items.push({ m, lines: L, h: (m.from && !m.me ? 46 * s : 0) + L.length * lh + 34 * s }); } }
+  }
+  let y = Y + H - 40 * s;
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i], m = it.m; y -= it.h + 18 * s; if (y < Y + hh + 4 * s) break;
+    const k = it.typing ? 1 : Math.min(1, (t - m.t) / 0.22), sc = 0.6 + 0.4 * ss(k) + 0.08 * S(PI * k);
+    g.save(); g.globalAlpha *= Math.min(1, k * 2);
+    if (it.typing) { const bx = X + 40 * s, bw = 170 * s; g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(bx, y, bw, 70 * s, 35 * s); g.fill(); for (let d = 0; d < 3; d++) { g.fillStyle = "#8a8698"; g.beginPath(); g.arc(bx + 50 * s + d * 36 * s, y + 35 * s - 8 * s * Math.max(0, S(t * 9 - d * 0.9)), 11 * s, 0, PI * 2); g.fill(); } if (m.from) { g.fillStyle = m.col || "#555"; g.font = `800 ${30 * s}px Inter`; g.fillText(m.from + " is typing...", bx + bw + 18 * s, y + 46 * s); } }
+    else if (m.sys) { g.font = `700 ${32 * s}px Inter`; g.textAlign = "center"; const tw = g.measureText(m.text).width + 50 * s; g.fillStyle = m.col || "#d9d4e6"; g.beginPath(); g.roundRect(X + W / 2 - tw / 2, y + 10 * s, tw, 54 * s, 27 * s); g.fill(); g.fillStyle = "#3a3448"; g.fillText(m.text, X + W / 2, y + 47 * s); }
+    else {
+      const me = !!m.me; let bw = maxW; if (!m.img) { g.font = `700 ${fs}px Inter`; bw = Math.min(maxW, Math.max(...it.lines.map((l) => g.measureText(l).width)) + 2 * pad); }
+      const bx = me ? X + W - 40 * s - bw : X + 40 * s; let by = y;
+      if (m.from && !me) { g.fillStyle = m.col || "#555"; g.font = `900 ${32 * s}px Inter`; g.textAlign = "left"; g.fillText(m.from, bx + 16 * s, by + 32 * s); by += 46 * s; }
+      g.translate(bx + (me ? bw : 0), by); g.scale(sc, sc); g.translate(-(bx + (me ? bw : 0)), -by);
+      const bh = m.img ? maxW * 0.75 : it.lines.length * lh + 30 * s;
+      g.fillStyle = me ? (m.col || "#5a3fd8") : "#ffffff"; g.beginPath(); g.roundRect(bx, by, bw, bh, 30 * s); g.fill();
+      if (m.img) { g.save(); g.beginPath(); g.roundRect(bx + 8 * s, by + 8 * s, bw - 16 * s, bh - 16 * s, 24 * s); g.clip(); const iw = m.img.width, ih = m.img.height, r = Math.max((bw - 16 * s) / iw, (bh - 16 * s) / ih); g.drawImage(m.img, bx + 8 * s + (bw - 16 * s - iw * r) / 2, by + 8 * s + (bh - 16 * s - ih * r) / 2, iw * r, ih * r); g.restore(); }
+      else { g.fillStyle = me ? "#ffffff" : "#1a1724"; g.font = `700 ${fs}px Inter`; g.textAlign = "left"; it.lines.forEach((l, j) => g.fillText(l, bx + pad, by + 60 * s + j * lh)); }
+    }
+    g.restore();
+  }
+  g.restore(); g.restore();
+}
+
+/* EP44 visuals upgrade: NEWS BROADCAST graphics. newsOverlay(g, w, h, t, o) draws on any 2D context (the output frame, or a TV texture):
+   o = {k (0..1 build-in), banner ("BREAKING NEWS"), headline, ticker, live (bool), clock ("21:07"), lower: {name, role, t0}, sc (scale), crt (bool)} */
+function newsOverlay(g, w, h, t, o = {}) {
+  const sc = o.sc ?? (w / 1080), k = o.k ?? 1; if (k <= 0) return;
+  g.save();
+  if (o.crt) { g.fillStyle = "rgba(0,0,0,0.12)"; for (let y = 0; y < h; y += 4 * sc) g.fillRect(0, y, w, 1.5 * sc); const vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.55)"); g.fillStyle = vg; g.fillRect(0, 0, w, h); }
+  // channel bug + LIVE + clock (top)
+  const tb = 60 * sc; g.fillStyle = "rgba(10,20,60,0.85)"; g.beginPath(); g.roundRect(30 * sc, tb, 230 * sc, 70 * sc, 10 * sc); g.fill();
+  g.fillStyle = "#ffffff"; g.font = `900 ${40 * sc}px Inter`; g.textAlign = "left"; g.fillText("FC", 46 * sc, tb + 50 * sc); g.fillStyle = "#ffd23a"; g.fillText("NEWS", 104 * sc, tb + 50 * sc); g.fillStyle = "#ffffff"; g.font = `900 ${22 * sc}px Inter`; g.fillText("24", 222 * sc, tb + 32 * sc);
+  if (o.live !== false) { const on = Math.floor(t * 2) % 2; g.fillStyle = "#e11d2e"; g.beginPath(); g.roundRect(w - 230 * sc, tb, 200 * sc, 70 * sc, 10 * sc); g.fill(); g.fillStyle = on ? "#ffffff" : "#ffb3b3"; g.beginPath(); g.arc(w - 196 * sc, tb + 35 * sc, 12 * sc, 0, PI * 2); g.fill(); g.fillStyle = "#ffffff"; g.font = `900 ${40 * sc}px Inter`; g.fillText("LIVE", w - 170 * sc, tb + 50 * sc);
+    if (o.clock) { g.fillStyle = "rgba(10,20,60,0.85)"; g.beginPath(); g.roundRect(w - 230 * sc, tb + 80 * sc, 200 * sc, 52 * sc, 10 * sc); g.fill(); g.fillStyle = "#ffffff"; g.font = `800 ${32 * sc}px Inter`; g.textAlign = "center"; g.fillText(o.clock, w - 130 * sc, tb + 117 * sc); g.textAlign = "left"; } }
+  // banner + headline (lower third block), slides in from the left with k
+  const by = h - 430 * sc, e = ss(Math.min(1, k * 1.4)), off = (1 - e) * -w;
+  g.save(); g.translate(off, 0);
+  g.fillStyle = "#e11d2e"; g.fillRect(0, by, w * 0.78, 78 * sc); g.fillStyle = "#ffffff"; g.font = `italic 900 ${50 * sc}px Inter`; g.fillText(o.banner || "BREAKING NEWS", 40 * sc, by + 58 * sc);
+  g.fillStyle = "rgba(255,255,255,0.96)"; g.fillRect(0, by + 78 * sc, w, 150 * sc);
+  g.fillStyle = "#0a1440"; g.font = `900 ${(o.hsize ?? 56) * sc}px Inter`;
+  const words = (o.headline || "").split(" "), lines = []; let cur = ""; for (const wd of words) { const tr = cur ? cur + " " + wd : wd; if (g.measureText(tr).width > w - 80 * sc && cur) { lines.push(cur); cur = wd; } else cur = tr; } lines.push(cur);
+  lines.slice(0, 2).forEach((l, i) => g.fillText(l, 40 * sc, by + (lines.length > 1 ? 140 : 172) * sc + i * 64 * sc));
+  g.restore();
+  // ticker
+  const ty = h - 200 * sc; g.fillStyle = "#0a1440"; g.fillRect(0, ty, w, 64 * sc); g.fillStyle = "#ffd23a"; g.fillRect(0, ty, 190 * sc, 64 * sc); g.fillStyle = "#0a1440"; g.font = `900 ${34 * sc}px Inter`; g.fillText("LATEST", 30 * sc, ty + 45 * sc);
+  g.save(); g.beginPath(); g.rect(190 * sc, ty, w - 190 * sc, 64 * sc); g.clip(); g.fillStyle = "#ffffff"; g.font = `700 ${34 * sc}px Inter`; const tk = (o.ticker || "") + "   •   "; const tw = g.measureText(tk).width, x0 = 200 * sc + w - ((t * 220 * sc) % (tw + w)); g.fillText(tk + tk, x0, ty + 45 * sc); g.restore();
+  // name strap
+  if (o.lower && t >= o.lower.t0) { const kk = ss(Math.min(1, (t - o.lower.t0) / 0.35)); const ly = h - 640 * sc; g.save(); g.globalAlpha = kk; g.fillStyle = "#ffd23a"; g.fillRect(40 * sc, ly, 16 * sc, 120 * sc); g.fillStyle = "rgba(10,20,60,0.92)"; g.fillRect(56 * sc, ly, (560 * kk) * sc, 120 * sc); g.fillStyle = "#ffffff"; g.font = `900 ${46 * sc}px Inter`; g.fillText(o.lower.name, 80 * sc, ly + 54 * sc); g.fillStyle = "#ffd23a"; g.font = `700 ${32 * sc}px Inter`; g.fillText(o.lower.role, 80 * sc, ly + 98 * sc); g.restore(); }
+  g.restore();
+}

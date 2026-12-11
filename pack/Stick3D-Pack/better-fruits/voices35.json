@@ -1,0 +1,14 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo35",
+ "lines": [
+  {"who": "gd", "t0": 6.2, "text": "Slowly. Through the cones."},
+  {"who": "bn", "t0": 7.6, "text": "Slowly. Got it!"},
+  {"who": "sb", "t0": 10.7, "text": "SLOW DOWN!!!", "fx": "shout"},
+  {"who": "pa", "t0": 12.2, "text": "WHEEEEEE!!!", "fx": "shout+echo"},
+  {"who": "gd", "t0": 17.0, "text": "Perfect parking."},
+  {"who": "bn", "t0": 19.5, "text": "Yay! So which pedal is the brake?"},
+  {"who": "gd", "t0": 21.4, "text": "The left one."},
+  {"who": "bn", "t0": 22.5, "text": "The right one. Got it!"},
+  {"who": "sb", "t0": 23.7, "text": "NOOOOO!!!", "fx": "shout", "with": ["pa"]},
+  {"who": "gd", "t0": 26.3, "text": "Failed."}
+ ]}

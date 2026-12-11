@@ -85,3 +85,5 @@
 - EP32 split screen: each panel renders the whole scene again, so keep haze/bloom low (threshold 3+) or the thin panels wash out; a 3-way countdown reads best when the voice and the number change on the same frame in all panels.
 - EP34 night interiors: the head's environment map, hemisphere light and the pink/cyan rim spots (60) light the set like day. For night set scene.environmentIntensity ~0.22, the HemisphereLight ~0.12, toneMappingExposure ~0.62 and rims ~30, then light it with the story light (torch, moon). Don't open with an empty-set establishing shot longer than ~1.5 s: put a character or caption in it.
 - EP36 captions: two voice lines of the same speaker closer than ~0.4 s after the first one ends show two karaoke captions at once at the same y. Leave a gap, or give the second one another y. A set the trio must fit into (booth, lift, closet) needs ~4 m of width: the characters are ~1.2 m wide each.
+
+- EP35: grep cap_lib.js for an existing function name before writing a new helper (duplicate names silently override). In-car close shots with pink paint bloom out: use bloomPass.threshold 4.5 and rims 14 while inside the car, restore after.
