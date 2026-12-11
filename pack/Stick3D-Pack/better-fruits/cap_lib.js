@@ -191,3 +191,50 @@ function blueprint(o) {
   if (o.check && (o.checkA ?? 1) > 0) { g.save(); g.globalAlpha = k * (o.checkA ?? 1); const ok = o.check === "✓"; g.translate(w - 200 * s, 330 * s); g.rotate(-0.15); g.scale(1 + 0.3 * Math.max(0, 1 - (o.checkA ?? 1)), 1 + 0.3 * Math.max(0, 1 - (o.checkA ?? 1))); g.strokeStyle = ok ? "#5dff8a" : "#ff3a4a"; g.lineWidth = 10 * s; g.strokeRect(-110 * s, -80 * s, 220 * s, 160 * s); g.fillStyle = ok ? "#5dff8a" : "#ff3a4a"; g.font = `900 ${130 * s}px Inter`; g.textAlign = "center"; g.fillText(o.check, 0, 46 * s); g.restore(); }
   g.restore();
 }
+/* ---------- auto stereo pan (EP27): where is a speaker's face on screen at time t? -1 left .. 1 right, null when off screen ---------- */
+window.panAt = (who, t) => { window.renderAt(t); const c = window.CH[{ sb: "SB", bn: "BN", pa: "PA" }[who]]; if (!c || !c.root.visible) return null;
+  const p = c.head.getWorldPosition(new THREE.Vector3()); p.y += 0.5; const v = p.clone().project(camera); const behind = p.clone().applyMatrix4(camera.matrixWorldInverse).z > 0;
+  return behind || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05 ? null : v.x; };
+/* ---------- EP29 visuals upgrade: thermal camera ----------
+   thermalView(on, {cold}) swaps every mesh to a heat-palette shader (black-purple-red-orange-yellow-white).
+   Heat comes from obj.userData.heat on the mesh or its nearest ancestor (characters ~0.9, default `cold` 0.12);
+   facing surfaces read hotter (fresnel), so shapes stay readable. Points/sprites hide while it is on.
+   thermalHud(o) draws grain, scanlines, a crosshair, a temperature scale and a label on the 2D canvas. */
+const THERM = { mats: new Map(), on: false };
+function thermMat(h) { const k = Math.round(h * 100); if (THERM.mats.has(k)) return THERM.mats.get(k);
+  const m = new THREE.ShaderMaterial({ uniforms: { heat: { value: h } }, toneMapped: false,
+    vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix *
+#ifdef USE_INSTANCING
+      instanceMatrix *
+#endif
+      vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float heat; varying vec3 vN; varying vec3 vV;
+      vec3 pal(float t){ if (t < 0.25) return mix(vec3(0.02,0.0,0.07), vec3(0.32,0.02,0.55), t / 0.25); if (t < 0.5) return mix(vec3(0.32,0.02,0.55), vec3(0.92,0.12,0.2), (t - 0.25) / 0.25);
+        if (t < 0.75) return mix(vec3(0.92,0.12,0.2), vec3(1.0,0.62,0.05), (t - 0.5) / 0.25); return mix(vec3(1.0,0.62,0.05), vec3(1.0,1.0,0.82), (t - 0.75) / 0.25); }
+      void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float h = heat * (0.5 + 0.5 * f); gl_FragColor = vec4(pal(clamp(h, 0.0, 1.0)), 1.0); }` });
+  THERM.mats.set(k, m); return m; }
+function thermalView(on, o = {}) {
+  if (on === THERM.on) return; THERM.on = on; const cold = o.cold ?? 0.12;
+  scene.traverse((ob) => {
+    if (ob.isPoints || ob.isSprite || ob.isLine) { if (on) { ob.userData._tv = ob.visible; ob.visible = false; } else if (ob.userData._tv !== undefined) ob.visible = ob.userData._tv; return; }
+    if (!ob.isMesh) return;
+    if (on) { let h = null, p = ob; while (p && h === null) { if (p.userData.heat !== undefined) h = p.userData.heat; p = p.parent; } ob.userData._m = ob.material; ob.material = thermMat(h ?? cold); }
+    else if (ob.userData._m) { ob.material = ob.userData._m; delete ob.userData._m; } });
+  if (typeof bloomPass !== "undefined") { if (on) { THERM.bs = bloomPass.strength; bloomPass.strength = 0; } else if (THERM.bs !== undefined) bloomPass.strength = THERM.bs; }
+}
+function thermalHud(o = {}) {
+  const g = octx, w = out.width, h = out.height, s = SCALE, t = o.t || 0;
+  g.save(); g.globalAlpha = 0.09; for (let i = 0; i < 900; i++) { const x = hash(i * 1.7 + Math.floor(t * 30) * 13.1) * w, y = hash(i * 3.1 + Math.floor(t * 30) * 7.7) * h; g.fillStyle = i % 2 ? "#fff" : "#000"; g.fillRect(x, y, 3 * s, 3 * s); }
+  g.globalAlpha = 0.12; g.fillStyle = "#000"; for (let y = 0; y < h; y += 6 * s) g.fillRect(0, y, w, 2 * s); g.restore();
+  g.save(); g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = 3 * s; const cx = w / 2, cy = h * 0.5;
+  g.beginPath(); g.moveTo(cx - 60 * s, cy); g.lineTo(cx - 18 * s, cy); g.moveTo(cx + 18 * s, cy); g.lineTo(cx + 60 * s, cy); g.moveTo(cx, cy - 60 * s); g.lineTo(cx, cy - 18 * s); g.moveTo(cx, cy + 18 * s); g.lineTo(cx, cy + 60 * s); g.stroke();
+  const br = (x, y, dx, dy) => { g.beginPath(); g.moveTo(x, y + dy * 70 * s); g.lineTo(x, y); g.lineTo(x + dx * 70 * s, y); g.stroke(); }; const m = 50 * s; br(m, 230 * s, 1, 1); br(w - m, 230 * s, -1, 1); br(m, h - 230 * s, 1, -1); br(w - m, h - 230 * s, -1, -1);
+  // scale bar
+  const bx = w - 90 * s, by = 520 * s, bh = 700 * s, gr = g.createLinearGradient(0, by + bh, 0, by); [[0, "#050012"], [0.25, "#52088c"], [0.5, "#eb1f33"], [0.75, "#ff9e0d"], [1, "#ffffd0"]].forEach(([k, c]) => gr.addColorStop(k, c));
+  g.fillStyle = gr; g.fillRect(bx, by, 26 * s, bh); g.strokeRect(bx, by, 26 * s, bh);
+  g.fillStyle = "#fff"; g.font = `700 ${26 * s}px "DejaVu Sans Mono", monospace`; g.textAlign = "right"; g.fillText("40°", bx - 10 * s, by + 20 * s); g.fillText("-20°", bx - 10 * s, by + bh);
+  g.textAlign = "left"; g.font = `800 ${36 * s}px "DejaVu Sans Mono", monospace`; g.fillText(o.label || "THERMAL", 70 * s, 290 * s);
+  if (o.readout) { g.textAlign = "center"; g.font = `800 ${44 * s}px "DejaVu Sans Mono", monospace`; g.fillStyle = o.readCol || "#ffe14a"; g.fillText(o.readout, cx, cy + 120 * s); }
+  if (Math.floor(t * 2) % 2) { g.fillStyle = "#ff3a4a"; g.beginPath(); g.arc(w - 120 * s, 280 * s, 12 * s, 0, PI * 2); g.fill(); }
+  g.restore();
+}

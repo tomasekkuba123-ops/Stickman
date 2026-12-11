@@ -1,0 +1,13 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "vo26",
+ "lines": [
+  {"who": "sb", "t0": 2.5, "text": "Listen up. I have the perfect plan."},
+  {"who": "sb", "t0": 5.0, "text": "Step one. We sneak to the door. Quietly."},
+  {"who": "pa", "t0": 8.7, "text": "I'M SNEAKING!!!", "fx": "shout"},
+  {"who": "sb", "t0": 11.3, "text": "Step two. Banana hacks the door."},
+  {"who": "bn", "t0": 14.2, "text": "One... two... three... four!"},
+  {"who": "sb", "t0": 16.4, "text": "It... worked?", "fx": "whisper"},
+  {"who": "sb", "t0": 17.7, "text": "Step three. Grab the console and drive away."},
+  {"who": "pa", "t0": 21.0, "text": "GO GO GO!", "fx": "shout"},
+  {"who": "bn", "t0": 25.8, "text": "Guys...? GUYS?!"}
+ ]}
