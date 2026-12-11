@@ -1,7 +1,7 @@
 # usage: python3 make_vo.py voices.json [out.js]
 # -> <prefix>_<who>[_<n>].wav + out.js with `const VO = {who: [{t0, env, len}], ...}` (mouth envelopes, 30 fps)
 # "lines" may be the old dict {who: {t0, text}} (one line each) or a list of
-#   {who, t0, text, with? (["bn","pa"]: unison group line, EP30), speed?, pitch?, fx?, notes?/bpm?/choir? (sung, see sing())}  with fx: "shout" | "whisper" | "echo" | "radio" | "megaphone" | "muffled" | "trailer", combinable with +
+#   {who, t0, text, with? (["bn","pa"]: unison group line, EP30), speed?, pitch?, fx?, notes?/bpm?/choir? (sung, see sing())}  with fx: "shout" | "whisper" | "echo" | "radio" | "megaphone" | "muffled" | "trailer", combinable with +; morph? (helium|giant|robot, EP39), glide? [r0, r1] (EP39), lang? (fr|es|it|ja|pt|hi|zh) + voice? (EP42)
 # "room": "outdoor" | "car" | "small" | "room" | "hall" | "tiles" per line or for the whole file (EP36)
 # "voices" may hold extra NPC speakers (e.g. "cop") besides sb/bn/pa; their lines get envelopes like everyone else
 import json, sys, subprocess, numpy as np, soundfile as sf
@@ -79,13 +79,24 @@ for L in lines:
     who = L["who"]; v = cfg["voices"][who]
     speed = L.get("speed", v.get("speed", 1.0)); p = L.get("pitch", v.get("pitch", 1.12))
     if "notes" in L: a, sr = sing(L, cfg, who); p = 1.0
-    else: a, sr = k.create(L["text"], voice=v["voice"], speed=speed, lang="en-gb" if v["voice"].startswith("b") else "en-us")
+    else:
+        # EP42 voices upgrade: languages + fake accents. "lang": fr|es|it|ja|pt|hi|zh picks the phonemizer, "voice" overrides the speaker's voice.
+        # Real French text + "lang":"fr" = real French; ENGLISH text + "lang":"fr" = an English line read with French phonemes (a fake French accent).
+        LANGS = {"fr": "fr-fr", "es": "es", "it": "it", "ja": "ja", "pt": "pt-br", "hi": "hi", "zh": "cmn", "us": "en-us", "gb": "en-gb"}
+        vv = L.get("voice", v["voice"]); lg = LANGS.get(L.get("lang", ""), "en-gb" if vv.startswith("b") else "en-us")
+        a, sr = k.create(L["text"], voice=vv, speed=speed, lang=lg)
     sf.write("vo_raw.wav", a, sr)
     n_ = count.get(who, 0); count[who] = n_ + 1
     name = f"{cfg.get('prefix', 'vo')}_{who}" + (f"_{n_}" if n_ else "") + ".wav"
     chain = [f"asetrate={sr}*{p}", "aresample=48000", f"atempo={1/p:.4f}",
              "silenceremove=start_periods=1:start_threshold=-45dB", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse"]
     fxc = [FX[f] for f in L.get("fx", "").split("+") if f]
+    # EP39 voices upgrade: voice morphs. "morph": helium (chipmunk, formants up), giant (deep, formants down),
+    # robot (phase-zeroed FFT buzz), and "glide": [r0, r1] = tape-speed ramp over the line (deflating helium, slowing down)
+    MORPH = {"helium": "rubberband=pitch=1.75:formant=shifted,highpass=f=220,volume=1.2",
+             "giant": "rubberband=pitch=0.58:formant=shifted,lowpass=f=3800,aecho=0.8:0.8:35:0.25,volume=1.4",
+             "robot": "afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75,aecho=0.8:0.7:9:0.3,highpass=f=150,volume=18,alimiter=limit=0.9"}
+    if L.get("morph"): fxc.insert(0, MORPH[L["morph"]])
     rm = L.get("room", cfg.get("room"))
     if rm: fxc.append(ROOMS[rm])
     if "with" in L:  # EP30: unison group line: every member says it in their own voice, stretched to the lead's length, slightly late, mixed
@@ -104,7 +115,12 @@ for L in lines:
         mix /= max(1e-6, np.abs(mix).max()) / 0.9; sf.write("vo_raw.wav", mix.astype(np.float32), 48000)
         chain = []
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "vo_raw.wav", "-af", ",".join(chain + fxc) or "anull", "-ar", "48000", "-ac", "1", name], check=True)
-    y, sr2 = sf.read(name); n = sr2 // 30
+    y, sr2 = sf.read(name)
+    if L.get("glide"):  # variable-rate read: rate goes r0 -> r1 over the line (pitch and speed move together, like a tape)
+        r0, r1 = L["glide"]; pos, outg = 0.0, []
+        while pos < len(y) - 1: u = pos / len(y); outg.append(pos); pos += r0 + (r1 - r0) * u
+        y = np.interp(np.array(outg), np.arange(len(y)), y).astype(np.float32); sf.write(name, y, sr2)
+    n = sr2 // 30
     env = [float(np.sqrt(np.mean(y[i:i + n] ** 2))) for i in range(0, len(y), n)]
     m = max(env) or 1; env = [round(min(1, e / m * 1.2), 2) for e in env]
     # EP33: mouth width track from the spectral centroid per frame: bright sounds (ee, s) -> wide, dark (oo, oh) -> round
