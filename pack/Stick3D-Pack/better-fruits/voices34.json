@@ -1,0 +1,12 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo34",
+ "lines": [
+  {"who": "sb", "t0": 4.9, "text": "The Golden Pineapple. Tonight, it's ours.", "fx": "whisper"},
+  {"who": "sb", "t0": 8.85, "text": "Guard! Be statues!", "fx": "shout"},
+  {"who": "gd", "t0": 14.4, "text": "Hmm. I don't remember this one."},
+  {"who": "gd", "t0": 17.4, "text": "Magnificent."},
+  {"who": "sb", "t0": 21.0, "text": "Pineapple! Come on!", "fx": "whisper"},
+  {"who": "pa", "t0": 22.5, "text": "I can't!", "fx": "whisper"},
+  {"who": "gd", "t0": 25.2, "text": "This one stays. Forever."},
+  {"who": "pa", "t0": 27.3, "text": "Help.", "fx": "whisper"}
+ ]}

@@ -458,3 +458,76 @@ function makeMuseum(o = {}) {
   const setDay = (k) => { hall.intensity = 40 * k; night.intensity = 6 * (1 - k) + 2; skyM.color.set(k > 0.5 ? "#d8ecff" : "#3a4a7a"); };
   return { group: G, A, caseGlass, trophy, plinths, plaque, skylight, spot, setDay };
 }
+
+/* EP37 environment upgrade: jungle + temple kit. makeJungle({x}) -> {group, J, jungle, temple, idol, plates, torches:[{light, flame}], shaft, shop, setTorches(ts, k), setShop(k)}.
+   Jungle clearing z 4..30 (giant trees, ferns, vines, mist); temple facade at z 3 with a door gap |x|<1.3; inside: stone hall x -4..4, z -12..3,
+   pressure plates on the floor, idol altar at (0, -10), light shaft from the roof. The hidden "gift shop" (fluorescent lights, counter, shelves of identical idols) sits behind the altar wall at z -12.5..-17 and opens with setShop. */
+function makeJungle(o = {}) {
+  const JX = o.x ?? -8000, J = (x, y, z) => V(JX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const jungle = new THREE.Group(), temple = new THREE.Group(), shop = new THREE.Group(); G.add(jungle, temple, shop);
+  const bx = (par, w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(JX + x, y, z); b.receiveShadow = true; par.add(b); return b; };
+  // --- jungle floor + trees + ferns + vines
+  const groundT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#2a3a1a"; g.fillRect(0, 0, w, w); for (let i = 0; i < 1500; i++) { g.fillStyle = ["#344a20", "#1f2c12", "#4a5a2a", "#3a2a18"][i % 4]; g.fillRect(hash(i) * w, hash(i * 3) * w, 3 + hash(i * 7) * 5, 2 + hash(i * 9) * 4); } });
+  groundT.wrapS = groundT.wrapT = THREE.RepeatWrapping; groundT.repeat.set(8, 8);
+  const gr = mesh(new THREE.PlaneGeometry(70, 60), mat("#ffffff", { map: groundT, roughness: 0.95 })); gr.rotation.x = -PI / 2; gr.position.set(JX, 0, 14); gr.receiveShadow = true; jungle.add(gr);
+  const barkT = canvasTex(64, 256, (g, w, h) => { g.fillStyle = "#4a3a26"; g.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(hash(i) * w, 0, 2, h); } g.fillStyle = "rgba(90,120,50,0.35)"; for (let i = 0; i < 40; i++) g.fillRect(hash(i * 3) * w, hash(i * 5) * h, 8, 14); });
+  const barkM = mat("#ffffff", { map: barkT, roughness: 0.9 });
+  const leafT = canvasTex(128, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = "#3f7a2a"; g.beginPath(); g.moveTo(w / 2, 0); g.quadraticCurveTo(w, h * 0.4, w / 2, h); g.quadraticCurveTo(0, h * 0.4, w / 2, 0); g.fill(); g.strokeStyle = "#2a5a1a"; g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2, 4); g.lineTo(w / 2, h - 4); g.stroke(); for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(w / 2, i * h / 8); g.lineTo(w * 0.15, i * h / 8 - 18); g.moveTo(w / 2, i * h / 8); g.lineTo(w * 0.85, i * h / 8 - 18); g.stroke(); } });
+  const leafM = new THREE.MeshStandardMaterial({ map: leafT, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7 });
+  const leafG = new THREE.PlaneGeometry(1, 2);
+  const fern = (x, z, s) => { const f = new THREE.Group(); f.position.set(JX + x, 0, z); f.scale.setScalar(s); for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(leafG, leafM); const a = (i / 9) * PI * 2 + hash(i + x) ; l.position.set(C(a) * 0.5, 0.75, S(a) * 0.5); l.rotation.set(0, -a + PI / 2, 0); l.rotateX(-0.9); f.add(l); } jungle.add(f); };
+  const tree = (x, z, h, r) => { const t = mesh(new THREE.CylinderGeometry(r * 0.7, r, h, 12), barkM, true); t.position.set(JX + x, h / 2, z); jungle.add(t);
+    for (let i = 0; i < 5; i++) { const rt = mesh(new THREE.CylinderGeometry(0.04, r * 0.5, 1.4, 6), barkM); const a = i * 1.3; rt.position.set(JX + x + C(a) * r, 0.4, z + S(a) * r); rt.rotation.set(S(a) * 0.9, 0, -C(a) * 0.9); jungle.add(rt); }
+    const crown = new THREE.Group(); crown.position.set(JX + x, h, z); jungle.add(crown); for (let i = 0; i < 14; i++) { const l = new THREE.Mesh(leafG, leafM); const a = (i / 14) * PI * 2; l.scale.setScalar(2.6); l.position.set(C(a) * 1.8, -0.3, S(a) * 1.8); l.rotation.set(0, -a + PI / 2, 0); l.rotateX(-1.2); crown.add(l); } };
+  [[-6, 9, 11, 0.55], [6.5, 8, 12, 0.6], [-9, 15, 13, 0.7], [8.5, 16, 10, 0.5], [-4.5, 20, 12, 0.6], [4, 23, 14, 0.7], [-12, 6, 12, 0.6], [12, 6, 12, 0.6], [-7, 27, 12, 0.6], [9, 28, 12, 0.6]].forEach(([x, z, h, r]) => tree(x, z, h, r));
+  for (let i = 0; i < 46; i++) { const x = (hash(i * 3.1) - 0.5) * 26, z = 4.5 + hash(i * 5.7) * 24; if (Math.abs(x) < 1.8 && z < 22) continue; fern(x, z, 0.7 + hash(i) * 0.8); }
+  const vineM = mat("#3a5a22", { roughness: 0.8 });
+  for (let i = 0; i < 16; i++) { const x = (hash(i * 9) - 0.5) * 12, z = 3.4 + hash(i * 4) * 6, len = 2 + hash(i * 2) * 3; const cv = new THREE.CatmullRomCurve3([V(JX + x, 8, z), V(JX + x + 0.3, 8 - len * 0.5, z + 0.2), V(JX + x - 0.2, 8 - len, z)]); jungle.add(mesh(new THREE.TubeGeometry(cv, 10, 0.035, 5), vineM)); }
+  // --- temple (stone, moss)
+  const stoneT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#6a6a5a"; g.fillRect(0, 0, w, w); for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) { const o2 = r % 2 ? 32 : 0; g.fillStyle = ["#727260", "#5e5e50", "#6a6656", "#77735f"][(r + c) % 4]; g.fillRect(c * 64 + o2 + 2, r * 32 + 2, 60, 28); } g.fillStyle = "rgba(60,110,40,0.45)"; for (let i = 0; i < 260; i++) g.fillRect(hash(i) * w, hash(i * 3) * w * (0.4 + 0.6 * hash(i * 7)), 6, 4); });
+  stoneT.wrapS = stoneT.wrapT = THREE.RepeatWrapping; stoneT.repeat.set(3, 2);
+  const stoneM = mat("#ffffff", { map: stoneT, roughness: 0.92 });
+  bx(temple, 5.0, 7, 1.2, -3.8, 3.5, 3.0, stoneM, true); bx(temple, 5.0, 7, 1.2, 3.8, 3.5, 3.0, stoneM, true); bx(temple, 2.6, 3.0, 1.2, 0, 5.5, 3.0, stoneM, true);
+  for (let i = 0; i < 3; i++) bx(temple, 12.6 - i * 2.4, 1.0, 1.6 - i * 0.2, 0, 7.5 + i, 3.0, stoneM, true);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(1.0, 24), new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (g, w) => { g.fillStyle = "#5e5e50"; g.fillRect(0, 0, w, w); g.fillStyle = "#3a3a30"; g.fillRect(50, 70, 50, 30); g.fillRect(156, 70, 50, 30); g.fillRect(90, 160, 76, 40); for (let i = 0; i < 5; i++) g.fillRect(96 + i * 14, 150, 8, 12); }), roughness: 0.9 })); face.position.set(JX, 8.6, 3.62); temple.add(face);
+  const floorT = canvasTex(256, 256, (g, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = ["#5a5648", "#4e4a3e", "#605a4a"][(i * 3 + j) % 3]; g.fillRect(i * 64 + 1, j * 64 + 1, 62, 62); } });
+  floorT.wrapS = floorT.wrapT = THREE.RepeatWrapping; floorT.repeat.set(4, 7);
+  bx(temple, 8.4, 0.1, 15.4, 0, -0.04, -4.6, mat("#ffffff", { map: floorT, roughness: 0.9 }));
+  bx(temple, 0.6, 6, 15.4, -4.2, 3, -4.6, stoneM); bx(temple, 0.6, 6, 15.4, 4.2, 3, -4.6, stoneM); bx(temple, 9, 0.6, 15.4, 0, 6.2, -4.6, stoneM);
+  const back = bx(temple, 9, 6, 0.6, 0, 3, -12.4, stoneM);
+  // carved columns + glyph strips
+  for (const x of [-3.3, 3.3]) for (const z of [-1, -5, -9]) { const c = mesh(new THREE.BoxGeometry(0.7, 5.6, 0.7), stoneM, true); c.position.set(JX + x, 2.8, z); temple.add(c); }
+  // pressure plates
+  const plateM = mat("#8a7a5a", { roughness: 0.7 }), plates = [];
+  for (let r = 0; r < 4; r++) for (let c = -1; c <= 1; c++) { const p = bx(temple, 1.0, 0.06, 1.0, c * 1.2, 0.02, -2.4 - r * 1.6, plateM); plates.push(p); }
+  // altar + idol
+  bx(temple, 1.6, 1.1, 1.2, 0, 0.55, -10.4, stoneM, true); bx(temple, 1.0, 0.2, 0.8, 0, 1.2, -10.4, stoneM, true);
+  const idol = new THREE.Group(); idol.position.set(JX, 1.3, -10.4); temple.add(idol);
+  { const gm = mat("#ffcf3a", { metalness: 1, roughness: 0.2, emissive: "#5a3a00", emissiveIntensity: 0.35 });
+    const cv = new THREE.CatmullRomCurve3([V(0, 0.05, 0), V(0.08, 0.35, 0), V(0.05, 0.7, 0), V(-0.06, 0.95, 0)]); const b = mesh(new THREE.TubeGeometry(cv, 16, 0.12, 12, false), gm); idol.add(b);
+    const tip = mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.12, 8), gm); tip.position.set(-0.08, 1.0, 0); idol.add(tip);
+    const base = mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.1, 16), gm); idol.add(base); }
+  const shaftM = new THREE.MeshBasicMaterial({ color: "#fff2c0", transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.1, 5.4, 20, 1, true), shaftM); shaft.position.set(JX, 3.4, -10.4); temple.add(shaft);
+  const shaftL = new THREE.SpotLight("#fff0c8", 30, 10, 0.35, 0.5, 1.0); shaftL.position.set(JX, 6.0, -10.4); shaftL.target.position.set(JX, 1.0, -10.4); temple.add(shaftL, shaftL.target);
+  // torches
+  const torches = [];
+  for (const [x, z] of [[-3.75, -1], [3.75, -1], [-3.75, -5], [3.75, -5], [-3.75, -9], [3.75, -9], [-1.6, 3.7], [1.6, 3.7]]) {
+    const h = mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.5, 8), mat("#3a2414")); h.position.set(JX + x, 2.3, z); h.rotation.z = x < 0 ? -0.35 : 0.35; temple.add(h);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.3, 10), new THREE.MeshBasicMaterial({ color: "#ffb030", toneMapped: false })); flame.position.set(JX + x * 0.97, 2.7, z); temple.add(flame);
+    const light = new THREE.PointLight("#ff9a3a", 4, 6, 1.6); light.position.set(JX + x * 0.9, 2.8, z); temple.add(light); torches.push({ light, flame, ph: hash(x * 7 + z) * 9 }); }
+  const setTorches = (ts, k = 1) => torches.forEach((t) => { const f = 0.75 + 0.25 * noise1(ts * 9 + t.ph); t.light.intensity = 4 * f * k; t.flame.scale.set(1, 0.8 + 0.5 * f, 1); t.flame.visible = k > 0.05; });
+  // --- the gift shop behind the altar wall
+  const tileT = canvasTex(128, 128, (g, w) => { g.fillStyle = "#e8e8ee"; g.fillRect(0, 0, w, w); g.strokeStyle = "#c8c8d0"; g.lineWidth = 2; for (let i = 0; i <= w; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, w); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } });
+  tileT.wrapS = tileT.wrapT = THREE.RepeatWrapping; tileT.repeat.set(5, 3);
+  bx(shop, 8.4, 0.1, 5, 0, -0.04, -15.0, mat("#ffffff", { map: tileT, roughness: 0.5 }));
+  bx(shop, 8.4, 6, 0.3, 0, 3, -17.6, mat("#f4ead0", { roughness: 0.9 }));
+  const counter = bx(shop, 3.2, 1.0, 0.8, -1.6, 0.5, -14.6, mat("#d04a2a", { roughness: 0.6 }), true);
+  for (const x of [1.4, 3.0]) { bx(shop, 1.4, 2.6, 0.5, x, 1.3, -17.1, mat("#c8a070", { roughness: 0.8 })); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const mi = mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.32, 8), mat("#ffcf3a", { metalness: 0.9, roughness: 0.3 })); mi.position.set(JX + x - 0.5 + c * 0.33, 0.5 + r * 0.6, -16.9); mi.rotation.z = 0.2; shop.add(mi); } }
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.0), new THREE.MeshBasicMaterial({ map: canvasTex(460, 100, (g, w, h) => { g.fillStyle = "#ffe14a"; g.fillRect(0, 0, w, h); g.fillStyle = "#d01f2a"; g.font = "900 44px Inter"; g.textAlign = "center"; g.fillText("GIFT SHOP · IDOLS $5", w / 2, 66); }), toneMapped: false })); sign.position.set(JX, 4.3, -17.42); shop.add(sign);
+  const ride = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.8), new THREE.MeshBasicMaterial({ map: canvasTex(340, 80, (g, w, h) => { g.fillStyle = "#1a5a2a"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "900 30px Inter"; g.textAlign = "center"; g.fillText("JUNGLE TEMPLE RIDE", w / 2, 38); g.font = "700 22px Inter"; g.fillText("thank you for riding!", w / 2, 66); }), toneMapped: false })); ride.position.set(JX - 2.4, 3.2, -17.42); shop.add(ride);
+  const fluo = []; for (const x of [-2.4, 0, 2.4]) { const tb = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.2), new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false })); tb.position.set(JX + x, 5.85, -14.6); shop.add(tb); const l = new THREE.PointLight("#f0f6ff", 0, 9, 1.2); l.position.set(JX + x, 5.4, -14.6); shop.add(l); fluo.push({ tb, l }); }
+  const setShop = (k) => { back.position.y = 3 + 6.2 * ss(k); fluo.forEach((f, i) => { const on = k > 0.6 + i * 0.1 ? 1 : 0; f.l.intensity = 14 * on; f.tb.material.color.setScalar(on ? 1 : 0.2); }); };
+  setShop(0);
+  return { group: G, J, jungle, temple, shop, idol, plates, torches, setTorches, setShop, shaft, shaftL };
+}
