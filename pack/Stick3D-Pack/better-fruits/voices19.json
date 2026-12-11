@@ -1,0 +1,12 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "vo19",
+ "lines": [
+  {"who": "sb", "t0": 4.3, "text": "The golden pineapple is inside that pyramid."},
+  {"who": "bn", "t0": 6.9, "text": "I have sand in my everything."},
+  {"who": "pa", "t0": 9.0, "text": "IT'S SO DARK IN HERE!", "fx": "shout+echo"},
+  {"who": "sb", "t0": 12.6, "text": "There it is. Grab it.", "fx": "echo"},
+  {"who": "pa", "t0": 15.2, "text": "Wait... that's MY face!", "fx": "echo"},
+  {"who": "bn", "t0": 17.8, "text": "Grandpa?!", "fx": "echo"},
+  {"who": "sb", "t0": 23.0, "text": "We came here to ROB it!", "fx": "shout+echo"},
+  {"who": "pa", "t0": 24.9, "text": "SILENCE, PEASANT!", "fx": "shout+echo"}
+ ]}
