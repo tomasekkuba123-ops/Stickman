@@ -1,0 +1,11 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "vo24",
+ "lines": [
+  {"who": "sb", "t0": 5.6, "text": "The last slice is mine.", "fx": "whisper"},
+  {"who": "pa", "t0": 8.0, "text": "Time for cake...", "fx": "whisper"},
+  {"who": "sb", "t0": 11.3, "text": "What are YOU doing here?!", "fx": "shout"},
+  {"who": "pa", "t0": 12.6, "text": "What are YOU doing here?!", "fx": "shout"},
+  {"who": "sb", "t0": 19.0, "text": "...Banana?", "fx": "whisper"},
+  {"who": "pa", "t0": 21.5, "text": "He's sleepwalking!", "fx": "whisper"},
+  {"who": "bn", "t0": 26.2, "text": "Heist... complete...", "fx": "whisper"}
+ ]}
