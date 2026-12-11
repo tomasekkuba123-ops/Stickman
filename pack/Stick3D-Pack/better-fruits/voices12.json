@@ -1,0 +1,14 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "cop": {"voice": "am_onyx", "pitch": 0.95}},
+ "prefix": "vo12",
+ "lines": [
+  {"who": "pa", "t0": 4.4, "text": "WE LOST THEM!", "fx": "shout"},
+  {"who": "sb", "t0": 5.9, "text": "Now drive normal."},
+  {"who": "bn", "t0": 7.4, "text": "Ooh! Snacks!"},
+  {"who": "cop", "t0": 9.8, "text": "Welcome! What can I get you?", "fx": "radio"},
+  {"who": "bn", "t0": 12.3, "text": "Three banana shakes, please!"},
+  {"who": "sb", "t0": 14.4, "text": "We are ESCAPING!", "fx": "shout"},
+  {"who": "cop", "t0": 16.0, "text": "Drive to the window.", "fx": "radio"},
+  {"who": "cop", "t0": 20.0, "text": "Three shakes... and three handcuffs."},
+  {"who": "pa", "t0": 22.9, "text": "It's a COP drive-thru?!", "fx": "shout"},
+  {"who": "cop", "t0": 26.2, "text": "Hands where I can see them!", "fx": "megaphone"}
+ ]}
