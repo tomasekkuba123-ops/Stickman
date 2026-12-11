@@ -1,0 +1,11 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "vo16",
+ "lines": [
+  {"who": "sb", "t0": 4.3, "text": "The golden pearl. Grab it.", "fx": "radio"},
+  {"who": "pa", "t0": 7.6, "text": "SHINY!", "fx": "shout+radio"},
+  {"who": "bn", "t0": 10.4, "text": "Hello, little fishies!", "fx": "radio"},
+  {"who": "sb", "t0": 13.0, "text": "PULL!", "fx": "shout+radio"},
+  {"who": "pa", "t0": 14.6, "text": "It's stuck!", "fx": "radio"},
+  {"who": "bn", "t0": 17.3, "text": "Uh... it blinked.", "fx": "radio"},
+  {"who": "sb", "t0": 25.7, "text": "THAT'S NOT A PEARL!", "fx": "shout+radio"}
+ ]}
