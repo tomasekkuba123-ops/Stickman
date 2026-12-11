@@ -21,3 +21,26 @@ function makeCop() {
   G.userData = { head, mouth, armR, armL };
   return G;
 }
+/* ---------- EP29: ice-pop security guard (cold: invisible on thermal) ---------- */
+function makePopGuard() {
+  const G = new THREE.Group(), body = new THREE.Group(); G.add(body);
+  const iceT = canvasTex(256, 512, (g, w, h) => { const bands = ["#ff5a8a", "#ffffff", "#5ab8ff"]; for (let i = 0; i < 3; i++) { g.fillStyle = bands[i]; g.fillRect(0, (i * h) / 3, w, h / 3 + 2); } for (let i = 0; i < 300; i++) { g.fillStyle = "rgba(255,255,255,0.35)"; g.fillRect(hash(i) * w, hash(i * 3) * h, 2, 6); } });
+  const ice = mat("#ffffff", { map: iceT, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.2 });
+  const pop = mesh(rbox(0.8, 1.6, 0.42, 0.36), ice); pop.position.y = 1.55; body.add(pop);
+  const bite = mesh(new THREE.SphereGeometry(0.14, 12, 10), mat("#ffffff", { roughness: 0.4 })); bite.position.set(0.36, 2.28, 0.0); bite.scale.set(1, 0.8, 1.8); body.add(bite);
+  const wood = mat("#d8b07a", { roughness: 0.8 });
+  for (const s of [-1, 1]) { const st = mesh(rbox(0.12, 0.8, 0.06, 0.03), wood); st.position.set(s * 0.16, 0.38, 0); body.add(st); const sh = mesh(rbox(0.2, 0.08, 0.28, 0.04), mat("#141418", { roughness: 0.4 })); sh.position.set(s * 0.16, 0.04, 0.05); body.add(sh); }
+  const head = new THREE.Group(); head.position.y = 1.95; body.add(head);
+  const cap = mesh(new THREE.CylinderGeometry(0.36, 0.33, 0.18, 24), mat("#141a3a", { roughness: 0.5 })); cap.position.y = 0.42; head.add(cap);
+  const visor = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 24, 1, false, -PI / 2, PI), mat("#0a0a14", { roughness: 0.2 })); visor.position.set(0, 0.35, 0.14); head.add(visor);
+  const eyeM = mat("#ffffff", { roughness: 0.2 }), pupM = mat("#0a0a0a");
+  for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.08, 16, 12), eyeM); e.position.set(s * 0.15, 0.08, 0.2); head.add(e); const p = mesh(new THREE.SphereGeometry(0.038, 10, 8), pupM); p.position.set(s * 0.15, 0.08, 0.275); head.add(p); const br = mesh(rbox(0.14, 0.03, 0.03, 0.01), mat("#1a2a5a")); br.position.set(s * 0.15, 0.2, 0.23); br.rotation.z = -s * 0.2; head.add(br); }
+  const mouth = mesh(new THREE.SphereGeometry(0.07, 12, 8), mat("#3a0a20")); mouth.position.set(0, -0.12, 0.21); mouth.scale.set(1.4, 0.35, 0.5); head.add(mouth);
+  const badge = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 6), mat("#e8b23a", { metalness: 0.9, roughness: 0.3 })); badge.rotation.x = PI / 2; badge.position.set(-0.2, 1.25, 0.22); body.add(badge);
+  const armR = new THREE.Group(); armR.position.set(0.42, 1.35, 0); body.add(armR);
+  const ua = mesh(new THREE.CapsuleGeometry(0.07, 0.45, 4, 8), ice); ua.position.y = -0.28; armR.add(ua);
+  const torch = mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.28, 12), mat("#222")); torch.rotation.x = PI / 2; torch.position.set(0, -0.56, 0.12); armR.add(torch);
+  const armL = new THREE.Group(); armL.position.set(-0.42, 1.35, 0); body.add(armL); const ua2 = ua.clone(); armL.add(ua2);
+  G.userData = { head, mouth, armR, armL, torch };
+  return G;
+}

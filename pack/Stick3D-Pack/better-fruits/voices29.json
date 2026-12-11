@@ -1,0 +1,15 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1},
+            "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo29",
+ "lines": [
+  {"who": "sb", "t0": 2.4, "text": "Thermal goggles. Nothing hides from us."},
+  {"who": "sb", "t0": 5.2, "text": "Scanning... no guards.", "fx": "whisper"},
+  {"who": "pa", "t0": 7.0, "text": "IT'S SO COLD IN HERE!", "fx": "shout"},
+  {"who": "bn", "t0": 11.8, "text": "Where's the golden popsicle? I can't see it!"},
+  {"who": "sb", "t0": 14.0, "text": "Because it's frozen."},
+  {"who": "bn", "t0": 16.0, "text": "Ooh, shiny!"},
+  {"who": "sb", "t0": 18.4, "text": "Heat signatures: three. We're alone."},
+  {"who": "gd", "t0": 22.4, "text": "Evening.", "fx": "echo"},
+  {"who": "sb", "t0": 24.0, "text": "...HOW?!", "fx": "shout"},
+  {"who": "gd", "t0": 25.6, "text": "I'm a popsicle.", "fx": "echo"}
+ ]}
