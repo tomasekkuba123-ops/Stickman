@@ -1,0 +1,14 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1},
+            "pc": {"voice": "af_bella", "pitch": 1.0, "speed": 0.95}},
+ "prefix": "vo25",
+ "lines": [
+  {"who": "sb", "t0": 4.5, "text": "Zero gravity. Zero mistakes."},
+  {"who": "bn", "t0": 7.4, "text": "I'm upside down! ...Or you are?"},
+  {"who": "pa", "t0": 9.9, "text": "WHEEEEEE!", "fx": "shout"},
+  {"who": "sb", "t0": 14.0, "text": "Moon rock. Mine."},
+  {"who": "pc", "t0": 15.4, "text": "Warning: airlock opening.", "fx": "radio"},
+  {"who": "pa", "t0": 19.6, "text": "WE DID IT!", "fx": "shout"},
+  {"who": "sb", "t0": 21.3, "text": "...Where is the getaway car?"},
+  {"who": "bn", "t0": 23.4, "text": "I parked it... down there."},
+  {"who": "sb", "t0": 25.7, "text": "BANANA!!!", "fx": "shout"}
+ ]}
