@@ -43,3 +43,7 @@
 - A point light close to the camera axis puts white glare spots in the glossy eyes (bloom). Move it high and to the side.
 - Never edit a .sh script while it runs: bash reads scripts incrementally, the running copy breaks. `rerender.sh` now uses `_fix_<page>` so two re-renders can run side by side.
 - Two or three full renders can run in parallel on the 4 cores (each ~22-25 min instead of ~22): render one episode while building the next.
+- 9:16 frames are narrow: the horizontal field of view is only ~0.56x the vertical one. Three characters spread over 5 m need the camera 7+ m away; keep the staging tight (within ~3.5 m) instead.
+- Characters facing a machine/prop show their backs to a camera in front of it. Stage them BESIDE the prop, turned 3/4 toward the camera.
+- A "floor of X" plane (coins, water) must be much larger than every camera's view, or its edge shows in wide shots. Start it slightly above the floor so the carpet does not poke through the waves.
+- CylinderGeometry UVs: u runs around the cylinder starting at +z; after `rotateZ(PI/2)` (axis = x) canvas x maps to screen up, so draw the symbols rotated +90° (no mirroring). rotation.x = 2*PI*i/N brings symbol i to the front.

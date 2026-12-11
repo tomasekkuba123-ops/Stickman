@@ -1,0 +1,9 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "vo11",
+ "lines": [
+  {"who": "sb", "t0": 4.4, "text": "Hack it!", "fx": "shout"},
+  {"who": "pa", "t0": 8.9, "text": "JACKPOT, baby!", "fx": "shout"},
+  {"who": "sb", "t0": 12.0, "text": "One... coin?"},
+  {"who": "bn", "t0": 14.0, "text": "Can I try?"},
+  {"who": "sb", "t0": 25.9, "text": "I hate this banana."}
+ ]}
