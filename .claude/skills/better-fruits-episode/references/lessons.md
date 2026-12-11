@@ -87,3 +87,6 @@
 - EP36 captions: two voice lines of the same speaker closer than ~0.4 s after the first one ends show two karaoke captions at once at the same y. Leave a gap, or give the second one another y. A set the trio must fit into (booth, lift, closet) needs ~4 m of width: the characters are ~1.2 m wide each.
 
 - EP35: grep cap_lib.js for an existing function name before writing a new helper (duplicate names silently override). In-car close shots with pink paint bloom out: use bloomPass.threshold 4.5 and rims 14 while inside the car, restore after.
+
+- EP39: an NPC/machine line followed within ~1 s by a hero line = two captions at y 300 at once. Give machine/NPC voices their own caption row (y ~1330, above the title zone) or drop the caption when the screen prop already shows the words.
+- EP44+: capture.js page.goto needs { timeout: 180000 } when 3-4 renders run in parallel; a 30 s default made a partial re-render silently replace 0 frames. Check "replaced N" in the rerender log before using the output.

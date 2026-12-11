@@ -63,3 +63,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP35 | visuals | picture-in-picture rear-view mirror (cap_lib.js pipView) | ~2.5 h incl. 1 partial re-render |
 | EP36 The Library | voices: room acoustics (make_vo.py room presets) | ~140 min | booth too small for the characters (4 m wide in the end), cameras inside shelves; viewer check: OK, two captions of the same speaker overlap for 0.5 s at 22 s (left in) |
 | EP38 The Replay | visuals: telestrator + replay badge + wipe (cap_lib.js telestrator/replayBadge/replayWipe) | ~150 min | cameras behind SB/PA -> side cameras; viewer check: OK |
+| EP39 The Voice Lock | voices: morph helium/giant/robot + glide (make_vo.py) | ~150 min | robot voice too quiet (volume 18 + limiter); viewer check: lock captions overlapped the next speaker 3x -> lock caption moved to y 1330, one dropped (panel shows the text), partial re-render of 188 frames |

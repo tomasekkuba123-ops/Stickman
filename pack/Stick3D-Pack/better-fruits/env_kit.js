@@ -531,3 +531,188 @@ function makeJungle(o = {}) {
   setShop(0);
   return { group: G, J, jungle, temple, shop, idol, plates, torches, setTorches, setShop, shaft, shaftL };
 }
+
+/* EP40 environment upgrade: TRAIN kit — a night freight train at speed. The train stays put near z=0 and the world scrolls past (+z),
+   driven by the distance travelled d (metres). Objects along the line have a track coordinate s: at distance d they sit at z = d - s.
+   makeTrain({x, cars}) -> {group, T(x,y,z), cars:[{g, z0}], loco, setDist(d, dFront), addStop(s, name), tunnel(s, len), wheels} */
+function makeTrain(o = {}) {
+  const TX = o.x ?? -9600, T = (x, y, z) => V(TX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const world = new THREE.Group(); G.add(world);
+  // ground (scrolling texture), ballast, rails
+  const grassT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#1c2a1c"; g.fillRect(0, 0, w, w); for (let i = 0; i < 1400; i++) { g.fillStyle = ["#243624", "#152015", "#2e402a", "#1a2418"][i % 4]; g.fillRect(hash(i) * w, hash(i * 3) * w, 2 + hash(i * 7) * 4, 4 + hash(i * 9) * 8); } });
+  grassT.wrapS = grassT.wrapT = THREE.RepeatWrapping; grassT.repeat.set(12, 24);
+  const ground = mesh(new THREE.PlaneGeometry(160, 320), mat("#ffffff", { map: grassT, roughness: 1 })); ground.rotation.x = -PI / 2; ground.position.copy(T(0, -0.02, -60)); ground.receiveShadow = true; G.add(ground);
+  const tieT = canvasTex(64, 64, (g, w) => { g.fillStyle = "#5a5450"; g.fillRect(0, 0, w, w); for (let i = 0; i < 200; i++) { g.fillStyle = ["#6a645e", "#4a4440", "#7a746c"][i % 3]; g.fillRect(hash(i) * w, hash(i * 3) * w, 3, 3); } g.fillStyle = "#3a2a1e"; g.fillRect(0, 22, w, 20); });
+  tieT.wrapS = tieT.wrapT = THREE.RepeatWrapping; tieT.repeat.set(1, 320 / 1.6);
+  const bed = mesh(new THREE.PlaneGeometry(3.4, 320), mat("#ffffff", { map: tieT, roughness: 0.95 })); bed.rotation.x = -PI / 2; bed.position.copy(T(0, 0.01, -60)); bed.receiveShadow = true; G.add(bed);
+  for (const x of [-0.72, 0.72]) { const r = mesh(new THREE.BoxGeometry(0.1, 0.14, 320), mat("#9aa0a8", { metalness: 0.9, roughness: 0.3 })); r.position.copy(T(x, 0.08, -60)); G.add(r); }
+  // train: loco + cars along -z (front = -z). Car length 8, gap 1. Rear car first in the list is cars[0] at z0 = +4.5
+  const carM = [mat("#7a2a22", { roughness: 0.7 }), mat("#2a4a6a", { roughness: 0.7 }), mat("#5a5a2a", { roughness: 0.7 })];
+  const cars = [], wheels = [];
+  const mkCar = (z0, m, gold) => { const g = new THREE.Group(); g.position.copy(T(0, 0, z0)); G.add(g);
+    const b = mesh(new THREE.BoxGeometry(2.9, 2.9, 8), m, true); b.position.y = 2.25; g.add(b); const roof = mesh(new THREE.BoxGeometry(3.0, 0.15, 8.1), mat("#3a3a40", { roughness: 0.6 }), true); roof.position.y = 3.75; g.add(roof);
+    for (let i = 0; i < 7; i++) { const rib = mesh(new THREE.BoxGeometry(2.95, 2.7, 0.08), mat("#00000000".slice(0, 7), { roughness: 0.8 })); rib.material = m; rib.position.set(0, 2.25, -3.5 + i * 1.17); rib.scale.x = 1.02; g.add(rib); }
+    const fr = mesh(new THREE.BoxGeometry(2.6, 0.3, 8.4), mat("#1a1a1e", { metalness: 0.5, roughness: 0.5 })); fr.position.y = 0.7; g.add(fr);
+    for (const z of [-2.8, 2.8]) for (const x of [-0.72, 0.72]) { const w = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.18, 18), mat("#2a2a2e", { metalness: 0.8, roughness: 0.4 })); w.rotation.z = PI / 2; w.position.set(x, 0.45, z); g.add(w); wheels.push(w); const sp = mesh(new THREE.BoxGeometry(0.2, 0.6, 0.08), mat("#c8c8cc", { metalness: 0.8 })); w.add(sp); sp.rotation.z = PI / 2; }
+    if (gold) { const lb = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.9), new THREE.MeshBasicMaterial({ map: canvasTex(260, 90, (gg, w, h) => { gg.fillStyle = "#ffd23a"; gg.fillRect(0, 0, w, h); gg.fillStyle = "#1a1a1e"; gg.font = "900 50px Inter"; gg.textAlign = "center"; gg.fillText("GOLD", w / 2, 64); }) })); lb.position.set(1.47, 2.4, 0); lb.rotation.y = PI / 2; g.add(lb); const lb2 = lb.clone(); lb2.position.x = -1.47; lb2.rotation.y = -PI / 2; g.add(lb2); }
+    const coup = mesh(new THREE.BoxGeometry(0.3, 0.3, 0.9), mat("#444", { metalness: 0.8, roughness: 0.4 })); coup.position.set(0, 0.8, -4.3); g.add(coup);
+    cars.push({ g, z0 }); return g; };
+  mkCar(4.5, carM[2], true); mkCar(-4.5, carM[0]); mkCar(-13.5, carM[1]);
+  const loco = new THREE.Group(); loco.position.copy(T(0, 0, -23.5)); G.add(loco);
+  { const b = mesh(new THREE.BoxGeometry(2.9, 3.4, 9), mat("#1e1e24", { metalness: 0.4, roughness: 0.5 }), true); b.position.y = 2.5; loco.add(b); const cab = mesh(new THREE.BoxGeometry(2.9, 1.2, 3), mat("#d0302a", { roughness: 0.5 })); cab.position.set(0, 4.7, 2.5); loco.add(cab);
+    const stack = mesh(new THREE.CylinderGeometry(0.3, 0.4, 1.2, 14), mat("#222")); stack.position.set(0, 4.8, -3); loco.add(stack); const lamp = new THREE.Mesh(new THREE.CircleGeometry(0.35, 20), new THREE.MeshBasicMaterial({ color: "#fff6c0", toneMapped: false })); lamp.position.set(0, 2.8, -4.52); lamp.rotation.y = PI; loco.add(lamp);
+    for (const z of [-3, 0, 3]) for (const x of [-0.72, 0.72]) { const w = mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.2, 18), mat("#2a2a2e", { metalness: 0.8 })); w.rotation.z = PI / 2; w.position.set(x, 0.55, z); loco.add(w); wheels.push(w); } }
+  // scenery that recycles: poles, trees, hills; plus fixed objects at track coordinates (tunnels, stations)
+  const LOOP = 240, rec = [];
+  const poleM = mat("#4a3a2a", { roughness: 0.9 });
+  for (let i = 0; i < 10; i++) { const p = new THREE.Group(); const post = mesh(new THREE.CylinderGeometry(0.1, 0.13, 7, 8), poleM, true); post.position.y = 3.5; p.add(post); const bar = mesh(new THREE.BoxGeometry(1.6, 0.12, 0.12), poleM); bar.position.y = 6.6; p.add(bar); world.add(p); rec.push({ m: p, s: i * 24, x: -4.2 }); }
+  const treeM = mat("#1a3a22", { roughness: 0.9 }), trunkM = mat("#3a2a1e");
+  for (let i = 0; i < 26; i++) { const t = new THREE.Group(), h = 4 + hash(i * 3) * 5; const c = mesh(new THREE.ConeGeometry(1.2 + hash(i) * 1.0, h, 9), treeM, true); c.position.y = h / 2 + 1; t.add(c); const tr = mesh(new THREE.CylinderGeometry(0.2, 0.25, 1.2, 6), trunkM); tr.position.y = 0.6; t.add(tr); world.add(t); const side = i % 2 ? 1 : -1; rec.push({ m: t, s: hash(i * 11) * LOOP, x: side * (7 + hash(i * 5) * 22) }); }
+  const hillM = mat("#0f1a18", { roughness: 1 });
+  for (let i = 0; i < 8; i++) { const hl = mesh(new THREE.SphereGeometry(12 + hash(i) * 10, 16, 10), hillM); hl.scale.y = 0.45; G.add(hl); rec.push({ m: hl, s: i * 30, x: (i % 2 ? 1 : -1) * (55 + hash(i * 7) * 20), far: 0.25 }); }
+  const fixed = [];
+  const tunnel = (s, len = 40) => { const g = new THREE.Group(); const stoneM = mat("#3a3a40", { roughness: 0.95 });
+    for (const x of [-3.0, 3.0]) { const w = mesh(new THREE.BoxGeometry(1.0, 6.5, len), stoneM); w.position.set(x, 3.25, -len / 2); g.add(w); } const top = mesh(new THREE.BoxGeometry(7, 1.0, len), stoneM); top.position.set(0, 6.7, -len / 2); g.add(top);
+    const face = mesh(new THREE.BoxGeometry(22, 14, 1.0), mat("#2e3a2e", { roughness: 1 })); face.position.set(0, 7, 0.4); g.add(face); const hole = mesh(new THREE.BoxGeometry(5.0, 6.2, 1.1), mat("#000000")); hole.position.set(0, 3.1, 0.45); g.add(hole); g.children[g.children.length - 1].visible = false;
+    face.geometry = (() => { const sh = new THREE.Shape(); sh.moveTo(-11, 0); sh.lineTo(-2.5, 0); sh.lineTo(-2.5, 4.4); sh.absarc(0, 4.4, 2.5, PI, 0, true); sh.lineTo(2.5, 0); sh.lineTo(11, 0); sh.lineTo(11, 14); sh.lineTo(-11, 14); sh.lineTo(-11, 0); return new THREE.ExtrudeGeometry(sh, { depth: 1.0, bevelEnabled: false, curveSegments: 24 }); })(); face.position.set(0, 0, -0.5);
+    const hill = mesh(new THREE.SphereGeometry(18, 20, 12), mat("#1a2a1e", { roughness: 1 })); hill.scale.set(1.2, 0.6, (len + 10) / 36); hill.position.set(0, 2, -len / 2); g.add(hill); hill.material.side = THREE.FrontSide;
+    world.add(g); fixed.push({ m: g, s, x: 0 }); return g; };
+  const stops = [];
+  const addStop = (s, name, col = "#5ab8ff") => { const g = new THREE.Group(); const pl = mesh(new THREE.BoxGeometry(4, 1.1, 30), mat("#8a8a90", { roughness: 0.8 }), true); pl.position.set(4.3, 0.55, 0); g.add(pl);
+    const edge = mesh(new THREE.BoxGeometry(0.3, 0.02, 30), mat("#ffd23a")); edge.position.set(2.45, 1.11, 0); g.add(edge);
+    for (const z of [-9, 0, 9]) { const p = mesh(new THREE.CylinderGeometry(0.1, 0.1, 4, 8), mat("#333")); p.position.set(5.6, 3.1, z); g.add(p); const l = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.5), new THREE.MeshBasicMaterial({ color: "#fff0c0", toneMapped: false })); l.position.set(5.2, 5.1, z); g.add(l); }
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.3), new THREE.MeshBasicMaterial({ map: canvasTex(600, 130, (gg, w, h) => { gg.fillStyle = col; gg.fillRect(0, 0, w, h); gg.fillStyle = "#ffffff"; gg.font = "900 74px Inter"; gg.textAlign = "center"; gg.fillText(name, w / 2, 92); }), toneMapped: false })); sg.position.set(5.55, 4.3, 0); sg.rotation.y = -PI / 2; g.add(sg);
+    const roof = mesh(new THREE.BoxGeometry(3.6, 0.2, 22), mat("#2a2a30")); roof.position.set(5.2, 5.4, 0); g.add(roof);
+    const light = new THREE.PointLight("#fff0c0", 0, 26, 1.2); light.position.set(4.5, 4.6, 0); g.add(light);
+    world.add(g); const st = { m: g, s, x: 0, light }; fixed.push(st); stops.push(st); return st; };
+  let lastD = 0;
+  const setDist = (d, dFront = d) => {
+    lastD = d; grassT.offset.y = d / (320 / 24) * 1; tieT.offset.y = d / 1.6;
+    for (const r of rec) { let z = ((r.s - d * (r.far ?? 1)) % LOOP + LOOP) % LOOP; z = 40 - z; r.m.position.set(TX + r.x, r.far ? -3 : 0, z); }
+    for (const f of fixed) { const z = d - f.s; f.m.visible = z > -260 && z < 120; f.m.position.set(TX + f.x, 0, z); }
+    // front section (loco + front car) pulls away once uncoupled
+    const off = d - dFront; cars[2].g.position.z = cars[2].z0 + off; cars[1].g.position.z = cars[1].z0 + off; loco.position.z = -23.5 + off;
+    wheels.forEach((w, i) => (w.rotation.x = -(i > 3 ? dFront : d) / 0.45));
+  };
+  return { group: G, T, cars, loco, setDist, addStop, tunnel, stops, wheels };
+}
+
+/* EP43 environment upgrade: CONSTRUCTION SITE kit — night site with a half-built steel frame, a tower crane with a working hook,
+   floodlights, fences, cones, a cement mixer and a porta-potty.
+   makeConstruction({x}) -> {group, K(x,y,z), crane:{slew (group, rotate y), trolley (group, move x), hook (group), cable, setHook(slew, reach, drop)}, potty, door, frame, flood[]} */
+function makeConstruction(o = {}) {
+  const KX = o.x ?? -11200, K = (x, y, z) => V(KX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (par, w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(x, y, z); par.add(b); return b; };
+  const dirtT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#4a3e30"; g.fillRect(0, 0, w, w); for (let i = 0; i < 1600; i++) { g.fillStyle = ["#5a4a38", "#3a3026", "#6a5a44", "#2e261e"][i % 4]; g.fillRect(hash(i) * w, hash(i * 3) * w, 2 + hash(i * 7) * 5, 2 + hash(i * 9) * 4); } for (let i = 0; i < 12; i++) { g.strokeStyle = "rgba(20,15,10,0.35)"; g.lineWidth = 6; g.beginPath(); g.moveTo(0, hash(i) * w); g.lineTo(w, hash(i * 5) * w); g.stroke(); } });
+  dirtT.wrapS = dirtT.wrapT = THREE.RepeatWrapping; dirtT.repeat.set(10, 10);
+  const ground = mesh(new THREE.PlaneGeometry(90, 90), mat("#ffffff", { map: dirtT, roughness: 1 })); ground.rotation.x = -PI / 2; ground.position.copy(K(0, 0, 0)); ground.receiveShadow = true; G.add(ground);
+  // steel frame building (x -12..0, z -14..-4), 4 floors of 3.6 m
+  const frame = new THREE.Group(); frame.position.copy(K(0, 0, 0)); G.add(frame);
+  const steelM = mat("#c0502a", { roughness: 0.6, metalness: 0.4 }), slabM = mat("#8a8a88", { roughness: 0.9 });
+  for (let f = 0; f <= 4; f++) { const y = f * 3.6; for (const x of [-12, -8, -4, 0]) for (const z of [-14, -9, -4]) { if (f < 4) bx(frame, 0.3, 3.6, 0.3, x, y + 1.8, z, steelM, true); }
+    if (f > 0) { for (const z of [-14, -9, -4]) bx(frame, 12.3, 0.3, 0.3, -6, y, z, steelM, true); for (const x of [-12, -8, -4, 0]) bx(frame, 0.3, 0.3, 10.3, x, y, -9, steelM, true); }
+    if (f === 1 || f === 2) bx(frame, 12, 0.2, 10, -6, y - 0.05, -9, slabM, true); }
+  // the safe on the 2nd floor slab
+  const safe = new THREE.Group(); frame.add(safe); safe.position.set(-6, 7.2, -6.0);
+  { bx(safe, 1.4, 1.6, 1.2, 0, 0.8, 0, mat("#2a2e36", { metalness: 0.7, roughness: 0.35 }), true); const dial = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.08, 20), mat("#c8ccd6", { metalness: 1, roughness: 0.2 })); dial.rotation.x = PI / 2; dial.position.set(0, 0.9, 0.62); safe.add(dial); }
+  // tower crane at (6, -6): mast, jib along +x/-x, counter-jib, cab, trolley + hook
+  const craneM = mat("#ffc21a", { roughness: 0.5, metalness: 0.3 });
+  const crane = new THREE.Group(); crane.position.copy(K(6, 0, -6)); G.add(crane);
+  const lattice = (par, len, axis, x, y, z, w = 1.2) => { const g = new THREE.Group(); g.position.set(x, y, z); par.add(g); const n = Math.round(len / 1.5);
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { const m = axis === "y" ? bx(g, 0.12, len, 0.12, a * w / 2, len / 2, b * w / 2, craneM) : bx(g, len, 0.12, 0.12, len / 2, a * w / 2, b * w / 2, craneM); }
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) * 1.5; for (const b of [-1, 1]) { const d = axis === "y" ? bx(g, 0.06, 1.9, 0.06, 0, t, b * w / 2, craneM) : bx(g, 1.9, 0.06, 0.06, t, 0, b * w / 2, craneM); d.rotation[axis === "y" ? "z" : "z"] = (i % 2 ? 1 : -1) * 0.68; } } return g; };
+  lattice(crane, 24, "y", 0, 0, 0);
+  const slew = new THREE.Group(); slew.position.y = 24; crane.add(slew);
+  const jib = lattice(slew, 26, "x", 0, 0.6, 0); const cjib = lattice(slew, 8, "x", -8, 0.6, 0); bx(slew, 2.4, 2.0, 2.0, -6.5, -0.6, 0, mat("#9a9a9a", { roughness: 0.8 }), true);
+  bx(slew, 0.2, 5, 0.2, 0, 2.5, 0, craneM); const cab = bx(slew, 1.6, 1.6, 1.6, 0.6, -0.6, 1.4, mat("#ffc21a", { roughness: 0.4 }), true);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), new THREE.MeshBasicMaterial({ color: "#a8e0ff", transparent: true, opacity: 0.5 })); win.position.set(1.41, -0.5, 1.4); win.rotation.y = PI / 2; slew.add(win);
+  const trolley = new THREE.Group(); slew.add(trolley); bx(trolley, 1.0, 0.3, 1.0, 0, 0.0, 0, mat("#333"));
+  const cable = mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 6), mat("#222")); G.add(cable);
+  const hook = new THREE.Group(); G.add(hook); bx(hook, 0.8, 0.5, 0.5, 0, 0.2, 0, mat("#ffc21a")); const hk = mesh(new THREE.TorusGeometry(0.25, 0.07, 8, 16, PI * 1.4), mat("#555", { metalness: 0.9, roughness: 0.3 })); hk.position.y = -0.3; hook.add(hk);
+  const setHook = (sl, reach, drop, swing = 0) => { slew.rotation.y = sl; trolley.position.set(reach, 0.0, 0); slew.updateMatrixWorld(true); const top = trolley.getWorldPosition(V()); const end = top.clone().add(V(S(swing) * drop * 0.25, -drop, C(swing * 1.3) * 0 + S(swing * 0.7) * drop * 0.12)); hook.position.copy(end); hook.rotation.set(0, sl, 0); cable.position.copy(top).lerp(end, 0.5); cable.scale.set(1, top.distanceTo(end), 1); cable.quaternion.setFromUnitVectors(V(0, 1, 0), end.clone().sub(top).normalize()); return end; };
+  // porta-potty
+  const potty = new THREE.Group(); potty.position.copy(K(-2, 0, 4)); G.add(potty);
+  { const pm = mat("#2a7ad8", { roughness: 0.6 }); bx(potty, 1.3, 2.4, 1.3, 0, 1.2, 0, pm, true); const roof = mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.2, 4), mat("#e8e8e8")); roof.rotation.y = PI / 4; roof.position.y = 2.5; potty.add(roof);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.25), new THREE.MeshBasicMaterial({ map: canvasTex(160, 50, (g, w, h) => { g.fillStyle = "#c0303a"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "900 30px Inter"; g.textAlign = "center"; g.fillText("OCCUPIED", w / 2, 36); }) })); sg.position.set(0, 2.05, 0.66); potty.add(sg); sg.name = "occ";
+    const seat = bx(potty, 0.8, 0.6, 0.7, 0, 0.3, -0.2, mat("#eeeeee")); }
+  const door = new THREE.Group(); door.position.set(0.62, 0, 0.66); potty.add(door); bx(door, 1.22, 2.3, 0.06, -0.61, 1.2, 0, mat("#2f86e8", { roughness: 0.6 }), true);
+  // fence + signs + cones + mixer + floodlights
+  const fenceM = mat("#c8c8c8", { metalness: 0.7, roughness: 0.4 });
+  for (let i = -8; i <= 8; i++) { const p = mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), fenceM); p.position.copy(K(i * 2.2, 1.1, 14)); G.add(p); }
+  const mesh2 = new THREE.Mesh(new THREE.PlaneGeometry(35, 2.0), new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, (g, w) => { g.clearRect(0, 0, w, w); g.strokeStyle = "#cfcfcf"; g.lineWidth = 2; for (let i = -w; i < w * 2; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + w, w); g.stroke(); g.beginPath(); g.moveTo(i + w, 0); g.lineTo(i, w); g.stroke(); } }), transparent: true, side: THREE.DoubleSide, roughness: 0.6 })); mesh2.material.map.wrapS = mesh2.material.map.wrapT = THREE.RepeatWrapping; mesh2.material.map.repeat.set(20, 1.2); mesh2.position.copy(K(0, 1.1, 14)); G.add(mesh2);
+  const danger = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.0), new THREE.MeshBasicMaterial({ map: canvasTex(240, 100, (g, w, h) => { g.fillStyle = "#ffd21a"; g.fillRect(0, 0, w, h); g.fillStyle = "#111"; g.font = "900 40px Inter"; g.textAlign = "center"; g.fillText("HARD HAT", w / 2, 44); g.fillText("AREA", w / 2, 88); }) })); danger.position.copy(K(-3, 1.3, 13.9)); danger.rotation.y = PI; G.add(danger);
+  for (let i = 0; i < 7; i++) { const c = mesh(new THREE.ConeGeometry(0.22, 0.7, 14), mat("#ff6a1a"), true); c.position.copy(K(-6 + i * 2.4 + hash(i) * 0.6, 0.35, 9 + hash(i * 3) * 2)); G.add(c); }
+  const mixer = new THREE.Group(); mixer.position.copy(K(-9, 0, 6)); mixer.rotation.y = 0.5; G.add(mixer);
+  { bx(mixer, 2.4, 1.2, 6.5, 0, 1.0, 0, mat("#e8e8e8", { roughness: 0.5 }), true); bx(mixer, 2.4, 1.6, 1.8, 0, 2.2, 2.4, mat("#2a6ad8", { roughness: 0.4 }), true); const dr = mesh(new THREE.CylinderGeometry(1.1, 0.7, 3.6, 18), mat("#ff8a1a", { roughness: 0.5 }), true); dr.rotation.x = PI / 2 - 0.3; dr.position.set(0, 2.8, -1.0); mixer.add(dr); for (const z of [-2.2, 0.2, 2.4]) for (const x of [-1.15, 1.15]) { const w = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 16), mat("#1a1a1e")); w.rotation.z = PI / 2; w.position.set(x, 0.5, z); mixer.add(w); } }
+  const flood = [];
+  for (const [x, z, ry] of [[10, 10, -2.4], [-14, 10, 2.4]]) { const t = new THREE.Group(); t.position.copy(K(x, 0, z)); G.add(t); bx(t, 0.2, 8, 0.2, 0, 4, 0, mat("#888")); const head = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 0.2), new THREE.MeshBasicMaterial({ color: "#fff6d8", toneMapped: false })); head.position.set(0, 8, 0); head.rotation.y = ry; t.add(head);
+    const L = new THREE.SpotLight("#fff0d0", 120, 60, 0.75, 0.5, 1.3); L.position.copy(K(x, 8, z)); L.target.position.copy(K(-3, 0, -3)); L.castShadow = true; L.shadow.mapSize.set(1024, 1024); scene.add(L, L.target); flood.push(L); }
+  return { group: G, K, crane: { group: crane, slew, trolley, hook, cable, setHook }, safe, potty, door, frame, flood };
+}
+
+/* EP46 environment: supermarket. makeSupermarket({x}) -> {group, K, produce, crates, checkout, doors, lamps, setNight(k)}
+   Hall 26 x 32 m (x -13..13, z -16..16), 5.2 m ceiling with fluorescent strips; four aisles of shelves (x -7.5, -2.5, 2.5, 7.5; z -14..-3)
+   with instanced product boxes and hanging aisle signs; produce section (z 0..7) of tilted crates full of fruit; two checkouts at z 10.5;
+   sliding glass entrance at z 16. Our heroes are fruit, so the produce section is where they hide. */
+function makeSupermarket(o = {}) {
+  const KX = o.x ?? -12000, K = (x, y, z) => V(KX + x, y, z), G = new THREE.Group(); G.position.copy(K(0, 0, 0)); scene.add(G);
+  const bx = (par, w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(x, y, z); par.add(b); return b; };
+  const tileT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#e8e6e0"; g.fillRect(0, 0, w, w); g.fillStyle = "#d6d2ca"; g.fillRect(0, 0, w / 2, w / 2); g.fillRect(w / 2, w / 2, w / 2, w / 2); g.strokeStyle = "#bdb8ae"; g.lineWidth = 3; g.strokeRect(0, 0, w, w); g.strokeRect(0, 0, w / 2, w / 2); g.strokeRect(w / 2, w / 2, w / 2, w / 2); });
+  tileT.wrapS = tileT.wrapT = THREE.RepeatWrapping; tileT.repeat.set(13, 16);
+  const floor = mesh(new THREE.PlaneGeometry(26, 32), mat("#ffffff", { map: tileT, roughness: 0.35, clearcoat: 0.4 })); floor.rotation.x = -PI / 2; floor.receiveShadow = true; G.add(floor);
+  const wallM = mat("#f2efe8", { roughness: 0.9 }), trimM = mat("#2a8a4a", { roughness: 0.6 });
+  bx(G, 26, 5.4, 0.3, 0, 2.7, -16, wallM); bx(G, 0.3, 5.4, 32, -13, 2.7, 0, wallM); bx(G, 0.3, 5.4, 32, 13, 2.7, 0, wallM);
+  bx(G, 26, 0.6, 0.32, 0, 0.3, -15.98, trimM); bx(G, 0.32, 0.6, 32, -12.98, 0.3, 0, trimM); bx(G, 0.32, 0.6, 32, 12.98, 0.3, 0, trimM);
+  const ceil = mesh(new THREE.PlaneGeometry(26, 32), mat("#d8d8d4", { roughness: 1 })); ceil.rotation.x = PI / 2; ceil.position.y = 5.3; G.add(ceil);
+  // front wall with the glass entrance
+  bx(G, 9, 5.4, 0.3, -8.5, 2.7, 16, wallM); bx(G, 9, 5.4, 0.3, 8.5, 2.7, 16, wallM); bx(G, 8, 2.2, 0.3, 0, 4.3, 16, wallM);
+  const glassM = mat("#9ad8ff", { roughness: 0.05, transparent: true, opacity: 0.28, metalness: 0.2 });
+  const doors = [bx(G, 4, 3.2, 0.08, -2, 1.6, 16, glassM), bx(G, 4, 3.2, 0.08, 2, 1.6, 16, glassM)];
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.2), new THREE.MeshBasicMaterial({ map: canvasTex(700, 120, (g, w, h) => { g.fillStyle = "#2a8a4a"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffffff"; g.font = "italic 900 84px Inter"; g.textAlign = "center"; g.fillText("SUPER FRESH", w / 2, 92); }), toneMapped: false }));
+  sign.position.set(0, 4.4, 15.82); sign.rotation.y = PI; G.add(sign);
+  // fluorescent strips
+  const lamps = [], lampM = new THREE.MeshBasicMaterial({ color: "#f4fbff", toneMapped: false });
+  for (let x = -9; x <= 9; x += 6) for (let z = -13; z <= 13; z += 5.2) { const l = bx(G, 0.35, 0.06, 3.2, x, 5.22, z, lampM); lamps.push(l); }
+  const fill = []; for (const [x, z] of [[-6, -8], [6, -8], [-6, 4], [6, 4], [0, 11]]) { const p = new THREE.PointLight("#eaf4ff", 18, 16, 1.3); p.position.copy(K(x, 4.8, z)); scene.add(p); fill.push(p); }
+  // aisles: shelves with instanced products
+  const shelfM = mat("#d8dce4", { roughness: 0.5, metalness: 0.3 }), sideM = mat("#c0303a", { roughness: 0.6 });
+  const prodGeo = new THREE.BoxGeometry(1, 1, 1), PALS = [["#ff5a3a", "#ffd23a", "#3a8aff", "#ffffff"], ["#7a3ac8", "#ff8a1a", "#2ac85a", "#ff4f8a"], ["#e8d24a", "#c8a06a", "#ff3a3a", "#5ab8ff"], ["#2ad8ff", "#ff2a8a", "#b8ff2a", "#1a1a2a"]];
+  const SIGNS = ["1  SNACKS", "2  CEREAL", "3  ENERGY DRINKS", "4  CLEANING"];
+  const aisles = [];
+  [-7.5, -2.5, 2.5, 7.5].forEach((ax, ai) => {
+    const S_ = new THREE.Group(); S_.position.set(ax, 0, -8.5); G.add(S_); aisles.push(S_);
+    bx(S_, 1.3, 2.4, 11, 0, 1.2, 0, shelfM, true); for (const y of [0.15, 0.75, 1.35, 1.95]) for (const s of [-1, 1]) bx(S_, 0.5, 0.05, 11, s * 0.62, y, 0, shelfM);
+    for (const z of [-5.55, 5.55]) bx(S_, 1.4, 2.5, 0.08, 0, 1.25, z, sideM);
+    const n = 2 * 4 * 26, inst = new THREE.InstancedMesh(prodGeo, mat("#ffffff", { roughness: 0.5 }), n); let k = 0; const mtx = new THREE.Matrix4(), col = new THREE.Color();
+    for (const s of [-1, 1]) for (let row = 0; row < 4; row++) for (let i = 0; i < 26; i++) { const hh = 0.3 + 0.18 * hash(ai * 999 + k), ww = 0.3 + 0.08 * hash(k * 3 + ai);
+      mtx.compose(V(s * 0.66, 0.18 + row * 0.6 + hh / 2, -5.2 + i * 0.41), new THREE.Quaternion(), V(0.32, hh, ww)); inst.setMatrixAt(k, mtx); inst.setColorAt(k, col.set(PALS[ai][Math.floor(hash(k * 7 + ai * 13) * 4)])); k++; }
+    inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true; inst.castShadow = false; S_.add(inst);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.6), new THREE.MeshBasicMaterial({ map: canvasTex(440, 120, (g, w, h) => { g.fillStyle = "#1a5a3a"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffffff"; g.font = "900 52px Inter"; g.textAlign = "center"; g.fillText(SIGNS[ai], w / 2, 80); }), side: THREE.DoubleSide }));
+    sg.position.set(0, 3.6, 5.6); S_.add(sg); bx(S_, 0.02, 1.4, 0.02, -0.8, 4.4, 5.6, shelfM); bx(S_, 0.02, 1.4, 0.02, 0.8, 4.4, 5.6, shelfM);
+  });
+  // produce section: tilted crate tables full of fruit
+  const crateM = mat("#b8844a", { roughness: 0.9 }), crates = [];
+  const FR = { orange: ["#ff8a1a", 0.13], apple: ["#d8282a", 0.12], lime: ["#6ad82a", 0.1], lemon: ["#ffe13a", 0.11], grape: ["#7a3ac8", 0.07], plum: ["#5a2a6a", 0.11] };
+  const kinds = Object.keys(FR);
+  [[-7, 2.4], [-2.4, 2.4], [2.4, 2.4], [7, 2.4], [-4.7, 5.8], [0, 5.8], [4.7, 5.8]].forEach(([x, z], ci) => {
+    const C_ = new THREE.Group(); C_.position.set(x, 0, z); G.add(C_); crates.push(C_);
+    bx(C_, 3.2, 0.9, 2.0, 0, 0.45, 0, crateM, true); const top = new THREE.Group(); top.position.y = 0.95; top.rotation.x = -0.18; C_.add(top);
+    bx(top, 3.2, 0.1, 2.0, 0, 0, 0, crateM); for (const zz of [-1, 1]) bx(top, 3.2, 0.25, 0.06, 0, 0.12, zz, crateM);
+    const kd = kinds[ci % kinds.length], [c, r] = FR[kd], fm = mat(c, { roughness: 0.45, clearcoat: 0.5 });
+    const inst = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 10), fm, 120); const mtx = new THREE.Matrix4(); let k = 0;
+    for (let i = 0; i < 12 && k < 120; i++) for (let j = 0; j < 10 && k < 120; j++) { mtx.compose(V(-1.45 + i * 0.26 + 0.05 * hash(k), r + 0.06 + 0.04 * hash(k * 5), -0.85 + j * 0.19), new THREE.Quaternion(), V(r, r, r)); inst.setMatrixAt(k++, mtx); }
+    top.add(inst);
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.35), new THREE.MeshBasicMaterial({ map: canvasTex(140, 70, (g, w, h) => { g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.fillStyle = "#c0303a"; g.font = "900 36px Inter"; g.textAlign = "center"; g.fillText("$0.99", w / 2, 48); }) }));
+    tag.position.set(1.1, 0.6, 1.02); C_.add(tag);
+  });
+  const fsg = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 0.9), new THREE.MeshBasicMaterial({ map: canvasTex(600, 120, (g, w, h) => { g.fillStyle = "#ffd23a"; g.fillRect(0, 0, w, h); g.fillStyle = "#1a5a3a"; g.font = "italic 900 80px Inter"; g.textAlign = "center"; g.fillText("FRESH FRUIT", w / 2, 88); }), side: THREE.DoubleSide }));
+  fsg.position.set(0, 3.9, 4); G.add(fsg);
+  // checkouts
+  const checkout = [];
+  for (const x of [-5, 3]) { const Q = new THREE.Group(); Q.position.set(x, 0, 10.5); G.add(Q); checkout.push(Q);
+    bx(Q, 3.6, 0.95, 0.9, 0, 0.47, 0, mat("#3a3e48", { roughness: 0.5 }), true); bx(Q, 2.6, 0.04, 0.6, -0.4, 0.97, 0, mat("#111114", { roughness: 0.6 }));
+    const reg = bx(Q, 0.5, 0.35, 0.4, 1.3, 1.15, 0, mat("#22252c", { roughness: 0.4 })); const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.25), new THREE.MeshBasicMaterial({ color: "#5affb0", toneMapped: false })); scr.position.set(1.3, 1.45, 0.05); scr.rotation.x = -0.3; Q.add(scr);
+    const pole = bx(Q, 0.08, 2.4, 0.08, 1.7, 1.2, -0.4, shelfM); const lt = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.1), new THREE.MeshBasicMaterial({ map: canvasTex(100, 100, (g, w, h) => { g.fillStyle = "#2a8a4a"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "900 60px Inter"; g.textAlign = "center"; g.fillText(x < 0 ? "1" : "2", w / 2, 72); }), toneMapped: false })); lt.position.set(1.7, 2.5, -0.4); Q.add(lt); }
+  const setNight = (k) => { fill.forEach((p) => (p.intensity = lerp(18, 2.5, k))); lampM.color.set(k > 0.5 ? "#5a6470" : "#f4fbff"); };
+  return { group: G, K, crates, checkout, doors, lamps, fill, aisles, setNight };
+}

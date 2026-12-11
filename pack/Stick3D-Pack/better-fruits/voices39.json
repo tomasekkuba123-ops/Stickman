@@ -1,0 +1,14 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}, "lk": {"voice": "af_nicole", "pitch": 1.0, "speed": 0.95}},
+ "prefix": "vo39", "room": "room",
+ "lines": [
+  {"who": "lk", "t0": 2.6, "text": "Voice I.D. Say the password.", "morph": "robot"},
+  {"who": "sb", "t0": 5.1, "text": "We need Pop's voice. Deep. Serious."},
+  {"who": "bn", "t0": 9.7, "text": "Officer Pop. Open up!", "morph": "helium"},
+  {"who": "lk", "t0": 11.6, "text": "Voice not recognized.", "morph": "robot"},
+  {"who": "sb", "t0": 13.0, "text": "The OTHER tank!", "fx": "shout"},
+  {"who": "pa", "t0": 15.0, "text": "Officer Pop. Open up.", "morph": "giant", "speed": 0.85},
+  {"who": "lk", "t0": 17.3, "text": "Access granted.", "morph": "robot"},
+  {"who": "gd", "t0": 21.2, "text": "Oh. Hi guys!", "morph": "helium"},
+  {"who": "sb", "t0": 23.5, "text": "Why are you in the vault?", "fx": "whisper"},
+  {"who": "gd", "t0": 25.2, "text": "It's my birthday. You're under arrest.", "morph": "helium", "glide": [1.0, 0.5]}
+ ]}
