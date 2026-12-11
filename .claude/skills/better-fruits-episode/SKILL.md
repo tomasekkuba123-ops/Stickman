@@ -15,7 +15,7 @@ Source of truth: `pack/Stick3D-Pack/better-fruits/` (README lists each episode).
 | `heist.js` | HEIST CLUB EP1 "The Last Console" | HQ → Fruit City street → store → chase |
 | `ep2.js` | HEIST CLUB EP2 "The Secret Recipe" | juice bar, giant blender |
 
-Unused series ideas: "Getaway Driver", "Undercover", "Prison Break".
+Unused series ideas: "Getaway Driver", "Undercover". EP1–EP20 = HEIST CLUB season 1 (EP20 "The Big One" is the finale: the vault gold was chocolate). Season 2 ideas: space station heist, time-machine heist, heist on a moving train, robbing a haunted mansion, a rival gang (grapes) steals from them.
 
 ## Time budget: one episode ≤ 3 hours
 
