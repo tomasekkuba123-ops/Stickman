@@ -38,3 +38,8 @@
 - Face-down "rope drop" poses hide the face: tilt the body back (~1.05 rad) and lift the neck when the character has to react.
 - A fixed camera next to a moving vehicle empties out once it passes (EP9 cop POV): end the shot before the vehicle leaves, or cut to the next speaker.
 - Moving a voice line to match the picture is cheap: change t0 in voices json, epN_vo.js and the audio json, remix, partial re-render.
+- Tight sets (tunnel, cell): the heads are ~1 m wide, so a 2.5 m tunnel has no room for a camera in front. Put the camera behind a one-sided wall (a FrontSide cap/plane is invisible from its back) and look through it at the faces.
+- A prop the viewer must READ (map, note, newspaper) is hard in 3D: heads and bars cover it. Draw it as a 2D overlay insert (the prop's canvas texture via `octx.drawImage(tex.image, ...)`), animate its turn there.
+- A point light close to the camera axis puts white glare spots in the glossy eyes (bloom). Move it high and to the side.
+- Never edit a .sh script while it runs: bash reads scripts incrementally, the running copy breaks. `rerender.sh` now uses `_fix_<page>` so two re-renders can run side by side.
+- Two or three full renders can run in parallel on the 4 cores (each ~22-25 min instead of ~22): render one episode while building the next.

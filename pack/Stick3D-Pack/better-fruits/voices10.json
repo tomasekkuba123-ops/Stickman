@@ -1,0 +1,10 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "vo10",
+ "lines": [
+  {"who": "sb", "t0": 4.2, "text": "To the bank!", "fx": "shout+echo"},
+  {"who": "sb", "t0": 11.3, "text": "Are we there yet?", "fx": "echo"},
+  {"who": "bn", "t0": 13.0, "text": "Map says... this way!", "fx": "echo"},
+  {"who": "pa", "t0": 16.6, "text": "DIG UP!", "fx": "shout+echo"},
+  {"who": "pa", "t0": 20.3, "text": "We're IN!", "fx": "shout"},
+  {"who": "sb", "t0": 26.5, "text": "You held it UPSIDE DOWN?!", "fx": "shout", "speed": 1.1}
+ ]}

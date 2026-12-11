@@ -1,7 +1,8 @@
 # usage: python3 make_vo.py voices.json [out.js]
 # -> <prefix>_<who>[_<n>].wav + out.js with `const VO = {who: [{t0, env, len}], ...}` (mouth envelopes, 30 fps)
 # "lines" may be the old dict {who: {t0, text}} (one line each) or a list of
-#   {who, t0, text, speed?, pitch?, fx?}  with fx: "shout" | "whisper" | "echo" | "shout+echo" | "whisper+echo"
+#   {who, t0, text, speed?, pitch?, fx?}  with fx: "shout" | "whisper" | "echo" | "radio" | "megaphone", combinable with +
+# "voices" may hold extra NPC speakers (e.g. "cop") besides sb/bn/pa; their lines get envelopes like everyone else
 import json, sys, subprocess, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 cfg = json.load(open(sys.argv[1]))
@@ -12,6 +13,9 @@ FX = {
     "shout": "acompressor=threshold=-20dB:ratio=6:attack=5:release=60,volume=2.2,alimiter=limit=0.95",
     "whisper": "highpass=f=500,volume=0.55",
     "echo": "aecho=0.8:0.6:70|140:0.35|0.2",
+    # EP12: speaker-box / police radio / megaphone (band-limited, a bit crushed and driven)
+    "radio": "highpass=f=420,lowpass=f=3200,acrusher=bits=7:mode=log:mix=0.3,volume=2.0,alimiter=limit=0.9",
+    "megaphone": "highpass=f=600,lowpass=f=4200,acompressor=threshold=-24dB:ratio=8,volume=8.0,aecho=0.8:0.5:45:0.3,alimiter=limit=0.9",
 }
 out, count = {}, {}
 for L in lines:
