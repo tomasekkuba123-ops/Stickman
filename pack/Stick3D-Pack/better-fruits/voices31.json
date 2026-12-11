@@ -1,0 +1,15 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "vo31",
+ "lines": [
+  {"who": "sb", "t0": 2.3, "text": "Pack everything. We move. Tonight."},
+  {"who": "pa", "t0": 4.6, "text": "WHERE?!", "fx": "shout"},
+  {"who": "sb", "t0": 6.4, "text": "An abandoned arcade. Nobody comes here.", "fx": "whisper"},
+  {"who": "bn", "t0": 10.6, "text": "Ooh! Games!"},
+  {"who": "pa", "t0": 12.0, "text": "IT'S PERFECT!!!", "fx": "shout+echo"},
+  {"who": "sb", "t0": 13.8, "text": "Rule one. We stay invisible.", "fx": "whisper"},
+  {"who": "bn", "t0": 16.8, "text": "Ooh. What does this do?"},
+  {"who": "pa", "t0": 19.9, "text": "WHOOOAAA!!!", "fx": "shout+echo"},
+  {"who": "sb", "t0": 21.6, "text": "Beautiful...", "with": ["bn", "pa"]},
+  {"who": "sb", "t0": 25.6, "text": "Banana... what else did that switch turn on?", "fx": "muffled"},
+  {"who": "bn", "t0": 27.75, "text": "Everything?", "fx": "muffled"}
+ ]}

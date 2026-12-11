@@ -73,3 +73,9 @@
 - **A full-white (or black) transition longer than ~0.7 s reads as a broken video (EP28):** viewers see nothing to watch. Keep blackouts/whiteouts short and cut straight to the payoff.
 - **Camera tied to a turning character (EP29):** faceCam follows root rotation, so a character spinning 180° swings the camera through walls. Build the camera from a fixed direction while the character turns.
 - **UI text inside a fake phone screen must be ≥ 40 px at 1080 wide (EP30):** the punchline sat in 28 px text that no viewer could read on a real phone.
+
+- EP31: a glossy (clearcoat) floor under many coloured point lights turns into one white sheet; use roughness 0.7 without clearcoat for dark arcade/club floors.
+- EP31: in 9:16 only ~28 degrees of horizontal FOV are visible at fov 50; set props for an interior shot within about +-2 m of the camera axis at 6 m.
+- EP31: a character that walks to another spot during someone else's close-up will cross the lens; cut to a shot that looks along the walker's path instead.
+- EP31: a single-frame bloom spike can appear only at full resolution (stills at 0.25 never show it); after the render scan the frames' mean brightness for jumps (>15 on 0-255) that are not cuts and replace the bad frame with its neighbour.
+- Worker restarts kill background renders; frames already written survive, so resume with rerender.sh <page> frames_epN <wav> <out> <first missing>-899 instead of starting over.
