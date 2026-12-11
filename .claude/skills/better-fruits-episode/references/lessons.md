@@ -70,3 +70,5 @@
 - **Unison group lines (EP30):** `make_vo.py` line with `"with": ["bn","pa"]` renders every member's voice stretched to the lead's length, 18–35 ms late, mixed into one wav, and gives every member the envelope so all mouths move. Each member's caption index counts that line too.
 - **Phone screen = the 3D frame (EP30):** render the scene from the selfie camera, copy `renderer.domElement` into a canvas and draw it inside a 2D phone UI instead of building a phone screen in 3D.
 - **Hook text wider than the frame (EP27):** a 24-character line at 76 px italic ran off both edges of the freeze frame. Keep hook lines ≤ ~20 characters at 76 px, or drop to 64 px; check the t=1 still for edge clipping.
+- **A full-white (or black) transition longer than ~0.7 s reads as a broken video (EP28):** viewers see nothing to watch. Keep blackouts/whiteouts short and cut straight to the payoff.
+- **Camera tied to a turning character (EP29):** faceCam follows root rotation, so a character spinning 180° swings the camera through walls. Build the camera from a fixed direction while the character turns.

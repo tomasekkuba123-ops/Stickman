@@ -1,0 +1,15 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "vo28",
+ "lines": [
+  {"who": "sb", "t0": 2.5, "text": "Golden trophy. Rule one: no yelling.", "fx": "whisper"},
+  {"who": "pa", "t0": 6.2, "text": "no yelling.", "fx": "whisper"},
+  {"who": "sb", "t0": 9.3, "text": "Got it.", "fx": "whisper"},
+  {"who": "bn", "t0": 11.2, "text": "Ah... ahh... ahhh..."},
+  {"who": "sb", "t0": 13.3, "text": "Don't. You. Dare.", "fx": "whisper"},
+  {"who": "pa", "t0": 15.9, "text": "PHEW! THAT WAS CLOSE!!!", "fx": "shout"},
+  {"who": "sb", "t0": 17.6, "text": "...Pineapple."},
+  {"who": "pa", "t0": 18.6, "text": "RUUUUN!!!", "fx": "shout"},
+  {"who": "bn", "t0": 25.8, "text": "Again! Again!"},
+  {"who": "sb", "t0": 26.7, "text": "Quietest skier?"},
+  {"who": "pa", "t0": 27.7, "text": "THAT'S MINE!!!", "fx": "shout"}
+ ]}
