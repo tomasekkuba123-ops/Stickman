@@ -90,3 +90,5 @@
 
 - EP39: an NPC/machine line followed within ~1 s by a hero line = two captions at y 300 at once. Give machine/NPC voices their own caption row (y ~1330, above the title zone) or drop the caption when the screen prop already shows the words.
 - EP44+: capture.js page.goto needs { timeout: 180000 } when 3-4 renders run in parallel; a 30 s default made a partial re-render silently replace 0 frames. Check "replaced N" in the rerender log before using the output.
+
+- EP40: a moving vehicle is easier as a still vehicle + scrolling world (setDist). Reveal shots from behind the heroes (looking at a sign) lose the faces; keep them under 2 s or add a reverse shot of the reaction.
