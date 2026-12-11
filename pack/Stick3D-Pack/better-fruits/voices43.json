@@ -1,0 +1,13 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo43", "room": "outdoor",
+ "lines": [
+  {"who": "sb", "t0": 4.8, "text": "Safe's on the second floor. Banana. The crane."},
+  {"who": "bn", "t0": 7.2, "text": "On it!"},
+  {"who": "pa", "t0": 9.7, "text": "Left! No! Your OTHER left!", "fx": "shout"},
+  {"who": "bn", "t0": 13.0, "text": "Got it!"},
+  {"who": "sb", "t0": 13.9, "text": "Lift!", "fx": "shout"},
+  {"who": "sb", "t0": 20.7, "text": "Open it!"},
+  {"who": "gd", "t0": 23.0, "text": "Occupied.", "room": "small"},
+  {"who": "sb", "t0": 25.4, "text": "Banana.", "fx": "whisper"},
+  {"who": "bn", "t0": 26.6, "text": "Wrong box?"}
+ ]}

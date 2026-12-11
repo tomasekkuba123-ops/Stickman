@@ -716,3 +716,56 @@ function makeSupermarket(o = {}) {
   const setNight = (k) => { fill.forEach((p) => (p.intensity = lerp(11, 2.5, k))); lampM.color.set(k > 0.5 ? "#5a6470" : "#f4fbff"); };
   return { group: G, K, crates, checkout, doors, lamps, fill, aisles, setNight };
 }
+
+/* ---------- EP49 environment upgrade: makeBeach — sunset beach with animated ocean waves, foam line, dunes, palms,
+   lifeguard tower, umbrellas + towels, a sky dome with gradient + sun disc. update(t) moves the waves. ---------- */
+function makeBeach(o = {}) {
+  const KX = o.x ?? -14000, K = (x, y, z) => V(KX + x, y, z), G = new THREE.Group(); G.position.copy(K(0, 0, 0)); scene.add(G);
+  const bx = (par, w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(x, y, z); par.add(b); return b; };
+  // sand with gentle dunes + grain texture
+  const sT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#e6c48c"; g.fillRect(0, 0, w, w); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${150 + 80 * hash(i)},${110 + 60 * hash(i + 3)},${60 + 40 * hash(i + 7)},0.35)`; g.fillRect(hash(i + 11) * w, hash(i + 13) * w, 1.5, 1.5); } });
+  sT.wrapS = sT.wrapT = THREE.RepeatWrapping; sT.repeat.set(12, 12);
+  const sg = new THREE.PlaneGeometry(70, 70, 90, 90); sg.rotateX(-PI / 2);
+  const sp = sg.attributes.position; for (let i = 0; i < sp.count; i++) { const x = sp.getX(i), z = sp.getZ(i); const dune = z < -6 ? (0.5 + 0.5 * S(x * 0.35 + 1.3) * C(z * 0.4)) * Math.min(1, (-6 - z) / 6) * 1.6 : 0; const shore = z > 10 ? -(z - 10) * 0.12 : 0; sp.setY(i, dune + shore + 0.04 * S(x * 2.1) * S(z * 1.7)); }
+  sg.computeVertexNormals();
+  const sand = mesh(sg, mat(o.sandCol ?? "#d8c4a0", { map: sT, roughness: 0.95 })); sand.receiveShadow = true; G.add(sand);
+  // ocean: displaced plane, waves animate in update()
+  const og = new THREE.PlaneGeometry(140, 60, 120, 50); og.rotateX(-PI / 2); og.translate(0, -0.25, 42);
+  const oBase = Float32Array.from(og.attributes.position.array);
+  const ocean = mesh(og, new THREE.MeshPhysicalMaterial({ color: o.seaCol ?? "#2f9ac0", emissive: "#0e4a6a", emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.05, clearcoat: 1, transparent: true, opacity: 0.95 })); G.add(ocean);
+  const foamM = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.75 });
+  const foams = []; for (let i = 0; i < 3; i++) { const f = mesh(new THREE.PlaneGeometry(140, 0.35 - i * 0.08), foamM.clone()); f.rotation.x = -PI / 2; G.add(f); foams.push(f); }
+  // sky dome: vertical gradient + sun
+  const skyT = canvasTex(8, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); (o.sky ?? [[0, "#2a2a6a"], [0.45, "#b24a7a"], [0.7, "#ff8a4a"], [0.85, "#ffc86a"], [1, "#ffd8a0"]]).forEach(([s, c]) => gr.addColorStop(s, c)); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(120, 32, 16, 0, PI * 2, 0, PI / 2 + 0.05), new THREE.MeshBasicMaterial({ map: skyT, side: THREE.BackSide, fog: false, toneMapped: false })); G.add(sky);
+  const sun = new THREE.Mesh(new THREE.CircleGeometry(5, 40), new THREE.MeshBasicMaterial({ color: "#ffd890", fog: false })); sun.position.set(-10, 6, 110); sun.rotation.y = PI; G.add(sun);
+  const sunL = new THREE.DirectionalLight("#ffb070", 2.2); sunL.position.copy(K(-10, 12, 60)); sunL.target.position.copy(K(0, 0, 0)); sunL.castShadow = true; sunL.shadow.mapSize.set(1024, 1024); Object.assign(sunL.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 120 }); scene.add(sunL, sunL.target);
+  // palms (curved trunk segments + drooping fronds)
+  const trunkM = mat("#8a6a44", { roughness: 0.9 }), frondM = mat("#3f8a3a", { roughness: 0.7, side: THREE.DoubleSide }), cocoM = mat("#5a3a22", { roughness: 0.6 });
+  const palms = [];
+  const palm = (x, z, h = 6, lean = 0.25, ry = 0) => { const p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = ry; G.add(p); let y = 0, dx = 0;
+    for (let i = 0; i < 9; i++) { const k = i / 9, sh_ = mesh(new THREE.CylinderGeometry(0.18 - 0.06 * k, 0.22 - 0.06 * k, h / 9 + 0.05, 9), trunkM, true); dx = lean * h * k * k; sh_.position.set(dx, y + h / 18, 0); sh_.rotation.z = -lean * 2 * k; p.add(sh_); y += h / 9; }
+    const top = new THREE.Group(); top.position.set(dx, y, 0); p.add(top);
+    for (let i = 0; i < 9; i++) { const f = new THREE.Group(); f.rotation.y = i * (PI * 2 / 9) + hash(i + x) * 0.3; top.add(f); const fg = new THREE.PlaneGeometry(2.6, 0.55, 8, 1); const fp = fg.attributes.position; for (let j = 0; j < fp.count; j++) { const xx = fp.getX(j) + 1.3; fp.setX(j, xx); fp.setY(j, fp.getY(j) * (1 - xx / 2.8)); fp.setZ(j, -0.22 * xx * xx); } fg.computeVertexNormals(); const fr = mesh(fg, frondM, true); fr.rotation.x = -PI / 2; f.add(fr); f.userData.ph = hash(i * 3 + x) * 6; palms.push(f); }
+    for (let i = 0; i < 3; i++) { const c = mesh(new THREE.SphereGeometry(0.17, 10, 8), cocoM); c.position.set(0.18 * C(i * 2.1), -0.2, 0.18 * S(i * 2.1)); top.add(c); }
+    return p; };
+  const palmList = (o.palms ?? [[-6, -3, 6.2, 0.22, 0.4], [-8.5, -1, 5.2, 0.3, 1.2], [7, -4, 6.8, 0.2, 2.6], [9.5, 1, 5.4, 0.28, 3.4], [-14, 4, 6, 0.3, 0.2], [15, 5, 6.4, 0.25, 2.0]]).map((a) => palm(...a));
+  // lifeguard tower
+  const wood = mat("#f0f0ea", { roughness: 0.7 }), red = mat("#d83a3a", { roughness: 0.6 });
+  const tower = new THREE.Group(); tower.position.set(11, 0, 6); tower.rotation.y = -0.4; G.add(tower);
+  for (const [x, z] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) bx(tower, 0.14, 2.6, 0.14, x, 1.3, z, wood, true);
+  bx(tower, 2.2, 0.12, 2.2, 0, 2.6, 0, wood, true); bx(tower, 2.0, 1.3, 2.0, 0, 3.3, -0.1, red, true); bx(tower, 2.5, 0.12, 2.5, 0, 4.0, 0, wood, true);
+  const ltT = canvasTex(256, 64, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.fillStyle = "#d83a3a"; g.font = "900 40px Inter"; g.textAlign = "center"; g.fillText("LIFEGUARD", w / 2, 46); });
+  const lt = mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshStandardMaterial({ map: ltT, roughness: 0.6 })); lt.position.set(0, 3.3, 0.91); tower.add(lt);
+  // umbrellas + towels
+  const umbs = (o.umbrellas ?? [[-4.5, 4.5, "#ff5a7a"], [5.2, 3.5, "#3a9aff"], [-11, 7, "#ffd23a"]]).map(([x, z, col], i) => { const u = new THREE.Group(); u.position.set(x, 0, z); u.rotation.z = 0.12; G.add(u); bx(u, 0.06, 2.4, 0.06, 0, 1.2, 0, wood); const cn = mesh(new THREE.ConeGeometry(1.5, 0.55, 12, 1, true), mat(col, { roughness: 0.6, side: THREE.DoubleSide }), true); cn.position.y = 2.45; u.add(cn);
+    const tw = canvasTex(64, 128, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); g.fillStyle = "#ffffff"; for (let k = 0; k < 6; k++) g.fillRect(0, k * 22, w, 9); }); const t_ = mesh(new THREE.PlaneGeometry(0.9, 1.8), new THREE.MeshStandardMaterial({ map: tw, roughness: 0.9 })); t_.rotation.x = -PI / 2; t_.rotation.z = 0.3 + i; t_.position.set(0.9, 0.06, 0.6); G.add(t_); t_.position.add(u.position).sub(V(0, 0, 0)); return u; });
+  // a few shells / rocks
+  for (let i = 0; i < 26; i++) { const r = mesh(new THREE.DodecahedronGeometry(0.08 + 0.12 * hash(i + 40)), mat(i % 3 ? "#cfc0a8" : "#f4e0d8", { roughness: 0.8 })); r.position.set((hash(i + 41) - 0.5) * 30, 0.05, 2 + hash(i + 42) * 7); G.add(r); }
+  function update(t) {
+    const p = og.attributes.position; for (let i = 0; i < p.count; i++) { const x = oBase[i * 3], z = oBase[i * 3 + 2]; p.setY(i, -0.25 + 0.12 * S(z * 0.8 - t * 1.6 + x * 0.05) + 0.06 * S(x * 0.3 + z * 0.4 + t * 1.1)); } p.needsUpdate = true; og.computeVertexNormals();
+    foams.forEach((f, i) => { const ph = (t * 0.25 + i / 3) % 1; f.position.set(0, -0.12 + 0.2 * (1 - ph) - 0.0, 12.4 + ph * 3.0 - i * 0.2); f.position.y = Math.max(f.position.y, 0.03 - (f.position.z - 10) * 0.12 + 0.02); f.material.opacity = 0.75 * S(PI * ph); });
+    palms.forEach((f) => { f.rotation.z = 0.05 * S(t * 1.4 + f.userData.ph); });
+  }
+  return { group: G, K, ocean, sun, sunL, sky, palms: palmList, tower, umbrellas: umbs, update };
+}
