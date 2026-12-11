@@ -1,0 +1,13 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "vo20",
+ "lines": [
+  {"who": "sb", "t0": 4.3, "text": "Twenty heists. Zero wins. Tonight, that changes."},
+  {"who": "pa", "t0": 7.3, "text": "I WAS BORN FOR THIS!", "fx": "shout"},
+  {"who": "bn", "t0": 8.6, "text": "I brought snacks!"},
+  {"who": "sb", "t0": 12.6, "text": "Quiet. I'm cracking it.", "fx": "whisper"},
+  {"who": "pa", "t0": 16.3, "text": "WE'RE RICH!!!", "fx": "shout+echo"},
+  {"who": "bn", "t0": 19.9, "text": "Guys... it's chocolate.", "fx": "echo"},
+  {"who": "sb", "t0": 21.9, "text": "TWENTY HEISTS?!", "fx": "shout+echo"},
+  {"who": "pa", "t0": 24.1, "text": "It's really good, though.", "fx": "echo"},
+  {"who": "bn", "t0": 26.3, "text": "Best heist ever!", "fx": "echo"}
+ ]}
