@@ -46,3 +46,28 @@ function speedLines(t, k, cx = 0.5, cy = 0.45, col = "255,255,255") {
   }
   g.restore();
 }
+
+// ---- comic split-screen panels (EP17 visuals upgrade) ----
+// panels: [{poly: [[x,y],...] in 1080x1920 design px, shot: {...}, dx: slide offset px, dim: 0..1, offY: px}]
+// setShot(shot) must place the camera (and anything per-panel); the scene is rendered once per panel and the
+// centre band of the frame (same height as the panel) is copied into the clipped polygon. Borders drawn last.
+function comicPanels(panels, setShot) {
+  const g = octx, s = SCALE, H = out.height, W_ = out.width;
+  g.fillStyle = "#0b0912"; g.fillRect(0, 0, W_, H);
+  const path = (p) => { g.beginPath(); p.poly.forEach((q, i) => (i ? g.lineTo((q[0] + (p.dx || 0)) * s, q[1] * s) : g.moveTo((q[0] + (p.dx || 0)) * s, q[1] * s))); g.closePath(); };
+  for (const p of panels) {
+    setShot(p.shot); present();
+    const ys = p.poly.map((q) => q[1] * s), y0 = Math.min(...ys), band = Math.max(...ys) - y0;
+    g.save(); path(p); g.clip();
+    g.drawImage(renderer.domElement, 0, H / 2 - band / 2 + (p.offY || 0) * s, W_, band, (p.dx || 0) * s, y0, W_, band);
+    if (p.dim) { g.fillStyle = `rgba(5,5,15,${0.55 * p.dim})`; g.fillRect(0, 0, W_, H); }
+    g.restore();
+  }
+  for (const p of panels) { g.save(); path(p); g.lineJoin = "round"; g.lineWidth = 22 * s; g.strokeStyle = "#0b0912"; g.stroke(); g.lineWidth = 9 * s; g.strokeStyle = "#ffffff"; g.stroke(); g.restore(); }
+}
+// a name tag in a panel corner
+function panelTag(txt, x, y, col, a = 1) {
+  const g = octx, s = SCALE; if (a <= 0) return; g.save(); g.globalAlpha = a; g.font = `italic 900 ${54 * s}px Inter`; const w = g.measureText(txt).width + 36 * s;
+  g.translate(x * s, y * s); g.rotate(-0.04); g.fillStyle = col; g.fillRect(0, -50 * s, w, 66 * s); g.lineWidth = 6 * s; g.strokeStyle = "#0b0912"; g.strokeRect(0, -50 * s, w, 66 * s);
+  g.fillStyle = "#0b0912"; g.fillText(txt, 18 * s, 0); g.restore();
+}
