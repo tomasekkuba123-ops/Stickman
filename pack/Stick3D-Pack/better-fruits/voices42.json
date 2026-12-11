@@ -1,0 +1,85 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.0
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo42",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 2.6,
+   "text": "Remember. We are French.",
+   "fx": "whisper"
+  },
+  {
+   "who": "gd",
+   "t0": 5.2,
+   "text": "Bonjour ! Qu'est-ce que je vous sers ?",
+   "lang": "fr"
+  },
+  {
+   "who": "pa",
+   "t0": 7.8,
+   "text": "Zee golden croissant. Seel voo play.",
+   "lang": "fr"
+  },
+  {
+   "who": "bn",
+   "t0": 11.1,
+   "text": "Oui oui! Baguette! Eiffel tower!",
+   "lang": "fr"
+  },
+  {
+   "who": "gd",
+   "t0": 13.5,
+   "text": "Et votre amie... la fraise ?",
+   "lang": "fr"
+  },
+  {
+   "who": "sb",
+   "t0": 15.8,
+   "text": "¡Hola! ¡Muy bien! ¡Gracias!",
+   "lang": "es",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 18.5,
+   "text": "Pour vous. Gratuit.",
+   "lang": "fr"
+  },
+  {
+   "who": "gd",
+   "t0": 24.1,
+   "text": "You're under arrest."
+  },
+  {
+   "who": "sb",
+   "t0": 25.7,
+   "text": "In French?"
+  },
+  {
+   "who": "gd",
+   "t0": 26.9,
+   "text": "Non.",
+   "lang": "fr"
+  }
+ ]
+}

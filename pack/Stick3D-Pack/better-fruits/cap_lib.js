@@ -401,3 +401,65 @@ function newsOverlay(g, w, h, t, o = {}) {
   if (o.lower && t >= o.lower.t0) { const kk = ss(Math.min(1, (t - o.lower.t0) / 0.35)); const ly = h - 640 * sc; g.save(); g.globalAlpha = kk; g.fillStyle = "#ffd23a"; g.fillRect(40 * sc, ly, 16 * sc, 120 * sc); g.fillStyle = "rgba(10,20,60,0.92)"; g.fillRect(56 * sc, ly, (560 * kk) * sc, 120 * sc); g.fillStyle = "#ffffff"; g.font = `900 ${46 * sc}px Inter`; g.fillText(o.lower.name, 80 * sc, ly + 54 * sc); g.fillStyle = "#ffd23a"; g.font = `700 ${32 * sc}px Inter`; g.fillText(o.lower.role, 80 * sc, ly + 98 * sc); g.restore(); }
   g.restore();
 }
+
+/* EP47 visuals upgrade: COMIC PAGE v2 (EP17's comicPanels copies one shared frame band; this one gives every panel its own scene + camera). Several cameras in one frame, drawn as tilted comic panels on paper with ink borders,
+   halftone shading, caption boxes and speech bubbles.
+   comicPage(t, panels, o): panels = [{x, y, w, h (1080x1920 px, panel centre x/y), rot, view: () => { setScene(...); camera.position/lookAt/fov },
+     k (0..1 slide-in), from ("left"|"right"|"top"|"bottom"), cap (caption text), capCol, tint}]; o = {paper}
+   Each panel is rendered straight into its own scissored viewport (cost ~ panel area, no bloom/DOF), then copied with its frame.
+   comicBubble(x, y, text, o): o = {tx, ty (tail tip), size, maxW, shout (spiky burst), col, k (pop-in 0..1), radio (dashed outline)} */
+let _halftone = null;
+function _halftonePat(g) {
+  if (_halftone) return _halftone; const c = document.createElement("canvas"); c.width = c.height = 12; const q = c.getContext("2d");
+  q.fillStyle = "rgba(0,0,0,0.9)"; q.beginPath(); q.arc(3, 3, 1.6, 0, PI * 2); q.fill(); q.beginPath(); q.arc(9, 9, 1.6, 0, PI * 2); q.fill(); _halftone = g.createPattern(c, "repeat"); return _halftone;
+}
+function comicPage(t, panels, o = {}) {
+  const g = octx, s = SCALE, dom = renderer.domElement, W = out.width, H = out.height, rr = dom.width / W;
+  const css = renderer.getSize(new THREE.Vector2()), pr = dom.width / css.x;
+  const sp = camera.position.clone(), sq = camera.quaternion.clone(), sf = camera.fov, sa = camera.aspect;
+  renderer.setScissorTest(true);
+  const vis = panels.filter((p) => (p.k ?? 1) > 0.001);
+  for (const p of vis) {
+    p.view(); camera.aspect = p.w / p.h; camera.updateProjectionMatrix();
+    const x0 = (p.x - p.w / 2) * s * rr / pr, y0 = (p.y - p.h / 2) * s * rr / pr, w0 = p.w * s * rr / pr, h0 = p.h * s * rr / pr;
+    renderer.setViewport(x0, css.y - y0 - h0, w0, h0); renderer.setScissor(x0, css.y - y0 - h0, w0, h0); renderer.render(scene, camera);
+  }
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, css.x, css.y);
+  camera.position.copy(sp); camera.quaternion.copy(sq); camera.fov = sf; camera.aspect = sa; camera.updateProjectionMatrix();
+  // paper
+  g.fillStyle = o.paper ?? "#f3ead6"; g.fillRect(0, 0, W, H);
+  g.save(); g.globalAlpha = 0.06; g.fillStyle = _halftonePat(g); g.fillRect(0, 0, W, H); g.restore();
+  for (const p of vis) {
+    const k = ss(Math.min(1, p.k ?? 1)), d = (1 - k) * 1400 * s, fr = p.from || "left";
+    const ox = fr === "left" ? -d : fr === "right" ? d : 0, oy = fr === "top" ? -d : fr === "bottom" ? d : 0;
+    const cx = p.x * s + ox, cy = p.y * s + oy, w = p.w * s, h = p.h * s;
+    g.save(); g.translate(cx, cy); g.rotate((p.rot || 0) + (1 - k) * 0.2);
+    g.fillStyle = "rgba(0,0,0,0.35)"; g.fillRect(-w / 2 + 14 * s, -h / 2 + 18 * s, w, h);         // drop shadow
+    g.save(); g.beginPath(); g.rect(-w / 2, -h / 2, w, h); g.clip();
+    g.drawImage(dom, (p.x - p.w / 2) * s * rr, (p.y - p.h / 2) * s * rr, w * rr, h * rr, -w / 2, -h / 2, w, h);
+    if (p.tint) { g.fillStyle = p.tint; g.fillRect(-w / 2, -h / 2, w, h); }
+    g.globalAlpha = 0.1; g.fillStyle = _halftonePat(g); g.fillRect(-w / 2, -h / 2, w, h); g.globalAlpha = 1;
+    const vg = g.createRadialGradient(0, 0, Math.min(w, h) * 0.35, 0, 0, Math.max(w, h) * 0.7); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.35)"); g.fillStyle = vg; g.fillRect(-w / 2, -h / 2, w, h);
+    g.restore();
+    g.lineWidth = 12 * s; g.strokeStyle = "#111014"; g.strokeRect(-w / 2, -h / 2, w, h);
+    if (p.cap) { g.font = `italic 900 ${34 * s}px Inter`; const tw = g.measureText(p.cap).width; g.fillStyle = p.capCol || "#ffe14a"; g.fillRect(-w / 2 + 6 * s, -h / 2 + 6 * s, tw + 36 * s, 56 * s); g.lineWidth = 5 * s; g.strokeRect(-w / 2 + 6 * s, -h / 2 + 6 * s, tw + 36 * s, 56 * s); g.fillStyle = "#111014"; g.textAlign = "left"; g.fillText(p.cap, -w / 2 + 24 * s, -h / 2 + 46 * s); }
+    g.restore();
+  }
+}
+function comicBubble(x, y, text, o = {}) {
+  const k = o.k ?? 1; if (k <= 0) return;
+  const g = octx, s = SCALE, size = (o.size ?? 44) * s, maxW = (o.maxW ?? 620) * s; g.save();
+  g.font = `italic 900 ${size}px Inter`; const words = text.split(" "), lines = []; let cur = "";
+  for (const wd of words) { const tr = cur ? cur + " " + wd : wd; if (g.measureText(tr).width > maxW && cur) { lines.push(cur); cur = wd; } else cur = tr; } lines.push(cur);
+  const tw = Math.max(...lines.map((l) => g.measureText(l).width)), th = lines.length * size * 1.15;
+  const cx = x * s, cy = y * s, rx = tw / 2 + 46 * s, ry = th / 2 + 34 * s, sc = 0.6 + 0.4 * ss(Math.min(1, k)) + 0.08 * Math.exp(-k * 6) * S(k * 30);
+  g.translate(cx, cy); g.scale(sc, sc);
+  const tx = (o.tx ?? x) * s - cx, ty = (o.ty ?? y + 160) * s - cy;
+  const path = () => { g.beginPath(); if (o.shout) { const n = 18; for (let i = 0; i <= n * 2; i++) { const a = (i / (n * 2)) * PI * 2, r = i % 2 ? 0.82 : 1.12; const px = C(a) * rx * r, py = S(a) * ry * r; i ? g.lineTo(px, py) : g.moveTo(px, py); } } else g.ellipse(0, 0, rx, ry, 0, 0, PI * 2); };
+  // tail
+  if (o.tx !== undefined || o.ty !== undefined) { const a = Math.atan2(ty, tx), b = a + PI / 2, bw = Math.min(rx, ry) * 0.32; g.beginPath(); g.moveTo(C(b) * bw + C(a) * rx * 0.6, S(b) * bw + S(a) * ry * 0.6); g.lineTo(tx, ty); g.lineTo(-C(b) * bw + C(a) * rx * 0.6, -S(b) * bw + S(a) * ry * 0.6); g.closePath(); g.fillStyle = o.col ?? "#ffffff"; g.fill(); g.lineWidth = 6 * s; g.strokeStyle = "#111014"; g.stroke(); }
+  path(); g.fillStyle = o.col ?? "#ffffff"; g.fill(); g.lineWidth = 7 * s; g.strokeStyle = "#111014"; if (o.radio) g.setLineDash([18 * s, 10 * s]); g.stroke(); g.setLineDash([]);
+  if (o.tx !== undefined || o.ty !== undefined) { const a = Math.atan2(ty, tx); g.beginPath(); g.ellipse(C(a) * rx * 0.62, S(a) * ry * 0.62, Math.min(rx, ry) * 0.34, Math.min(rx, ry) * 0.3, 0, 0, PI * 2); g.fillStyle = o.col ?? "#ffffff"; g.fill(); }
+  g.fillStyle = o.ink ?? "#111014"; g.textAlign = "center"; lines.forEach((l, i) => g.fillText(l, 0, -th / 2 + size * 0.95 + i * size * 1.15));
+  g.restore();
+}

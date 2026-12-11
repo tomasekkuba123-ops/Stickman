@@ -1,0 +1,16 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo41", "room": "room",
+ "lines": [
+  {"who": "sb", "t0": 4.9, "text": "Tonight. Nine P.M. The bank.", "fx": "whisper"},
+  {"who": "pa", "t0": 6.2, "text": "I'm in!", "fx": "shout"},
+  {"who": "bn", "t0": 7.3, "text": "Can I bring a friend?"},
+  {"who": "sb", "t0": 8.5, "text": "No."},
+  {"who": "sb", "t0": 10.0, "text": "BANANA!", "fx": "shout"},
+  {"who": "bn", "t0": 11.8, "text": "He looked lonely."},
+  {"who": "gd", "t0": 14.6, "text": "Hello."},
+  {"who": "gd", "t0": 15.6, "text": "See you at nine."},
+  {"who": "pa", "t0": 16.8, "text": "DELETE THE CHAT!", "fx": "shout"},
+  {"who": "gd", "t0": 22.2, "text": "Nice couch."},
+  {"who": "sb", "t0": 24.3, "text": "That's our window.", "fx": "whisper"},
+  {"who": "bn", "t0": 26.0, "text": "Hi Pop!"}
+ ]}
