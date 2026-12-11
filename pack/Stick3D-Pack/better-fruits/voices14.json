@@ -1,0 +1,12 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "cop": {"voice": "am_onyx", "pitch": 0.95}},
+ "prefix": "vo14",
+ "lines": [
+  {"who": "sb", "t0": 4.2, "text": "Grab the trophy!", "fx": "shout"},
+  {"who": "pa", "t0": 7.6, "text": "GO GO GO!", "fx": "shout"},
+  {"who": "cop", "t0": 9.6, "text": "And they're off!", "fx": "radio"},
+  {"who": "bn", "t0": 12.6, "text": "Wheee! Shortcut!"},
+  {"who": "sb", "t0": 15.6, "text": "That's the RACE TRACK!", "fx": "shout"},
+  {"who": "cop", "t0": 19.2, "text": "The winner is... HEIST CLUB!", "fx": "radio"},
+  {"who": "pa", "t0": 21.6, "text": "WE WON?!", "fx": "shout"},
+  {"who": "sb", "t0": 26.0, "text": "Now everyone knows our FACES!", "fx": "shout", "speed": 1.1}
+ ]}
