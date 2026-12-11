@@ -1,0 +1,104 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "cop": {
+   "voice": "am_onyx",
+   "pitch": 0.95,
+   "speed": 0.95
+  }
+ },
+ "prefix": "vo27",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 2.4,
+   "text": "Channel three. Only us. Nobody else.",
+   "pan": -0.31
+  },
+  {
+   "who": "sb",
+   "t0": 5,
+   "text": "Strawberry to Pineapple. Are you in?",
+   "pan": 0
+  },
+  {
+   "who": "pa",
+   "t0": 6.9,
+   "text": "I'M IN!!! OVER!!!",
+   "fx": "radio",
+   "pan": 0
+  },
+  {
+   "who": "pa",
+   "t0": 9,
+   "text": "Got the console! OVER!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "sb",
+   "t0": 10.6,
+   "text": "Banana. Start the car.",
+   "fx": "radio",
+   "pan": 0
+  },
+  {
+   "who": "bn",
+   "t0": 12.5,
+   "text": "Ooh, this one has more channels!",
+   "pan": 0
+  },
+  {
+   "who": "bn",
+   "t0": 14.6,
+   "text": "Hello everybody! We're robbing the Electro Mart!",
+   "pan": 0.01
+  },
+  {
+   "who": "sb",
+   "t0": 17.4,
+   "text": "BANANA. WRONG. CHANNEL.",
+   "fx": "shout",
+   "pan": -0.02
+  },
+  {
+   "who": "pa",
+   "t0": 20.2,
+   "text": "DRIVE, BANANA!",
+   "fx": "shout",
+   "pan": -0.08
+  },
+  {
+   "who": "cop",
+   "t0": 22.4,
+   "text": "Copy that, Banana. We're on our way.",
+   "fx": "radio",
+   "pan": 0
+  },
+  {
+   "who": "bn",
+   "t0": 24.9,
+   "text": "Aww, they're so nice!",
+   "pan": 0.21
+  },
+  {
+   "who": "sb",
+   "t0": 26.4,
+   "text": "Over... and out.",
+   "fx": "whisper",
+   "pan": -0.01
+  }
+ ]
+}
