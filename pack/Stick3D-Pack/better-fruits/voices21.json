@@ -1,0 +1,15 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1},
+            "nar": {"voice": "am_onyx", "pitch": 0.84, "speed": 0.86}, "kid": {"voice": "af_sky", "pitch": 1.42, "speed": 1.05}},
+ "prefix": "vo21",
+ "lines": [
+  {"who": "nar", "t0": 2.1, "text": "This summer... the Heist Club rides again.", "fx": "trailer"},
+  {"who": "sb", "t0": 5.0, "text": "The safe is in the last car. Move!", "fx": "shout"},
+  {"who": "pa", "t0": 7.4, "text": "WE'RE GOING SO FAST!", "fx": "shout"},
+  {"who": "bn", "t0": 9.2, "text": "I can't feel my face!"},
+  {"who": "pa", "t0": 12.6, "text": "GOT IT!", "fx": "shout"},
+  {"who": "sb", "t0": 14.0, "text": "Now... JUMP!", "fx": "shout"},
+  {"who": "bn", "t0": 20.4, "text": "Guys... it's a kiddie train."},
+  {"who": "sb", "t0": 22.4, "text": "Why did NOBODY tell me?!", "fx": "shout"},
+  {"who": "kid", "t0": 24.6, "text": "Tickets, please!"},
+  {"who": "pa", "t0": 26.4, "text": "Three tickets... please."}
+ ]}
