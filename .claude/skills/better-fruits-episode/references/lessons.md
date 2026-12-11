@@ -80,5 +80,6 @@
 - EP31: a single-frame bloom spike can appear only at full resolution (stills at 0.25 never show it); after the render scan the frames' mean brightness for jumps (>15 on 0-255) that are not cuts and replace the bad frame with its neighbour.
 - Worker restarts kill background renders; frames already written survive, so resume with rerender.sh <page> frames_epN <wav> <out> <first missing>-899 instead of starting over.
 
-- EP33: BN\'s face sits ~1 m above c.head (the neck); for BN close-ups put the camera at head + 1.2 m up and look at head + 0.75 m, as the faceCam(BN, 3, side, 1.3, 0.75) calls in EP22-28 do.
+- EP33: BN's face sits ~1 m above c.head (the neck); for BN close-ups put the camera at head + 1.2 m up and look at head + 0.75 m, as the faceCam(BN, 3, side, 1.3, 0.75) calls in EP22-28 do.
 - EP33: a two-room set split by one-way glass works best when the observation shot looks from the interrogation side through the glass (tinted glass reads as a mirror) and the final gag cuts to the observation room from inside.
+- EP32 split screen: each panel renders the whole scene again, so keep haze/bloom low (threshold 3+) or the thin panels wash out; a 3-way countdown reads best when the voice and the number change on the same frame in all panels.

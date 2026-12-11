@@ -1,0 +1,100 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  }
+ },
+ "prefix": "vo32",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 2.3,
+   "text": "We split up. Three teams. Perfect timing."
+  },
+  {
+   "who": "bn",
+   "t0": 4.6,
+   "text": "But... we're three people."
+  },
+  {
+   "who": "sb",
+   "t0": 7.0,
+   "text": "Team one. In position.",
+   "fx": "whisper"
+  },
+  {
+   "who": "pa",
+   "t0": 8.6,
+   "text": "TEAM TWO! IN POSITION!!!",
+   "fx": "shout+echo"
+  },
+  {
+   "who": "bn",
+   "t0": 10.4,
+   "text": "Team three... wait, which team am I?"
+  },
+  {
+   "who": "sb",
+   "t0": 12.0,
+   "text": "On my mark.",
+   "fx": "whisper"
+  },
+  {
+   "who": "sb",
+   "t0": 13.0,
+   "text": "Three."
+  },
+  {
+   "who": "sb",
+   "t0": 13.5,
+   "text": "Two."
+  },
+  {
+   "who": "sb",
+   "t0": 14.0,
+   "text": "One."
+  },
+  {
+   "who": "sb",
+   "t0": 14.5,
+   "text": "GO!",
+   "fx": "shout",
+   "with": [
+    "bn",
+    "pa"
+   ]
+  },
+  {
+   "who": "sb",
+   "t0": 21.0,
+   "text": "Where's. The. Car?"
+  },
+  {
+   "who": "pa",
+   "t0": 22.4,
+   "text": "TEAM THREE LEFT!!!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 24.4,
+   "text": "Getaway complete! ...Guys?"
+  },
+  {
+   "who": "sb",
+   "t0": 26.6,
+   "text": "BANANAAAA!!!",
+   "fx": "shout+echo"
+  }
+ ]
+}

@@ -238,3 +238,45 @@ function thermalHud(o = {}) {
   if (Math.floor(t * 2) % 2) { g.fillStyle = "#ff3a4a"; g.beginPath(); g.arc(w - 120 * s, 280 * s, 12 * s, 0, PI * 2); g.fill(); }
   g.restore();
 }
+
+/* ---------- EP32: split screen. splitScreen(panels, opts) renders each panel's view and draws the centre band of it into its strip of the output.
+   panels: [{ view: () => void (set scene/camera for this panel), label, col, slide: 0..1 }]; each view must leave the camera ready; this calls present().
+   Use a wide fov (~70 for 3 strips, ~60 for 2) since only the middle band of the frame is kept. ---------- */
+function splitScreen(panels, o = {}) {
+  const g = octx, W = out.width, H = out.height, n = panels.length, s = SCALE, gap = 10 * s, dom = renderer.domElement, rr = dom.height / H;
+  g.fillStyle = "#07050c"; g.fillRect(0, 0, W, H);
+  panels.forEach((p, i) => {
+    const y0 = (i * H) / n + (i ? gap / 2 : 0), ph = H / n - (i ? gap / 2 : 0) - (i < n - 1 ? gap / 2 : 0);
+    p.view(); present();
+    const dx = (1 - (p.slide ?? 1)) * W * (i % 2 ? 1 : -1);
+    g.drawImage(dom, 0, (dom.height - ph * rr) / 2, dom.width, ph * rr, dx, y0, W, ph);
+    const vg = g.createLinearGradient(0, y0, 0, y0 + ph); vg.addColorStop(0, "rgba(0,0,0,0.35)"); vg.addColorStop(0.25, "rgba(0,0,0,0)"); vg.addColorStop(0.75, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.35)"); g.fillStyle = vg; g.fillRect(dx, y0, W, ph);
+    if (p.label) { g.save(); g.translate(dx, 0); g.font = `900 ${34 * s}px Inter`; const tw = g.measureText(p.label).width; g.fillStyle = p.col || "#ffe14a"; g.beginPath(); g.roundRect(28 * s, y0 + 22 * s, tw + 40 * s, 54 * s, 12 * s); g.fill(); g.fillStyle = "#0b0912"; g.textAlign = "left"; g.fillText(p.label, 48 * s, y0 + 61 * s);
+      if (o.clock) { g.font = `700 ${34 * s}px 'DejaVu Sans Mono', monospace`; g.textAlign = "right"; g.fillStyle = "#ffe14a"; g.strokeStyle = "#0b0912"; g.lineWidth = 6 * s; g.strokeText(o.clock, W - 30 * s, y0 + 62 * s); g.fillText(o.clock, W - 30 * s, y0 + 62 * s); } g.restore(); }
+    if (p.after) p.after(y0, ph, dx);
+  });
+  // strip borders
+  g.fillStyle = o.border || "#ffe14a"; for (let i = 1; i < n; i++) g.fillRect(0, (i * H) / n - 3 * s, W, 6 * s);
+}
+
+/* EP35 visuals upgrade: picture-in-picture inset (rear-view mirror, phone, monitor).
+   pipView(view, o) renders a second camera (view() sets camera like a shot) and draws its centre into an inset:
+   o = {x, y, w, h (1080x1920 units, centre), shape: "mirror"|"rect", a (alpha/slide 0..1), label, col}. Camera is restored afterwards. */
+function pipView(view, o = {}) {
+  const a = o.a ?? 1; if (a <= 0.01) return;
+  const g = octx, s = SCALE, dom = renderer.domElement, W = out.width, H = out.height;
+  const sp = camera.position.clone(), sq = camera.quaternion.clone(), sf = camera.fov;
+  view(); camera.updateProjectionMatrix(); present();
+  const w = (o.w ?? 640) * s, h = (o.h ?? 230) * s, cx = (o.x ?? 540) * s, cy = (o.y ?? 560) * s - (1 - a) * 400 * s, rr = dom.width / W;
+  const srcW = dom.width * 0.9, srcH = srcW * h / w;
+  const path = () => { g.beginPath(); if ((o.shape ?? "mirror") === "mirror") { g.ellipse(cx, cy, w / 2, h / 2, 0, 0, PI * 2); } else g.roundRect(cx - w / 2, cy - h / 2, w, h, 26 * s); };
+  g.save(); g.globalAlpha = Math.min(1, a * 1.5);
+  g.fillStyle = "#0b0912"; g.save(); g.translate(0, 10 * s); path(); g.fill(); g.restore();                      // drop shadow
+  g.save(); path(); g.clip(); g.drawImage(dom, (dom.width - srcW) / 2, (dom.height - srcH) / 2, srcW, srcH, cx - w / 2, cy - h / 2, w, h);
+  const gl = g.createLinearGradient(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2); gl.addColorStop(0, "rgba(255,255,255,0.18)"); gl.addColorStop(0.35, "rgba(255,255,255,0)"); gl.addColorStop(1, "rgba(0,0,0,0.25)"); g.fillStyle = gl; g.fillRect(cx - w / 2, cy - h / 2, w, h); g.restore();
+  g.lineWidth = 14 * s; g.strokeStyle = "#16141c"; path(); g.stroke(); g.lineWidth = 4 * s; g.strokeStyle = o.col ?? "#8a8798"; path(); g.stroke();
+  if ((o.shape ?? "mirror") === "mirror") { g.fillStyle = "#16141c"; g.fillRect(cx - 14 * s, cy - h / 2 - 120 * s, 28 * s, 112 * s); }
+  if (o.label) { g.font = `900 ${30 * s}px Inter`; const tw = g.measureText(o.label).width; g.fillStyle = o.col ?? "#ffe14a"; g.beginPath(); g.roundRect(cx - tw / 2 - 18 * s, cy + h / 2 - 8 * s, tw + 36 * s, 46 * s, 10 * s); g.fill(); g.fillStyle = "#0b0912"; g.textAlign = "center"; g.fillText(o.label, cx, cy + h / 2 + 26 * s); }
+  g.restore();
+  camera.position.copy(sp); camera.quaternion.copy(sq); camera.fov = sf; camera.updateProjectionMatrix();
+}
