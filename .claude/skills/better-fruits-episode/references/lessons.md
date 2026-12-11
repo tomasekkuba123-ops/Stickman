@@ -92,3 +92,5 @@
 - EP44+: capture.js page.goto needs { timeout: 180000 } when 3-4 renders run in parallel; a 30 s default made a partial re-render silently replace 0 frames. Check "replaced N" in the rerender log before using the output.
 
 - EP40: a moving vehicle is easier as a still vehicle + scrolling world (setDist). Reveal shots from behind the heroes (looking at a sign) lose the faces; keep them under 2 s or add a reverse shot of the reaction.
+
+- EP37: the last shot is also the hook (frames 0-59). Check it at full res from the final camera with all three faces: a still at one t is not enough when the camera dollies; test the dolly end AND the speaker of the last line must be visible.

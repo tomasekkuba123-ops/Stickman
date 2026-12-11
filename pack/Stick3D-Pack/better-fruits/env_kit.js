@@ -713,6 +713,6 @@ function makeSupermarket(o = {}) {
     bx(Q, 3.6, 0.95, 0.9, 0, 0.47, 0, mat("#3a3e48", { roughness: 0.5 }), true); bx(Q, 2.6, 0.04, 0.6, -0.4, 0.97, 0, mat("#111114", { roughness: 0.6 }));
     const reg = bx(Q, 0.5, 0.35, 0.4, 1.3, 1.15, 0, mat("#22252c", { roughness: 0.4 })); const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.25), new THREE.MeshBasicMaterial({ color: "#5affb0", toneMapped: false })); scr.position.set(1.3, 1.45, 0.05); scr.rotation.x = -0.3; Q.add(scr);
     const pole = bx(Q, 0.08, 2.4, 0.08, 1.7, 1.2, -0.4, shelfM); const lt = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.1), new THREE.MeshBasicMaterial({ map: canvasTex(100, 100, (g, w, h) => { g.fillStyle = "#2a8a4a"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "900 60px Inter"; g.textAlign = "center"; g.fillText(x < 0 ? "1" : "2", w / 2, 72); }), toneMapped: false })); lt.position.set(1.7, 2.5, -0.4); Q.add(lt); }
-  const setNight = (k) => { fill.forEach((p) => (p.intensity = lerp(18, 2.5, k))); lampM.color.set(k > 0.5 ? "#5a6470" : "#f4fbff"); };
+  const setNight = (k) => { fill.forEach((p) => (p.intensity = lerp(11, 2.5, k))); lampM.color.set(k > 0.5 ? "#5a6470" : "#f4fbff"); };
   return { group: G, K, crates, checkout, doors, lamps, fill, aisles, setNight };
 }

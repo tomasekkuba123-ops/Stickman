@@ -1,0 +1,14 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo37", "room": "hall",
+ "lines": [
+  {"who": "sb", "t0": 2.6, "text": "Legend says... nobody comes back.", "fx": "whisper", "room": "outdoor"},
+  {"who": "sb", "t0": 6.0, "text": "Step only on the dark stones.", "fx": "whisper"},
+  {"who": "bn", "t0": 7.3, "text": "Which ones are dark?"},
+  {"who": "pa", "t0": 9.5, "text": "AAAAAAAH!", "fx": "shout"},
+  {"who": "bn", "t0": 13.4, "text": "Ooooh. Shiny."},
+  {"who": "sb", "t0": 16.0, "text": "RUUUUN!", "fx": "shout"},
+  {"who": "gd", "t0": 19.6, "text": "Thank you for riding! Exit through the gift shop.", "room": "room"},
+  {"who": "pa", "t0": 22.3, "text": "They have a HUNDRED?!", "fx": "shout", "room": "room"},
+  {"who": "gd", "t0": 25.0, "text": "Five dollars.", "room": "room"},
+  {"who": "bn", "t0": 26.4, "text": "I'll take ten!", "room": "room"}
+ ]}
