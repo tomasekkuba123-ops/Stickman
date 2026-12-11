@@ -1,0 +1,15 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo33",
+ "lines": [
+  {"who": "gd", "t0": 2.6, "text": "Where is the Heist Club hideout?"},
+  {"who": "bn", "t0": 4.7, "text": "I will never talk!", "fx": "shout"},
+  {"who": "sb", "t0": 5.9, "text": "Relax. He won't talk. He's a pro.", "fx": "muffled"},
+  {"who": "gd", "t0": 8.6, "text": "Snack?"},
+  {"who": "bn", "t0": 10.0, "text": "Pixel Palace, twelve Pulp Street, door code one two three four, Strawberry is scared of spiders,", "speed": 1.5},
+  {"who": "bn", "t0": 13.25, "text": "Pineapple sleeps with a teddy bear!", "speed": 1.3},
+  {"who": "pa", "t0": 14.75, "text": "HEY!!!", "fx": "shout+muffled"},
+  {"who": "gd", "t0": 16.5, "text": "Anything else?"},
+  {"who": "bn", "t0": 17.8, "text": "They're watching. Behind the mirror!"},
+  {"who": "gd", "t0": 21.6, "text": "Knock knock.", "fx": "muffled"},
+  {"who": "bn", "t0": 25.0, "text": "Best. Snack. Ever."}
+ ]}

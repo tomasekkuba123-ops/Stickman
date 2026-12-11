@@ -17,7 +17,14 @@ composer.addPass(new OutputPass());
 function setArmWorld(c, i, wp, pole) { c.root.updateMatrixWorld(true); c.arms[i].target.copy(c.torso.worldToLocal(wp.clone())); if (pole) c.arms[i].pole.copy(pole); }
 const voLines = (who) => { const v = VO[who]; return !v ? [] : Array.isArray(v) ? v : [v]; };
 const voAt = (who, ts) => voLines(who).find((v) => ts >= v.t0 && ts < v.t0 + v.env.length / 30);
-function talk(who, ts) { const v = voAt(who, ts); return v ? v.env[Math.floor((ts - v.t0) * 30)] || 0 : 0; }
+const _talkTs = {};
+function talk(who, ts) { _talkTs[who] = ts; const v = voAt(who, ts); return v ? v.env[Math.floor((ts - v.t0) * 30)] || 0 : 0; }
+// EP33 lip-sync v2: VO lines carry "wid" (mouth width per frame from the spectral centroid). Every setFace of SB/BN/PA while they speak
+// widens the mouth on bright sounds (ee, s) and rounds it on dark ones (oo, oh). Works in every episode that calls talk(who, ts).
+function mouthW(who, ts) { const v = voAt(who, ts); return v && v.wid ? v.wid[Math.floor((ts - v.t0) * 30)] || 0 : 0; }
+[[SB, "sb"], [BN, "bn"], [PA, "pa"]].forEach(([c, w]) => { const orig = c.setFace.bind(c); c.setFace = (f) => { const ts = _talkTs[w];
+  if (f && ts !== undefined && speaking(w, ts) && f.mouth !== "flat") { const k = mouthW(w, ts); f = { ...f, mw: (f.mw ?? 0) + 0.4 * k, mo: (f.mo ?? 1) * (1 - 0.2 * k) }; }
+  return orig(f); }; });
 const speaking = (who, ts) => !!voAt(who, ts);
 // make neon (unlit, non-tone-mapped) materials HDR-bright so only they cross the bloom threshold; call once after building the sets
 function boostNeon(skip = []) { if (!BLOOM) return; const seen = new Set(); scene.traverse((o) => { const m = o.material; if (!m || Array.isArray(m) || seen.has(m)) return; seen.add(m); if (!(m.isMeshBasicMaterial && m.toneMapped === false && m.fog !== false)) return; for (let q = o; q; q = q.parent) if (skip.includes(q)) return; m.color.multiplyScalar(m.map ? 1.25 : 3.2); }); }

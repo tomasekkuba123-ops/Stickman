@@ -2,6 +2,7 @@
 # -> <prefix>_<who>[_<n>].wav + out.js with `const VO = {who: [{t0, env, len}], ...}` (mouth envelopes, 30 fps)
 # "lines" may be the old dict {who: {t0, text}} (one line each) or a list of
 #   {who, t0, text, with? (["bn","pa"]: unison group line, EP30), speed?, pitch?, fx?, notes?/bpm?/choir? (sung, see sing())}  with fx: "shout" | "whisper" | "echo" | "radio" | "megaphone" | "muffled" | "trailer", combinable with +
+# "room": "outdoor" | "car" | "small" | "room" | "hall" | "tiles" per line or for the whole file (EP36)
 # "voices" may hold extra NPC speakers (e.g. "cop") besides sb/bn/pa; their lines get envelopes like everyone else
 import json, sys, subprocess, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
@@ -19,6 +20,18 @@ FX = {
     # EP21: movie-trailer narrator (warm low end, pressed, big hall)
     "trailer": "bass=g=7:f=110,acompressor=threshold=-24dB:ratio=5:attack=8:release=120,aecho=0.8:0.6:110|230|390:0.32|0.2|0.12,volume=1.7,alimiter=limit=0.95",
     "megaphone": "highpass=f=600,lowpass=f=4200,acompressor=threshold=-24dB:ratio=8,volume=8.0,aecho=0.8:0.5:45:0.3,alimiter=limit=0.9",
+}
+
+# EP36: room acoustics. A line's "room" (or the file's top-level "room") puts the voice in a space: early reflections
+# + tail tuned per room, applied after the fx. "outdoor" is dry with a little low cut, "car" short and dull, "small" a closet/booth,
+# "room" an ordinary room, "hall" a big stone hall/library, "tiles" a bathroom/pool.
+ROOMS = {
+    "outdoor": "highpass=f=90",
+    "car": "lowpass=f=6500,aecho=0.8:0.9:5|9|14:0.18|0.12|0.07",
+    "small": "aecho=0.8:0.9:7|13|19|26:0.22|0.16|0.11|0.06",
+    "room": "aecho=0.8:0.88:17|29|43|61:0.24|0.17|0.11|0.06",
+    "hall": "aecho=0.8:0.85:43|79|127|181|247|331|431:0.30|0.26|0.21|0.16|0.12|0.08|0.05,apad=pad_dur=0.6",
+    "tiles": "treble=g=3:f=5000,aecho=0.8:0.9:19|31|47|67|91:0.34|0.27|0.2|0.14|0.08,apad=pad_dur=0.3",
 }
 
 # ---- EP18: singing. A line with "notes": [[word, midi, beats], ...] (+ "bpm", optional "choir": [[voice, semitones, delay_s], ...])
@@ -73,6 +86,8 @@ for L in lines:
     chain = [f"asetrate={sr}*{p}", "aresample=48000", f"atempo={1/p:.4f}",
              "silenceremove=start_periods=1:start_threshold=-45dB", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse"]
     fxc = [FX[f] for f in L.get("fx", "").split("+") if f]
+    rm = L.get("room", cfg.get("room"))
+    if rm: fxc.append(ROOMS[rm])
     if "with" in L:  # EP30: unison group line: every member says it in their own voice, stretched to the lead's length, slightly late, mixed
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "vo_raw.wav", "-af", ",".join(chain), "-ar", "48000", "-ac", "1", "vo_lead.wav"], check=True)
         mix, _ = sf.read("vo_lead.wav"); mix = mix.copy()
@@ -92,8 +107,16 @@ for L in lines:
     y, sr2 = sf.read(name); n = sr2 // 30
     env = [float(np.sqrt(np.mean(y[i:i + n] ** 2))) for i in range(0, len(y), n)]
     m = max(env) or 1; env = [round(min(1, e / m * 1.2), 2) for e in env]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wav": name})
-    for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wav": name})  # mouths of the whole group move
+    # EP33: mouth width track from the spectral centroid per frame: bright sounds (ee, s) -> wide, dark (oo, oh) -> round
+    wid = []
+    for i in range(0, len(y), n):
+        fr = y[i:i + n]
+        if len(fr) < 64 or np.sqrt(np.mean(fr ** 2)) < 0.02 * m: wid.append(0); continue
+        sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
+        c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
+    wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})
+    for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])
 open(sys.argv[2] if len(sys.argv) > 2 else "vo.js", "w").write("const VO = " + json.dumps(out) + ";\n")
