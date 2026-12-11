@@ -1,0 +1,117 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  }
+ },
+ "prefix": "vo30",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 2.3,
+   "text": "One last job. Then we retire.",
+   "pan": -0.14
+  },
+  {
+   "who": "pa",
+   "t0": 4.3,
+   "text": "RETIRE?!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "bn",
+   "t0": 5.4,
+   "text": "Can we keep the snacks?",
+   "pan": 0.01
+  },
+  {
+   "who": "sb",
+   "t0": 6.9,
+   "text": "Go! Go! Go!",
+   "fx": "shout",
+   "with": [
+    "bn",
+    "pa"
+   ],
+   "pan": 0
+  },
+  {
+   "who": "sb",
+   "t0": 10.7,
+   "text": "Season one. Complete.",
+   "pan": 0
+  },
+  {
+   "who": "pa",
+   "t0": 12.7,
+   "text": "I'LL MISS IT!!!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "sb",
+   "t0": 14.4,
+   "text": "We are officially... retired.",
+   "pan": -0.01
+  },
+  {
+   "who": "bn",
+   "t0": 16.8,
+   "text": "Last photo! Everybody say...",
+   "pan": 0.01
+  },
+  {
+   "who": "sb",
+   "t0": 19,
+   "text": "HEIST CLUB!",
+   "fx": "shout",
+   "with": [
+    "bn",
+    "pa"
+   ],
+   "pan": 0
+  },
+  {
+   "who": "bn",
+   "t0": 21.3,
+   "text": "Posted!",
+   "pan": 0
+  },
+  {
+   "who": "sb",
+   "t0": 22.6,
+   "text": "With our LOCATION?!",
+   "fx": "shout",
+   "pan": -0.33
+  },
+  {
+   "who": "sb",
+   "t0": 25.1,
+   "text": "One more job?",
+   "speed": 0.9,
+   "pan": -0.01
+  },
+  {
+   "who": "pa",
+   "t0": 26.6,
+   "text": "ONE MORE JOB!!!",
+   "fx": "shout",
+   "with": [
+    "sb",
+    "bn"
+   ],
+   "pan": 0
+  }
+ ]
+}

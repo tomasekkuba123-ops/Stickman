@@ -1,7 +1,7 @@
 # usage: python3 make_vo.py voices.json [out.js]
 # -> <prefix>_<who>[_<n>].wav + out.js with `const VO = {who: [{t0, env, len}], ...}` (mouth envelopes, 30 fps)
 # "lines" may be the old dict {who: {t0, text}} (one line each) or a list of
-#   {who, t0, text, speed?, pitch?, fx?, notes?/bpm?/choir? (sung, see sing())}  with fx: "shout" | "whisper" | "echo" | "radio" | "megaphone" | "muffled" | "trailer", combinable with +
+#   {who, t0, text, with? (["bn","pa"]: unison group line, EP30), speed?, pitch?, fx?, notes?/bpm?/choir? (sung, see sing())}  with fx: "shout" | "whisper" | "echo" | "radio" | "megaphone" | "muffled" | "trailer", combinable with +
 # "voices" may hold extra NPC speakers (e.g. "cop") besides sb/bn/pa; their lines get envelopes like everyone else
 import json, sys, subprocess, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
@@ -72,12 +72,28 @@ for L in lines:
     name = f"{cfg.get('prefix', 'vo')}_{who}" + (f"_{n_}" if n_ else "") + ".wav"
     chain = [f"asetrate={sr}*{p}", "aresample=48000", f"atempo={1/p:.4f}",
              "silenceremove=start_periods=1:start_threshold=-45dB", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse"]
-    chain += [FX[f] for f in L.get("fx", "").split("+") if f]
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "vo_raw.wav", "-af", ",".join(chain), "-ar", "48000", "-ac", "1", name], check=True)
+    fxc = [FX[f] for f in L.get("fx", "").split("+") if f]
+    if "with" in L:  # EP30: unison group line: every member says it in their own voice, stretched to the lead's length, slightly late, mixed
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "vo_raw.wav", "-af", ",".join(chain), "-ar", "48000", "-ac", "1", "vo_lead.wav"], check=True)
+        mix, _ = sf.read("vo_lead.wav"); mix = mix.copy()
+        for j, w in enumerate(L["with"]):
+            vw = cfg["voices"][w]; pw = vw.get("pitch", 1.12)
+            a2, sr3 = k.create(L["text"], voice=vw["voice"], speed=L.get("speed", vw.get("speed", 1.0)), lang="en-gb" if vw["voice"].startswith("b") else "en-us")
+            sf.write("vo_raw2.wav", a2, sr3)
+            c2 = [f"asetrate={sr3}*{pw}", "aresample=48000", f"atempo={1/pw:.4f}", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse"]
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "vo_raw2.wav", "-af", ",".join(c2), "-ar", "48000", "-ac", "1", "vo_w.wav"], check=True)
+            y2, _ = sf.read("vo_w.wav"); r = min(2.0, max(0.5, len(y2) / len(mix)))
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "vo_w.wav", "-af", f"atempo={r:.4f}", "-ar", "48000", "-ac", "1", "vo_w2.wav"], check=True)
+            y2, _ = sf.read("vo_w2.wav"); d = int(48000 * (0.018 + 0.017 * j)); n2 = min(len(y2), len(mix) - d)
+            if n2 > 0: mix[d:d + n2] += 0.85 * y2[:n2]
+        mix /= max(1e-6, np.abs(mix).max()) / 0.9; sf.write("vo_raw.wav", mix.astype(np.float32), 48000)
+        chain = []
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "vo_raw.wav", "-af", ",".join(chain + fxc) or "anull", "-ar", "48000", "-ac", "1", name], check=True)
     y, sr2 = sf.read(name); n = sr2 // 30
     env = [float(np.sqrt(np.mean(y[i:i + n] ** 2))) for i in range(0, len(y), n)]
     m = max(env) or 1; env = [round(min(1, e / m * 1.2), 2) for e in env]
     out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wav": name})
+    for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])
 open(sys.argv[2] if len(sys.argv) > 2 else "vo.js", "w").write("const VO = " + json.dumps(out) + ";\n")
