@@ -62,3 +62,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP34 The Museum Job | environment: museum kit (env_kit.js makeMuseum) | ~130 min | night scene far too bright from the env map + 60-unit rim spots (env 0.22, hemi 0.12, exposure 0.62, rims 30 at night); torch glare; viewer check: OK (empty 2.5 s establishing shot is the weakest part) |
 | EP35 | visuals | picture-in-picture rear-view mirror (cap_lib.js pipView) | ~2.5 h incl. 1 partial re-render |
 | EP36 The Library | voices: room acoustics (make_vo.py room presets) | ~140 min | booth too small for the characters (4 m wide in the end), cameras inside shelves; viewer check: OK, two captions of the same speaker overlap for 0.5 s at 22 s (left in) |
+| EP38 The Replay | visuals: telestrator + replay badge + wipe (cap_lib.js telestrator/replayBadge/replayWipe) | ~150 min | cameras behind SB/PA -> side cameras; viewer check: OK |

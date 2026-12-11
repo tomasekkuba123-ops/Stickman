@@ -1,0 +1,14 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo38", "room": "outdoor",
+ "lines": [
+  {"who": "sb", "t0": 2.9, "text": "Banana. The donut. Go.", "fx": "whisper"},
+  {"who": "bn", "t0": 5.4, "text": "Sneaky... sneaky...", "fx": "whisper"},
+  {"who": "bn", "t0": 11.0, "text": "I'm okay!"},
+  {"who": "pa", "t0": 12.0, "text": "Let's go to the replay!", "fx": "shout"},
+  {"who": "sb", "t0": 14.9, "text": "Watch the left foot.", "fx": "radio"},
+  {"who": "pa", "t0": 17.3, "text": "And he's airborne!", "fx": "shout+radio"},
+  {"who": "sb", "t0": 20.3, "text": "Wait. Go back. Zoom in.", "fx": "radio"},
+  {"who": "pa", "t0": 22.3, "text": "Is that...?", "fx": "radio"},
+  {"who": "gd", "t0": 24.8, "text": "Nice replay."},
+  {"who": "bn", "t0": 27.0, "text": "Can I see too?"}
+ ]}
