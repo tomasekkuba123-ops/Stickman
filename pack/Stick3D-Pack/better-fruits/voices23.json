@@ -1,0 +1,11 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}},
+ "prefix": "vo23",
+ "lines": [
+  {"who": "sb", "t0": 4.5, "text": "Nobody. Touches. The lasers.", "fx": "whisper"},
+  {"who": "bn", "t0": 6.9, "text": "Got it, boss.", "fx": "whisper"},
+  {"who": "pa", "t0": 7.8, "text": "NO TOUCHING!", "fx": "shout"},
+  {"who": "sb", "t0": 13.3, "text": "WHO touched the laser?!", "fx": "shout"},
+  {"who": "bn", "t0": 15.6, "text": "Check the tape!"},
+  {"who": "pa", "t0": 23.5, "text": "IT WAS YOUR FOOT!", "fx": "shout"},
+  {"who": "sb", "t0": 25.6, "text": "...Delete the tape."}
+ ]}
