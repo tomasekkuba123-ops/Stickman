@@ -1,0 +1,12 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "chief": {"voice": "am_onyx", "pitch": 0.92}},
+ "prefix": "vo18",
+ "lines": [
+  {"who": "sb", "t0": 4.3, "text": "On my signal, we jump out.", "fx": "whisper"},
+  {"who": "bn", "t0": 7.2, "text": "Mmm... it smells so good."},
+  {"who": "pa", "t0": 9.6, "text": "I CAN'T SEE ANYTHING!", "fx": "shout+muffled"},
+  {"who": "chief", "t0": 12.0, "text": "cake day song", "bpm": 140, "notes": [["It's",64,0.5],["your",67,0.5],["cake",69,1],["day",67,1],["cake",69,0.5],["day",67,0.5],["cake",72,0.5],["day",69,1.5],["happy",67,1],["cake",69,1],["day",71,1],["Chief",72,2]], "choir": [["am_michael",0,0.02],["am_adam",-12,0.03],["bm_george",0,0.01],["am_liam",0,0.04]], "fx": "echo"},
+  {"who": "sb", "t0": 16.9, "text": "NOW!", "fx": "shout"},
+  {"who": "chief", "t0": 19.6, "text": "Is that... my present?"},
+  {"who": "bn", "t0": 21.6, "text": "present song", "bpm": 120, "notes": [["I'm",72,0.5],["the",71,0.5],["present",69,1],["ta",67,0.5],["da",76,2.5]]},
+  {"who": "sb", "t0": 24.6, "text": "We are NOT the present!", "fx": "shout"}
+ ]}
