@@ -108,3 +108,5 @@
 - EP45: a twist reveal character in the foreground of the hook must show his FACE; turn him toward the camera in the last second (a fourth-wall look sells the gag) instead of framing over his shoulder.
 
 - EP49: set dressing (umbrellas, palms) must be checked against EVERY camera, not just the wide; move props out of close-up lines of sight. After a worker restart resume renders with rerender.sh from the first missing frame instead of starting over.
+
+- EP47: for a "behind you" gag keep the victim FACING the camera and the threat behind him; turning the victim around to face the threat hides both faces in the hook.

@@ -1,0 +1,16 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo47", "room": "small",
+ "lines": [
+  {"who": "sb", "t0": 4.6, "text": "Strawberry in position. Over.", "fx": "radio"},
+  {"who": "pa", "t0": 6.8, "text": "PINEAPPLE IN POSITION! OVER!", "fx": "shout+radio"},
+  {"who": "bn", "t0": 9.0, "text": "Banana in... the snack aisle. Over.", "fx": "radio"},
+  {"who": "sb", "t0": 11.4, "text": "Banana. The console. Now. Over.", "fx": "radio"},
+  {"who": "bn", "t0": 13.4, "text": "There's a sale! Should I get two? Over.", "fx": "radio"},
+  {"who": "pa", "t0": 15.4, "text": "GET ALL OF THEM! OVER!", "fx": "shout+radio"},
+  {"who": "gd", "t0": 17.0, "text": "Copy that.", "fx": "radio"},
+  {"who": "sb", "t0": 18.2, "text": "Who said that? Over.", "fx": "radio"},
+  {"who": "gd", "t0": 19.6, "text": "Officer Pop. Over.", "fx": "radio"},
+  {"who": "bn", "t0": 21.0, "text": "Hi Pop! Over!", "fx": "radio"},
+  {"who": "sb", "t0": 22.1, "text": "Where ARE you? Over.", "fx": "radio"},
+  {"who": "gd", "t0": 23.7, "text": "Behind you.", "room": "outdoor"}
+ ]}
