@@ -1,0 +1,15 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo48", "room": "small",
+ "lines": [
+  {"who": "gd", "t0": 4.6, "text": "Where were you last night, Strawberry?"},
+  {"who": "sb", "t0": 7.2, "text": "Home. All night. Watching TV.", "fx": "tremble", "stammer": 1},
+  {"who": "gd", "t0": 10.2, "text": "Can anyone confirm that?"},
+  {"who": "sb", "t0": 12.0, "text": "Banana.", "fx": "sweat", "stammer": 1},
+  {"who": "gd", "t0": 13.6, "text": "Send in the banana."},
+  {"who": "bn", "t0": 16.0, "text": "Hi Pop!"},
+  {"who": "gd", "t0": 17.2, "text": "Was Strawberry home last night?"},
+  {"who": "bn", "t0": 19.2, "text": "Yes! All night!"},
+  {"who": "bn", "t0": 21.2, "text": "After we got back from Electro Mart!"},
+  {"who": "sb", "t0": 23.8, "text": "Banana...", "fx": "sweat", "stammer": 1},
+  {"who": "pa", "t0": 25.6, "text": "I'M NOT HERE!", "fx": "shout"}
+ ]}

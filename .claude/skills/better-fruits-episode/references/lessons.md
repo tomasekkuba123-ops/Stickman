@@ -110,3 +110,5 @@
 - EP49: set dressing (umbrellas, palms) must be checked against EVERY camera, not just the wide; move props out of close-up lines of sight. After a worker restart resume renders with rerender.sh from the first missing frame instead of starting over.
 
 - EP47: for a "behind you" gag keep the victim FACING the camera and the threat behind him; turning the victim around to face the threat hides both faces in the hook.
+
+- EP48: an over-the-shoulder shot from behind a seated character turns his head into a wall that fills half the frame; for a confession close-up put the camera on the table side, facing the speaker.
