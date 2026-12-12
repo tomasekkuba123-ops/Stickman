@@ -1,0 +1,102 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  },
+  "lk": {
+   "voice": "af_nicole",
+   "pitch": 1.0,
+   "speed": 0.95
+  }
+ },
+ "prefix": "vo46",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.8,
+   "text": "Aisle three. Energy drinks.",
+   "fx": "whisper"
+  },
+  {
+   "who": "bn",
+   "t0": 6.6,
+   "text": "Ooh! Fresh fruit!"
+  },
+  {
+   "who": "sb",
+   "t0": 8.3,
+   "text": "We ARE fresh fruit.",
+   "fx": "whisper"
+  },
+  {
+   "who": "pa",
+   "t0": 10.3,
+   "text": "LIGHTS!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 11.5,
+   "text": "Hide!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 12.6,
+   "text": "Late night shopping. Lovely."
+  },
+  {
+   "who": "gd",
+   "t0": 15.2,
+   "text": "Hmm. Angry apple."
+  },
+  {
+   "who": "gd",
+   "t0": 17.3,
+   "text": "Very spiky lime."
+  },
+  {
+   "who": "gd",
+   "t0": 19.4,
+   "text": "Ooh. A banana!"
+  },
+  {
+   "who": "bn",
+   "t0": 21.3,
+   "text": "I'm a banana!",
+   "fx": "whisper"
+  },
+  {
+   "who": "gd",
+   "t0": 22.6,
+   "text": "Perfect for my smoothie."
+  },
+  {
+   "who": "lk",
+   "t0": 24.9,
+   "text": "Banana. Ninety nine.",
+   "morph": "robot"
+  },
+  {
+   "who": "bn",
+   "t0": 27.1,
+   "text": "Bye guys!"
+  }
+ ]
+}
