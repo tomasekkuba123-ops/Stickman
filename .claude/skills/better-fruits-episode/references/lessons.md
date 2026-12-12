@@ -112,3 +112,11 @@
 - EP47: for a "behind you" gag keep the victim FACING the camera and the threat behind him; turning the victim around to face the threat hides both faces in the hook.
 
 - EP48: an over-the-shoulder shot from behind a seated character turns his head into a wall that fills half the frame; for a confession close-up put the camera on the table side, facing the speaker.
+
+- EP50: the last shot of a finale must hold every recurring character AND the key prop (the cake) at once; test 3-4 CAM positions at the freeze time before rendering instead of fixing it after.
+
+## Pipeline lessons (EP41–EP50)
+- Grep `cap_lib.js` / `react_lib.js` for a name before adding a helper: `comicPanels`, `introCard` (EP20) and `splitScreen` (EP32) already existed, and a duplicate `freezeCard` was a SyntaxError and not a real upgrade.
+- If the worker restarts mid-render, frames on disk survive: resume with `rerender.sh page frames audio out.mp4 FIRST-899` from the first missing frame, or re-encode a finished frame folder with ffmpeg; never start the 900 frames over.
+- The Google Drive connector refuses uploads over ~7 MB; full-quality episodes are delivered in chat (SendUserFile), not via Drive. The user rejected 720p copies.
+- Viewer check of the hook/final is the most valuable step: in 6 of 10 episodes (EP41–EP50) the last shot showed a back or half a face. Check the freeze frame at full size before the full render.

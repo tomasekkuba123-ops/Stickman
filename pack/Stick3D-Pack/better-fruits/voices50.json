@@ -1,0 +1,13 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo50", "room": "room",
+ "lines": [
+  {"who": "sb", "t0": 4.6, "text": "Heist number fifty. The big one."},
+  {"who": "pa", "t0": 7.5, "text": "LET'S GOOOO!", "fx": "shout"},
+  {"who": "bn", "t0": 10.3, "text": "Wheeee!", "morph": "helium"},
+  {"who": "sb", "t0": 13.4, "text": "Open it."},
+  {"who": "gd", "t0": 19.0, "text": "Fifty heists. Fifty arrests."},
+  {"who": "gd", "t0": 21.3, "text": "Cake?"},
+  {"who": "bn", "t0": 22.4, "text": "CAKE!", "fx": "shout"},
+  {"who": "sb", "t0": 24.4, "text": "BANANA!", "fx": "shout"},
+  {"who": "pa", "t0": 26.5, "text": "Is it chocolate?"}
+ ]}

@@ -17,7 +17,7 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 ### Visuals
 - ~~Bloom on neon~~ done in EP3 (selective by brightness, see engine.md).
 - Motion blur / speed lines in chases.
-- Squash & stretch on jumps and landings; secondary motion on leaves, hood strings and headphones.
+- Squash & stretch on jumps and landings; secondary motion on leaves, hood strings and headphones. (squash & stretch DONE in EP50: `jumpSS`/`bounceSS` in react_lib.js; secondary motion still open)
 - Better caption animation (word-by-word highlight).
 - Depth of field on close-ups.
 - (done EP4) rain + wet neon street.
@@ -75,3 +75,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP47 Over And Out | visuals: comicPage + comicBubble (cap_lib.js) | ~160 min | viewer check: final/hook showed SB and Pop from behind -> SB keeps facing the camera with Pop behind him ("behind you" composition); partial re-render 241 frames |
 | EP48 The Interrogation | voices: tremble/stammer/sweat styles (make_vo.py) | ~175 min | stills: room too small and dark -> 10x10 room, LSPOT 26; viewer check: SB's head blocked BN's confession, final showed Pop's back -> new BN close-up and final angle with PA + SB faces; partial re-render 240 frames |
 | EP49 The Buried Treasure | environment: makeBeach (env_kit.js) | ~150 min | viewer check: pink umbrella blocked the 7.5 s shot -> umbrellas moved; worker restart killed the render at frame 413 -> resumed with rerender.sh |
+| EP50 The Big One | visuals: squash & stretch (react_lib.js) | ~170 min | stills: BN blocked SB, cake candles glared, camera inside BN; viewer check: Pop half out of frame in the final -> new final angle with Pop, cake and trio; partial re-render 240 frames |
