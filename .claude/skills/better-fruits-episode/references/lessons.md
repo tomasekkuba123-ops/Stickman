@@ -104,3 +104,5 @@
 - EP44: when the last line greets or reacts to a character ("HI POP!"), that character must be on screen in the final shot (it is also the hook). Check the payoff line against the final frame, not just the faces of the trio.
 
 - EP46: a fixed camera on a walking NPC loses him when he walks past it; for any walk longer than ~2 m, aim the camera at his head every frame (look = head - 0.5 m) instead of at a fixed point.
+
+- EP45: a twist reveal character in the foreground of the hook must show his FACE; turn him toward the camera in the last second (a fourth-wall look sells the gag) instead of framing over his shoulder.

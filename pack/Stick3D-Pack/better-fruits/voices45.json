@@ -1,0 +1,16 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}, "ra": {"voice": "af_sarah", "pitch": 1.05, "speed": 1.1}, "rb": {"voice": "bm_george", "pitch": 0.95, "speed": 1.1}},
+ "prefix": "vo45", "room": "outdoor",
+ "lines": [
+  {"who": "sb", "t0": 5.0, "text": "One at a time!", "fx": "shout"},
+  {"who": "ra", "t0": 6.2, "text": "Did you rob Electro Mart?"},
+  {"who": "sb", "t0": 7.8, "text": "Absolutely not."},
+  {"who": "pa", "t0": 9.0, "text": "WE ABSOLUTELY DID!", "fx": "shout"},
+  {"who": "rb", "t0": 11.3, "text": "Where is the stolen console now?"},
+  {"who": "bn", "t0": 13.2, "text": "Right here!"},
+  {"who": "sb", "t0": 17.5, "text": "NO MORE QUESTIONS!", "fx": "shout"},
+  {"who": "gd", "t0": 19.0, "text": "One more question."},
+  {"who": "gd", "t0": 21.0, "text": "Pop. Fruit Police Gazette."},
+  {"who": "gd", "t0": 22.6, "text": "Can you repeat that? For my recorder."},
+  {"who": "pa", "t0": 25.0, "text": "WE ABSOLUTELY DID!", "fx": "shout"},
+  {"who": "sb", "t0": 26.9, "text": "PINEAPPLE!", "fx": "shout"}
+ ]}

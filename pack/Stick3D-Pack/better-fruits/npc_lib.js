@@ -71,3 +71,32 @@ function makeLibrarian() {
   G.userData = { head, mouth, armR, armL, body, lids };
   return G;
 }
+
+/* EP45: fruit reporters for crowds. makeReporter(kind, i) -> Group (faces +z, ~1.7 m) with userData {head, armR, armL, mic, cam, flash, mouth, press}.
+   kind: "orange" | "grape" | "apple" | "lemon" | "kiwi" | "plum"; armR holds a microphone or a camera (with a flash plane you light up). */
+function makeReporter(kind = "orange", i = 0) {
+  const COL = { orange: "#ff8a1a", grape: "#7a3ac8", apple: "#4ac84a", lemon: "#ffe13a", kiwi: "#8a6a3a", plum: "#5a2a6a" }[kind] || "#ff8a1a";
+  const G = new THREE.Group(), body = new THREE.Group(); G.add(body);
+  const skin = mat(COL, { roughness: 0.45, clearcoat: 0.6 });
+  const coat = mat(["#3a4a6a", "#6a4a3a", "#2a2a33", "#5a6a4a"][i % 4], { roughness: 0.7 });
+  const torso = mesh(rbox(0.62, 0.7, 0.4, 0.16), coat, true); torso.position.y = 0.85; body.add(torso);
+  for (const s of [-1, 1]) { const lg = mesh(new THREE.CapsuleGeometry(0.08, 0.36, 4, 8), mat("#22222a")); lg.position.set(s * 0.15, 0.3, 0); body.add(lg); const sh = mesh(rbox(0.18, 0.08, 0.28, 0.04), mat("#141418")); sh.position.set(s * 0.15, 0.04, 0.05); body.add(sh); }
+  const head = new THREE.Group(); head.position.y = 1.5; body.add(head);
+  const hg = kind === "lemon" ? new THREE.SphereGeometry(0.36, 24, 18) : new THREE.SphereGeometry(0.4, 24, 18);
+  const hm = mesh(hg, skin, true); if (kind === "lemon") hm.scale.set(1, 0.85, 0.85); if (kind === "grape") hm.scale.set(0.9, 1.08, 0.9); head.add(hm);
+  if (kind === "orange" || kind === "apple") { const st = mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.14, 6), mat("#5a3a1a")); st.position.y = 0.42; head.add(st); const lf = mesh(new THREE.SphereGeometry(0.1, 8, 6), mat("#3a9a3a")); lf.scale.set(1, 0.3, 0.5); lf.position.set(0.08, 0.45, 0); head.add(lf); }
+  const eyeM = mat("#ffffff", { roughness: 0.2 }), pupM = mat("#0a0a0a");
+  for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.085, 14, 10), eyeM); e.position.set(s * 0.14, 0.06, 0.33); head.add(e); const p = mesh(new THREE.SphereGeometry(0.04, 10, 8), pupM); p.position.set(s * 0.14, 0.06, 0.41); head.add(p); }
+  const mouth = mesh(new THREE.SphereGeometry(0.07, 12, 8), mat("#3a0a20")); mouth.position.set(0, -0.14, 0.36); mouth.scale.set(1.3, 0.5, 0.5); head.add(mouth);
+  const press = mesh(new THREE.PlaneGeometry(0.22, 0.14), new THREE.MeshBasicMaterial({ map: canvasTex(110, 70, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.fillStyle = "#c0303a"; g.font = "900 30px Inter"; g.textAlign = "center"; g.fillText("PRESS", w / 2, 46); }) }));
+  press.position.set(-0.16, 1.0, 0.205); body.add(press);
+  const mkArm = (s) => { const a = new THREE.Group(); a.position.set(s * 0.38, 1.12, 0); body.add(a); const u = mesh(new THREE.CapsuleGeometry(0.07, 0.42, 4, 8), coat); u.position.y = -0.26; a.add(u); const hnd = mesh(new THREE.SphereGeometry(0.08, 10, 8), skin); hnd.position.y = -0.54; a.add(hnd); return a; };
+  const armR = mkArm(1), armL = mkArm(-1);
+  const mic = new THREE.Group(); mic.position.set(0, -0.6, 0.1); armR.add(mic);
+  { const hnd = mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.3, 10), mat("#202024", { metalness: 0.5, roughness: 0.4 })); hnd.rotation.x = PI / 2; hnd.position.z = 0.1; mic.add(hnd); const ball = mesh(new THREE.SphereGeometry(0.07, 12, 10), mat("#555560", { metalness: 0.6, roughness: 0.5 })); ball.position.z = 0.28; mic.add(ball); const flag = mesh(rbox(0.12, 0.1, 0.1, 0.02), mat(["#e11d2e", "#2a6ad8", "#ffd23a", "#2a8a4a"][i % 4])); flag.position.z = 0.17; mic.add(flag); }
+  const cam = new THREE.Group(); cam.position.set(0, -0.58, 0.14); armR.add(cam);
+  { const b = mesh(rbox(0.26, 0.18, 0.14, 0.03), mat("#1a1a1e", { roughness: 0.4 })); cam.add(b); const l = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 14), mat("#0a0a0c", { roughness: 0.2, metalness: 0.5 })); l.rotation.x = PI / 2; l.position.z = 0.12; cam.add(l); }
+  const flash = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.08), new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false, transparent: true, opacity: 0 })); flash.position.set(0, 0.13, 0.08); cam.add(flash);
+  G.userData = { head, armR, armL, mic, cam, flash, mouth, press, body };
+  return G;
+}

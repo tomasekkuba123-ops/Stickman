@@ -2,6 +2,7 @@
 # -> <prefix>_<who>[_<n>].wav + out.js with `const VO = {who: [{t0, env, len}], ...}` (mouth envelopes, 30 fps)
 # "lines" may be the old dict {who: {t0, text}} (one line each) or a list of
 #   {who, t0, text, with? (["bn","pa"]: unison group line, EP30), speed?, pitch?, fx?, notes?/bpm?/choir? (sung, see sing())}  with fx: "shout" | "whisper" | "echo" | "radio" | "megaphone" | "muffled" | "trailer", combinable with +; morph? (helium|giant|robot, EP39), glide? [r0, r1] (EP39), lang? (fr|es|it|ja|pt|hi|zh) + voice? (EP42)
+# EP48: fx "tremble" | "sweat" (nervous voices) and "stammer": n (stutter the first n words)
 # "room": "outdoor" | "car" | "small" | "room" | "hall" | "tiles" per line or for the whole file (EP36)
 # "voices" may hold extra NPC speakers (e.g. "cop") besides sb/bn/pa; their lines get envelopes like everyone else
 import json, sys, subprocess, numpy as np, soundfile as sf
@@ -19,6 +20,9 @@ FX = {
     "muffled": "lowpass=f=650,volume=2.2,alimiter=limit=0.9",   # EP18: shouting from inside a cake
     # EP21: movie-trailer narrator (warm low end, pressed, big hall)
     "trailer": "bass=g=7:f=110,acompressor=threshold=-24dB:ratio=5:attack=8:release=120,aecho=0.8:0.6:110|230|390:0.32|0.2|0.12,volume=1.7,alimiter=limit=0.95",
+    # EP48: nervous voice. "tremble" = shaky vibrato + amplitude wobble (scared, lying); "sweat" = tremble + breathy high cut
+    "tremble": "vibrato=f=6.5:d=0.35,tremolo=f=9:d=0.3",
+    "sweat": "vibrato=f=7.5:d=0.5,tremolo=f=11:d=0.35,highpass=f=160,treble=g=-4:f=5000",
     "megaphone": "highpass=f=600,lowpass=f=4200,acompressor=threshold=-24dB:ratio=8,volume=8.0,aecho=0.8:0.5:45:0.3,alimiter=limit=0.9",
 }
 
@@ -83,6 +87,12 @@ for L in lines:
         # EP42 voices upgrade: languages + fake accents. "lang": fr|es|it|ja|pt|hi|zh picks the phonemizer, "voice" overrides the speaker's voice.
         # Real French text + "lang":"fr" = real French; ENGLISH text + "lang":"fr" = an English line read with French phonemes (a fake French accent).
         LANGS = {"fr": "fr-fr", "es": "es", "it": "it", "ja": "ja", "pt": "pt-br", "hi": "hi", "zh": "cmn", "us": "en-us", "gb": "en-gb"}
+        # EP48: "stammer": n repeats the first sound of the first n words ("home" -> "h... h-home"), read as a nervous stutter
+        if L.get("stammer"):
+            ws = L["text"].split(" "); n = int(L["stammer"]) if not isinstance(L["stammer"], bool) else 1
+            for j in range(min(n, len(ws))):
+                w0 = ws[j]; c0 = w0[0]; ws[j] = f"{c0}... {c0}-{w0}" if c0.isalpha() else w0
+            L = {**L, "text": " ".join(ws)}
         vv = L.get("voice", v["voice"]); lg = LANGS.get(L.get("lang", ""), "en-gb" if vv.startswith("b") else "en-us")
         a, sr = k.create(L["text"], voice=vv, speed=speed, lang=lg)
     sf.write("vo_raw.wav", a, sr)
