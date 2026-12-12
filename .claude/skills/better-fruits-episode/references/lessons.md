@@ -106,3 +106,5 @@
 - EP46: a fixed camera on a walking NPC loses him when he walks past it; for any walk longer than ~2 m, aim the camera at his head every frame (look = head - 0.5 m) instead of at a fixed point.
 
 - EP45: a twist reveal character in the foreground of the hook must show his FACE; turn him toward the camera in the last second (a fourth-wall look sells the gag) instead of framing over his shoulder.
+
+- EP49: set dressing (umbrellas, palms) must be checked against EVERY camera, not just the wide; move props out of close-up lines of sight. After a worker restart resume renders with rerender.sh from the first missing frame instead of starting over.

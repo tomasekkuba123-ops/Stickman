@@ -1,0 +1,13 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo49", "room": "outdoor",
+ "lines": [
+  {"who": "sb", "t0": 4.6, "text": "Ten steps from the palm. X marks the spot."},
+  {"who": "pa", "t0": 7.7, "text": "ONE! TWO! THREE! TEN!", "fx": "shout"},
+  {"who": "bn", "t0": 10.4, "text": "Found it! A big X!"},
+  {"who": "sb", "t0": 12.8, "text": "Dig! Faster!", "fx": "shout"},
+  {"who": "bn", "t0": 15.1, "text": "I'm using a spoon!"},
+  {"who": "pa", "t0": 17.5, "text": "TREASURE!", "fx": "shout"},
+  {"who": "gd", "t0": 21.3, "text": "Do you mind? I'm tanning."},
+  {"who": "sb", "t0": 24.4, "text": "Officer Pop?!", "fx": "tremble", "stammer": 1},
+  {"who": "gd", "t0": 26.7, "text": "Also. Under arrest."}
+ ]}
