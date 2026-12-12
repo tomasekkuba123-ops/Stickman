@@ -100,3 +100,5 @@
 - EP42: a metallic prop (metalness 1, roughness 0.2) + its own point light + bloom becomes a white blob over the face in the hook. Use metalness <= 0.7, roughness >= 0.45, light <= 0.4. Two-line hook captions at size 70+ clip the frame edges with the -0.05 tilt: keep them <= 62 for 24+ characters.
 
 - EP43: night sets with a black sky: a wide shot that puts the horizon at mid-frame leaves the top half empty black and the characters tiny. Keep night cameras low and close (fov <= 60, characters fill >= 40% of the height). For a final argument between two characters, cheat both to ~35 deg toward the camera instead of facing each other in profile.
+
+- EP44: when the last line greets or reacts to a character ("HI POP!"), that character must be on screen in the final shot (it is also the hook). Check the payoff line against the final frame, not just the faces of the trio.

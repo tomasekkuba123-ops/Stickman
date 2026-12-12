@@ -463,3 +463,4 @@ function comicBubble(x, y, text, o = {}) {
   g.fillStyle = o.ink ?? "#111014"; g.textAlign = "center"; lines.forEach((l, i) => g.fillText(l, 0, -th / 2 + size * 0.95 + i * size * 1.15));
   g.restore();
 }
+

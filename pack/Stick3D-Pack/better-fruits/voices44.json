@@ -1,0 +1,18 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}, "an": {"voice": "bf_emma", "pitch": 1.0, "speed": 1.05}},
+ "prefix": "vo44", "room": "room",
+ "lines": [
+  {"who": "an", "t0": 4.6, "text": "Breaking news. Electro Mart was robbed last night.", "fx": "radio"},
+  {"who": "an", "t0": 7.7, "text": "Witnesses say the thieves were... fruity.", "fx": "radio"},
+  {"who": "pa", "t0": 9.4, "text": "WE'RE ON TV!", "fx": "shout"},
+  {"who": "sb", "t0": 10.4, "text": "Shh!", "fx": "whisper"},
+  {"who": "an", "t0": 11.3, "text": "Security footage shows one suspect waving at the camera.", "fx": "radio"},
+  {"who": "sb", "t0": 14.6, "text": "BANANA!", "fx": "shout"},
+  {"who": "bn", "t0": 15.7, "text": "It looked friendly!"},
+  {"who": "an", "t0": 17.1, "text": "Police have no leads...", "fx": "radio"},
+  {"who": "an", "t0": 18.9, "text": "except this business card.", "fx": "radio"},
+  {"who": "bn", "t0": 21.4, "text": "Networking!"},
+  {"who": "sb", "t0": 22.4, "text": "It has our ADDRESS!", "fx": "shout"},
+  {"who": "an", "t0": 24.0, "text": "We go live to their home.", "fx": "radio"},
+  {"who": "gd", "t0": 25.9, "text": "Delivery for Heist Club.", "fx": "muffled"},
+  {"who": "bn", "t0": 27.5, "text": "Hi Pop!"}
+ ]}
