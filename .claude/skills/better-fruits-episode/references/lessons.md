@@ -102,3 +102,5 @@
 - EP43: night sets with a black sky: a wide shot that puts the horizon at mid-frame leaves the top half empty black and the characters tiny. Keep night cameras low and close (fov <= 60, characters fill >= 40% of the height). For a final argument between two characters, cheat both to ~35 deg toward the camera instead of facing each other in profile.
 
 - EP44: when the last line greets or reacts to a character ("HI POP!"), that character must be on screen in the final shot (it is also the hook). Check the payoff line against the final frame, not just the faces of the trio.
+
+- EP46: a fixed camera on a walking NPC loses him when he walks past it; for any walk longer than ~2 m, aim the camera at his head every frame (look = head - 0.5 m) instead of at a fixed point.
