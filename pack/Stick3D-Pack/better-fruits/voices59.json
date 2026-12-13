@@ -1,0 +1,73 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo59",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.7,
+   "text": "The rarest comic in Fruit City."
+  },
+  {
+   "who": "pa",
+   "t0": 7.2,
+   "text": "ISSUE NUMBER ONE!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 11.3,
+   "text": "Whoa! We're inside it!"
+  },
+  {
+   "who": "sb",
+   "t0": 13.4,
+   "text": "Read the last page."
+  },
+  {
+   "who": "pa",
+   "t0": 17.0,
+   "text": "THAT'S US!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 19.4,
+   "text": "Exactly like the comic."
+  },
+  {
+   "who": "sb",
+   "t0": 21.7,
+   "text": "Turn the page!"
+  },
+  {
+   "who": "bn",
+   "t0": 23.5,
+   "text": "It says... to be continued."
+  },
+  {
+   "who": "gd",
+   "t0": 25.9,
+   "text": "Next issue: jail."
+  }
+ ]
+}

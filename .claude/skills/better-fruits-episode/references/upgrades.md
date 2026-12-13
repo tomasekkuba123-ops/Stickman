@@ -84,3 +84,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP56 | visuals | fx.js GRADE pass: b/w with a kept hue (red strawberry), contrast/lift/gain, sepia, grain, chromatic aberration, vignette, circular colour wipe |
 | EP57 | environment | env_kit makeAirport (hall, glass wall + runway + plane, departures board, oval baggage carousel with moving bags, X-ray belt + live monitor screen, check-in counters) |
 | EP58 | voices | make_vo fx "slowmo" / "fastfwd" / "rewind" (time-stretched voices) paired with a story-time warp (0.2x) in the tail |
+| EP59 | visuals | fx.js GRADE comic mode: poster (flat colour levels), ink (Sobel outlines), dots (halftone shadows), wipeInv (the look grows out of a point) + full-screen page inserts |
