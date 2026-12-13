@@ -144,3 +144,5 @@
 - Python hash() of a string changes between runs: seed random effects with zlib.crc32 so audio stays the same on every rebuild.
 
 - Binocular masks: draw the outside mask on a separate canvas with destination-out circles; one path with two overlapping circles fills the overlap again (even-odd) or wrongly (nonzero). Keep the subject in the lens overlap, not in the gap between lenses.
+
+- Final shot: check that every character in the twist (Pop) is in frame; walk them into the frame before the freeze rather than trusting a wide fov.

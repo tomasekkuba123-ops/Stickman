@@ -1173,3 +1173,190 @@ function makeCinema(o = {}) {
   function renderFeed(post) { if (!feedCam) return; const vis = screen.visible; screen.visible = false; const prev = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(scene, feedCam); renderer.setRenderTarget(prev); screen.visible = vis; }
   return { group: G, K, screen, rt, setFeed, renderFeed, drawScreen, scrGlow, seatPos, ROWS, setAudience, setLights, beam, booth, reel, house };
 }
+
+/* ---------- EP64 environment upgrade: makeStudio — a TV game-show studio (x ±9, z -9..9, ceiling 8).
+   Glossy black stage with an LED ring (centre (0,-1), r 3.2) that pulses; an LED WALL above the prize door at the back (drawWall(fn), canvas
+   640x260, 12 x 4.9 m at y 5.6); a PRIZE DOOR (two panels, opening 3 x 4.2 m at x 0, z -8.9; setDoor(k) slides them apart) with a lit closet
+   behind it (z -9..-11.4); three contestant PODIUMS at PODS[i] = {x: -2.6/0/2.6, z: -1.6} (top y 1.05, the contestant stands at z -2.25
+   facing +z) with a name screen (drawPodium(i, fn), canvas 256x128) and a big buzzer (buzz(i, k) lights it); a host desk at (5.0, 0.3)
+   facing -x; a gold trophy on a pedestal in front of the door (trophy, top at y ~2.2); bleachers (z 4..9 rising) with an instanced studio
+   audience (setAudience(k, t, cheer): cheer 0..1 makes them bounce and raise arms); an APPLAUSE sign over the bleachers facing the stage
+   (setApplause(on, t)); two truss rigs with coloured moving spots (setLights(t, mode): mode 0 = calm, 1 = suspense (dim, one white spot
+   at spotAt), 2 = party sweep); two TV pedestal cameras with red tally lights. ---------- */
+function makeStudio(o = {}) {
+  const TX = o.x ?? -33000, K = (x, y, z) => V(TX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(TX + x, y, z); b.receiveShadow = true; G.add(b); return b; };
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const floorM = mat("#0c0c14", { roughness: 0.4, metalness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.35 }), wallM = mat("#14121e", { roughness: 0.8 }), steel = mat("#8a8e98", { metalness: 0.85, roughness: 0.35 }), gold = mat("#f2c23a", { metalness: 1, roughness: 0.22, emissive: "#4a3000", emissiveIntensity: 0.3 });
+  bx(18, 0.1, 18, 0, -0.05, 0, floorM);
+  bx(0.2, 8, 18, -9, 4, 0, wallM); bx(0.2, 8, 18, 9, 4, 0, wallM); bx(18, 0.2, 18, 0, 8.05, 0, mat("#08080c")); bx(18, 8, 0.2, 0, 4, 9.1, wallM);
+  // back wall with the prize-door opening (x -1.5..1.5, y 0..4.2)
+  const bm = mat("#1a1830", { roughness: 0.6 }); bx(7.5, 8, 0.3, -5.25, 4, -9, bm); bx(7.5, 8, 0.3, 5.25, 4, -9, bm); bx(3, 3.8, 0.3, 0, 6.1, -9, bm);
+  // LED ring on the floor + radial strips
+  const ringM = glow("#38c8ff"); const ring = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.06, 6, 96), ringM); ring.rotation.x = -PI / 2; ring.position.set(TX, 0.02, -1); G.add(ring);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.04, 6, 80), glow("#ff3aa8")); ring2.rotation.x = -PI / 2; ring2.position.set(TX, 0.02, -1); G.add(ring2);
+  const strips = []; for (let i = 0; i < 16; i++) { const a = (i / 16) * PI * 2, s = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.01, 1.6), glow(i % 2 ? "#ff3aa8" : "#38c8ff")); s.position.set(TX + S(a) * 4.4, 0.012, -1 + C(a) * 4.4); s.rotation.y = a; G.add(s); strips.push(s); }
+  // LED wall
+  const wallC = document.createElement("canvas"); wallC.width = 640; wallC.height = 260; const wallT = new THREE.CanvasTexture(wallC); wallT.colorSpace = THREE.SRGBColorSpace;
+  const ledWall = new THREE.Mesh(new THREE.PlaneGeometry(12, 4.9), new THREE.MeshBasicMaterial({ map: wallT, toneMapped: false })); ledWall.position.set(TX, 5.55, -8.83); G.add(ledWall);
+  const drawWall = (fn) => { fn(wallC.getContext("2d"), wallC.width, wallC.height); wallT.needsUpdate = true; };
+  drawWall((g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#3a0a6a"); gr.addColorStop(1, "#0a2a6a"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.font = "italic 900 96px Inter"; g.textAlign = "center"; g.lineWidth = 10; g.strokeStyle = "#1a0830"; g.strokeText("GRAND PRIZE!", w / 2, 160); g.fillStyle = "#ffd23a"; g.fillText("GRAND PRIZE!", w / 2, 160); });
+  // door frame + bulbs + sliding panels + closet
+  const bulbs = []; const bulbM = glow("#fff0b0");
+  for (let i = 0; i < 22; i++) { const u = i / 21; let x, y; if (u < 0.35) { x = -1.65; y = (u / 0.35) * 4.3; } else if (u < 0.65) { x = -1.65 + ((u - 0.35) / 0.3) * 3.3; y = 4.35; } else { x = 1.65; y = 4.3 - ((u - 0.65) / 0.35) * 4.3; } const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), bulbM); b.position.set(TX + x, y, -8.8); G.add(b); bulbs.push(b); }
+  const panM = mat("#c8283a", { roughness: 0.35, metalness: 0.2, clearcoat: 1 }), starT = canvasTex(128, 256, (g, w, h) => { g.fillStyle = "#c8283a"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd23a"; g.font = "900 110px Inter"; g.textAlign = "center"; g.fillText("?", w / 2, 170); });
+  const pans = [-1, 1].map((s) => { const p = mesh(new THREE.BoxGeometry(1.5, 4.2, 0.12), [panM, panM, panM, panM, mat("#ffffff", { map: starT, roughness: 0.35, clearcoat: 1 }), panM], true); p.position.set(TX + s * 0.75, 2.1, -8.95); G.add(p); return p; });
+  const setDoor = (k) => { pans.forEach((p, i) => { p.position.x = TX + (i ? 1 : -1) * (0.75 + 1.55 * k); }); closetL.intensity = 14 * Math.min(1, k * 3); };
+  bx(3.4, 0.1, 2.6, 0, -0.04, -10.2, mat("#2a2440")); bx(0.15, 4.4, 2.6, -1.65, 2.2, -10.2, mat("#3a2a5a")); bx(0.15, 4.4, 2.6, 1.65, 2.2, -10.2, mat("#3a2a5a")); bx(3.4, 4.4, 0.15, 0, 2.2, -11.45, mat("#4a3a7a")); bx(3.4, 0.15, 2.6, 0, 4.35, -10.2, mat("#2a2440"));
+  const closetL = new THREE.PointLight("#ffe0a0", 0, 6, 1.2); closetL.position.set(TX, 3.6, -10.2); G.add(closetL);
+  // trophy on a pedestal
+  const trophy = new THREE.Group(); trophy.position.set(TX, 0, -6.6); G.add(trophy);
+  { const pd = mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.1, 24), mat("#e8e4f0", { roughness: 0.3, clearcoat: 1 }), true); pd.position.y = 0.55; trophy.add(pd);
+    const pts = [[0, 0], [0.28, 0], [0.28, 0.08], [0.1, 0.14], [0.07, 0.4], [0.12, 0.48], [0.34, 0.62], [0.42, 0.95], [0.4, 1.0], [0, 1.0]].map(([x, y]) => new THREE.Vector2(x, y));
+    const cup = mesh(new THREE.LatheGeometry(pts, 32), gold, true); cup.position.y = 1.1; trophy.add(cup); trophy.userData.cup = cup;
+    for (const s of [-1, 1]) { const h = mesh(new THREE.TorusGeometry(0.16, 0.03, 8, 20, PI), gold); h.position.set(s * 0.42, 1.95, 0); h.rotation.z = s * -PI / 2; trophy.add(h); } }
+  // podiums
+  const PODS = [-2.6, 0, 2.6].map((x) => ({ x, z: -1.6 }));
+  const podM = mat("#e8e8f4", { roughness: 0.3, clearcoat: 1 }), podTrim = glow("#38c8ff");
+  const podC = [], podT = [], buzzers = [];
+  PODS.forEach((p, i) => { bx(1.5, 1.0, 0.8, p.x, 0.5, p.z, podM, true); const tr = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.06, 0.86), podTrim); tr.position.set(TX + p.x, 1.02, p.z); G.add(tr);
+    const c = document.createElement("canvas"); c.width = 256; c.height = 128; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; podC.push(c); podT.push(t);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); scr.position.set(TX + p.x, 0.55, p.z + 0.41); G.add(scr);
+    const base = mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.08, 20), mat("#222230", { roughness: 0.4 })); base.position.set(TX + p.x, 1.08, p.z - 0.05); G.add(base);
+    const bm2 = new THREE.MeshStandardMaterial({ color: "#e8283a", roughness: 0.3, emissive: "#ff2030", emissiveIntensity: 0 }); const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 12, 0, PI * 2, 0, PI / 2), bm2); b.position.set(TX + p.x, 1.12, p.z - 0.05); G.add(b); buzzers.push(b); });
+  const drawPodium = (i, fn) => { fn(podC[i].getContext("2d"), 256, 128); podT[i].needsUpdate = true; };
+  ["?", "?", "?"].forEach((n, i) => drawPodium(i, (g, w, h) => { g.fillStyle = "#101830"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd23a"; g.font = "900 70px Inter"; g.textAlign = "center"; g.fillText(n, w / 2, 90); }));
+  const buzz = (i, k) => { buzzers[i].material.emissiveIntensity = 3 * k; buzzers[i].scale.y = 1 - 0.35 * k; };
+  // host desk
+  { bx(0.9, 1.1, 1.8, 5.0, 0.55, 0.3, mat("#3a1a6a", { roughness: 0.4, clearcoat: 1 }), true); const tr = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.05, 1.86), glow("#ff3aa8")); tr.position.set(TX + 5.0, 1.12, 0.3); G.add(tr); }
+  // bleachers + audience
+  const ROWS = []; const stepM = mat("#24203a", { roughness: 0.8 });
+  for (let r = 0; r < 6; r++) { const z = 4.2 + r * 0.9, y = 0.3 + r * 0.4; bx(17.6, y, 0.9, 0, y / 2, z, stepM); ROWS.push({ z, y }); }
+  const seats = []; ROWS.forEach(({ z, y }, r) => { for (let i = 0; i < 14; i++) { const x = -7.8 + i * 1.2 + (r % 2) * 0.3; if (Math.abs(x) < 0.6 && r < 2) continue; seats.push({ p: V(TX + x, y, z), i: seats.length, h: hash(seats.length * 5.7 + 1) }); } });
+  const COLS = ["#ff6a6a", "#ffd23a", "#7dd65a", "#ff9a3a", "#c87aff", "#6ac8ff", "#ff8ab8", "#f4f0e0"]; const NA = seats.length;
+  const bodyI = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.26, 0.45, 4, 10), mat("#ffffff", { roughness: 0.6 }), NA), headI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.3, 16, 12), mat("#ffffff", { roughness: 0.45, clearcoat: 0.4 }), NA);
+  const eyeI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 8, 6), mat("#ffffff", { roughness: 0.3 }), NA * 2), armI = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.06, 0.4, 3, 6), mat("#ffffff", { roughness: 0.6 }), NA * 2);
+  seats.forEach((s, i) => { const c = new THREE.Color(COLS[Math.floor(hash(s.i * 3.1) * COLS.length)]); headI.setColorAt(i, c); bodyI.setColorAt(i, c.clone().multiplyScalar(0.55)); armI.setColorAt(i * 2, c.clone().multiplyScalar(0.55)); armI.setColorAt(i * 2 + 1, c.clone().multiplyScalar(0.55)); });
+  bodyI.frustumCulled = headI.frustumCulled = eyeI.frustumCulled = armI.frustumCulled = false; G.add(bodyI, headI, eyeI, armI);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S1 = V(1, 1, 1), S0 = V(0, 0, 0), E = new THREE.Euler();
+  function setAudience(k, t, cheer = 0) {
+    seats.forEach((s, i) => { const on = s.h < k; const b = 0.03 * S(t * 3 + s.i) + cheer * 0.16 * Math.abs(S(t * 7 + s.i * 1.7)); const sc = on ? S1 : S0, p = s.p;
+      M.compose(V(p.x, p.y + 0.55 + b, p.z), Q, sc); bodyI.setMatrixAt(i, M); M.compose(V(p.x, p.y + 1.15 + b, p.z), Q, sc); headI.setMatrixAt(i, M);
+      for (const e of [0, 1]) { M.compose(V(p.x + (e ? 0.11 : -0.11), p.y + 1.2 + b, p.z - 0.27), Q, sc); eyeI.setMatrixAt(i * 2 + e, M);
+        const up = cheer * (0.6 + 0.4 * S(t * 9 + s.i + e)); E.set(0, 0, (e ? -1 : 1) * (0.35 + 2.4 * up)); Q.setFromEuler(E); M.compose(V(p.x + (e ? 0.3 : -0.3), p.y + 0.75 + b + 0.35 * up, p.z), Q, sc); armI.setMatrixAt(i * 2 + e, M); Q.identity(); } });
+    bodyI.instanceMatrix.needsUpdate = headI.instanceMatrix.needsUpdate = eyeI.instanceMatrix.needsUpdate = armI.instanceMatrix.needsUpdate = true;
+  }
+  setAudience(1, 0);
+  // APPLAUSE sign (faces the stage, -z)
+  const apC = document.createElement("canvas"); apC.width = 512; apC.height = 128; const apT = new THREE.CanvasTexture(apC); apT.colorSpace = THREE.SRGBColorSpace;
+  const apS = new THREE.Mesh(new THREE.PlaneGeometry(4, 1), new THREE.MeshBasicMaterial({ map: apT, toneMapped: false })); apS.position.set(TX, 6.4, 8.9); apS.rotation.y = PI; G.add(apS);
+  const setApplause = (on, t = 0) => { const g = apC.getContext("2d"); const lit = on && Math.floor(t * 4) % 2 === 0; g.fillStyle = "#1a0a0a"; g.fillRect(0, 0, 512, 128); g.strokeStyle = lit ? "#ff3a3a" : "#4a1a1a"; g.lineWidth = 8; g.strokeRect(6, 6, 500, 116); g.fillStyle = lit ? "#ff4a3a" : "#4a1a1a"; g.font = "900 80px Inter"; g.textAlign = "center"; g.fillText("APPLAUSE", 256, 94); apT.needsUpdate = true; };
+  setApplause(false);
+  // trusses + moving spots
+  const trM = mat("#3a3a44", { metalness: 0.8, roughness: 0.4 });
+  for (const z of [-4.5, 2.5]) { bx(16, 0.12, 0.12, 0, 7.2, z - 0.25, trM); bx(16, 0.12, 0.12, 0, 7.2, z + 0.25, trM); bx(16, 0.12, 0.12, 0, 7.6, z, trM); for (let i = -7; i <= 7; i++) { const d = mesh(new THREE.BoxGeometry(0.04, 0.6, 0.04), trM); d.position.set(TX + i, 7.38, z); d.rotation.z = (i % 2) * 0.6 - 0.3; G.add(d); } }
+  const SPOTC = ["#ff3aa8", "#38c8ff", "#ffd23a", "#ffffff"]; const spots = [];
+  [[-5, -4.5], [-1.7, -4.5], [1.7, -4.5], [5, -4.5], [-3.5, 2.5], [3.5, 2.5]].forEach(([x, z], i) => { const can = mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.45, 12), mat("#18181e", { roughness: 0.5 })); can.position.set(TX + x, 6.85, z); G.add(can);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.15, 16), glow(SPOTC[i % 4])); lens.rotation.x = PI / 2; lens.position.set(TX + x, 6.6, z); G.add(lens);
+    const L = new THREE.SpotLight(SPOTC[i % 4], 0, 22, 0.32, 0.5, 1.2); L.position.set(TX + x, 6.6, z); G.add(L); G.add(L.target); spots.push({ L, x, z, lens }); });
+  const keyS = new THREE.SpotLight("#ffffff", 0, 20, 0.2, 0.4, 1.0); keyS.position.set(TX, 7.0, 1.5); G.add(keyS); G.add(keyS.target);
+  const fill = new THREE.PointLight("#c8c8ff", 18, 20, 1.2); fill.position.set(TX, 5.5, 3); G.add(fill);
+  let spotAt = V(TX, 0, -2.2);
+  function setLights(t, mode = 0, at) { if (at) spotAt = at;
+    spots.forEach((s, i) => { const sw = mode === 2 ? 2.4 : 0.6; s.L.target.position.set(TX + s.x * 0.4 + S(t * (0.7 + 0.13 * i) + i) * sw * 1.6, 0, -1 + C(t * (0.6 + 0.1 * i) + i * 2) * sw); s.L.target.updateMatrixWorld();
+      s.L.intensity = mode === 1 ? 0 : mode === 2 ? 40 : 22; s.lens.visible = mode !== 1; });
+    keyS.intensity = mode === 1 ? 22 : 0; keyS.target.position.copy(spotAt); keyS.target.updateMatrixWorld(); keyS.position.set(spotAt.x, 7.0, spotAt.z + 1.5);
+    fill.intensity = mode === 1 ? 3 : 18; const pulse = 0.5 + 0.5 * S(t * (mode === 2 ? 9 : 3));
+    ringM.color.setHSL(mode === 2 ? (t * 0.3) % 1 : 0.55, 1, mode === 1 ? 0.15 : 0.35 + 0.25 * pulse);
+    strips.forEach((s, i) => (s.visible = mode === 2 ? Math.floor(t * 8 + i) % 2 === 0 : mode !== 1));
+    bulbs.forEach((b, i) => (b.visible = mode === 1 ? false : Math.floor(t * 6 + i) % 3 !== 0)); }
+  setLights(0, 0); setDoor(0);
+  // TV pedestal cameras
+  const tvcams = [[-5.4, 3.2, 0.5], [3.4, 3.6, -0.4]].map(([x, z, ry]) => { const g = new THREE.Group(); g.position.set(TX + x, 0, z); g.rotation.y = PI + ry; G.add(g);
+    const post = mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.4, 10), steel); post.position.y = 0.7; g.add(post); const ft = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.12, 3), mat("#222228")); ft.position.y = 0.06; g.add(ft);
+    const body = mesh(new THREE.BoxGeometry(0.4, 0.42, 0.8), mat("#2a2a32", { roughness: 0.5 }), true); body.position.set(0, 1.6, 0); g.add(body); const lensC = mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.4, 16), mat("#111")); lensC.rotation.x = PI / 2; lensC.position.set(0, 1.6, 0.58); g.add(lensC);
+    const tally = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), glow("#ff2020")); tally.position.set(0, 1.86, 0.3); g.add(tally); return g; });
+  return { group: G, K, drawWall, drawPodium, buzz, setDoor, setLights, setAudience, setApplause, PODS, trophy, tvcams, ledWall, pans, closetL, keyS, ROWS };
+}
+
+/* ---------- EP67 environment upgrade: makeKitchen — a restaurant kitchen with a walk-in freezer (kitchen x -7..7, z -6..6, ceiling 4.2).
+   Back wall z -6: range (x -3..1) with 4 burner flames (setBurners(on, t)), pots that steam (steam puffs instanced, update(t)), extractor hood;
+   hanging pans on a rail; steel prep island at (0, 1.0) top y 0.95 with a cutting board, a chef's knife (knife, can be taken) and a fruit
+   bowl; a high shelf on the left wall (x -6.6) with the GOLDEN WHISK (whisk) at y 2.6; the pass window with heat lamps and order tickets on
+   the front-left; swinging double doors at (-3.5, 6) (setDoors(k)). Walk-in FREEZER on the right: room x 7.2..11.4, z -4.4..1.2, its door
+   (hinged at z -0.3, opening x 7, z -2.4..-0.3) swings with setFreezer(k); inside: blue light (freezerL), frosty shelves with boxes and
+   ice-cream tubs, frost particles, fog. ---------- */
+function makeKitchen(o = {}) {
+  const KX = o.x ?? -36000, K = (x, y, z) => V(KX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(KX + x, y, z); b.receiveShadow = true; G.add(b); return b; };
+  const tileT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#c8ccd0"; g.fillRect(0, 0, w, w); g.fillStyle = "#f4f6f8"; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) g.fillRect(i * 32 + 1, j * 32 + 1, 30, 30); });
+  tileT.wrapS = tileT.wrapT = THREE.RepeatWrapping; tileT.repeat.set(5, 2);
+  const floorT = canvasTex(256, 256, (g, w) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 2 ? "#3a3a3e" : "#a8262c"; g.fillRect(i * 32, j * 32, 32, 32); } });
+  floorT.wrapS = floorT.wrapT = THREE.RepeatWrapping; floorT.repeat.set(4, 4);
+  const wallM = mat("#ffffff", { map: tileT, roughness: 0.35 }), steel = mat("#c4c8cc", { metalness: 0.9, roughness: 0.28 }), dark = mat("#2a2a2e", { roughness: 0.5 });
+  bx(18.6, 0.1, 12, 2.2, -0.05, 0, mat("#ffffff", { map: floorT, roughness: 0.5, clearcoat: 0.4 }));
+  bx(14, 4.4, 0.2, 0, 2.2, -6.1, wallM); bx(0.2, 4.4, 12, -7.1, 2.2, 0, wallM); bx(14, 0.2, 12, 0, 4.3, 0, mat("#e8e8ea", { roughness: 0.8 }));
+  bx(3.4, 4.4, 0.2, -5.4, 2.2, 6.1, wallM); bx(9.2, 4.4, 0.2, 2.5, 2.2, 6.1, wallM); bx(2.0, 1.4, 0.2, -3.5, 3.6, 6.1, wallM);
+  // right wall = freezer front wall (x 7) with the door gap z -2.4..-0.3
+  const fzM = mat("#d8e0e8", { metalness: 0.6, roughness: 0.35 });
+  bx(0.25, 4.4, 3.6, 7.1, 2.2, -4.2, wallM); bx(0.25, 4.4, 6.3, 7.1, 2.2, 2.85, wallM); bx(0.25, 1.6, 2.1, 7.1, 3.5, -1.35, fzM);
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({ map: canvasTex(320, 80, (g, w, h) => { g.fillStyle = "#1a4a8a"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffffff"; g.font = "900 46px Inter"; g.textAlign = "center"; g.fillText("FREEZER", w / 2, 58); }) }));
+  sg.position.set(KX + 6.96, 3.2, -1.35); sg.rotation.y = -PI / 2; G.add(sg);
+  // range + hood + burners + pots
+  bx(4.0, 0.95, 1.0, -1.0, 0.475, -5.5, steel, true); bx(4.0, 0.05, 1.0, -1.0, 0.97, -5.5, dark);
+  bx(4.4, 0.8, 1.3, -1.0, 3.7, -5.4, steel);
+  const flames = []; const flM = new THREE.MeshBasicMaterial({ color: "#4aa0ff", toneMapped: false, transparent: true, opacity: 0.85 });
+  [-2.4, -1.4, -0.6, 0.4].forEach((x, i) => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 6, 20), flM); r.rotation.x = PI / 2; r.position.set(KX + x, 1.01, -5.5); G.add(r); flames.push(r); });
+  const potM = mat("#8a8e94", { metalness: 0.9, roughness: 0.3 }); const pots = [];
+  [[-2.4, 0.32], [-0.6, 0.26], [0.4, 0.2]].forEach(([x, r]) => { const p = mesh(new THREE.CylinderGeometry(r, r * 0.95, r * 1.3, 20), potM, true); p.position.set(KX + x, 1.0 + r * 0.65, -5.5); G.add(p); pots.push(V(KX + x, 1.0 + r * 1.3, -5.5)); });
+  const NST = 30, stI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.18, depthWrite: false }), NST); stI.frustumCulled = false; G.add(stI);
+  const burnL = new THREE.PointLight("#ff9a4a", 4, 4, 1.5); burnL.position.set(KX - 1, 1.4, -5.2); G.add(burnL);
+  const setBurners = (on, t = 0) => { flames.forEach((f, i) => { f.visible = on; f.scale.setScalar(1 + 0.08 * S(t * 23 + i)); }); burnL.intensity = on ? 4 + 0.6 * S(t * 17) : 0; };
+  // pan rail
+  bx(4.2, 0.05, 0.05, -1.0, 3.0, -4.2, steel);
+  for (let i = 0; i < 5; i++) { const pan = new THREE.Group(); pan.position.set(KX - 2.8 + i * 0.9, 3.0, -4.2); G.add(pan); const d = mesh(new THREE.CylinderGeometry(0.22 + 0.04 * (i % 2), 0.2, 0.06, 20), mat(i % 2 ? "#2a2a2e" : "#c87a4a", { metalness: 0.8, roughness: 0.35 })); d.rotation.x = PI / 2; d.position.y = -0.62; pan.add(d); const h = mesh(new THREE.BoxGeometry(0.04, 0.4, 0.03), dark); h.position.y = -0.25; pan.add(h); }
+  // prep island + board + knife + fruit bowl
+  bx(3.2, 0.9, 1.4, 0, 0.45, 1.0, steel, true); bx(3.3, 0.06, 1.5, 0, 0.93, 1.0, steel);
+  bx(0.9, 0.05, 0.5, -0.6, 0.985, 1.0, mat("#b8864a", { roughness: 0.7 }));
+  const knife = new THREE.Group(); knife.position.set(KX - 0.6, 1.02, 1.0); G.add(knife);
+  { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.012, 0.11), mat("#e8ecf0", { metalness: 1, roughness: 0.12 })); bl.position.x = 0.32; knife.add(bl); const hd = mesh(new THREE.BoxGeometry(0.22, 0.04, 0.05), mat("#1a1a1a")); knife.add(hd); }
+  { const bowl = mesh(new THREE.SphereGeometry(0.32, 20, 10, 0, PI * 2, PI / 2, PI / 2), mat("#ffffff", { roughness: 0.3, clearcoat: 1, side: THREE.DoubleSide })); bowl.position.set(KX + 0.9, 1.28, 1.0); G.add(bowl);
+    [["#e8283a", 0.09], ["#7dd65a", 0.08], ["#ff9a3a", 0.1], ["#7a3ac8", 0.07]].forEach(([c, r], i) => { const f = mesh(new THREE.SphereGeometry(r, 12, 8), mat(c, { roughness: 0.4, clearcoat: 0.6 })); f.position.set(KX + 0.9 + (i - 1.5) * 0.12, 1.06 + (i % 2) * 0.05, 1.0 + (i % 2 ? 0.08 : -0.06)); G.add(f); }); }
+  // high shelf + golden whisk
+  bx(0.5, 0.06, 2.6, -6.75, 2.45, -1.2, steel); for (const z of [-2.3, -0.1]) bx(0.05, 0.4, 0.05, -6.95, 2.25, z, steel);
+  const whisk = new THREE.Group(); whisk.position.set(KX - 6.7, 2.62, -1.2); whisk.rotation.z = PI / 2 - 0.2; G.add(whisk);
+  { const gm = mat("#ffd23a", { metalness: 1, roughness: 0.2, emissive: "#5a3a00", emissiveIntensity: 0.5 }); const hd = mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.32, 10), gm); hd.position.y = -0.2; whisk.add(hd);
+    for (let i = 0; i < 6; i++) { const w = mesh(new THREE.TorusGeometry(0.1, 0.008, 6, 20, PI), gm); w.rotation.y = (i / 6) * PI; w.scale.y = 2.0; w.position.y = -0.04; w.rotation.z = PI; whisk.add(w); } }
+  const whiskL = new THREE.PointLight("#ffd890", 3, 2.5, 1.5); whiskL.position.set(KX - 6.3, 2.9, -1.2); G.add(whiskL);
+  // pass window + heat lamps + tickets
+  bx(2.6, 0.08, 0.6, -5.4, 1.15, 5.6, steel);
+  for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.2, 12, 1, true), new THREE.MeshBasicMaterial({ color: "#ff6a2a", toneMapped: false, side: THREE.DoubleSide })); l.position.set(KX - 6.2 + i * 0.8, 2.3, 5.6); G.add(l); }
+  for (let i = 0; i < 4; i++) { const tk = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.32), new THREE.MeshBasicMaterial({ color: "#fffbe8" })); tk.position.set(KX - 6.4 + i * 0.45, 2.75, 5.98); tk.rotation.y = PI; tk.rotation.z = (hash(i) - 0.5) * 0.2; G.add(tk); }
+  // swinging doors to the dining room
+  const doors = [-1, 1].map((s) => { const g = new THREE.Group(); g.position.set(KX - 3.5 + s * 1.0, 0, 6.05); G.add(g); const d = mesh(new THREE.BoxGeometry(0.98, 2.4, 0.06), steel, true); d.position.set(-s * 0.49, 1.3, 0); g.add(d); const win = new THREE.Mesh(new THREE.CircleGeometry(0.16, 16), new THREE.MeshBasicMaterial({ color: "#ffe0a0" })); win.position.set(-s * 0.49, 1.85, -0.035); win.rotation.y = PI; g.add(win); return { g, s }; });
+  const setDoors = (k) => doors.forEach(({ g, s }) => (g.rotation.y = s * 1.3 * k));
+  // ---- walk-in freezer
+  const frT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#d8e8f4"; g.fillRect(0, 0, w, w); g.strokeStyle = "#aac0d4"; g.lineWidth = 3; for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, w); g.stroke(); } for (let i = 0; i < 60; i++) { g.fillStyle = "rgba(255,255,255,0.7)"; g.fillRect(hash(i) * w, hash(i * 3) * w, 6 + 10 * hash(i * 5), 2); } });
+  frT.wrapS = frT.wrapT = THREE.RepeatWrapping; frT.repeat.set(2, 1);
+  const frW = mat("#ffffff", { map: frT, roughness: 0.4, metalness: 0.3 });
+  bx(4.4, 0.1, 5.8, 9.3, -0.04, -1.6, mat("#b8c8d8", { roughness: 0.3, metalness: 0.4 })); bx(4.4, 0.2, 5.8, 9.3, 3.6, -1.6, frW);
+  bx(0.2, 3.6, 5.8, 11.5, 1.8, -1.6, frW); bx(4.4, 3.6, 0.2, 9.3, 1.8, -4.5, frW); bx(4.4, 3.6, 0.2, 9.3, 1.8, 1.3, frW);
+  const shelfM = mat("#9aa8b4", { metalness: 0.7, roughness: 0.4 }); const boxCols = ["#e8e0d0", "#c8d8e8", "#f0c8d0", "#d8f0d8"];
+  for (const [x, z0, z1] of [[11.0, -4.1, 0.9]]) for (let lv = 0; lv < 4; lv++) { bx(0.7, 0.04, z1 - z0, x, 0.4 + lv * 0.75, (z0 + z1) / 2, shelfM); for (let i = 0; i < 6; i++) { if (hash(lv * 9 + i) < 0.25) continue; bx(0.5, 0.35 + 0.15 * hash(i + lv), 0.6, x, 0.42 + lv * 0.75 + 0.2, z0 + 0.45 + i * 0.82, mat(boxCols[(i + lv) % 4], { roughness: 0.7 })); } }
+  for (let lv = 0; lv < 3; lv++) { bx(3.4, 0.04, 0.6, 9.2, 0.5 + lv * 0.85, -4.1, shelfM); for (let i = 0; i < 5; i++) { const tub = mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.3, 14), mat(["#ff8ab8", "#fff4d0", "#8ad0ff", "#c88a5a"][(i + lv) % 4], { roughness: 0.5 })); tub.position.set(KX + 7.8 + i * 0.7, 0.67 + lv * 0.85, -4.1); G.add(tub); } }
+  const freezerL = new THREE.PointLight("#9ad0ff", 0, 9, 1.2); freezerL.position.set(KX + 9.3, 3.2, -1.6); G.add(freezerL);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), new THREE.MeshBasicMaterial({ color: "#dff0ff", toneMapped: false })); bulb.position.set(KX + 9.3, 3.45, -1.6); G.add(bulb);
+  const NFR = 60, frost = new THREE.InstancedMesh(new THREE.SphereGeometry(0.015, 5, 4), new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), NFR); frost.frustumCulled = false; G.add(frost);
+  // freezer door (hinged at z -0.3, swings out into the kitchen)
+  const fdoor = new THREE.Group(); fdoor.position.set(KX + 7.1, 0, -0.3); G.add(fdoor);
+  { const d = mesh(new THREE.BoxGeometry(0.22, 2.8, 2.1), fzM, true); d.position.set(0, 1.4, -1.05); fdoor.add(d); const hdl = mesh(new THREE.BoxGeometry(0.1, 0.5, 0.08), dark); hdl.position.set(-0.16, 1.3, -1.8); fdoor.add(hdl); const hdl2 = mesh(new THREE.BoxGeometry(0.1, 0.5, 0.08), dark); hdl2.position.set(0.16, 1.3, -1.8); fdoor.add(hdl2);
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.5), new THREE.MeshPhysicalMaterial({ color: "#bfe0ff", roughness: 0.1, transparent: true, opacity: 0.5 })); win.position.set(-0.12, 2.0, -1.05); win.rotation.y = -PI / 2; fdoor.add(win); }
+  const setFreezer = (k) => { fdoor.rotation.y = -1.6 * k; };
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion();
+  function update(t) {
+    for (let i = 0; i < NST; i++) { const p = pots[i % 3], u = (t * 0.5 + hash(i * 3.7)) % 1; M.compose(V(p.x + 0.15 * S(t + i) * u, p.y + u * 2.0, p.z + 0.1 * C(t * 0.7 + i) * u), Q, V(1, 1, 1).multiplyScalar(0.5 + 2.0 * u)); stI.setMatrixAt(i, M); } stI.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < NFR; i++) { const y = 3.4 - ((t * (0.15 + 0.1 * hash(i)) + hash(i * 5) * 3.4) % 3.4); M.compose(K(7.6 + hash(i * 7) * 3.6, y, -4.2 + hash(i * 11) * 5.2), Q, V(1, 1, 1)); frost.setMatrixAt(i, M); } frost.instanceMatrix.needsUpdate = true;
+  }
+  setBurners(true); setFreezer(0); update(0);
+  return { group: G, K, knife, whisk, setBurners, setDoors, setFreezer, freezerL, update, doors, fdoor, pots };
+}
