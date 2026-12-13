@@ -1098,3 +1098,78 @@ function makeFactory(o = {}) {
   }
   return { group: G, K, VAT, CV, bars, liq, paddle, fall, wrapAt, crate, update, light, vatL, sign };
 }
+
+/* ---------- EP62 environment upgrade: makeCinema — a movie theatre hall (x ±8, z -11..10, ceiling 7).
+   Screen 11 x 4.6 on the front wall (z -10.9) that can show a LIVE FEED: setFeed(cam) renders the scene from another camera into a
+   render target each frame (renderFeed() before present()), or drawScreen(fn) for a canvas. Stepped seating: rows rise from z -4 (y 0)
+   to z 8 (y 2.4), seats at x ±(0.8..7) with a central aisle; an instanced AUDIENCE of seated fruit-coloured spectators fills chosen seats
+   (setAudience(k, t, hideNear) — k 0..1 shows that share of them, they bob, hideNear hides any within 2.4 m of a point). House lights
+   setLights(k). A projector booth window + beam cone at the back, a stage strip in front of the screen, a golden film reel in a glass
+   case (reel group), a popcorn stand. ---------- */
+function makeCinema(o = {}) {
+  const CX = o.x ?? -30000, K = (x, y, z) => V(CX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(CX + x, y, z); b.receiveShadow = true; G.add(b); return b; };
+  const carpT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#4a1020"; g.fillRect(0, 0, w, w); for (let i = 0; i < 40; i++) { g.strokeStyle = i % 2 ? "#6a1a30" : "#c89a3a"; g.lineWidth = 3; g.beginPath(); g.arc(hash(i) * w, hash(i * 3) * w, 10 + 16 * hash(i * 5), 0, PI * 2); g.stroke(); } });
+  carpT.wrapS = carpT.wrapT = THREE.RepeatWrapping; carpT.repeat.set(6, 8);
+  const carpet = mat("#ffffff", { map: carpT, roughness: 0.95 }), wallM = fabric("#3a0e1a", { sheen: 0.6, sheenColor: new THREE.Color("#a03050"), roughness: 0.8 }), dark = mat("#1a1416", { roughness: 0.8 }), gold = mat("#d8a83a", { metalness: 0.8, roughness: 0.3 });
+  bx(16, 0.1, 22, 0, -0.05, -0.5, carpet);
+  bx(0.2, 7, 22, -8, 3.5, -0.5, wallM); bx(0.2, 7, 22, 8, 3.5, -0.5, wallM); bx(16, 7, 0.2, 0, 3.5, -11.1, dark); bx(16, 7, 0.2, 0, 3.5, 10.1, wallM); bx(16, 0.2, 22, 0, 7.05, -0.5, mat("#140c10", { roughness: 0.9 }));
+  for (const s of [-1, 1]) for (let z = -8; z <= 8; z += 4) { bx(0.3, 6.8, 0.3, s * 7.85, 3.4, z, gold); const sc = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffd890", toneMapped: false })); sc.position.set(CX + s * 7.7, 3.2, z + 2); G.add(sc); }
+  // stage + screen + curtains
+  bx(14, 0.6, 2.2, 0, 0.3, -9.8, mat("#2a1a1e", { roughness: 0.7 }));
+  bx(12, 5.2, 0.15, 0, 3.6, -10.95, mat("#0a0808"));
+  const scrC = document.createElement("canvas"); scrC.width = 512; scrC.height = 214; const scrT = new THREE.CanvasTexture(scrC); scrT.colorSpace = THREE.SRGBColorSpace;
+  const rt = new THREE.WebGLRenderTarget(768, 320, { type: THREE.HalfFloatType });   // linear HDR: the composer's OutputPass tone-maps it with the rest of the frame
+  const scrM = new THREE.MeshBasicMaterial({ map: scrT, toneMapped: false }); const screen = new THREE.Mesh(new THREE.PlaneGeometry(11, 4.6), scrM); screen.position.set(CX, 3.6, -10.85); G.add(screen);
+  const curtM = fabric("#a01028", { sheen: 1, sheenColor: new THREE.Color("#ff6080"), roughness: 0.7 });
+  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const c = mesh(new THREE.CylinderGeometry(0.22, 0.22, 6.4, 10), curtM); c.position.set(CX + s * (5.8 + i * 0.32), 3.2, -10.7 + 0.05 * (i % 2)); G.add(c); }
+  bx(14, 0.9, 0.4, 0, 6.5, -10.7, curtM);
+  // stepped seating (rows) with seats
+  const ROWS = []; const seatM = fabric("#8a1020", { sheen: 0.8, sheenColor: new THREE.Color("#ff5070") });
+  for (let r = 0; r < 10; r++) { const z = -4 + r * 1.3, y = r * 0.26; if (r) bx(16, 0.26, 1.3, 0, y - 0.13, z, carpet); ROWS.push({ z, y }); }
+  bx(16, 2.6, 0.2, 0, 1.3, 9.0, wallM);
+  const seatPos = []; ROWS.forEach(({ z, y }, r) => { for (let i = 0; i < 12; i++) { const x = (i < 6 ? -1 : 1) * (1.0 + (i % 6) * 1.05); seatPos.push(V(CX + x, y, z)); } });
+  const seatG = new THREE.Group(); G.add(seatG);
+  { const sm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.8, 0.45, 0.7), seatM, seatPos.length), bm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.8, 0.8, 0.15), seatM, seatPos.length); const M4 = new THREE.Matrix4();
+    seatPos.forEach((p, i) => { M4.makeTranslation(p.x, p.y + 0.42, p.z); sm.setMatrixAt(i, M4); M4.makeTranslation(p.x, p.y + 0.85, p.z + 0.38); bm.setMatrixAt(i, M4); }); sm.castShadow = bm.castShadow = true; seatG.add(sm, bm); }
+  // audience: seated spectators (body capsule + head sphere + random fruit colour), skipping the front row's aisle seats
+  const COLS = ["#ff6a6a", "#ffd23a", "#7dd65a", "#ff9a3a", "#c87aff", "#6ac8ff", "#ff8ab8", "#f4f0e0"];
+  const audSeats = seatPos.map((p, i) => ({ p, i, h: hash(i * 7.3) })).filter((s) => s.h > 0.12);
+  const NA = audSeats.length;
+  const bodyI = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.26, 0.45, 4, 10), mat("#ffffff", { roughness: 0.6 }), NA), headI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.3, 16, 12), mat("#ffffff", { roughness: 0.45, clearcoat: 0.4 }), NA);
+  const eyeI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 8, 6), mat("#ffffff", { roughness: 0.3 }), NA * 2);
+  audSeats.forEach((s, i) => { const c = new THREE.Color(COLS[Math.floor(hash(s.i * 3.1) * COLS.length)]); headI.setColorAt(i, c); bodyI.setColorAt(i, c.clone().multiplyScalar(0.55)); });
+  bodyI.frustumCulled = headI.frustumCulled = eyeI.frustumCulled = false; G.add(bodyI, headI, eyeI);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S1 = V(1, 1, 1), S0 = V(0, 0, 0);
+  function setAudience(k, t, hideNear) {
+    audSeats.forEach((s, i) => { const on = s.h < 0.12 + 0.88 * k && !(hideNear && s.p.distanceTo(hideNear) < 2.4); const b = 0.03 * S(t * 3 + s.i);
+      const sc = on ? S1 : S0; M.compose(V(s.p.x, s.p.y + 0.85 + b, s.p.z - 0.02), Q, sc); bodyI.setMatrixAt(i, M); M.compose(V(s.p.x, s.p.y + 1.45 + b, s.p.z - 0.05), Q, sc); headI.setMatrixAt(i, M);
+      for (const e of [0, 1]) { M.compose(V(s.p.x + (e ? 0.11 : -0.11), s.p.y + 1.5 + b, s.p.z - 0.32), Q, sc); eyeI.setMatrixAt(i * 2 + e, M); } });
+    bodyI.instanceMatrix.needsUpdate = headI.instanceMatrix.needsUpdate = eyeI.instanceMatrix.needsUpdate = true;
+  }
+  setAudience(1, 0);
+  // projector booth + beam
+  const booth = bx(2.4, 1.0, 0.1, 0, 5.6, 9.95, new THREE.MeshBasicMaterial({ color: "#fff4d0", toneMapped: false }));
+  const beamM = new THREE.MeshBasicMaterial({ color: "#fff0c8", transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 4.2, 20.6, 24, 1, true), beamM); beam.rotation.x = PI / 2 + Math.atan2(5.6 - 3.6, 20.6); beam.position.set(CX, 4.6, -0.45); G.add(beam);
+  // golden reel in a glass case on the stage
+  const reel = new THREE.Group(); reel.position.set(CX + 2.6, 0.6, -9.6); G.add(reel);
+  { const pd = mesh(new THREE.CylinderGeometry(0.35, 0.4, 1.0, 20), mat("#2a1a1e", { roughness: 0.4 }), true); pd.position.y = 0.5; reel.add(pd);
+    const r = new THREE.Group(); r.position.y = 1.4; reel.add(r); reel.userData.reel = r;
+    for (const s of [-1, 1]) { const d = mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.03, 28), gold); d.rotation.x = PI / 2; d.position.z = s * 0.06; r.add(d); for (let i = 0; i < 5; i++) { const h = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 10), dark); h.rotation.x = PI / 2; const a = (i / 5) * PI * 2; h.position.set(C(a) * 0.2, S(a) * 0.2, s * 0.065); r.add(h); } }
+    const hub = mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.12, 24), mat("#3a2a1a", { roughness: 0.6 })); hub.rotation.x = PI / 2; r.add(hub);
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), new THREE.MeshPhysicalMaterial({ color: "#dff4ff", transparent: true, opacity: 0.12, roughness: 0.05, depthWrite: false })); glass.position.y = 1.45; reel.add(glass); reel.userData.glass = glass; }
+  // popcorn stand (front left)
+  { const st = bx(1.4, 1.1, 0.8, -5.6, 0.55, -7.2, mat("#e8283a", { roughness: 0.5 }), true); const top = bx(1.2, 1.0, 0.7, -5.6, 1.6, -7.2, new THREE.MeshPhysicalMaterial({ color: "#fff8e0", transparent: true, opacity: 0.35, roughness: 0.1 }));
+    for (let i = 0; i < 40; i++) { const p = mesh(new THREE.SphereGeometry(0.06, 6, 5), mat("#fff4c0", { roughness: 0.9 })); p.position.set(CX - 5.6 + (hash(i) - 0.5) * 1.0, 1.2 + hash(i * 3) * 0.3, -7.2 + (hash(i * 5) - 0.5) * 0.5); G.add(p); }
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.35), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(260, 70, (g, w, h) => { g.fillStyle = "#ffd23a"; g.fillRect(0, 0, w, h); g.fillStyle = "#a01028"; g.font = "italic 900 50px Inter"; g.textAlign = "center"; g.fillText("POPCORN", w / 2, 52); }) })); sg.position.set(CX - 5.6, 2.3, -6.84); G.add(sg); }
+  const house = new THREE.PointLight("#ffe8c8", 0, 26, 1.0); house.position.set(CX, 6.4, 0); scene.add(house);
+  const house2 = new THREE.PointLight("#ffe8c8", 0, 16, 1.0); house2.position.set(CX, 5.5, -7); scene.add(house2);
+  const scrGlow = new THREE.PointLight("#bcd8ff", 0, 14, 1.2); scrGlow.position.set(CX, 3.6, -9.5); scene.add(scrGlow);
+  const setLights = (k) => { house.intensity = 22 * k; house2.intensity = 10 * k; };
+  let feedCam = null;
+  const setFeed = (cam) => { feedCam = cam; scrM.map = cam ? rt.texture : scrT; scrM.needsUpdate = true; };
+  const drawScreen = (fn) => { fn(scrC.getContext("2d"), scrC.width, scrC.height); scrT.needsUpdate = true; if (!feedCam) { scrM.map = scrT; } };
+  function renderFeed(post) { if (!feedCam) return; const vis = screen.visible; screen.visible = false; const prev = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(scene, feedCam); renderer.setRenderTarget(prev); screen.visible = vis; }
+  return { group: G, K, screen, rt, setFeed, renderFeed, drawScreen, scrGlow, seatPos, ROWS, setAudience, setLights, beam, booth, reel, house };
+}

@@ -1,0 +1,74 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo60",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.7,
+   "text": "Ten thousand chocolate bars."
+  },
+  {
+   "who": "pa",
+   "t0": 7.0,
+   "text": "AND A CHOCOLATE LAKE!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 9.3,
+   "text": "Just one little taste..."
+  },
+  {
+   "who": "sb",
+   "t0": 12.0,
+   "text": "BANANA!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 15.0,
+   "text": "I'm delicious!"
+  },
+  {
+   "who": "gd",
+   "t0": 17.8,
+   "text": "Another giant bar? Back on the belt."
+  },
+  {
+   "who": "bn",
+   "t0": 23.9,
+   "text": "I'm limited edition!"
+  },
+  {
+   "who": "pa",
+   "t0": 25.6,
+   "text": "THEY SHIPPED BANANA!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 27.1,
+   "text": "Ship it."
+  }
+ ]
+}

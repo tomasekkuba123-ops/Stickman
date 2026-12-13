@@ -138,3 +138,5 @@
 - In a time warp only one function (story(t)) may map real time to story time; everyone except the hero who ignores it reads story(t), and double-sided sign planes must be split into two one-sided planes or they read mirrored from behind.
 
 - A face shot computed from the facing direction lands inside whoever the character is looking at (a gray frame = the camera inside Pop): when a character turns to face someone, put the camera at a 3/4 angle from a fixed point instead.
+
+- Never pass an already-world coordinate through K() again: K adds the set offset, so a world point ends up twice as far. Use V() for world points.
