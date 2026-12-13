@@ -1,0 +1,92 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo56",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "gd",
+   "t0": 2.3,
+   "text": "Fruit City. It never stops raining.",
+   "fx": "trailer"
+  },
+  {
+   "who": "gd",
+   "t0": 5.2,
+   "text": "Three suspects. One of them... red as trouble.",
+   "fx": "trailer"
+  },
+  {
+   "who": "gd",
+   "t0": 8.8,
+   "text": "The banana? Harmless. Probably.",
+   "fx": "trailer"
+  },
+  {
+   "who": "gd",
+   "t0": 11.4,
+   "text": "The pineapple? Loud.",
+   "fx": "trailer"
+  },
+  {
+   "who": "pa",
+   "t0": 13.4,
+   "text": "WHO SAID THAT?!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 15.0,
+   "text": "Somebody is narrating us.",
+   "room": "room"
+  },
+  {
+   "who": "gd",
+   "t0": 17.4,
+   "text": "They never saw me coming.",
+   "fx": "trailer"
+  },
+  {
+   "who": "sb",
+   "t0": 20.2,
+   "text": "We can see you, Pop.",
+   "room": "room"
+  },
+  {
+   "who": "gd",
+   "t0": 22.2,
+   "text": "You're all under arrest.",
+   "room": "room"
+  },
+  {
+   "who": "bn",
+   "t0": 24.0,
+   "text": "Can we have colors back?",
+   "room": "room"
+  },
+  {
+   "who": "gd",
+   "t0": 26.4,
+   "text": "Hey! My noir!",
+   "room": "room"
+  }
+ ]
+}

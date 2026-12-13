@@ -132,3 +132,5 @@
 - A camera placed "behind the singer, looking at the crowd" sits right behind the head: put it above and between two characters (y 4.4) or the back of a head fills the frame for 2 s.
 
 - A belt or carousel builder should expose its path (ovalP, XB) so the story can ride a prop on it; and every camera near a machine needs a check that it is not inside the machine (the SB close-up was inside the X-ray).
+
+- A character who walks off to do a gag (Banana at the switch) must walk back into the final group: check the final still for all four faces, not only the ones the story is about.

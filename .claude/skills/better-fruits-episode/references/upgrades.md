@@ -81,4 +81,5 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP53 | visuals | whip-pan + punch-in cut transitions: cap_lib whipYaw(t, cuts) camera yaw smear + cutFX(g, w, h, src, t, cuts) motion-smear/flash overlay |
 | EP54 | environment | bank + vault kit makeBank (marble lobby, teller counter, laser grid, hinged round vault door with spinning wheel, vault with gold bars, deposit-box walls) |
 | EP55 | voices | crowd chant ("crowd": n voices, random pitch/delay) in make_vo + crowd.py walla bed |
+| EP56 | visuals | fx.js GRADE pass: b/w with a kept hue (red strawberry), contrast/lift/gain, sepia, grain, chromatic aberration, vignette, circular colour wipe |
 | EP57 | environment | env_kit makeAirport (hall, glass wall + runway + plane, departures board, oval baggage carousel with moving bags, X-ray belt + live monitor screen, check-in counters) |
