@@ -1,7 +1,7 @@
 # usage: python3 make_vo.py voices.json [out.js]
 # -> <prefix>_<who>[_<n>].wav + out.js with `const VO = {who: [{t0, env, len}], ...}` (mouth envelopes, 30 fps)
 # "lines" may be the old dict {who: {t0, text}} (one line each) or a list of
-#   {who, t0, text, with? (["bn","pa"]: unison group line, EP30), speed?, pitch?, fx?, notes?/bpm?/choir? (sung, see sing())}  with fx: "shout" | "whisper" | "echo" | "radio" | "megaphone" | "muffled" | "trailer", combinable with +; morph? (helium|giant|robot, EP39), glide? [r0, r1] (EP39), lang? (fr|es|it|ja|pt|hi|zh) + voice? (EP42)
+#   {who, t0, text, with? (["bn","pa"]: unison group line, EP30), speed?, pitch?, fx?, notes?/bpm?/choir? (sung, see sing())}  glitch? (0..1, EP61), with fx: "shout" | "whisper" | "echo" | "radio" | "megaphone" | "muffled" | "trailer", combinable with +; morph? (helium|giant|robot, EP39), glide? [r0, r1] (EP39), lang? (fr|es|it|ja|pt|hi|zh) + voice? (EP42)
 # EP48: fx "tremble" | "sweat" (nervous voices) and "stammer": n (stutter the first n words)
 # "room": "outdoor" | "car" | "small" | "room" | "hall" | "tiles" per line or for the whole file (EP36)
 # "voices" may hold extra NPC speakers (e.g. "cop") besides sb/bn/pa; their lines get envelopes like everyone else
@@ -158,6 +158,17 @@ for L in lines:
         r0, r1 = L["glide"]; pos, outg = 0.0, []
         while pos < len(y) - 1: u = pos / len(y); outg.append(pos); pos += r0 + (r1 - r0) * u
         y = np.interp(np.array(outg), np.arange(len(y)), y).astype(np.float32); sf.write(name, y, sr2)
+    if L.get("glitch"):  # EP61 voices upgrade: digital glitch. "glitch": 0..1 strength. 60 ms grains: some stutter (repeat 2-3x),
+        # some are bit-crushed to 3-4 bits, some drop out, some jump up an octave; seeded by the text so a re-run sounds the same
+        gs = float(L["glitch"]); rg = np.random.default_rng(__import__("zlib").crc32(L["text"].encode())); gl = int(0.06 * sr2); outz = []
+        for i in range(0, len(y), gl):
+            ch = y[i:i + gl].copy(); r = rg.random()
+            if r < 0.22 * gs: outz += [ch] * int(rg.integers(2, 4))
+            elif r < 0.34 * gs: q = float(2 ** int(rg.integers(2, 4))); outz.append(np.round(ch * q) / q)
+            elif r < 0.42 * gs: outz.append(ch * 0.05)
+            elif r < 0.5 * gs: outz.append(np.repeat(ch[::2], 1)[: len(ch)])
+            else: outz.append(ch)
+        y = np.concatenate(outz).astype(np.float32); sf.write(name, y, sr2)
     n = sr2 // 30
     env = [float(np.sqrt(np.mean(y[i:i + n] ** 2))) for i in range(0, len(y), n)]
     m = max(env) or 1; env = [round(min(1, e / m * 1.2), 2) for e in env]
