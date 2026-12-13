@@ -1,0 +1,82 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo52",
+ "room": "hall",
+ "lines": [
+  {
+   "who": "gd",
+   "t0": 9.4,
+   "text": "Intruder detected.",
+   "morph": "robot",
+   "speed": 1.3
+  },
+  {
+   "who": "pa",
+   "t0": 11.6,
+   "text": "RUN!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 13.25,
+   "text": "Aww. He's so cute!"
+  },
+  {
+   "who": "gd",
+   "t0": 15.2,
+   "text": "Hello, friend.",
+   "morph": "robot",
+   "speed": 1.3
+  },
+  {
+   "who": "sb",
+   "t0": 17.15,
+   "text": "Robot. Open the case."
+  },
+  {
+   "who": "gd",
+   "t0": 19.5,
+   "text": "Okay, friend.",
+   "morph": "robot",
+   "speed": 1.3
+  },
+  {
+   "who": "pa",
+   "t0": 21.4,
+   "text": "WE DID IT!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 23.9,
+   "text": "Beep boop. You're under arrest.",
+   "speed": 1.05
+  },
+  {
+   "who": "sb",
+   "t0": 26.4,
+   "text": "Officer Pop?!",
+   "fx": "tremble",
+   "stammer": 1
+  }
+ ]
+}

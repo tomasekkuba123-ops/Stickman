@@ -100,3 +100,51 @@ function makeReporter(kind = "orange", i = 0) {
   G.userData = { head, armR, armL, mic, cam, flash, mouth, press, body };
   return G;
 }
+
+/* EP52: big security robot with a hinged chest hatch and a cockpit inside (fits Officer Pop, 2.5 m). Treads, dome head with a
+   scanning red visor + scan cone, antenna light, two arms with claws. userData: head, visor, scan, armL, armR, hatch (rotate .y to open),
+   cockpit (group to put a pilot in), setEye(colour, k), setScan(on, sweep). */
+function makeRobotGuard() {
+  const G = new THREE.Group();
+  const shell = new THREE.MeshPhysicalMaterial({ color: "#d8dde6", metalness: 0.5, roughness: 0.35, clearcoat: 0.6 });
+  const dark = mat("#2a2e38", { roughness: 0.5, metalness: 0.4 }), yel = mat("#ffc21a", { roughness: 0.5 });
+  // treads
+  for (const s of [-1, 1]) { const tr = mesh(rbox(0.5, 0.5, 1.5, 0.2), dark, true); tr.position.set(s * 0.65, 0.25, 0); G.add(tr); for (let i = 0; i < 3; i++) { const w = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.52, 14), mat("#555a66", { metalness: 0.7, roughness: 0.4 })); w.rotation.z = PI / 2; w.position.set(s * 0.65, 0.25, -0.45 + i * 0.45); G.add(w); } }
+  // body shell: back + sides + roof + floor (open front, closed by the hatch)
+  const B = new THREE.Group(); B.position.y = 0.5; G.add(B);
+  const bw = 1.7, bh = 2.75, bd = 1.25;
+  const part = (w, h, d, x, y, z, m = shell) => { const p = mesh(rbox(w, h, d, 0.06), m, true); p.position.set(x, y, z); B.add(p); return p; };
+  part(bw, bh, 0.12, 0, bh / 2, -bd / 2); part(0.12, bh, bd, -bw / 2, bh / 2, 0); part(0.12, bh, bd, bw / 2, bh / 2, 0); part(bw, 0.14, bd, 0, bh, 0); part(bw, 0.12, bd, 0, 0.06, 0);
+  part(bw + 0.1, 0.12, 0.2, 0, 0.9, -bd / 2 - 0.02, yel);
+  const cockpit = new THREE.Group(); B.add(cockpit); cockpit.position.set(0, 0.12, -0.05);
+  { const pan = mesh(new THREE.BoxGeometry(1.3, 0.5, 0.06), dark); pan.position.set(0, 1.4, -0.5); cockpit.add(pan); for (let i = 0; i < 8; i++) { const l = mesh(new THREE.BoxGeometry(0.08, 0.06, 0.02), new THREE.MeshBasicMaterial({ color: ["#ff3a3a", "#3aff6a", "#ffd23a", "#3ab0ff"][i % 4] })); l.position.set(-0.5 + i * 0.14, 1.45, -0.46); cockpit.add(l); } }
+  // hatch: hinged on the robot's right edge (x = +bw/2), opens outward
+  const hatch = new THREE.Group(); hatch.position.set(bw / 2, 0, bd / 2); B.add(hatch);
+  const hp = mesh(rbox(bw, bh, 0.12, 0.06), shell, true); hp.position.set(-bw / 2, bh / 2, 0); hatch.add(hp);
+  const plT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#1a1e28"; g.fillRect(0, 0, w, h); g.strokeStyle = "#ffc21a"; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = "#ffc21a"; g.font = "900 54px Inter"; g.textAlign = "center"; g.fillText("SECURITY", w / 2, 110); g.font = "900 40px Inter"; g.fillText("UNIT 9", w / 2, 170); });
+  const plate = mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshStandardMaterial({ map: plT, roughness: 0.5 })); plate.position.set(-bw / 2, bh * 0.6, 0.065); hatch.add(plate);
+  for (let i = 0; i < 6; i++) { const r = mesh(new THREE.SphereGeometry(0.035, 8, 6), dark); r.position.set(-bw / 2 + (i % 2 ? 0.7 : -0.7), 0.3 + Math.floor(i / 2) * 1.05, 0.07); hatch.add(r); }
+  // head
+  const head = new THREE.Group(); head.position.y = 0.5 + bh + 0.08; G.add(head);
+  const dome = mesh(new THREE.SphereGeometry(0.62, 28, 18, 0, PI * 2, 0, PI / 2), shell, true); dome.scale.set(1.15, 0.9, 1); head.add(dome);
+  const neckR = mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.12, 28), dark); head.add(neckR);
+  const visorM = new THREE.MeshBasicMaterial({ color: "#ff2a2a", toneMapped: false });
+  const visor = mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.16, 28, 1, true, -0.9, 1.8), visorM); visor.position.y = 0.25; visor.scale.set(1.12, 1, 1.0); head.add(visor);
+  const ant = mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), dark); ant.position.set(0.3, 0.75, 0); head.add(ant);
+  const antL = mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshBasicMaterial({ color: "#ff3a3a", toneMapped: false })); antL.position.set(0.3, 1.02, 0); head.add(antL);
+  const scanM = new THREE.MeshBasicMaterial({ color: "#ff3a3a", transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const scan = new THREE.Mesh(new THREE.ConeGeometry(1.2, 5, 24, 1, true), scanM); scan.rotation.x = PI / 2; scan.position.set(0, 0.25, 2.6); scan.rotation.z = 0; const scanG = new THREE.Group(); scanG.add(scan); head.add(scanG);
+  // arms: shoulder group -> upper -> elbow group -> fore + claw
+  const mkArm = (s) => { const sh = new THREE.Group(); sh.position.set(s * (bw / 2 + 0.18), 0.5 + bh - 0.45, 0); G.add(sh);
+    const ball = mesh(new THREE.SphereGeometry(0.22, 14, 10), dark); sh.add(ball);
+    const up = mesh(new THREE.CylinderGeometry(0.13, 0.13, 1.0, 12), shell, true); up.position.y = -0.55; sh.add(up);
+    const el = new THREE.Group(); el.position.y = -1.1; sh.add(el); el.add(mesh(new THREE.SphereGeometry(0.16, 12, 8), dark));
+    const fo = mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.9, 12), shell, true); fo.position.y = -0.5; el.add(fo);
+    const claw = new THREE.Group(); claw.position.y = -1.0; el.add(claw); for (const c of [-1, 1]) { const f = mesh(rbox(0.07, 0.3, 0.12, 0.03), yel); f.position.set(c * 0.08, -0.12, 0); f.rotation.z = c * 0.25; claw.add(f); }
+    return { sh, el, claw }; };
+  const armL = mkArm(-1), armR = mkArm(1);
+  const setEye = (col, k = 1) => { visorM.color.set(col).multiplyScalar(k); antL.material.color.set(col).multiplyScalar(k); scanM.color.set(col); };
+  const setScan = (on, sweep = 0) => { scan.visible = on; scanG.rotation.y = sweep; };
+  G.userData = { head, visor, scan, scanG, armL, armR, hatch, cockpit, body: B, setEye, setScan, antL };
+  return G;
+}

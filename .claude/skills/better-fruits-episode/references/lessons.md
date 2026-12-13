@@ -122,3 +122,5 @@
 - Viewer check of the hook/final is the most valuable step: in 6 of 10 episodes (EP41–EP50) the last shot showed a back or half a face. Check the freeze frame at full size before the full render.
 
 - EP51: in 9:16 two subjects side by side need ~2x the camera distance; stack them vertically instead (stop the Ferris wheel on its side, gondolas above each other). Props that hang (gondolas) must hang in FRONT of structure (rims, spokes) or the structure cuts through the faces.
+
+- Room "hall" pads every line by 0.6 s and kara holds captions 0.45 s more, so lines closer than ~1 s overlap on screen. Wrap kara with { hold: 0.08 } (window.karaG) and check gaps with the VO overlap script before rendering.
