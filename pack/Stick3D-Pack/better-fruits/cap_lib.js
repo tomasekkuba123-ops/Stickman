@@ -464,3 +464,22 @@ function comicBubble(x, y, text, o = {}) {
   g.restore();
 }
 
+
+/* EP53 visuals upgrade: shot transitions. A cut list [{t, dir, kind}] (kind "whip" = whip pan, "punch" = zoom punch).
+   whipYaw(t, cuts) -> yaw offset for the camera (camera.rotateY after lookAt): it swings out of shot A and into shot B.
+   cutFX(g, w, h, src, t, cuts) draws the matching smear (whip) or scale punch + flash (punch) over the frame. */
+function whipYaw(t, cuts, win = 0.16, amt = 0.55) {
+  for (const c of cuts) { if ((c.kind || "whip") !== "whip") continue; const u = (t - c.t) / win; if (u <= -1 || u >= 1) continue;
+    const d = c.dir || 1; return u < 0 ? -d * amt * (1 + u) * (1 + u) * 0.9 + 0 : d * amt * (1 - u) * (1 - u); }
+  return 0;
+}
+function cutFX(g, w, h, src, t, cuts, win = 0.16) {
+  for (const c of cuts) { const kind = c.kind || "whip", u = (t - c.t) / win; if (u <= -1 || u >= 1) continue; const k = 1 - Math.abs(u), d = c.dir || 1;
+    if (kind === "whip") {
+      g.save(); const n = 9; for (let i = 1; i <= n; i++) { g.globalAlpha = 0.16 * k; g.drawImage(src, -d * (i / n) * w * 0.22 * k, 0, w, h); } g.restore();
+      g.save(); g.globalAlpha = 0.5 * k * k; g.fillStyle = "#ffffff"; for (let i = 0; i < 26; i++) { const y = (hash(i + Math.floor(t * 30)) * h) | 0, len = (0.2 + 0.6 * hash(i * 3)) * w; g.fillRect(hash(i * 7) * w - len / 2, y, len, 2 + 3 * hash(i * 5)); } g.restore();
+    } else if (kind === "punch" && u >= 0) {
+      const sc = 1 + 0.18 * Math.exp(-u * 6) ; g.save(); g.translate(w / 2, h / 2); g.scale(sc, sc); g.translate(-w / 2, -h / 2); g.drawImage(src, 0, 0, w, h); g.restore();
+      g.save(); g.globalAlpha = 0.6 * (1 - u); g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.restore();
+    } } }
+window.karaG = kara;

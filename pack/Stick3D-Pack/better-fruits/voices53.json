@@ -1,0 +1,13 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo53", "room": "room",
+ "lines": [
+  {"who": "sb", "t0": 4.6, "text": "Big job tonight. Montage time!"},
+  {"who": "pa", "t0": 6.8, "text": "ONE MORE REP!", "fx": "shout"},
+  {"who": "bn", "t0": 8.5, "text": "Sneaky... sneaky...", "fx": "whisper"},
+  {"who": "sb", "t0": 10.35, "text": "Faster! Stronger! Angrier!", "fx": "shout"},
+  {"who": "bn", "t0": 13.95, "text": "Snack break!"},
+  {"who": "sb", "t0": 15.5, "text": "READY!", "fx": "shout", "with": ["bn", "pa"]},
+  {"who": "gd", "t0": 21.7, "text": "Oh. Hey, guys."},
+  {"who": "sb", "t0": 23.8, "text": "Why are you in our heist?!", "fx": "shout"},
+  {"who": "gd", "t0": 25.8, "text": "Leg day. Also, you're under arrest.", "speed": 1.0}
+ ]}
