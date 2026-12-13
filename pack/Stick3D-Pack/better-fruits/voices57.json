@@ -1,0 +1,75 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo57",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.8,
+   "text": "The diamond is in the gold suitcase."
+  },
+  {
+   "who": "bn",
+   "t0": 7.6,
+   "text": "This one?"
+  },
+  {
+   "who": "pa",
+   "t0": 9.0,
+   "text": "THE GOLD ONE!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 12.2,
+   "text": "Now, security. Act normal."
+  },
+  {
+   "who": "bn",
+   "t0": 14.6,
+   "text": "Normal!",
+   "morph": "robot",
+   "speed": 1.3
+  },
+  {
+   "who": "sb",
+   "t0": 18.4,
+   "text": "Why is there a skeleton in our suitcase?"
+  },
+  {
+   "who": "gd",
+   "t0": 21.8,
+   "text": "Surprise inspection!"
+  },
+  {
+   "who": "bn",
+   "t0": 23.9,
+   "text": "He doesn't even have bones!"
+  },
+  {
+   "who": "pa",
+   "t0": 26.0,
+   "text": "RUN!!!",
+   "fx": "shout"
+  }
+ ]
+}

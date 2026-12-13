@@ -1020,3 +1020,81 @@ function makeAirport(o = {}) {
   update(0, 0);
   return { group: G, K, bags, gold, carousel, CC, ovalP, xray, XB, screen, drawScreen, board, plane, update, light: cL };
 }
+
+/* ---------- EP60 environment upgrade: makeFactory — a chocolate factory hall (x ±9, z 8..-10, ceiling 7.5).
+   VAT {x, z, r}: a round tank of melted chocolate (surface y 1.25) with a turning paddle; CV conveyor {x0, x1, z, y} carries bars left to
+   right through a wrapping machine (tunnel at CV.wx) — bars come out wrapped. update(t, speed) moves belt + paddle + ripples; the belt
+   position is the integral of speed you pass (keep it smooth). wrapAt(x) says whether a point on the belt is past the machine. ---------- */
+function makeFactory(o = {}) {
+  const FX_ = o.x ?? -24000, K = (x, y, z) => V(FX_ + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(FX_ + x, y, z); b.receiveShadow = true; G.add(b); return b; };
+  const flT = canvasTex(512, 512, (g, w) => { g.fillStyle = "#8a7e70"; g.fillRect(0, 0, w, w); g.strokeStyle = "#6e6458"; g.lineWidth = 4; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, w); g.stroke(); g.beginPath(); g.moveTo(0, i * 128); g.lineTo(w, i * 128); g.stroke(); }
+    for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(60,40,20,${0.05 + 0.1 * hash(i)})`; g.beginPath(); g.arc(hash(i * 3) * w, hash(i * 7) * w, 2 + 6 * hash(i * 5), 0, PI * 2); g.fill(); } });
+  flT.wrapS = flT.wrapT = THREE.RepeatWrapping; flT.repeat.set(4.5, 4.5);
+  bx(18, 0.1, 18, 0, -0.05, -1, mat("#ffffff", { map: flT, roughness: 0.6 }));
+  const brick = canvasTex(512, 512, (g, w) => { g.fillStyle = "#7a3a2a"; g.fillRect(0, 0, w, w); g.fillStyle = "#9a4a34"; for (let r = 0; r < 16; r++) for (let c = 0; c < 8; c++) g.fillRect(c * 64 + (r % 2) * 32 + 2, r * 32 + 2, 60, 28); });
+  brick.wrapS = brick.wrapT = THREE.RepeatWrapping; brick.repeat.set(4, 2);
+  const wallM = mat("#ffffff", { map: brick, roughness: 0.9 }), steel = mat("#9aa2aa", { metalness: 0.8, roughness: 0.35 }), dark = mat("#2a2a30", { roughness: 0.5 }), yel = mat("#ffc21a", { roughness: 0.5 });
+  bx(0.2, 7.5, 18, -9, 3.75, -1, wallM); bx(0.2, 7.5, 18, 9, 3.75, -1, wallM); bx(18, 7.5, 0.2, 0, 3.75, -10, wallM); bx(18, 7.5, 0.2, 0, 3.75, 8, wallM); bx(18, 0.2, 18, 0, 7.6, -1, mat("#3a3430", { roughness: 0.9 }));
+  for (let i = -3; i <= 3; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 0.4, 16, 1, true), mat("#30343a", { side: THREE.DoubleSide })); l.position.set(FX_ + i * 2.6, 6.6, -1); G.add(l);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), new THREE.MeshBasicMaterial({ color: "#fff2c8", toneMapped: false })); b.position.set(FX_ + i * 2.6, 6.45, -1); G.add(b); }
+  // overhead pipes
+  for (const [z, y, c] of [[-8.5, 6.2, "#c8a040"], [-7.8, 5.6, "#b0b8c0"], [6.5, 6.0, "#c04030"]]) { const p = mesh(new THREE.CylinderGeometry(0.18, 0.18, 18, 14), mat(c, { metalness: 0.7, roughness: 0.35 })); p.rotation.z = PI / 2; p.position.set(FX_, y, z); G.add(p); }
+  // sign
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.3), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(800, 150, (g, w, h) => { g.fillStyle = "#3a1a0a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#ffc21a"; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = "#ffc21a"; g.font = "italic 900 92px Inter"; g.textAlign = "center"; g.fillText("CHOCO WORKS", w / 2, 108); }) }));
+  sign.position.set(FX_, 5.4, -9.85); G.add(sign);
+  // the vat
+  const VAT = { x: -3.6, z: -4.2, r: 2.0, y: 1.25 };
+  { const t = mesh(new THREE.CylinderGeometry(VAT.r + 0.15, VAT.r + 0.25, 1.3, 40, 1, true), mat("#c8ccd2", { metalness: 0.85, roughness: 0.25, side: THREE.DoubleSide }), true); t.position.set(FX_ + VAT.x, 0.65, VAT.z); G.add(t);
+    const rim = mesh(new THREE.TorusGeometry(VAT.r + 0.15, 0.08, 10, 48), steel); rim.rotation.x = PI / 2; rim.position.set(FX_ + VAT.x, 1.3, VAT.z); G.add(rim);
+    const st = mesh(new THREE.BoxGeometry(1.2, 0.5, 0.8), yel); st.position.set(FX_ + VAT.x + VAT.r + 0.7, 0.25, VAT.z); G.add(st);   // step to climb on
+    const st2 = mesh(new THREE.BoxGeometry(0.8, 0.9, 0.8), yel); st2.position.set(FX_ + VAT.x + VAT.r + 0.5, 0.45, VAT.z - 0.9); G.add(st2); }
+  const chocM = new THREE.MeshPhysicalMaterial({ color: "#5a2e14", roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.1 });
+  const liqG = new THREE.CircleGeometry(VAT.r + 0.1, 48, 0, PI * 2); liqG.rotateX(-PI / 2); const liq = new THREE.Mesh(liqG, chocM); liq.position.set(FX_ + VAT.x, VAT.y, VAT.z); G.add(liq);
+  const liqBase = liqG.attributes.position.array.slice();
+  const paddle = new THREE.Group(); paddle.position.set(FX_ + VAT.x, 0, VAT.z); G.add(paddle);
+  { const sh = mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.2, 10), steel); sh.position.y = 3.2; paddle.add(sh); const bl = mesh(new THREE.BoxGeometry(2.6, 0.5, 0.08), steel); bl.position.y = 1.1; paddle.add(bl);
+    const mot = mesh(new THREE.BoxGeometry(0.8, 0.6, 0.8), mat("#c04030", { roughness: 0.5 })); mot.position.y = 5.3; paddle.add(mot); }
+  const beam = bx(0.3, 0.3, 4.6, VAT.x, 5.6, VAT.z + 0.6, steel); bx(0.3, 5.6, 0.3, VAT.x, 2.8, VAT.z + 2.9, steel);
+  // chocolate fall from a pipe into the vat
+  const fall = mesh(new THREE.CylinderGeometry(0.16, 0.22, 3.6, 14, 1, true), chocM); fall.position.set(FX_ + VAT.x - 1.0, 3.0, VAT.z - 0.7); G.add(fall);
+  const fp = mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.2, 14), mat("#c8a040", { metalness: 0.7, roughness: 0.3 })); fp.position.set(FX_ + VAT.x - 1.0, 5.2, VAT.z - 0.7); G.add(fp);
+  const fpp = mesh(new THREE.CylinderGeometry(0.2, 0.2, 3.2, 12), mat("#c8a040", { metalness: 0.7, roughness: 0.3 })); fpp.rotation.x = PI / 2; fpp.position.set(FX_ + VAT.x - 1.0, 5.8, VAT.z - 2.2); G.add(fpp);
+  // conveyor
+  const CV = { x0: -0.6, x1: 7.6, z: 1.6, y: 0.95, w: 0.9, wx: 4.2 };
+  const L = CV.x1 - CV.x0;
+  bx(L, 0.12, CV.w, (CV.x0 + CV.x1) / 2, CV.y - 0.08, CV.z, dark);
+  for (let x = CV.x0 + 0.3; x < CV.x1; x += 1.6) for (const s of [-1, 1]) bx(0.12, CV.y - 0.1, 0.12, x, (CV.y - 0.1) / 2, CV.z + s * (CV.w / 2 - 0.08), yel);
+  for (const s of [-1, 1]) bx(L, 0.14, 0.06, (CV.x0 + CV.x1) / 2, CV.y + 0.03, CV.z + s * (CV.w / 2 + 0.02), yel);
+  const rollers = []; for (let i = 0; i < 24; i++) { const r = mesh(new THREE.CylinderGeometry(0.05, 0.05, CV.w - 0.04, 8), steel); r.rotation.x = PI / 2; r.position.set(FX_ + CV.x0 + (i + 0.5) * L / 24, CV.y - 0.02, CV.z); G.add(r); rollers.push(r); }
+  // wrapping machine
+  const wm = bx(1.6, 1.6, 1.4, CV.wx, CV.y + 0.6, CV.z, mat("#7a2a8a", { roughness: 0.4 }), true);
+  const hole = bx(1.62, 0.45, 1.0, CV.wx, CV.y + 0.2, CV.z, mat("#0a0610"));
+  const wsg = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.4), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(280, 80, (g, w, h) => { g.fillStyle = "#ffc21a"; g.fillRect(0, 0, w, h); g.fillStyle = "#3a1a0a"; g.font = "italic 900 56px Inter"; g.textAlign = "center"; g.fillText("WRAP-O", w / 2, 60); }) }));
+  wsg.position.set(FX_ + CV.wx, CV.y + 1.15, CV.z + 0.71); G.add(wsg);
+  const wlamp = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshBasicMaterial({ color: "#3aff6a", toneMapped: false })); wlamp.position.set(FX_ + CV.wx + 0.5, CV.y + 1.45, CV.z + 0.5); G.add(wlamp);
+  // bars
+  const barM = mat("#5a2e14", { roughness: 0.35, clearcoat: 0.6 }), wrapM = [mat("#ffc21a", { metalness: 0.6, roughness: 0.3 }), mat("#7a2a8a", { roughness: 0.4 })];
+  const N = 12, bars = [];
+  for (let i = 0; i < N; i++) { const g = new THREE.Group(); G.add(g); const raw = mesh(new THREE.BoxGeometry(0.5, 0.1, 0.28), barM, true); for (let k = 0; k < 4; k++) { const sq = mesh(new THREE.BoxGeometry(0.1, 0.03, 0.22), barM); sq.position.set(-0.18 + k * 0.12, 0.06, 0); raw.add(sq); } g.add(raw);
+    const wr = mesh(new THREE.BoxGeometry(0.52, 0.12, 0.3), wrapM[0], true); const band = mesh(new THREE.BoxGeometry(0.2, 0.125, 0.305), wrapM[1]); wr.add(band); g.add(wr); bars.push({ g, raw, wr }); }
+  const wrapAt = (x) => x > CV.wx;
+  // crates of finished bars at the belt end
+  const crate = bx(1.3, 0.8, 1.2, CV.x1 + 0.9, 0.4, CV.z, mat("#a8743a", { roughness: 0.8 }), true);
+  const crateSg = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.4), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(220, 80, (g, w, h) => { g.fillStyle = "#e8d4a8"; g.fillRect(0, 0, w, h); g.fillStyle = "#3a1a0a"; g.font = "900 40px Inter"; g.textAlign = "center"; g.fillText("SHIPPING", w / 2, 54); }) }));
+  crateSg.position.set(FX_ + CV.x1 + 0.9, 0.45, CV.z + 0.61); G.add(crateSg);
+  // shelves of boxes on the side walls
+  const boxMs = [wrapM[0], wrapM[1], mat("#a8743a")];
+  for (const s of [-1, 1]) for (let z = -8; z <= 5; z += 3.2) { if (s > 0 && z > -1 && z < 6) continue;   // keep the belt end + crate free
+    const sh = bx(0.8, 3.2, 2.6, s * 8.4, 1.6, z, mat("#4a4038", { roughness: 0.8 })); for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) bx(0.6, 0.6, 0.7, s * 8.3, 0.45 + r * 1.0, z - 0.8 + k * 0.8, boxMs[(r + k + Math.abs(z | 0)) % 3]); }
+  const light = new THREE.PointLight("#ffd8a0", 0, 22, 1.0); light.position.set(FX_, 6, -1); scene.add(light);
+  const vatL = new THREE.SpotLight("#ffe0b0", 0, 10, 0.55, 0.5, 1.2); vatL.position.set(FX_ + VAT.x + 1, 6.4, VAT.z + 1.5); vatL.target.position.set(FX_ + VAT.x, VAT.y, VAT.z); scene.add(vatL, vatL.target);
+  function update(t, pos) {
+    paddle.rotation.y = t * 0.8; fall.scale.set(1 + 0.05 * S(t * 9), 1, 1 + 0.05 * C(t * 7));
+    const a = liqG.attributes.position.array; for (let i = 0; i < a.length; i += 3) { const x = liqBase[i], z = liqBase[i + 2], r = Math.hypot(x, z); a[i + 1] = 0.03 * S(r * 5 - t * 3) * Math.min(1, r) + 0.02 * S(x * 3 + t * 2); } liqG.attributes.position.needsUpdate = true; liqG.computeVertexNormals();
+    rollers.forEach((r) => (r.rotation.y = -pos * 8));
+    bars.forEach((b, i) => { const u = ((pos / L + i / N) % 1 + 1) % 1, x = CV.x0 + u * L; b.g.position.set(FX_ + x, CV.y + 0.06, CV.z); const w = wrapAt(x); b.raw.visible = !w; b.wr.visible = w; b.g.visible = Math.abs(x - CV.wx) > 0.75; });
+    wlamp.material.color.set(S(t * 6) > 0 ? "#3aff6a" : "#1a6a2a");
+  }
+  return { group: G, K, VAT, CV, bars, liq, paddle, fall, wrapAt, crate, update, light, vatL, sign };
+}
