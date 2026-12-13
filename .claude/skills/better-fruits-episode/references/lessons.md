@@ -142,3 +142,5 @@
 - Never pass an already-world coordinate through K() again: K adds the set offset, so a world point ends up twice as far. Use V() for world points.
 
 - Python hash() of a string changes between runs: seed random effects with zlib.crc32 so audio stays the same on every rebuild.
+
+- Binocular masks: draw the outside mask on a separate canvas with destination-out circles; one path with two overlapping circles fills the overlap again (even-odd) or wrongly (nonzero). Keep the subject in the lens overlap, not in the gap between lenses.

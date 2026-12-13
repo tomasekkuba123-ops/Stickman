@@ -87,3 +87,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP59 | visuals | fx.js GRADE comic mode: poster (flat colour levels), ink (Sobel outlines), dots (halftone shadows), wipeInv (the look grows out of a point) + full-screen page inserts |
 | EP60 | environment | env_kit makeFactory: brick hall, rippling chocolate vat with paddle and fall, conveyor + WRAP-O machine, shipping crate |
 | EP61 | voices | make_vo "glitch" 0..1 (60 ms grains: stutter, bitcrush, dropout, octave jump; seeded by crc32 of the text) + image glitch slices |
+| EP63 | visuals | fx.js GRADE xray (inverted luminance + glowing edges + scanlines, xcol tint, keepHue keeps gold) + twin (binocular two-lens wipe) |

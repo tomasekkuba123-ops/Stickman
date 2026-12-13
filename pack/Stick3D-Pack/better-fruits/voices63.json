@@ -1,0 +1,78 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo63",
+ "room": "room",
+ "lines": [
+  {
+   "who": "bn",
+   "t0": 4.7,
+   "text": "I got X-ray specs!"
+  },
+  {
+   "who": "sb",
+   "t0": 6.7,
+   "text": "Banana. Those came from a cereal box."
+  },
+  {
+   "who": "bn",
+   "t0": 9.9,
+   "text": "Whoa... I see gold!"
+  },
+  {
+   "who": "pa",
+   "t0": 12.4,
+   "text": "GOLD!!!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 14.2,
+   "text": "Give me those."
+  },
+  {
+   "who": "sb",
+   "t0": 17.3,
+   "text": "Why is there a cop in the vault?"
+  },
+  {
+   "who": "gd",
+   "t0": 19.6,
+   "text": "I've been in here three days."
+  },
+  {
+   "who": "pa",
+   "t0": 21.9,
+   "text": "THREE DAYS?!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 23.4,
+   "text": "And I can see you too."
+  },
+  {
+   "who": "bn",
+   "t0": 26.0,
+   "text": "Cool glasses!"
+  }
+ ]
+}

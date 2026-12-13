@@ -32,6 +32,7 @@ function present() {
   bokehPass.enabled = BLOOM && DOF.focus > 0;
   if (bokehPass.enabled) { const u = bokehPass.uniforms; u.focus.value = DOF.focus; u.aperture.value = DOF.aperture; u.maxblur.value = DOF.maxblur; }
   if (typeof applyGrade === "function") applyGrade();
+  if (typeof applyRays === "function") applyRays();
   if (BLOOM) composer.render(); else renderer.render(scene, camera);
 }
 /* ---------- EP56 visuals upgrade: colour grade pass (runs after OutputPass, in display space) ----------
@@ -41,15 +42,18 @@ function present() {
    circle the picture is ungraded, so animating wipeR floods the colour back from a point (a light switch, a door).
    EP59 visuals upgrade, comic-book look: poster (colour levels per channel, 0 = off), ink (black outlines from a luminance Sobel, 0..1.5),
    dots (halftone dot cell in output px, 0 = off; dots darken the shadows on a 45 degree grid). wipeInv: 1 = the grade grows INSIDE the
-   wipe circle instead (the comic look spreading out of an opened comic book). */
+   wipe circle instead (the comic look spreading out of an opened comic book).
+   EP63 visuals upgrade, X-ray: xray 0..1 (inverted luminance + glowing edges + scanlines, tinted xcol [r,g,b]); twin = half distance (uv*aspect)
+   between TWO wipe circles side by side (goggle / binocular view: use wipeInv 1, wipeC centre, wipeR lens radius, twin ~0.13). keepHue also works in X-ray: that hue keeps its colour
+   (gold glowing through the wall). */
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-const GRADE = { on: false, sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeC: [0.5, 0.5], wipeR: 0, t: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0,
-  set(o) { Object.assign(this, { sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeR: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0 }, o); this.on = true; return this; } };
+const GRADE = { on: false, sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeC: [0.5, 0.5], wipeR: 0, t: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0,
+  set(o) { Object.assign(this, { sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeR: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0 }, o); this.on = true; return this; } };
 const gradePass = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, sat: { value: 1 }, keepHue: { value: -1 }, keepW: { value: 0.07 }, contrast: { value: 1 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) },
-    temp: { value: 0 }, sepia: { value: 0 }, grain: { value: 0 }, ca: { value: 0 }, vig: { value: 0 }, mixK: { value: 1 }, wipeC: { value: new THREE.Vector2(0.5, 0.5) }, wipeR: { value: 0 }, time: { value: 0 }, poster: { value: 0 }, ink: { value: 0 }, dots: { value: 0 }, wipeInv: { value: 0 }, res: { value: new THREE.Vector2(W * SCALE, H * SCALE) } },
+    temp: { value: 0 }, sepia: { value: 0 }, grain: { value: 0 }, ca: { value: 0 }, vig: { value: 0 }, mixK: { value: 1 }, wipeC: { value: new THREE.Vector2(0.5, 0.5) }, wipeR: { value: 0 }, time: { value: 0 }, poster: { value: 0 }, ink: { value: 0 }, dots: { value: 0 }, wipeInv: { value: 0 }, xray: { value: 0 }, twin: { value: 0 }, xcol: { value: new THREE.Vector3(0.45, 0.95, 1.0) }, res: { value: new THREE.Vector2(W * SCALE, H * SCALE) } },
   vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, keepHue, keepW, contrast, temp, sepia, grain, ca, vig, mixK, wipeR, time, poster, ink, dots, wipeInv; uniform vec3 lift, gain; uniform vec2 wipeC, res; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, keepHue, keepW, contrast, temp, sepia, grain, ca, vig, mixK, wipeR, time, poster, ink, dots, wipeInv, xray, twin; uniform vec3 lift, gain, xcol; uniform vec2 wipeC, res; varying vec2 vUv;
     vec3 hsv(vec3 c){ vec4 K = vec4(0., -1./3., 2./3., -1.); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
       float d = q.x - min(q.w, q.y); return vec3(abs(q.z + (q.w - q.y) / (6. * d + 1e-10)), d / (q.x + 1e-10), q.x); }
     float lum(vec2 u){ return dot(texture2D(tDiffuse, u).rgb, vec3(0.2126, 0.7152, 0.0722)); }
@@ -70,14 +74,40 @@ const gradePass = new ShaderPass({
       if (ink > 0.0) { vec2 e = 1.6 / res; float tl = lum(vUv + vec2(-e.x, e.y)), t = lum(vUv + vec2(0., e.y)), tr = lum(vUv + e), l = lum(vUv - vec2(e.x, 0.)), r2 = lum(vUv + vec2(e.x, 0.)),
         bl = lum(vUv - e), b = lum(vUv - vec2(0., e.y)), br = lum(vUv + vec2(e.x, -e.y)); float gx = tr + 2. * r2 + br - tl - 2. * l - bl, gy = tl + 2. * t + tr - bl - 2. * b - br;
         g *= 1.0 - ink * smoothstep(0.12, 0.35, length(vec2(gx, gy))); }
+      if (xray > 0.0) { vec2 e = 1.4 / res; float gx = lum(vUv + vec2(e.x, 0.)) - lum(vUv - vec2(e.x, 0.)), gy = lum(vUv + vec2(0., e.y)) - lum(vUv - vec2(0., e.y));
+        float ed = smoothstep(0.03, 0.16, length(vec2(gx, gy))); float inv = pow(clamp(1.0 - L * 0.9, 0.0, 1.0), 2.2);
+        float scan = 0.92 + 0.08 * sin(vUv.y * res.y * 1.6 + time * 40.0);
+        vec3 xr = xcol * (0.08 + 0.55 * inv + 1.1 * ed) * scan; g = mix(g, xr, xray * (1.0 - keep)); g += keep * xray * 0.25 * c; }
       g += (h21(vUv * res + fract(time * 7.3) * 91.7) - 0.5) * grain;
       g *= 1.0 - vig * smoothstep(0.35, 0.85, length(dc * vec2(1.0, 1.6)));
-      vec2 a = (vUv - wipeC) * vec2(res.x / res.y, 1.0); float sw = smoothstep(wipeR - 0.04, wipeR + 0.04, length(a)); float m = mixK * (wipeInv > 0.5 ? 1.0 - sw : sw);
+      vec2 a = (vUv - wipeC) * vec2(res.x / res.y, 1.0); if (twin > 0.0) { a.x = abs(a.x) - twin; } float sw = smoothstep(wipeR - 0.04, wipeR + 0.04, length(a)); float m = mixK * (wipeInv > 0.5 ? 1.0 - sw : sw);
       gl_FragColor = vec4(mix(src.rgb, clamp(g, 0.0, 1.0), m), 1.0);
     }` });
 gradePass.enabled = false; composer.addPass(gradePass);
 function applyGrade() {
   gradePass.enabled = BLOOM && GRADE.on; if (!gradePass.enabled) return; const u = gradePass.uniforms, G = GRADE;
   u.sat.value = G.sat; u.keepHue.value = G.keepHue; u.keepW.value = G.keepW; u.contrast.value = G.contrast; u.lift.value.set(...G.lift); u.gain.value.set(...G.gain); u.temp.value = G.temp; u.sepia.value = G.sepia;
-  u.grain.value = G.grain; u.ca.value = G.ca; u.vig.value = G.vig; u.mixK.value = G.mixK; u.wipeC.value.set(...G.wipeC); u.wipeR.value = G.wipeR; u.time.value = G.t; u.poster.value = G.poster; u.ink.value = G.ink; u.dots.value = G.dots; u.wipeInv.value = G.wipeInv;
+  u.grain.value = G.grain; u.ca.value = G.ca; u.vig.value = G.vig; u.mixK.value = G.mixK; u.wipeC.value.set(...G.wipeC); u.wipeR.value = G.wipeR; u.time.value = G.t; u.poster.value = G.poster; u.ink.value = G.ink; u.dots.value = G.dots; u.wipeInv.value = G.wipeInv; u.xray.value = G.xray; u.twin.value = G.twin; u.xcol.value.set(...G.xcol);
+}
+/* ---------- EP66 visuals upgrade: GOD RAYS (screen-space light shafts). RAYS.on = true and RAYS.at = a world point (the sun, a skylight,
+   a lamp): every pixel marches 48 steps toward that point's screen position and gathers the bright pixels it crosses (above thr), with a
+   decay per step, so bright openings smear into beams through dust and between occluders (trees, bars, bodies cut the beams). strength,
+   decay (0.9..0.98), thr (display-space brightness 0..1), col tint. Runs after the OutputPass and before the grade. Fades out when the
+   light point leaves the frame (edge) and is off when it is behind the camera. ---------- */
+const RAYS = { on: false, at: null, strength: 0.9, decay: 0.955, thr: 0.62, col: [1.0, 0.92, 0.75], len: 0.85 };
+const raysPass = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, c: { value: new THREE.Vector2(0.5, 0.5) }, strength: { value: 0 }, decay: { value: 0.955 }, thr: { value: 0.62 }, col: { value: new THREE.Vector3(1, 0.92, 0.75) }, len: { value: 0.85 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 c; uniform float strength, decay, thr, len; uniform vec3 col; varying vec2 vUv;
+    void main(){ vec4 src = texture2D(tDiffuse, vUv); vec2 d = (c - vUv) * len / 48.0; vec2 p = vUv; float w = 1.0, acc = 0.0;
+      for (int i = 0; i < 48; i++) { p += d; vec3 s = texture2D(tDiffuse, clamp(p, 0.0, 1.0)).rgb; float b = max(0.0, dot(s, vec3(0.3333)) - thr) / (1.0 - thr); acc += b * w; w *= decay; }
+      gl_FragColor = vec4(src.rgb + col * acc * strength / 12.0, 1.0); }` });
+raysPass.enabled = false; composer.insertPass(raysPass, composer.passes.indexOf(gradePass));
+const _rv = new THREE.Vector3();
+function applyRays() {
+  raysPass.enabled = BLOOM && RAYS.on && !!RAYS.at; if (!raysPass.enabled) return;
+  _rv.copy(RAYS.at).project(camera); const behind = _rv.z > 1; const u = raysPass.uniforms;
+  const ex = Math.max(0, Math.abs(_rv.x) - 1), ey = Math.max(0, Math.abs(_rv.y) - 1); const fade = behind ? 0 : Math.max(0, 1 - 1.2 * Math.max(ex, ey));
+  u.c.value.set(_rv.x * 0.5 + 0.5, _rv.y * 0.5 + 0.5); u.strength.value = RAYS.strength * fade; u.decay.value = RAYS.decay; u.thr.value = RAYS.thr; u.col.value.set(...RAYS.col); u.len.value = RAYS.len;
+  raysPass.enabled = fade > 0.01;
 }
