@@ -23,6 +23,11 @@ FX = {
     # EP48: nervous voice. "tremble" = shaky vibrato + amplitude wobble (scared, lying); "sweat" = tremble + breathy high cut
     "tremble": "vibrato=f=6.5:d=0.35,tremolo=f=9:d=0.3",
     "sweat": "vibrato=f=7.5:d=0.5,tremolo=f=11:d=0.35,highpass=f=160,treble=g=-4:f=5000",
+    # EP58 voices upgrade: time effects. "slowmo" = the line stretched to ~2.6x with the pitch dropped (movie slow motion: "noooo"),
+    # "fastfwd" = 2x speed + chipmunk pitch, "rewind" = played backwards with a tape-stop wobble. Pair slowmo with a visual time warp.
+    "slowmo": "rubberband=tempo=0.38:pitch=0.62,lowpass=f=3200,aecho=0.8:0.75:90|180:0.35|0.2,volume=1.6,alimiter=limit=0.95",
+    "fastfwd": "rubberband=tempo=2.0:pitch=1.6,highpass=f=200,volume=1.2",
+    "rewind": "areverse,vibrato=f=4:d=0.3,rubberband=tempo=1.4,volume=1.2",
     "megaphone": "highpass=f=600,lowpass=f=4200,acompressor=threshold=-24dB:ratio=8,volume=8.0,aecho=0.8:0.5:45:0.3,alimiter=limit=0.9",
 }
 
@@ -78,11 +83,34 @@ def sing(L, cfg, who):
             y = sing_word(w, voice, m + semi, nb * beat, lang); i = int(t * 48000); mix[i:i + len(y)] += y * (1.0 if semi == 0 and dl == 0 else 0.6); t += nb * beat
     mix /= max(1e-6, np.abs(mix).max()) / 0.9
     return mix.astype(np.float32), 48000
+
+# ---- EP55 voices upgrade: crowds. A line with "crowd": n is chanted by n different Kokoro voices (all accents/genders),
+# each with its own pitch (0.85-1.35, fruit crowd), speed and a 0-140 ms late start; "repeat": k says it k times with "gap" s between
+# (ONE MORE SONG! x3). Mixed, compressed and put in "room" like any other line. who can be any speaker (e.g. "crowd"); see crowd.py for walla.
+CROWD_VOICES = ['af_alloy', 'af_aoede', 'af_bella', 'af_heart', 'af_jessica', 'af_kore', 'af_nicole', 'af_nova', 'af_river', 'af_sarah', 'af_sky', 'am_adam', 'am_echo', 'am_eric',
+                'am_fenrir', 'am_liam', 'am_michael', 'am_onyx', 'am_puck', 'am_santa', 'bf_alice', 'bf_emma', 'bf_isabella', 'bf_lily', 'bm_daniel', 'bm_fable', 'bm_george', 'bm_lewis']
+def crowd_line(L):
+    rng = np.random.default_rng(L.get("seed", 7)); n = int(L["crowd"]); reps = int(L.get("repeat", 1)); gap = L.get("gap", 0.25)
+    vs = [CROWD_VOICES[i % len(CROWD_VOICES)] for i in rng.permutation(max(n, len(CROWD_VOICES)))[:n]]
+    tracks = []
+    for j, vv in enumerate(vs):
+        pch = float(rng.uniform(0.85, 1.35)); spd = float(rng.uniform(0.95, 1.12)) * L.get("speed", 1.0)
+        a, sr = k.create(L["text"], voice=vv, speed=spd, lang="en-gb" if vv.startswith("b") else "en-us")
+        sf.write("crowd_raw.wav", a, sr)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "crowd_raw.wav", "-af", f"asetrate={sr}*{pch:.3f},aresample=48000,atempo={1/pch:.4f},silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse", "-ac", "1", "crowd_v.wav"], check=True)
+        y, _ = sf.read("crowd_v.wav"); tracks.append((float(rng.uniform(0, 0.14)), y * float(rng.uniform(0.6, 1.0))))
+    ph = max(len(y) for _, y in tracks) / 48000 + 0.14
+    mix = np.zeros(int((reps * (ph + gap)) * 48000) + 48000)
+    for r in range(reps):
+        for d, y in tracks: i = int((r * (ph + gap) + d) * 48000); mix[i:i + len(y)] += y
+    mix /= max(1e-6, np.abs(mix).max()) / 0.9
+    return mix.astype(np.float32), 48000
 out, count = {}, {}
 for L in lines:
-    who = L["who"]; v = cfg["voices"][who]
+    who = L["who"]; v = cfg["voices"].get(who, {"voice": "am_adam"})
     speed = L.get("speed", v.get("speed", 1.0)); p = L.get("pitch", v.get("pitch", 1.12))
-    if "notes" in L: a, sr = sing(L, cfg, who); p = 1.0
+    if L.get("crowd"): a, sr = crowd_line(L); p = 1.0
+    elif "notes" in L: a, sr = sing(L, cfg, who); p = 1.0
     else:
         # EP42 voices upgrade: languages + fake accents. "lang": fr|es|it|ja|pt|hi|zh picks the phonemizer, "voice" overrides the speaker's voice.
         # Real French text + "lang":"fr" = real French; ENGLISH text + "lang":"fr" = an English line read with French phonemes (a fake French accent).

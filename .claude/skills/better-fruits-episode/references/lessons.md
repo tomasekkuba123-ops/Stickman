@@ -128,3 +128,5 @@
 - A camera behind characters who walk toward the set passes right through their heads: when a shot starts before the walk-in, put the camera high (3.5 m+) and behind their start points, not beside them.
 
 - The twist character must be visible in the final frame: an NPC standing straight behind a hero is hidden by the hero head. Offset them into a gap between heroes (and higher), then check the final still for every character, not just the trio.
+
+- A camera placed "behind the singer, looking at the crowd" sits right behind the head: put it above and between two characters (y 4.4) or the back of a head fills the frame for 2 s.

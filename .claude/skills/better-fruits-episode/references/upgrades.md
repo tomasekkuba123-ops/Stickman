@@ -80,3 +80,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP52 | voices | character leitmotifs (motifs.py: brass stab / marimba / tom fill / trombone) + robot NPC makeRobotGuard with robot-morph voice |
 | EP53 | visuals | whip-pan + punch-in cut transitions: cap_lib whipYaw(t, cuts) camera yaw smear + cutFX(g, w, h, src, t, cuts) motion-smear/flash overlay |
 | EP54 | environment | bank + vault kit makeBank (marble lobby, teller counter, laser grid, hinged round vault door with spinning wheel, vault with gold bars, deposit-box walls) |
+| EP55 | voices | crowd chant ("crowd": n voices, random pitch/delay) in make_vo + crowd.py walla bed |
