@@ -146,3 +146,7 @@
 - Binocular masks: draw the outside mask on a separate canvas with destination-out circles; one path with two overlapping circles fills the overlap again (even-odd) or wrongly (nonzero). Keep the subject in the lens overlap, not in the gap between lenses.
 
 - Final shot: check that every character in the twist (Pop) is in frame; walk them into the frame before the freeze rather than trusting a wide fov.
+
+- Glossy studio floors under strong spots bloom into haze: keep roughness 0.4+ and the bloom threshold near 3. A character who turns to a door must get a camera on the door side, never keep the old front camera.
+
+- Distance voices need a visual cue too (arrow + "far away" tag), otherwise viewers think the audio is broken. Keep the line hidden NPC out of every shot until the reveal.

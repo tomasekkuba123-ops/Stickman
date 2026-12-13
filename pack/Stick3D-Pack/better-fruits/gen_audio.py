@@ -8,7 +8,7 @@ for L in v['lines']:
     k = cnt.get(L['who'], 0); cnt[L['who']] = k + 1
     fn = S + f"vo{N}_{L['who']}" + (f"_{k}" if k else "") + ".wav"
     d = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', fn]))
-    sfx.append([fn, L['t0'], 1.0]); mv.append([L['t0'] - 0.1, L['t0'] + d + 0.1, 0.3])
-for who, name, t0 in spec.get('reacts', []): sfx.append([S + f"react_{who}_{name}.wav", t0, 0.9])
-for e in spec['sfx']: sfx.append([e[0] if not e[0].startswith("/") else S + e[0][1:], e[1], e[2]])
+    sfx.append([fn, L['t0'], 1.0] + ([L['pan']] if 'pan' in L else [])); mv.append([L['t0'] - 0.1, L['t0'] + d + 0.1, 0.3])
+for r in spec.get('reacts', []): sfx.append([S + f"react_{r[0]}_{r[1]}.wav", r[2], 0.9] + r[3:4])
+for e in spec['sfx']: sfx.append([e[0] if not e[0].startswith("/") else S + e[0][1:], e[1], e[2]] + list(e[3:4]))
 json.dump({"sections": f"e{N}_sections.json", "dur": 30, "default_vol": 0.6, "music_vol": mv, "sfx": sfx}, open(f'e{N}_audio.json', 'w'))

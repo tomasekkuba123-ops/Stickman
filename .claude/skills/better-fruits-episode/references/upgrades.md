@@ -89,3 +89,5 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP61 | voices | make_vo "glitch" 0..1 (60 ms grains: stutter, bitcrush, dropout, octave jump; seeded by crc32 of the text) + image glitch slices |
 | EP62 | environment | env_kit makeCinema: screen with live feed, seat rows, crowd |
 | EP63 | visuals | fx.js GRADE xray (inverted luminance + glowing edges + scanlines, xcol tint, keepHue keeps gold) + twin (binocular two-lens wipe) |
+| EP64 | environment | env_kit makeStudio: game-show set (LED wall, podiums with buzzers and score screens, audience bleachers, prize door, studio lights with 3 modes) |
+| EP65 | voices | make_vo "dist" (distance: lowpass, quieter, room echo grows with metres) + "pan" (left/right in the mix), the caption shows an arrow and "(far away)" |

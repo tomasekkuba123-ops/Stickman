@@ -1,0 +1,96 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  },
+  "ho": {
+   "voice": "am_liam",
+   "pitch": 1.06,
+   "speed": 1.08
+  }
+ },
+ "prefix": "vo64",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.7,
+   "text": "We're here for the trophy. Act natural."
+  },
+  {
+   "who": "ho",
+   "t0": 7.0,
+   "text": "Contestants! The final question!"
+  },
+  {
+   "who": "ho",
+   "t0": 9.4,
+   "text": "Who robbed the Fruit City Bank?"
+  },
+  {
+   "who": "bn",
+   "t0": 12.3,
+   "text": "WE DID!"
+  },
+  {
+   "who": "pa",
+   "t0": 13.7,
+   "text": "BANANAAA!",
+   "fx": "shout"
+  },
+  {
+   "who": "ho",
+   "t0": 15.0,
+   "text": "That is... CORRECT!"
+  },
+  {
+   "who": "sb",
+   "t0": 17.7,
+   "text": "Wait. We won?"
+  },
+  {
+   "who": "ho",
+   "t0": 19.2,
+   "text": "Let's see what's behind the door!"
+  },
+  {
+   "who": "gd",
+   "t0": 22.0,
+   "text": "Congratulations."
+  },
+  {
+   "who": "pa",
+   "t0": 23.9,
+   "text": "THE PRIZE IS JAIL?!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 25.9,
+   "text": "Best. Show. Ever."
+  },
+  {
+   "who": "cr",
+   "crowd": 10,
+   "text": "Woo!",
+   "repeat": 2,
+   "gap": 0.15,
+   "t0": 16.2
+  }
+ ]
+}

@@ -175,6 +175,24 @@ for L in lines:
             elif r < 0.5 * gs: outz.append(np.repeat(ch[::2], 1)[: len(ch)])
             else: outz.append(ch)
         y = np.concatenate(outz).astype(np.float32); sf.write(name, y, sr2)
+    if L.get("underwater"):  # EP68 voices upgrade: talking underwater (in a diving helmet / under the sea). "underwater": 0..1.
+        # Muffled (lowpass falls to ~700 Hz), wobbling pitch (slow vibrato), a short tinny helmet echo, and BUBBLES: a burst of blub pops
+        # (rising sine chirps 300-900 Hz, 25-60 ms) on loud syllables + a gurgle at the end; seeded by the text.
+        uw = float(L["underwater"]); lp = int(2200 - 1500 * uw)
+        sf.write("vo_uw.wav", y, sr2)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "vo_uw.wav", "-af", f"lowpass=f={lp},lowpass=f={lp},vibrato=f=4.5:d={0.18 + 0.25 * uw:.2f},aecho=0.8:0.6:23|37:0.35|0.2,volume=1.6,alimiter=limit=0.9", "-ar", str(sr2), "-ac", "1", "vo_uw2.wav"], check=True)
+        y, _ = sf.read("vo_uw2.wav"); y = np.concatenate([y, np.zeros(int(0.35 * sr2))]).astype(np.float32)
+        rg = np.random.default_rng(__import__("zlib").crc32(("uw" + L["text"]).encode())); fr_ = int(0.03 * sr2)
+        lvl = np.array([np.sqrt(np.mean(y[i:i + fr_] ** 2)) for i in range(0, len(y), fr_)]); thr = np.percentile(lvl, 70)
+        def blub(at, f0, dur, amp):
+            nb = int(dur * sr2); tt = np.arange(nb) / sr2; f = f0 * (1 + 2.2 * tt / dur); ph = 2 * np.pi * np.cumsum(f) / sr2
+            w = np.sin(ph) * np.sin(np.pi * tt / dur) ** 2 * amp; e = min(len(y), at + nb); y[at:e] += w[: e - at].astype(np.float32)
+        pk = float(np.max(np.abs(y))) or 1
+        for kk_, l_ in enumerate(lvl):
+            if l_ > thr and rg.random() < 0.35 * uw: blub(kk_ * fr_ + int(rg.integers(0, fr_)), rg.uniform(300, 900), rg.uniform(0.025, 0.06), pk * rg.uniform(0.15, 0.3))
+        end = len(y) - int(0.33 * sr2)
+        for j in range(int(4 + 5 * uw)): blub(end + int(j * 0.035 * sr2 + rg.integers(0, int(0.02 * sr2))), rg.uniform(250, 700), rg.uniform(0.03, 0.05), pk * rg.uniform(0.12, 0.25))
+        y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     n = sr2 // 30
     env = [float(np.sqrt(np.mean(y[i:i + n] ** 2))) for i in range(0, len(y), n)]
     m = max(env) or 1; env = [round(min(1, e / m * 1.2), 2) for e in env]
