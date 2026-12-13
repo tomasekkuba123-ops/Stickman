@@ -120,3 +120,5 @@
 - If the worker restarts mid-render, frames on disk survive: resume with `rerender.sh page frames audio out.mp4 FIRST-899` from the first missing frame, or re-encode a finished frame folder with ffmpeg; never start the 900 frames over.
 - The Google Drive connector refuses uploads over ~7 MB; full-quality episodes are delivered in chat (SendUserFile), not via Drive. The user rejected 720p copies.
 - Viewer check of the hook/final is the most valuable step: in 6 of 10 episodes (EP41–EP50) the last shot showed a back or half a face. Check the freeze frame at full size before the full render.
+
+- EP51: in 9:16 two subjects side by side need ~2x the camera distance; stack them vertically instead (stop the Ferris wheel on its side, gondolas above each other). Props that hang (gondolas) must hang in FRONT of structure (rims, spokes) or the structure cuts through the faces.

@@ -1,0 +1,13 @@
+{"voices": {"sb": {"voice": "am_fenrir", "pitch": 1.12}, "bn": {"voice": "am_puck", "pitch": 1.18}, "pa": {"voice": "am_eric", "pitch": 1.1, "speed": 1.1}, "gd": {"voice": "am_onyx", "pitch": 0.82, "speed": 0.85}},
+ "prefix": "vo51", "room": "outdoor",
+ "lines": [
+  {"who": "sb", "t0": 4.6, "text": "The gold gondola. It carries all the cash."},
+  {"who": "pa", "t0": 7.6, "text": "WE RIDE UP AND GRAB IT!", "fx": "shout"},
+  {"who": "bn", "t0": 10.3, "text": "Can I get cotton candy first?"},
+  {"who": "bn", "t0": 14.4, "text": "Wheee! We're so high!"},
+  {"who": "sb", "t0": 16.6, "text": "Get ready to jump across!", "fx": "shout"},
+  {"who": "pa", "t0": 18.9, "text": "WHY DID IT STOP?!", "fx": "shout"},
+  {"who": "gd", "t0": 21.6, "text": "Nice view, huh?"},
+  {"who": "sb", "t0": 24.4, "text": "Officer Pop?!", "fx": "tremble", "stammer": 1},
+  {"who": "gd", "t0": 26.5, "text": "I pressed stop. Enjoy the view."}
+ ]}

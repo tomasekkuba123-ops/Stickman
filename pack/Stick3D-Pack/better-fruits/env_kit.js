@@ -769,3 +769,104 @@ function makeBeach(o = {}) {
   }
   return { group: G, K, ocean, sun, sunL, sky, palms: palmList, tower, umbrellas: umbs, update };
 }
+
+/* ---------- EP51 environment upgrade: night funfair kit — Ferris wheel (rotating rims + spokes, upright swinging gondolas,
+   one gold "cash" gondola with roof + sliding door), bulb lights, striped game booths, string lights, starry night sky. ---------- */
+function makeFunfair(o = {}) {
+  const KX = o.x ?? -15000, K = (x, y, z) => V(KX + x, y, z), G = new THREE.Group(); G.position.copy(K(0, 0, 0)); scene.add(G);
+  const bx = (par, w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(x, y, z); par.add(b); return b; };
+  const cyl = (par, a, b, r, m) => { const d = b.clone().sub(a), L = d.length(); const c = mesh(new THREE.CylinderGeometry(r, r, L, 8), m); c.position.copy(a).add(b).multiplyScalar(0.5); c.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); par.add(c); return c; };
+  // ground: dark asphalt with confetti specks
+  const gT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#2a2632"; g.fillRect(0, 0, w, w); for (let i = 0; i < 900; i++) { g.fillStyle = ["#ff5a7a", "#ffd23a", "#3ad0ff", "#8aff7a", "#ffffff"][i % 5]; g.globalAlpha = 0.25; g.fillRect(hash(i + 3) * w, hash(i + 5) * w, 2, 2); } g.globalAlpha = 1; });
+  gT.wrapS = gT.wrapT = THREE.RepeatWrapping; gT.repeat.set(14, 14);
+  const ground = mesh(new THREE.PlaneGeometry(120, 120), mat("#3a3542", { map: gT, roughness: 0.85 })); ground.rotation.x = -PI / 2; ground.receiveShadow = true; G.add(ground);
+  // night sky + stars
+  const skyT = canvasTex(8, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#05061a"); gr.addColorStop(0.55, "#1a1446"); gr.addColorStop(0.85, "#4a2a6a"); gr.addColorStop(1, "#8a4a7a"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(150, 32, 16, 0, PI * 2, 0, PI / 2 + 0.05), new THREE.MeshBasicMaterial({ map: skyT, side: THREE.BackSide, fog: false, toneMapped: false })); G.add(sky);
+  { const n = 500, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = hash(i) * PI * 2, e = 0.15 + hash(i + 1) * 1.3; p[i * 3] = 140 * C(a) * C(e); p[i * 3 + 1] = 140 * S(e); p[i * 3 + 2] = 140 * S(a) * C(e); } const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(p, 3)); G.add(new THREE.Points(gg, new THREE.PointsMaterial({ color: "#ffffff", size: 0.5, fog: false }))); }
+  // distant city skyline silhouette with lit windows
+  const cityT = canvasTex(1024, 128, (g, w, h) => { g.clearRect(0, 0, w, h); for (let x = 0; x < w; ) { const bw = 20 + hash(x) * 50, bh = 30 + hash(x + 1) * 90; g.fillStyle = "#14102a"; g.fillRect(x, h - bh, bw, bh); g.fillStyle = "#ffd890"; for (let yy = h - bh + 6; yy < h - 4; yy += 9) for (let xx = x + 4; xx < x + bw - 4; xx += 8) if (hash(xx * 7 + yy) > 0.6) g.fillRect(xx, yy, 3, 4); x += bw + 2; } });
+  const city = new THREE.Mesh(new THREE.CylinderGeometry(110, 110, 22, 48, 1, true), new THREE.MeshBasicMaterial({ map: cityT, transparent: true, side: THREE.BackSide, fog: false })); cityT.wrapS = THREE.RepeatWrapping; cityT.repeat.set(3, 1); city.position.y = 10; G.add(city);
+  // bulbs: two instanced sets that blink in turn (chase lights)
+  const bulbG = new THREE.SphereGeometry(0.09, 8, 6);
+  const bulbA = new THREE.MeshBasicMaterial({ color: new THREE.Color(o.bulb ?? "#ffd27a").multiplyScalar(1.6) }), bulbB = bulbA.clone();
+  const bulbSets = [[], []];
+  const addBulb = (par, x, y, z, i) => bulbSets[i % 2].push([par, x, y, z]);
+  // Ferris wheel
+  const W = o.wheel ?? { x: 0, y: 12.4, z: -3, r: 9, n: 12 };
+  const wheel = new THREE.Group(); wheel.position.set(W.x, W.y, W.z); G.add(wheel);
+  const rotor = new THREE.Group(); wheel.add(rotor);
+  const steel = mat("#e8e8f0", { metalness: 0.6, roughness: 0.35 }), red = mat("#d83a4a", { roughness: 0.5 });
+  for (const zz of [-1.3, 1.3]) {
+    const rim = mesh(new THREE.TorusGeometry(W.r, 0.12, 8, 72), steel); rim.position.z = zz; rotor.add(rim);
+    const rim2 = mesh(new THREE.TorusGeometry(W.r * 0.55, 0.07, 6, 48), steel); rim2.position.z = zz; rotor.add(rim2);
+    for (let i = 0; i < W.n; i++) { const a = (i + 0.5) / W.n * PI * 2; cyl(rotor, V(0, 0, zz), V(W.r * S(a), W.r * C(a), zz), 0.06, steel); }
+    for (let i = 0; i < 72; i++) { const a = i / 72 * PI * 2; addBulb(rotor, (W.r + 0.16) * S(a), (W.r + 0.16) * C(a), zz + Math.sign(zz) * 0.1, i); }
+    for (let i = 0; i < W.n; i++) { const a = (i + 0.5) / W.n * PI * 2; for (let k = 1; k < 7; k++) addBulb(rotor, W.r * k / 7.5 * S(a), W.r * k / 7.5 * C(a), zz + Math.sign(zz) * 0.08, k + i); }
+  }
+  const hub = mesh(new THREE.CylinderGeometry(0.7, 0.7, 3.2, 20), red); hub.rotation.x = PI / 2; wheel.add(hub);
+  // A-frame legs (static)
+  for (const zz of [-1.9, 1.9]) for (const sx of [-1, 1]) cyl(G, V(W.x + sx * 6.5, 0, W.z + zz), V(W.x, W.y, W.z + zz * 0.95), 0.22, steel);
+  bx(G, 16, 0.4, 5, W.x, 0.2, W.z, mat("#4a4458", { roughness: 0.8 }), true); // platform
+  // gondolas
+  const PIV = 2.9, GZ = o.gz ?? 2.3, gondCols = o.gondCols ?? ["#ff5a7a", "#3ab0ff", "#ffd23a", "#7ae07a", "#b07aff", "#ff9a3a"];
+  const gondolas = [];
+  for (let i = 0; i < W.n; i++) {
+    const gold = i === (o.goldIndex ?? 1);
+    const gm = gold ? new THREE.MeshPhysicalMaterial({ color: "#e8b232", metalness: 0.7, roughness: 0.35, clearcoat: 0.6 }) : mat(gondCols[i % gondCols.length], { roughness: 0.45 });
+    const gr = new THREE.Group(); G.add(gr); const tub = new THREE.Group(); gr.add(tub); tub.position.y = -PIV;
+    bx(tub, 3.4, 0.12, 1.6, 0, 0.06, 0, gm, true);
+    bx(tub, 3.4, 0.8, 0.1, 0, 0.45, 0.8, gm, true); bx(tub, 3.4, 0.8, 0.1, 0, 0.45, -0.8, gm, true);
+    bx(tub, 0.1, 0.8, 1.6, -1.7, 0.45, 0, gm, true); bx(tub, 0.1, 0.8, 1.6, 1.7, 0.45, 0, gm, true);
+    bx(tub, 3.6, 0.1, 0.18, 0, 0.88, 0.82, mat("#ffffff", { roughness: 0.4 })); // trim
+    for (const sx of [-1, 1]) cyl(tub, V(sx * 1.72, 0.85, 0), V(sx * 0.5, PIV, 0), 0.05, steel);
+    cyl(tub, V(-0.5, PIV, -0.4), V(0.5, PIV, -0.4), 0.06, steel);
+    const bar = mesh(new THREE.CylinderGeometry(0.08, 0.08, GZ - 0.9, 8), steel); bar.rotation.x = PI / 2; bar.position.set(0, PIV, -(GZ - 0.9) / 2 - 0.4); tub.add(bar);
+    let door = null;
+    if (gold) {
+      bx(tub, 3.5, 0.12, 1.7, 0, 2.55, 0, gm, true);
+      for (const sx of [-1.7, 1.7]) for (const sz of [-0.8, 0.8]) bx(tub, 0.08, 1.7, 0.08, sx, 1.7, sz, gm);
+      bx(tub, 3.4, 1.65, 0.06, 0, 1.72, -0.78, gm);
+      door = new THREE.Group(); door.position.set(0, 1.62, 0.84); tub.add(door);
+      const dT = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#c8921a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#ffe08a"; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = "#fff4c8"; g.font = "900 72px Inter"; g.textAlign = "center"; g.fillText("$ CASH $", w / 2, 88); });
+      const dm = new THREE.MeshPhysicalMaterial({ map: dT, metalness: 0.5, roughness: 0.4 });
+      for (const sx of [-0.85, 0.85]) { const p = mesh(new THREE.BoxGeometry(1.7, 1.85, 0.06), dm); p.position.x = sx; p.userData.x0 = sx; door.add(p); }
+    }
+    gondolas.push({ group: gr, tub, gold, door, swing: 0 });
+  }
+  // bulbs into instanced meshes (wheel bulbs live in rotor space)
+  const inst = bulbSets.map((set, k) => { const im = new THREE.InstancedMesh(bulbG, k ? bulbB : bulbA, set.length); const m4 = new THREE.Matrix4(); set.forEach(([, x, y, z], i) => { m4.makeTranslation(x, y, z); im.setMatrixAt(i, m4); }); rotor.add(im); return im; });
+  // booths
+  const booths = [];
+  const booth = (x, z, ry, col, label) => { const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = ry; G.add(b); booths.push(b);
+    const sT = canvasTex(128, 64, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#ffffff" : col; g.fillRect(i * w / 8, 0, w / 8, h); } });
+    const roof = mesh(new THREE.ConeGeometry(2.4, 1.1, 4, 1, true), new THREE.MeshStandardMaterial({ map: sT, roughness: 0.6, side: THREE.DoubleSide }), true); roof.rotation.y = PI / 4; roof.position.y = 3.3; b.add(roof);
+    for (const [px, pz] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]]) bx(b, 0.1, 2.8, 0.1, px, 1.4, pz, mat("#ffffff"));
+    bx(b, 3.3, 1.0, 0.6, 0, 0.5, 1.4, mat(col, { roughness: 0.5 }), true); bx(b, 3.3, 2.6, 0.1, 0, 1.3, -1.6, mat("#2a2238"));
+    const lT = canvasTex(512, 96, (g, w, h) => { g.fillStyle = "#1a1228"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffe14a"; g.font = "italic 900 64px Inter"; g.textAlign = "center"; g.fillText(label, w / 2, 70); });
+    const sg = mesh(new THREE.PlaneGeometry(3.0, 0.56), new THREE.MeshBasicMaterial({ map: lT, toneMapped: false })); sg.position.set(0, 2.7, 1.62); b.add(sg);
+    for (let i = 0; i < 9; i++) addBoothBulb(b, -1.5 + i * 0.375, 2.35, 1.65, i);
+    // prizes: plush balls on the back wall
+    for (let i = 0; i < 6; i++) { const p = mesh(new THREE.SphereGeometry(0.22, 12, 10), mat(["#ff8ab0", "#8ad0ff", "#ffe08a", "#a0ff9a"][i % 4], { roughness: 0.9 })); p.position.set(-1.2 + (i % 3) * 1.2, 1.3 + Math.floor(i / 3) * 0.6, -1.4); b.add(p); }
+    return b; };
+  const boothBulbs = []; const addBoothBulb = (par, x, y, z, i) => { const m = mesh(bulbG, i % 2 ? bulbB : bulbA); m.position.set(x, y, z); par.add(m); boothBulbs.push(m); };
+  (o.booths ?? [[-9, 4, 0.5, "#ff3a6a", "RING TOSS"], [9.5, 4.5, -0.55, "#3a9aff", "COTTON CANDY"], [-14, -2, 0.9, "#ffb02a", "DUCK POND"], [15, -1, -0.9, "#8a4aff", "HIGH STRIKER"]]).forEach((a) => booth(...a));
+  // string lights on poles across the midway
+  const poles = o.poles ?? [[-6, 9], [6, 9], [-11, 12], [11, 12]];
+  poles.forEach(([x, z]) => bx(G, 0.14, 4.6, 0.14, x, 2.3, z, mat("#2a2a34")));
+  const strand = (a, b, n = 16) => { for (let i = 0; i <= n; i++) { const k = i / n, p = a.clone().lerp(b, k); p.y -= 0.9 * S(PI * k); const m = mesh(bulbG, i % 2 ? bulbB : bulbA); m.position.copy(p); G.add(m); } };
+  strand(V(-6, 4.5, 9), V(6, 4.5, 9)); strand(V(-11, 4.5, 12), V(-6, 4.5, 9), 10); strand(V(6, 4.5, 9), V(11, 4.5, 12), 10); strand(V(-6, 4.5, 9), V(W.x - 5, 6, W.z + 1.9), 14); strand(V(6, 4.5, 9), V(W.x + 5, 6, W.z + 1.9), 14);
+  // warm lights
+  const glowL = new THREE.PointLight("#ffb060", 30, 22, 2); glowL.position.copy(K(0, 5, 6)); scene.add(glowL);
+  const wheelL = new THREE.PointLight("#ff7ab0", 40, 30, 2); wheelL.position.copy(K(W.x, W.y, W.z + 5)); scene.add(wheelL);
+  let rotNow = 0;
+  const pivotLocal = (i, rot) => { const a = rot + i / W.n * PI * 2; return V(W.x + W.r * S(a), W.y + W.r * C(a), W.z); };
+  function update(t, rot = 0, swingK = 0) {
+    rotNow = rot; rotor.rotation.z = -rot;
+    gondolas.forEach((g, i) => { const p = pivotLocal(i, rot); g.group.position.copy(p).add(V(0, 0, GZ)); g.group.rotation.z = swingK * 0.12 * S(t * 3.1 + i) * Math.exp(-0) + 0.015 * S(t * 1.3 + i); });
+    const on = Math.floor(t * 3) % 2; bulbA.color.set(o.bulb ?? "#ffd27a").multiplyScalar(on ? 1.25 : 0.7); bulbB.color.set(o.bulb ?? "#ffd27a").multiplyScalar(on ? 0.7 : 1.25);
+  }
+  const floorOf = (i) => { const g = gondolas[i]; g.group.updateMatrixWorld(true); return g.tub.localToWorld(V(0, 0.12, 0)); };
+  update(0, 0);
+  return { group: G, K, wheel, rotor, gondolas, booths, sky, glowL, wheelL, W, PIV, GZ, update, floorOf, pivotLocal };
+}
