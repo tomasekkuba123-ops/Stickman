@@ -79,3 +79,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP51 The Ferris Wheel | environment: makeFunfair (env_kit.js) | ~150 min | stills: the rim and spokes crossed the riders and neighbour gondolas sat side by side (too wide for 9:16) -> gondolas hang in front of the wheel, the wheel stops on its side so Pop's gondola is directly below; sideways door panels blocked the view -> door drops down; bulb bloom haze -> bulbs 1.25x, threshold 1.3; viewer check OK |
 | EP52 | voices | character leitmotifs (motifs.py: brass stab / marimba / tom fill / trombone) + robot NPC makeRobotGuard with robot-morph voice |
 | EP53 | visuals | whip-pan + punch-in cut transitions: cap_lib whipYaw(t, cuts) camera yaw smear + cutFX(g, w, h, src, t, cuts) motion-smear/flash overlay |
+| EP54 | environment | bank + vault kit makeBank (marble lobby, teller counter, laser grid, hinged round vault door with spinning wheel, vault with gold bars, deposit-box walls) |

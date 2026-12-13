@@ -126,3 +126,5 @@
 - Room "hall" pads every line by 0.6 s and kara holds captions 0.45 s more, so lines closer than ~1 s overlap on screen. Wrap kara with { hold: 0.08 } (window.karaG) and check gaps with the VO overlap script before rendering.
 
 - A camera behind characters who walk toward the set passes right through their heads: when a shot starts before the walk-in, put the camera high (3.5 m+) and behind their start points, not beside them.
+
+- The twist character must be visible in the final frame: an NPC standing straight behind a hero is hidden by the hero head. Offset them into a gap between heroes (and higher), then check the final still for every character, not just the trio.

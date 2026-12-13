@@ -1,0 +1,80 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo54",
+ "room": "hall",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 5.0,
+   "text": "Lasers. Nobody. Move."
+  },
+  {
+   "who": "pa",
+   "t0": 7.4,
+   "text": "WHAT LASERS?!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 10.0,
+   "text": "Battery low!"
+  },
+  {
+   "who": "sb",
+   "t0": 11.75,
+   "text": "Pineapple. The wheel."
+  },
+  {
+   "who": "pa",
+   "t0": 13.8,
+   "text": "HNNNNGH!",
+   "fx": "shout"
+  },
+  {
+   "who": "pa",
+   "t0": 17.4,
+   "text": "GOLD!!!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 19.9,
+   "text": "We're rich."
+  },
+  {
+   "who": "gd",
+   "t0": 21.55,
+   "text": "Ahem."
+  },
+  {
+   "who": "gd",
+   "t0": 23.35,
+   "text": "Finally! Locked in here since Tuesday."
+  },
+  {
+   "who": "sb",
+   "t0": 26.7,
+   "text": "Close the door.",
+   "fx": "tremble"
+  }
+ ]
+}
