@@ -137,6 +137,12 @@ for L in lines:
     if L.get("morph"): fxc.insert(0, MORPH[L["morph"]])
     rm = L.get("room", cfg.get("room"))
     if rm: fxc.append(ROOMS[rm])
+    # EP65 voices upgrade: distance. "dist": metres from the listener (camera). Air absorbs the highs (lowpass falls with distance), the
+    # direct sound drops (~1/(1+d/5)) while the room's late reflections grow (longer, wetter echo), so a far call sounds like it comes from
+    # across a dark hall. "dist": 0 with fx "whisper" = right in your ear. Pair it with "pan" (-1 left .. 1 right, read by gen_audio.py).
+    if L.get("dist"):
+        d = float(L["dist"]); lp = max(1500, int(11000 / (1 + d / 4))); wet = min(0.55, 0.12 + 0.03 * d); dl = int(40 + 9 * d)
+        fxc.append(f"lowpass=f={lp},volume={max(0.42, 1 / (1 + d / 5)):.3f},aecho=0.8:0.9:{dl}|{int(dl * 1.7)}|{int(dl * 2.6)}|{int(dl * 3.7)}:{wet:.2f}|{wet * 0.75:.2f}|{wet * 0.5:.2f}|{wet * 0.3:.2f},apad=pad_dur={0.2 + d * 0.03:.2f}")
     if "with" in L:  # EP30: unison group line: every member says it in their own voice, stretched to the lead's length, slightly late, mixed
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "vo_raw.wav", "-af", ",".join(chain), "-ar", "48000", "-ac", "1", "vo_lead.wav"], check=True)
         mix, _ = sf.read("vo_lead.wav"); mix = mix.copy()

@@ -140,3 +140,5 @@
 - A face shot computed from the facing direction lands inside whoever the character is looking at (a gray frame = the camera inside Pop): when a character turns to face someone, put the camera at a 3/4 angle from a fixed point instead.
 
 - Never pass an already-world coordinate through K() again: K adds the set offset, so a world point ends up twice as far. Use V() for world points.
+
+- Python hash() of a string changes between runs: seed random effects with zlib.crc32 so audio stays the same on every rebuild.

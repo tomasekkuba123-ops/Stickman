@@ -1,0 +1,81 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo61",
+ "room": "room",
+ "lines": [
+  {
+   "who": "pa",
+   "t0": 4.7,
+   "text": "I BUILT A TELEPORTER!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 6.9,
+   "text": "Set it to the bank vault."
+  },
+  {
+   "who": "bn",
+   "t0": 9.0,
+   "text": "Bank vault... got it!"
+  },
+  {
+   "who": "sb",
+   "t0": 12.0,
+   "text": "Here we go!",
+   "glitch": 0.9
+  },
+  {
+   "who": "pa",
+   "t0": 15.8,
+   "text": "IS THIS THE VAULT?",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 17.6,
+   "text": "Welcome back, boys."
+  },
+  {
+   "who": "sb",
+   "t0": 19.8,
+   "text": "Banana. What did you press?"
+  },
+  {
+   "who": "bn",
+   "t0": 21.7,
+   "text": "The button that said jail."
+  },
+  {
+   "who": "pa",
+   "t0": 23.6,
+   "text": "TELEPORT US OUT!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 26.0,
+   "text": "Oh no. Not again.",
+   "glitch": 0.7
+  }
+ ]
+}
