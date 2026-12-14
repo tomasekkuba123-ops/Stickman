@@ -2753,8 +2753,8 @@ function makePool(o = {}) {
     const seat = mesh(new THREE.BoxGeometry(0.9, 0.1, 0.7), rM, true); seat.position.set(0, 1.95, 0); chairG.add(seat);
     const back = mesh(new THREE.BoxGeometry(0.9, 0.9, 0.08), rM, true); back.position.set(0, 2.45, 0.38); chairG.add(back);
     for (let i = 0; i < 5; i++) { const r_ = mesh(new THREE.BoxGeometry(0.9, 0.04, 0.06), wM); r_.position.set(0, 0.3 + i * 0.35, -0.45); chairG.add(r_); }
-    const umb = mesh(new THREE.ConeGeometry(1.1, 0.4, 12, 1, true), mat("#ffd040", { roughness: 0.6, side: THREE.DoubleSide })); umb.position.set(0, 3.6, 0.2); chairG.add(umb);
-    const pole = mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 6), wM); pole.position.set(0, 2.9, 0.4); chairG.add(pole);
+    const umb = mesh(new THREE.ConeGeometry(1.1, 0.4, 12, 1, true), mat("#ffd040", { roughness: 0.6, side: THREE.DoubleSide })); umb.position.set(0, 4.25, 0.2); chairG.add(umb);
+    const pole = mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 6), wM); pole.scale.y = 1.5; pole.position.set(0, 3.25, 0.4); chairG.add(pole);
     const ring_ = mesh(new THREE.TorusGeometry(0.32, 0.09, 8, 20), rM, true); ring_.position.set(0.55, 1.3, -0.5); ring_.rotation.y = 0.3; chairG.add(ring_); }
   // hall: walls, windows, banner, ceiling lamps
   const hallM = mat("#e8eef2", { roughness: 0.7 });
@@ -2774,14 +2774,14 @@ function makePool(o = {}) {
   { const sign = canvasTex(256, 256, (g, w) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, w); g.strokeStyle = "#e8402a"; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, w - 16); g.fillStyle = "#e8402a"; g.font = "900 46px Inter, sans-serif"; g.textAlign = "center"; g.fillText("NO", w / 2, 90); g.fillText("RUNNING", w / 2, 150); g.fillStyle = "#1a1a1a"; g.font = "700 30px Inter, sans-serif"; g.fillText("DEEP END 1.8m", w / 2, 210); });
     const s_ = mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.MeshStandardMaterial({ map: sign, roughness: 0.7 })); s_.position.copy(K(8.5, 2.2, -25.9)); G.add(s_); }
   // splashes: droplets + rings
-  const NSPL = 4, NDR = 60, dp = new Float32Array(NSPL * NDR * 3), drops = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: "#e8fbff", size: 0.09, transparent: true, opacity: 0.9, toneMapped: false, depthWrite: false }));
+  const NSPL = 4, NDR = 140, dp = new Float32Array(NSPL * NDR * 3), drops = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: "#e8fbff", size: 0.13, transparent: true, opacity: 0.95, toneMapped: false, depthWrite: false }));
   drops.geometry.setAttribute("position", new THREE.BufferAttribute(dp, 3)); drops.frustumCulled = false; G.add(drops);
   const rings = []; for (let i = 0; i < NSPL * 2; i++) { const r_ = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40), new THREE.MeshBasicMaterial({ color: "#e8fbff", transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); r_.rotation.x = -PI / 2; r_.renderOrder = 3; G.add(r_); rings.push(r_); }
   const sheets = []; for (let i = 0; i < NSPL; i++) { const s_ = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.25, 1, 20, 1, true), new THREE.MeshBasicMaterial({ color: "#e0f8ff", transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); s_.renderOrder = 3; G.add(s_); sheets.push(s_); }
   let SPL = [], lightK = 0;
   const waveAt = (x, z, t) => { let h = 0.03 * S(x * 1.3 + t * 1.6) + 0.025 * S(z * 1.1 - t * 1.3) + 0.015 * S((x + z) * 2.3 + t * 2.4);
     for (const s of SPL) { const age = t - s.t; if (age < 0 || age > 4) continue; const d = Math.hypot(x - s.x, z - s.z), fr = age * 2.6; h += s.s * 0.22 * Math.exp(-Math.pow((d - fr) / 0.7, 2)) * S((d - fr) * 4) * Math.exp(-age * 0.8) / (1 + d * 0.4); } return h; };
-  return { group: G, K, WY, CHAIR, slideC, waveAt, boardTip: K(1.5, 1.28, -14.4), POOL: { x0: -4, x1: 4, z0: -16, z1: -2 },
+  return { group: G, K, WY, CHAIR, chair: chairG, slideC, waveAt, boardTip: K(1.5, 1.28, -14.4), POOL: { x0: -4, x1: 4, z0: -16, z1: -2 },
     splash(list) { SPL = list.slice(0, NSPL); },
     setLights(k) { lightK = k; },
     update(t) {
@@ -2793,8 +2793,104 @@ function makePool(o = {}) {
         for (let i = 0; i < NDR; i++) { if (!on) { dp.set([0, -99, 0], (k * NDR + i) * 3); continue; } const h = hash(i * 3.7 + k), a_ = hash(i * 1.3 + k * 7) * PI * 2, v = (2 + 4 * h) * s.s, up = (3 + 5 * hash(i * 5.1 + k)) * Math.sqrt(s.s);
           const y = WY + up * age - 4.9 * age * age; dp.set(y < WY - 0.1 ? [0, -99, 0] : [CX + s.x + Math.cos(a_) * v * age * 0.5, y, s.z + Math.sin(a_) * v * age * 0.5], (k * NDR + i) * 3); }
         for (let j = 0; j < 2; j++) { const r_ = rings[k * 2 + j], ag = age - j * 0.25; r_.visible = on && ag > 0; if (!r_.visible) continue; r_.position.set(CX + s.x, WY + 0.04 + waveAt(s.x, s.z, t), s.z); r_.scale.setScalar(0.3 + ag * 2.2 * s.s); r_.material.opacity = 0.7 * (1 - ag / 1.6); }
-        const sh = sheets[k]; sh.visible = on && age < 0.8; if (sh.visible) { const e = age / 0.8; sh.position.set(CX + s.x, WY + 0.5 * s.s * (0.2 + 1.6 * Math.sin(PI * e)) / 2, s.z); sh.scale.set(s.s * (0.6 + 1.6 * e), s.s * (0.2 + 1.6 * Math.sin(PI * e)), s.s * (0.6 + 1.6 * e)); sh.material.opacity = 0.65 * (1 - e); } }
+        const sh = sheets[k]; sh.visible = false && on && age < 0.8; if (sh.visible) { const e = age / 0.8; sh.position.set(CX + s.x, WY + 0.5 * s.s * (0.2 + 1.6 * Math.sin(PI * e)) / 2, s.z); sh.scale.set(s.s * (0.6 + 1.6 * e), s.s * (0.2 + 1.6 * Math.sin(PI * e)), s.s * (0.6 + 1.6 * e)); sh.material.opacity = 0.65 * (1 - e); } }
       drops.geometry.attributes.position.needsUpdate = true;
-      lamps.forEach((l_) => l_.material.color.setScalar(0.15 + 0.85 * lightK)); bigL.intensity = bigL2.intensity = 260 * lightK; poolL.intensity = 10 + 4 * S(t * 2); }
+      lamps.forEach((l_) => l_.material.color.setScalar(0.15 + 0.85 * lightK)); bigL.intensity = bigL2.intensity = 25 * lightK; poolL.intensity = 10 + 4 * S(t * 2); }
+  };
+}
+
+/* ================= EP118 environment upgrade: makeFarm({x}) — a farm at golden hour. Ground y 0 (grass with a dirt yard round the
+   barn door). RED BARN centred at K(0,0,-9) (10 wide, 8 deep, walls 4.5, gable roof to 7.6) with two sliding doors on the front (z -5)
+   setDoors(k 0 closed..1 open), a hayloft door with a pulley beam, white trim; inside dim with hay. HAY BALES (round, instanced) by
+   the barn; a wooden FENCE (posts + 2 rails) round the yard (x -9..9, z -4..8, gap at z 8 x -1.5..1.5); a CORN FIELD of ~1400 instanced
+   stalks (x 11..28, z -20..14 and x -28..-11) that sway with the wind (update); a WINDMILL (lattice tower at K(-7,0,-14), blades
+   turn with update); a little red TRACTOR at K(6.5,0,-3.4) facing -x; a SCARECROW post at SCARE = K(4.2,0,4.0) (cross, straw hat, coat,
+   hat group exported: put Officer Pop on it), a PUMPKIN PATCH (x -6..-3, z 2..6) with PRIZE = the giant golden pumpkin on a hay
+   bale at K(-4.6,0.62,3.6) (prize group + ribbon); 9 CHICKENS that peck and hop (update); a big low sun + warm sky dome. ========== */
+function makeFarm(o = {}) {
+  const CX = o.x ?? -440000, K = (x, y, z) => V(CX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const grT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#6a9a3a"; g.fillRect(0, 0, w, w); for (let i = 0; i < 3000; i++) { g.fillStyle = `hsla(${75 + 30 * hash(i)},${40 + 20 * hash(i * 3)}%,${25 + 22 * hash(i * 7)}%,0.7)`; g.fillRect(w * hash(i * 3.3), w * hash(i * 5.1), 2, 4); } });
+  grT.wrapS = grT.wrapT = THREE.RepeatWrapping; grT.repeat.set(30, 30);
+  const gr = mesh(new THREE.PlaneGeometry(140, 140), mat("#ffffff", { map: grT, roughness: 1 })); gr.rotation.x = -PI / 2; gr.position.copy(K(0, 0, 0)); gr.receiveShadow = true; G.add(gr);
+  const dirtT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#9a7a52"; g.fillRect(0, 0, w, w); for (let i = 0; i < 2000; i++) { g.fillStyle = `rgba(${70 + 60 * hash(i)},${50 + 40 * hash(i * 2)},30,0.35)`; g.fillRect(w * hash(i * 1.3), w * hash(i * 2.9), 3, 3); } });
+  dirtT.wrapS = dirtT.wrapT = THREE.RepeatWrapping; dirtT.repeat.set(4, 4);
+  { const d = mesh(new THREE.CircleGeometry(6.5, 40), mat("#ffffff", { map: dirtT, roughness: 1 })); d.rotation.x = -PI / 2; d.scale.set(1.3, 1, 1); d.position.copy(K(0, 0.01, -1.5)); d.receiveShadow = true; G.add(d);
+    const p = mesh(new THREE.PlaneGeometry(2.6, 20), mat("#ffffff", { map: dirtT, roughness: 1 })); p.rotation.x = -PI / 2; p.position.copy(K(0, 0.012, 12)); p.receiveShadow = true; G.add(p); }
+  // barn
+  const redT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#a8302a"; g.fillRect(0, 0, w, w); for (let x = 0; x < w; x += 16) { g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(x, 0, 2, w); g.fillStyle = "rgba(255,255,255,0.05)"; g.fillRect(x + 3, 0, 5, w); } });
+  redT.wrapS = redT.wrapT = THREE.RepeatWrapping; redT.repeat.set(3, 1);
+  const redM = mat("#ffffff", { map: redT, roughness: 0.85 }), trimM = mat("#f4f0e6", { roughness: 0.7 }), roofM = mat("#4a4a52", { roughness: 0.7, metalness: 0.3 });
+  const barn = new THREE.Group(); barn.position.copy(K(0, 0, -9)); G.add(barn);
+  const sh = new THREE.Shape(); sh.moveTo(-5, 0); sh.lineTo(5, 0); sh.lineTo(5, 4.5); sh.lineTo(0, 7.6); sh.lineTo(-5, 4.5); sh.lineTo(-5, 0);
+  const door = new THREE.Path(); door.moveTo(-2, 0); door.lineTo(2, 0); door.lineTo(2, 3.6); door.lineTo(-2, 3.6); door.lineTo(-2, 0); sh.holes.push(door);
+  const fr = mesh(new THREE.ShapeGeometry(sh), redM, true); fr.position.z = 4; barn.add(fr);
+  const shB = new THREE.Shape(); shB.moveTo(-5, 0); shB.lineTo(5, 0); shB.lineTo(5, 4.5); shB.lineTo(0, 7.6); shB.lineTo(-5, 4.5); shB.lineTo(-5, 0);
+  const bk = mesh(new THREE.ShapeGeometry(shB), redM, true); bk.position.z = -4; bk.rotation.y = PI; barn.add(bk);
+  for (const s of [-1, 1]) { const w_ = mesh(new THREE.PlaneGeometry(8, 4.5), redM, true); w_.position.set(s * 5, 2.25, 0); w_.rotation.y = s * PI / 2; barn.add(w_);
+    const rf = mesh(new THREE.BoxGeometry(6.2, 0.12, 8.8), roofM, true); rf.position.set(s * 2.55, 6.05, 0); rf.rotation.z = -s * Math.atan2(3.1, 5); barn.add(rf); }
+  const inner = mesh(new THREE.PlaneGeometry(9.9, 4.4), mat("#2a1a10", { roughness: 1 })); inner.position.set(0, 2.2, -3.9); barn.add(inner);
+  for (const [w, h, x, y] of [[4.3, 0.2, 0, 3.7], [0.2, 3.7, -2.1, 1.85], [0.2, 3.7, 2.1, 1.85]]) { const t_ = mesh(new THREE.BoxGeometry(w, h, 0.15), trimM); t_.position.set(x, y, 4.05); barn.add(t_); }
+  const loft = mesh(new THREE.BoxGeometry(1.6, 1.4, 0.1), mat("#7a2420", { roughness: 0.8 })); loft.position.set(0, 5.2, 4.05); barn.add(loft);
+  { const lx = mesh(new THREE.BoxGeometry(0.1, 1.4, 0.12), trimM); lx.position.set(0, 5.2, 4.12); lx.rotation.z = 0.85; barn.add(lx); const ly = lx.clone(); ly.rotation.z = -0.85; barn.add(ly);
+    const beam = mesh(new THREE.BoxGeometry(0.2, 0.2, 1.2), mat("#5a4030")); beam.position.set(0, 6.4, 4.5); barn.add(beam); }
+  const doors = [-1, 1].map((s) => { const d = new THREE.Group(); const p = mesh(new THREE.BoxGeometry(2.0, 3.6, 0.1), redM, true); p.position.y = 1.8; d.add(p);
+    const x1 = mesh(new THREE.BoxGeometry(0.12, 4.0, 0.12), trimM); x1.position.set(0, 1.8, 0.06); x1.rotation.z = 0.5 * s; d.add(x1); const x2 = mesh(new THREE.BoxGeometry(2.0, 0.14, 0.12), trimM); x2.position.set(0, 1.8, 0.06); d.add(x2);
+    d.position.set(s * 1.0, 0, 4.15); barn.add(d); return d; });
+  // hay inside + bales outside
+  { const hay = mesh(new THREE.BoxGeometry(8, 1.2, 3), mat("#d8b04a", { roughness: 1 })); hay.position.set(0, 0.6, -2.4); barn.add(hay); }
+  const baleT = canvasTex(128, 128, (g, w) => { g.fillStyle = "#d8b04a"; g.fillRect(0, 0, w, w); for (let i = 0; i < 400; i++) { g.strokeStyle = `rgba(${150 + 80 * hash(i)},${110 + 60 * hash(i * 3)},40,0.6)`; g.beginPath(); const x = w * hash(i * 1.7), y = w * hash(i * 2.3); g.moveTo(x, y); g.lineTo(x + 14 * (hash(i * 5) - 0.5), y + 14 * (hash(i * 7) - 0.5)); g.stroke(); } });
+  const baleI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.62, 0.62, 1.2, 20), mat("#ffffff", { map: baleT, roughness: 1 }), 7); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  [[-6.6, -4.6], [-7.6, -3.2], [-6.9, -3.6, 1], [6.6, -4.4], [7.8, -4.8], [-4.6, 3.6], [8.6, 6.5]].forEach(([x, z, up], i) => { m4.compose(K(x, up ? 1.86 : 0.62, z), q.setFromEuler(new THREE.Euler(0, hash(i) * 3, PI / 2)), V(1, 1, 1)); baleI.setMatrixAt(i, m4); });
+  baleI.castShadow = baleI.receiveShadow = true; G.add(baleI);
+  // fence
+  const woodM = mat("#8a6a48", { roughness: 0.9 });
+  const fence = (a, b) => { const d = b.clone().sub(a), L = d.length(), n = Math.max(1, Math.round(L / 2.2)); for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); const po = mesh(new THREE.BoxGeometry(0.14, 1.2, 0.14), woodM, true); po.position.copy(p).add(V(0, 0.6, 0)); G.add(po); }
+    for (const y of [0.45, 0.95]) { const r = mesh(new THREE.BoxGeometry(L, 0.1, 0.06), woodM, true); r.position.copy(a).lerp(b, 0.5).add(V(0, y, 0)); r.rotation.y = -Math.atan2(d.z, d.x); G.add(r); } };
+  fence(K(-9, 0, -4), K(-9, 0, 8)); fence(K(9, 0, -4), K(9, 0, 8)); fence(K(-9, 0, 8), K(-1.5, 0, 8)); fence(K(1.5, 0, 8), K(9, 0, 8));
+  // corn field
+  const NC = 1400, cornI = new THREE.InstancedMesh(new THREE.ConeGeometry(0.22, 2.4, 5), mat("#7a9a2a", { roughness: 0.9, flatShading: true }), NC); const corn = [];
+  for (let i = 0; i < NC; i++) { const side = i % 2 ? 1 : -1, x = side * (11 + 17 * hash(i * 1.3)), z = -20 + 34 * hash(i * 2.7); corn.push([x, z, 0.8 + 0.5 * hash(i * 4.1)]); cornI.setColorAt(i, new THREE.Color().setHSL(0.17 + 0.05 * hash(i * 3), 0.55, 0.28 + 0.1 * hash(i * 9))); }
+  cornI.castShadow = true; G.add(cornI);
+  // windmill
+  const wm = new THREE.Group(); wm.position.copy(K(-7, 0, -15)); G.add(wm); const steel = mat("#b8b8c0", { metalness: 0.7, roughness: 0.4 });
+  for (const [x, z] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) { const l_ = mesh(new THREE.CylinderGeometry(0.05, 0.06, 9.2, 6), steel, true); l_.position.set(x * 0.6, 4.5, z * 0.6); l_.rotation.set(-z * 0.1, 0, x * 0.1); wm.add(l_); }
+  const hub = new THREE.Group(); hub.position.set(0, 9.2, 0.5); wm.add(hub); for (let i = 0; i < 12; i++) { const b = mesh(new THREE.BoxGeometry(0.3, 1.8, 0.03), steel); b.position.y = 1.0; const arm = new THREE.Group(); arm.rotation.z = (i / 12) * PI * 2; arm.add(b); hub.add(arm); }
+  const tail = mesh(new THREE.BoxGeometry(0.05, 1.0, 1.8), steel); tail.position.set(0, 9.2, -1.0); wm.add(tail);
+  // tractor
+  const tr = new THREE.Group(); tr.position.copy(K(6.5, 0, -3.4)); tr.rotation.y = -PI / 2; G.add(tr); const trM = mat("#c8302a", { roughness: 0.4, clearcoat: 0.6 }), tyM = mat("#1a1a1a", { roughness: 0.9 });
+  { const body = mesh(new THREE.BoxGeometry(0.9, 0.7, 2.0), trM, true); body.position.set(0, 0.95, 0.2); tr.add(body); const cab = mesh(new THREE.BoxGeometry(0.9, 0.9, 0.8), trM, true); cab.position.set(0, 1.6, -0.5); tr.add(cab);
+    const ex = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.8, 8), mat("#444")); ex.position.set(0.25, 1.6, 0.8); tr.add(ex);
+    for (const [x, z, r] of [[-0.6, -0.5, 0.65], [0.6, -0.5, 0.65], [-0.5, 0.95, 0.38], [0.5, 0.95, 0.38]]) { const w_ = mesh(new THREE.CylinderGeometry(r, r, 0.35, 18), tyM, true); w_.rotation.z = PI / 2; w_.position.set(x, r, z); tr.add(w_); } }
+  // scarecrow post
+  const SCARE = K(4.2, 0, 4.0), scG = new THREE.Group(); scG.position.copy(SCARE); G.add(scG);
+  { const pole = mesh(new THREE.CylinderGeometry(0.06, 0.07, 3.0, 8), woodM, true); pole.position.set(0, 1.5, -0.3); scG.add(pole); const bar = mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.0, 8), woodM, true); bar.rotation.z = PI / 2; bar.position.set(0, 2.25, -0.3); scG.add(bar); }
+  const hat = new THREE.Group(); { const hm = mat("#d8b860", { roughness: 1 }); const br = mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.04, 20), hm, true); hat.add(br); const cr = mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.32, 16), hm, true); cr.position.y = 0.17; hat.add(cr);
+    const band = mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.07, 16), mat("#8a2a2a")); band.position.y = 0.06; hat.add(band); for (let i = 0; i < 14; i++) { const s_ = mesh(new THREE.BoxGeometry(0.02, 0.16, 0.02), hm); const a = (i / 14) * PI * 2; s_.position.set(Math.cos(a) * 0.58, -0.05, Math.sin(a) * 0.58); s_.rotation.z = 0.3 * Math.cos(a); hat.add(s_); } }
+  // pumpkins + the golden prize
+  const pumpM = mat("#e8741a", { roughness: 0.6 }), stemM = mat("#4a6a2a");
+  const pumpkin = (p, r, m = pumpM) => { const g = new THREE.Group(); for (let i = 0; i < 8; i++) { const s_ = mesh(new THREE.SphereGeometry(r * 0.55, 14, 10), m, true); const a = (i / 8) * PI * 2; s_.scale.set(0.8, 1, 1.25); s_.position.set(Math.cos(a) * r * 0.45, 0, Math.sin(a) * r * 0.45); s_.rotation.y = -a; g.add(s_); }
+    const st = mesh(new THREE.CylinderGeometry(r * 0.08, r * 0.12, r * 0.4, 6), stemM); st.position.y = r * 0.6; g.add(st); g.position.copy(p).add(V(0, r * 0.5, 0)); G.add(g); return g; };
+  for (let i = 0; i < 12; i++) pumpkin(K(-6 + 3 * hash(i * 1.9), 0, 2 + 4 * hash(i * 3.3)), 0.22 + 0.15 * hash(i * 5.5));
+  const prize = pumpkin(K(-4.6, 0.62 + 0.62, 3.6), 0.75, mat("#ffb81a", { roughness: 0.25, metalness: 0.8, emissive: "#6a3a00", emissiveIntensity: 0.5 }));
+  { const rib = mesh(new THREE.CircleGeometry(0.25, 20), mat("#2a6ae8", { side: THREE.DoubleSide })); rib.position.set(0, 0.1, 0.72); prize.add(rib); const r2 = mesh(new THREE.CircleGeometry(0.12, 16), mat("#ffd23a", { side: THREE.DoubleSide })); r2.position.set(0, 0.1, 0.73); prize.add(r2);
+    for (const s of [-1, 1]) { const t_ = mesh(new THREE.PlaneGeometry(0.1, 0.35), mat("#2a6ae8", { side: THREE.DoubleSide })); t_.position.set(s * 0.07, -0.2, 0.72); t_.rotation.z = s * 0.2; prize.add(t_); } }
+  // chickens
+  const chickens = []; const chM = mat("#f8f4ec", { roughness: 0.8 }), comb = mat("#e02a2a"), beakM = mat("#f0a020");
+  for (let i = 0; i < 9; i++) { const c = new THREE.Group(); const b = mesh(new THREE.SphereGeometry(0.16, 12, 10), chM, true); b.scale.set(0.9, 0.85, 1.2); b.position.y = 0.2; c.add(b);
+    const h = mesh(new THREE.SphereGeometry(0.08, 10, 8), chM); h.position.set(0, 0.36, 0.15); c.add(h); const cb = mesh(new THREE.BoxGeometry(0.02, 0.06, 0.08), comb); cb.position.set(0, 0.44, 0.15); c.add(cb);
+    const bk_ = mesh(new THREE.ConeGeometry(0.025, 0.07, 6), beakM); bk_.rotation.x = PI / 2; bk_.position.set(0, 0.35, 0.24); c.add(bk_); const tl = mesh(new THREE.ConeGeometry(0.07, 0.16, 6), chM); tl.position.set(0, 0.32, -0.2); tl.rotation.x = -0.6; c.add(tl);
+    c.userData = { x: -4 + 9 * hash(i * 7.1), z: -3 + 8 * hash(i * 4.4), ph: hash(i) * 9, head: h }; G.add(c); chickens.push(c); }
+  // sky + sun
+  const skyT = canvasTex(16, 256, (g, w, h) => { const gd = g.createLinearGradient(0, 0, 0, h); gd.addColorStop(0, "#3a6ac8"); gd.addColorStop(0.55, "#f0a8a0"); gd.addColorStop(0.75, "#ffd08a"); gd.addColorStop(1, "#ffe8b0"); g.fillStyle = gd; g.fillRect(0, 0, w, h); });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(110, 24, 16), new THREE.MeshBasicMaterial({ map: skyT, side: THREE.BackSide, toneMapped: false, fog: false })); sky.position.copy(K(0, 0, 0)); G.add(sky);
+  const sun = mesh(new THREE.SphereGeometry(5, 20, 14), glow("#fff0c0")); sun.material.fog = false; sun.position.copy(K(-40, 14, -95)); G.add(sun);
+  return { group: G, K, barn, doors, SCARE, scarecrow: scG, hat, prize, chickens, tractor: tr, windmill: wm, sun, sky,
+    setDoors(k) { doors.forEach((d, i) => (d.position.x = (i ? 1 : -1) * (1.0 + 2.05 * k))); },
+    update(t, wind = 1) { for (let i = 0; i < NC; i++) { const [x, z, s] = corn[i]; const sw = wind * (0.06 * S(t * 1.7 + x * 0.3 + z * 0.2) + 0.03 * S(t * 3.1 + i));
+        m4.compose(K(x, 1.2 * s, z), q.setFromEuler(new THREE.Euler(sw, 0, sw * 0.6)), V(1, s, 1)); cornI.setMatrixAt(i, m4); } cornI.instanceMatrix.needsUpdate = true;
+      hub.rotation.z = -t * 1.6 * wind;
+      chickens.forEach((c) => { const u = c.userData, w = t * 0.35 + u.ph; c.position.copy(K(u.x + 0.8 * S(w), 0, u.z + 0.8 * S(w * 1.3 + 1))); c.rotation.y = Math.atan2(0.8 * C(w), 1.04 * C(w * 1.3 + 1));
+        const pk = Math.max(0, S(t * 2.2 + u.ph * 3)); u.head.position.set(0, 0.36 - 0.18 * pk * pk, 0.15 + 0.08 * pk * pk); c.position.y = 0.06 * Math.max(0, S(t * 7 + u.ph)) * (pk < 0.2 ? 1 : 0); }); }
   };
 }

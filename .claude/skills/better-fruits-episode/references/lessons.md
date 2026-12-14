@@ -244,3 +244,5 @@
 - When a character walks away from the camera after its line, end its face shot before it turns (cut by GOPOSE + 0.7 s here): a tracked face camera that follows too long ends inside another character.
 
 - Kokoro reads short lines fast (1-2 s): plan more lines or longer ones instead of leaving long gaps, and check every line length in the voN.log before timing shots.
+
+- EP115: a strong point light that fills a whole hall washes out the frame (and bloom); keep big fills low (~25) and raise the bloom threshold with the lights. Room padding makes voice lines look longer than they are: check caption overlap on stills around each t0.

@@ -1,0 +1,93 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo115",
+ "room": "hall",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The Golden Duck. Bottom of the pool. Easy."
+  },
+  {
+   "who": "pa",
+   "t0": 7.6,
+   "text": "WHO BROUGHT GOGGLES?!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 9.0,
+   "text": "I brought floaties!",
+   "laugh": {
+    "amt": 0.4,
+    "tail": 1
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 11.0,
+   "text": "CANNONBALL!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 13.0,
+   "text": "BANANA! STEALTH!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 14.4,
+   "text": "Got it!",
+   "laugh": {
+    "amt": 0.5,
+    "tail": 1
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 16.6,
+   "text": "No running. No cannonballs. No stealing."
+  },
+  {
+   "who": "pa",
+   "t0": 20.45,
+   "text": "RUN!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 22.7,
+   "text": "No splashing."
+  },
+  {
+   "who": "gd",
+   "t0": 24.8,
+   "text": "Twenty laps. Go."
+  },
+  {
+   "who": "sb",
+   "t0": 27.25,
+   "text": "I hate water."
+  }
+ ]
+}
