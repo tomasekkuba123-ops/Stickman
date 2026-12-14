@@ -2243,3 +2243,89 @@ function makeGarage(o = {}) {
   const lane = (u) => { let d = Math.max(0, Math.min(1, u)) * tot; for (let i = 0; i < segs.length; i++) { if (d <= segs[i] || i === segs.length - 1) { const k = Math.min(1, d / segs[i]); return K(0, 0, 0).add(WP[i].clone().lerp(WP[i + 1], k)); } d -= segs[i]; } };
   return { group: G, K, cars, pillars, tubes, lights, setLights, arm, setBarrier, booth, boothWin, setWindow, boothL, lane, laneLen: tot };
 }
+
+/* ---------- EP100 environment upgrade: makeCityHall — the Fruit City Hall rotunda for the finale (round hall radius 9, floor y 0, walls 7 m,
+   dome above). Polished marble floor with a radial star inlay; a ring of 12 columns (radius 6.6) with gold capitals; a coffered dome with an
+   oculus that drops a light shaft (oculusL); a crystal chandelier; a red carpet from the doors (z +9) to the centre; the GOLDEN 100 trophy on a
+   marble pedestal at the centre (trophy group, liftable; trophyL spot); a podium with a mic at (-3.4, -2.6) facing the centre; a balcony
+   ring at y 3.4 packed with an instanced cheering AUDIENCE (update(t, cheer 0..1): bobbing, jumping, colour fruit heads); a banner on the
+   back wall that unrolls (setBanner(k)) "CONGRATULATIONS HEIST CLUB · 100"; two confetti cannons at (+-4.2, -5.2) (fireConfetti(t0) then
+   update(t) flies 360 pieces with drag and flutter); house lights (setHouse(k) 0 dark / 1 full). ---------- */
+function makeCityHall(o = {}) {
+  const HX = o.x ?? -200000, K = (x, y, z) => V(HX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const marble = canvasTex(1024, 1024, (g, w) => { g.fillStyle = "#e8e2d8"; g.fillRect(0, 0, w, w); g.strokeStyle = "rgba(120,110,100,0.25)"; g.lineWidth = 2;
+    for (let i = 0; i < 40; i++) { g.beginPath(); let x = w * hash(i * 3.1), y = w * hash(i * 5.7); g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (hash(i * 9 + k) - 0.5) * 140; y += (hash(i * 11 + k) - 0.3) * 120; g.lineTo(x, y); } g.stroke(); }
+    const c = w / 2; for (let r = 1; r <= 3; r++) { g.strokeStyle = "#b8963a"; g.lineWidth = 8; g.beginPath(); g.arc(c, c, r * 150, 0, PI * 2); g.stroke(); }
+    g.fillStyle = "rgba(60,40,90,0.55)"; for (let i = 0; i < 16; i++) { const a = (i / 16) * PI * 2, b = a + PI / 16; g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.cos(a) * 440, c + Math.sin(a) * 440); g.lineTo(c + Math.cos(b) * 160, c + Math.sin(b) * 160); g.fill(); } });
+  const floor = mesh(new THREE.CircleGeometry(9.2, 64), mat("#ffffff", { map: marble, roughness: 0.12, metalness: 0.05 })); floor.rotation.x = -PI / 2; floor.position.copy(K(0, 0, 0)); floor.receiveShadow = true; G.add(floor);
+  const wallM = mat("#d8cfbf", { roughness: 0.7, side: THREE.BackSide }); const wall = mesh(new THREE.CylinderGeometry(9.2, 9.2, 7, 48, 1, true), wallM); wall.position.copy(K(0, 3.5, 0)); G.add(wall);
+  const coffer = canvasTex(512, 256, (g, w, h) => { g.fillStyle = "#cfc4ae"; g.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { g.fillStyle = "#b8ab90"; g.fillRect(i * 64 + 8, j * 64 + 8, 48, 48); g.fillStyle = "#e6dcc6"; g.fillRect(i * 64 + 14, j * 64 + 14, 36, 36); } });
+  coffer.wrapS = THREE.RepeatWrapping; coffer.repeat.set(4, 1);
+  const dome = mesh(new THREE.SphereGeometry(9.2, 48, 16, 0, PI * 2, 0.12, PI / 2 - 0.12), mat("#ffffff", { map: coffer, roughness: 0.8, side: THREE.BackSide })); dome.position.copy(K(0, 7, 0)); G.add(dome);
+  const ocu = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), new THREE.MeshBasicMaterial({ color: "#cfe6ff", toneMapped: false })); ocu.rotation.x = PI / 2; ocu.position.copy(K(0, 7 + 9.1, 0)); G.add(ocu);
+  const oculusL = new THREE.SpotLight("#fff4dc", 60, 30, 0.22, 0.6, 1.2); oculusL.position.copy(K(0, 15, 0)); oculusL.target.position.copy(K(0, 0, 0)); G.add(oculusL, oculusL.target);
+  // columns
+  const colM = mat("#efe8dc", { roughness: 0.35 }), gold = mat("#e8b83a", { metalness: 0.95, roughness: 0.22 });
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * PI * 2 + PI / 12; const x = Math.sin(a) * 6.6, z = Math.cos(a) * 6.6;
+    const c = mesh(new THREE.CylinderGeometry(0.34, 0.38, 6.4, 20), colM, true); c.position.copy(K(x, 3.2, z)); G.add(c);
+    const cap = mesh(new THREE.BoxGeometry(0.95, 0.3, 0.95), gold); cap.position.copy(K(x, 6.45, z)); G.add(cap); const bs = mesh(new THREE.BoxGeometry(0.95, 0.25, 0.95), colM); bs.position.copy(K(x, 0.12, z)); G.add(bs); }
+  const ring = mesh(new THREE.TorusGeometry(6.6, 0.25, 8, 64), gold); ring.rotation.x = PI / 2; ring.position.copy(K(0, 6.7, 0)); G.add(ring);
+  // balcony + audience
+  const bal = mesh(new THREE.RingGeometry(7.6, 9.2, 48), mat("#b8ab90", { roughness: 0.7, side: THREE.DoubleSide })); bal.rotation.x = -PI / 2; bal.position.copy(K(0, 3.4, 0)); G.add(bal);
+  const rail = mesh(new THREE.TorusGeometry(7.65, 0.06, 6, 64), gold); rail.rotation.x = PI / 2; rail.position.copy(K(0, 4.35, 0)); G.add(rail);
+  const front = mesh(new THREE.CylinderGeometry(7.62, 7.62, 0.9, 48, 1, true), mat("#8a2030", { roughness: 0.6, side: THREE.DoubleSide })); front.position.copy(K(0, 3.85, 0)); G.add(front);
+  const NA = 64, aud = []; const bodyI = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.22, 0.4, 4, 8), mat("#ffffff", { roughness: 0.6 }), NA), headI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.24, 12, 10), mat("#ffffff", { roughness: 0.5 }), NA);
+  const fc = ["#ff4a5a", "#ffd23a", "#ff9a2a", "#7aff6a", "#9a5aff", "#ff7ab0", "#5ab8ff", "#f2f2f2"];
+  for (let i = 0; i < NA; i++) { const a = (i / NA) * PI * 2 + 0.05 * hash(i); if (Math.abs(Math.sin(a)) < 0.2 && Math.cos(a) > 0) { aud.push(null); continue; }   // a gap above the doors
+    const r = 8.1 + 0.6 * hash(i * 3); aud.push({ a, r, ph: hash(i * 7) * 6, sp: 6 + 4 * hash(i * 5) }); headI.setColorAt(i, new THREE.Color(fc[i % fc.length])); bodyI.setColorAt(i, new THREE.Color(fc[(i * 3 + 2) % fc.length]).multiplyScalar(0.5)); }
+  G.add(bodyI, headI);
+  // carpet, pedestal, trophy
+  const carpet = mesh(new THREE.BoxGeometry(2.0, 0.02, 9.2), mat("#a01a2a", { roughness: 0.85 })); carpet.position.copy(K(0, 0.01, 4.6)); carpet.receiveShadow = true; G.add(carpet);
+  const ped = mesh(new THREE.CylinderGeometry(0.7, 0.85, 1.1, 32), mat("#f4eee4", { roughness: 0.2 }), true); ped.position.copy(K(0, 0.55, 0)); G.add(ped);
+  const pedT = mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.08, 32), gold); pedT.position.copy(K(0, 1.14, 0)); G.add(pedT);
+  const trophy = new THREE.Group(); trophy.position.copy(K(0, 1.18, 0)); G.add(trophy);
+  { const base = mesh(new THREE.BoxGeometry(1.3, 0.16, 0.5), gold, true); base.position.y = 0.08; trophy.add(base);
+    const one = mesh(new THREE.BoxGeometry(0.16, 0.9, 0.18), gold, true); one.position.set(-0.45, 0.62, 0); trophy.add(one); const flag = mesh(new THREE.BoxGeometry(0.18, 0.12, 0.18), gold); flag.position.set(-0.53, 0.98, 0); flag.rotation.z = 0.6; trophy.add(flag);
+    for (const x of [0.0, 0.4]) { const z0 = mesh(new THREE.TorusGeometry(0.17, 0.07, 12, 28), gold, true); z0.scale.y = 1.55; z0.position.set(x, 0.62, 0); trophy.add(z0); }
+    const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), new THREE.MeshBasicMaterial({ color: "#fff2b0", toneMapped: false })); st.position.set(0.0, 1.25, 0); trophy.add(st); trophy.userData.star = st; }
+  const trophyL = new THREE.SpotLight("#fff0c8", 40, 12, 0.3, 0.5, 1.2); trophyL.position.copy(K(0, 6.5, 2.5)); trophyL.target = trophy; G.add(trophyL);
+  // podium
+  const podium = new THREE.Group(); podium.position.copy(K(-3.4, 0, -2.6)); podium.rotation.y = Math.atan2(3.4, 2.6); G.add(podium);
+  { const w = mat("#5a2a1a", { roughness: 0.5 }); const b = mesh(new THREE.BoxGeometry(0.9, 1.15, 0.55), w, true); b.position.set(0, 0.575, 0); podium.add(b); const t = mesh(new THREE.BoxGeometry(1.0, 0.06, 0.65), w); t.position.set(0, 1.18, 0.02); t.rotation.x = 0.2; podium.add(t);
+    const seal = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (g) => { g.fillStyle = "#e8b83a"; g.beginPath(); g.arc(64, 64, 62, 0, PI * 2); g.fill(); g.fillStyle = "#5a2a1a"; g.font = "900 36px Inter"; g.textAlign = "center"; g.fillText("FC", 64, 78); }) })); seal.position.set(0, 0.7, 0.28); podium.add(seal);
+    const ms = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.45, 6), mat("#222")); ms.position.set(0, 1.4, 0.15); ms.rotation.x = 0.4; podium.add(ms); const mh = mesh(new THREE.SphereGeometry(0.045, 10, 8), mat("#333")); mh.position.set(0, 1.6, 0.25); podium.add(mh); }
+  // banner on the back wall (unrolls downwards)
+  const banT = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = "#8a1a2a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#e8b83a"; g.lineWidth = 14; g.strokeRect(14, 14, w - 28, h - 28); g.fillStyle = "#ffe08a"; g.textAlign = "center";
+    g.font = "900 70px Inter"; g.fillText("CONGRATULATIONS", w / 2, 130); g.font = "900 96px Inter"; g.fillText("HEIST CLUB", w / 2, 250); g.font = "900 170px Inter"; g.fillStyle = "#ffffff"; g.fillText("100", w / 2, 440); });
+  const banner = new THREE.Group(); banner.position.copy(K(0, 6.4, -8.6)); G.add(banner);
+  const banM = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.2), new THREE.MeshStandardMaterial({ map: banT, roughness: 0.8, side: THREE.DoubleSide })); banM.geometry.translate(0, -1.1, 0); banner.add(banM);
+  const rod = mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.7, 10), gold); rod.rotation.z = PI / 2; banner.add(rod);
+  const setBanner = (k) => { banM.scale.y = Math.max(0.001, k); banT.offset.y = 0; };
+  // confetti cannons
+  const cannons = [-4.2, 4.2].map((x) => { const c = new THREE.Group(); c.position.copy(K(x, 0, -5.2)); G.add(c); const b = mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.9, 16), mat("#2a2a34", { metalness: 0.6, roughness: 0.3 })); b.position.y = 0.5; b.rotation.x = -0.3; c.add(b); const r = mesh(new THREE.TorusGeometry(0.22, 0.04, 8, 20), gold); r.position.set(0, 0.92, 0.13); r.rotation.x = PI / 2 - 0.3; c.add(r); return c; });
+  const NC = 360, conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.07, 0.11), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.5, metalness: 0.3 }), NC); G.add(conf);
+  const cc = ["#ff4a5a", "#ffd23a", "#5ab8ff", "#7aff6a", "#ff7ab0", "#ffffff", "#e8b83a"]; for (let i = 0; i < NC; i++) conf.setColorAt(i, new THREE.Color(cc[i % cc.length]));
+  let fireT = 1e9; const fireConfetti = (t0) => { fireT = t0; };
+  // lights
+  const houseL = [0, 1, 2, 3].map((i) => { const L = new THREE.PointLight("#ffe8c8", 18, 18, 1.4); const a = (i / 4) * PI * 2 + PI / 4; L.position.copy(K(Math.sin(a) * 5, 5.2, Math.cos(a) * 5)); G.add(L); return L; });
+  const chand = new THREE.Group(); chand.position.copy(K(0, 5.6, 0)); G.add(chand);
+  for (let i = 0; i < 18; i++) { const a = (i / 18) * PI * 2; const cr = new THREE.Mesh(new THREE.OctahedronGeometry(0.07), new THREE.MeshBasicMaterial({ color: "#fff6dc", toneMapped: false })); cr.position.set(Math.sin(a) * 0.9, -0.2 - 0.12 * (i % 3), Math.cos(a) * 0.9); chand.add(cr); }
+  { const r = mesh(new THREE.TorusGeometry(0.9, 0.03, 6, 40), gold); r.rotation.x = PI / 2; chand.add(r); const ch = mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.4, 4), gold); ch.position.y = 0.7; chand.add(ch); }
+  const setHouse = (k) => { houseL.forEach((L) => (L.intensity = 2 + 16 * k)); oculusL.intensity = 30 + 30 * (1 - k); };
+  const dm = new THREE.Object3D();
+  const update = (t, cheer = 0) => {
+    aud.forEach((p, i) => { if (!p) { dm.position.set(0, -50, 0); dm.scale.setScalar(0.001); dm.updateMatrix(); bodyI.setMatrixAt(i, dm.matrix); headI.setMatrixAt(i, dm.matrix); return; }
+      const jump = cheer * Math.max(0, Math.sin(t * p.sp + p.ph)) * 0.35 + 0.03 * Math.sin(t * 1.5 + p.ph); const x = Math.sin(p.a) * p.r, z = Math.cos(p.a) * p.r;
+      dm.position.copy(K(x, 3.4 + 0.42 + jump, z)); dm.rotation.set(0, 0, 0); dm.scale.setScalar(1); dm.updateMatrix(); bodyI.setMatrixAt(i, dm.matrix);
+      dm.position.y += 0.52; dm.updateMatrix(); headI.setMatrixAt(i, dm.matrix); });
+    bodyI.instanceMatrix.needsUpdate = headI.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < NC; i++) { const dt = t - fireT - (i % 12) * 0.012; if (dt < 0) { dm.position.set(0, -50, 0); dm.updateMatrix(); conf.setMatrixAt(i, dm.matrix); continue; }
+      const side = i % 2 ? 1 : -1, sx = side * 4.2, h1 = hash(i * 1.7), h2 = hash(i * 3.3), h3 = hash(i * 5.9);
+      const v0 = V(-side * (1.0 + 2.2 * h1), 7 + 4 * h2, 2.2 + 3.5 * h3), drag = 1.6, e = (1 - Math.exp(-drag * dt)) / drag, term = 0.9;
+      let y = 0.9 + v0.y * e - term * (dt - e) - 3.2 * e * e; y = Math.max(0.02, y);
+      const x = sx + v0.x * e + 0.25 * Math.sin(dt * (3 + 4 * h1) + i), z = -5.2 + v0.z * e + 0.25 * Math.cos(dt * (2 + 3 * h2) + i);
+      dm.position.copy(K(x, y, z)); dm.rotation.set(dt * (5 + 6 * h1), dt * (4 + 5 * h2), y > 0.03 ? dt * 3 : PI / 2); dm.rotation.x = y > 0.03 ? dm.rotation.x : -PI / 2; dm.scale.setScalar(1); dm.updateMatrix(); conf.setMatrixAt(i, dm.matrix); }
+    conf.instanceMatrix.needsUpdate = true; trophy.userData.star.rotation.y = t * 2; chand.rotation.y = t * 0.1; };
+  setBanner(0); setHouse(1); update(0, 0);
+  return { group: G, K, trophy, trophyL, podium, banner, setBanner, cannons, fireConfetti, setHouse, oculusL, update };
+}

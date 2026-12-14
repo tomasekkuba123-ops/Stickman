@@ -1,0 +1,67 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo97",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Getaway plan. Level three, then the exit."
+  },
+  {
+   "who": "bn",
+   "t0": 7.2,
+   "text": "Which way is the exit?"
+  },
+  {
+   "who": "pa",
+   "t0": 9.6,
+   "text": "WE PASSED THAT PILLAR FOUR TIMES!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 12.6,
+   "text": "Just pay the man."
+  },
+  {
+   "who": "gd",
+   "t0": 15.4,
+   "text": "Ticket, please."
+  },
+  {
+   "who": "gd",
+   "t0": 17.6,
+   "text": "You stayed three hours. That's thirty years."
+  },
+  {
+   "who": "bn",
+   "t0": 21.0,
+   "text": "Do you take coins?"
+  },
+  {
+   "who": "gd",
+   "t0": 22.8,
+   "text": "I take fingerprints."
+  }
+ ]
+}
