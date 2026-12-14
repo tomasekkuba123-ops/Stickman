@@ -216,3 +216,5 @@
 - A driving loop is easiest as a waypoint polyline with lane(u) and the heading from lane(u±δ); check car width against pillars and booths. A 4-second static closing wide reads as dead air: cut to reactions before the freeze.
 
 - A muffle filter below ~1.5 kHz kills intelligibility; keep the open-mouth lowpass ~1.7-2.6 kHz and let captions carry the words. A camera aimed at a speaker across a big prop (the cake) shows only the prop: shoot from the side.
+
+- ASCII cells read dark: boost luminance (pow 0.6, x1.6) before picking glyphs, or faces vanish. A strong point light next to a bright screen blows out a close-up: keep prop lights tiny and screens tone-mapped.
