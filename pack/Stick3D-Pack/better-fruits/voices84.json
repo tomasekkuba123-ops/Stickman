@@ -1,0 +1,62 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo84",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.5,
+   "text": "The storm knocked out every camera in town."
+  },
+  {
+   "who": "bn",
+   "t0": 8.2,
+   "text": "Good thing I brought an umbrella!"
+  },
+  {
+   "who": "pa",
+   "t0": 11.1,
+   "text": "MY LEAVES ARE SOAKED!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 14.6,
+   "text": "Did anyone else see that?"
+  },
+  {
+   "who": "gd",
+   "t0": 18.0,
+   "text": "You dropped this."
+  },
+  {
+   "who": "gd",
+   "t0": 21.4,
+   "text": "Not every camera is out."
+  },
+  {
+   "who": "bn",
+   "t0": 24.6,
+   "text": "Can we get a copy?"
+  }
+ ]
+}

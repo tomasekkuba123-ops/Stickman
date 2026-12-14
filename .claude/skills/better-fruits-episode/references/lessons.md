@@ -188,3 +188,5 @@
 - Whisper check: autocorrelation periodicity drops 0.64 -> 0.20. Close-ups at 2.3 m crop the eyes of the big heads (use 3.2 m); a face camera placed in front of a character near a wall/vault door ends up inside it - offset sideways.
 
 - Rooftop with a trio + landing heli: close-up cameras of the pilot land inside the trio unless the trio stands >=1 m back from the pad; check the final framing with fov 62 so the edge character is not cut.
+
+- Lens drops over a face read as blotches: keep drops <= 0.2 in the final and on faces; a body cam on a thin character drifts off the body, mount it on the head (hat cam). Viewer check: close-ups at 2.5 m cropped Strawberry eyes, 3.3 m fixed it (partial re-render 219 frames).
