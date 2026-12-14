@@ -220,3 +220,5 @@
 - ASCII cells read dark: boost luminance (pow 0.6, x1.6) before picking glyphs, or faces vanish. A strong point light next to a bright screen blows out a close-up: keep prop lights tiny and screens tone-mapped.
 
 - front() follows the character rotation, so a speaker who turns mid-shot drags the camera with them (into a prop); anchor the camera to a fixed point for shots where the character turns.
+
+- EP101: a loop variable named k shadowed the kokoro instance k in make_vo (crash "int has no attribute create") - never reuse k/sr/y names inside effect blocks. Headlight discs (toneMapped false) facing the camera bloom into a white fog in night street wides: drop bloomPass.strength to ~0.12 for that shot and set it back explicitly in every other shot (bloom settings are global state).

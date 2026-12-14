@@ -474,6 +474,92 @@ for L in lines:
             st = ee - len(tl) + int(i * gap * sr2); gn = dec ** i; yy[st:st + len(sm)] += gn * sm[: len(yy) - st]
             echo_t.append([round((ee - len(tl)) / sr2 + i * gap, 3), round(gn, 3)])
         y = (yy / max(1e-6, np.abs(yy).max()) * 0.92).astype(np.float32); sf.write(name, y, sr2); ny = min(len(y), ee + int(0.12 * sr2))
+    yawn_t = []
+    if L.get("yawn"):  # EP101 voices upgrade: YAWN (too tired to talk). "yawn": amt 0..1 or {"at": 0..1 where in the line, "amt": 0..1}.
+        # (1) The line is cut at the word gap nearest "at" (the deepest RMS dip in a +-25 % window) and a synthesized yawn goes in: a quiet
+        # breathy inhale (band noise 400-2500 Hz, 0.45 s) then a long voiced "aaa-ooh" (additive glottal source, 28 harmonics; f0 rises from
+        # 1.3x to 1.7x the speaker's own pitch and sags to 0.75x; formants glide F1 780->480, F2 1250->850 Hz, i.e. "aah" closing to "ooh")
+        # with breath noise mixed in and a jaw-shut "mm" at the end. (2) Sleepiness: the whole line is re-read at a rate that droops from 1.0
+        # to 1 - 0.12*amt (slower and lower towards the end, like a tape running down). (3) The yawn's start/end go to the JSON ("yawn":
+        # [t0, t1] in s after the line start) so the page can open the mouth wide, close the eyes and stretch the arms.
+        yw = L["yawn"] if isinstance(L["yawn"], dict) else {"amt": float(L["yawn"])}; amt_y = float(yw.get("amt", 1.0)); at_y = float(yw.get("at", 0.5))
+        rg_y = np.random.default_rng(__import__("zlib").crc32(("yawn" + L["text"]).encode())); yv = np.asarray(y, dtype=np.float64); pk_y = float(np.abs(yv).max()) or 1
+        f0b = f0_of(yv.astype(np.float32), sr2) or 160.0
+        fr = int(0.01 * sr2); rms = np.array([np.sqrt(np.mean(yv[i:i + fr] ** 2)) for i in range(0, len(yv) - fr, fr)]); sm_ = np.convolve(rms, np.ones(7) / 7, mode="same")
+        c0 = int(at_y * len(rms)); lo_ = max(5, c0 - len(rms) // 4); hi_ = min(len(rms) - 5, c0 + len(rms) // 4)
+        cut = (lo_ + int(np.argmin(sm_[lo_:hi_]))) * fr if hi_ > lo_ else len(yv)
+        if at_y >= 0.98: cut = len(yv)
+        if at_y <= 0.02: cut = 0
+        def bpn_y(n, lo, hi):
+            X = np.fft.rfft(rg_y.normal(0, 1, n)); f = np.fft.rfftfreq(n, 1 / sr2); X[(f < lo) | (f > hi)] = 0; z = np.fft.irfft(X, n); return z / max(1e-9, np.abs(z).max())
+        ni = int(0.45 * sr2); inh = bpn_y(ni, 400, 2500) * np.sin(np.pi * np.arange(ni) / ni) ** 1.5 * 0.12
+        dv = 1.0 + 0.5 * amt_y; nv = int(dv * sr2); u = np.arange(nv) / nv
+        f0c = f0b * (1.3 + 0.4 * np.sin(np.pi * np.minimum(1, u / 0.55)) - 0.55 * np.clip((u - 0.55) / 0.45, 0, 1) ** 1.3)
+        f0c *= 1 + 0.012 * np.sin(2 * np.pi * 5.5 * np.arange(nv) / sr2)
+        F1 = 780 - 300 * u; F2 = 1250 - 400 * u; F3 = 2600 - 200 * u
+        ph = 2 * np.pi * np.cumsum(f0c) / sr2; vo_y = np.zeros(nv)
+        for kh in range(1, 29):
+            fk = kh * f0c; a = (np.exp(-((fk - F1) / 130) ** 2) + 0.6 * np.exp(-((fk - F2) / 170) ** 2) + 0.25 * np.exp(-((fk - F3) / 260) ** 2) + 0.05) / kh ** 0.6
+            vo_y += a * np.sin(kh * ph) * (fk < 5000)
+        env_y = np.minimum(1, u / 0.12) * (1 - np.clip((u - 0.8) / 0.2, 0, 1)) ** 1.5 * (0.75 + 0.25 * np.sin(np.pi * u))
+        vo_y = vo_y / max(1e-9, np.abs(vo_y).max()) * env_y + bpn_y(nv, 300, 3000) * env_y * 0.1
+        nm = int(0.25 * sr2); tm = np.arange(nm) / sr2; mm = np.sin(2 * np.pi * np.cumsum(np.full(nm, f0b * 0.8)) / sr2) * np.exp(-tm / 0.09) * 0.25   # "mm" as the jaw shuts
+        X = np.fft.rfft(mm); f = np.fft.rfftfreq(nm, 1 / sr2); X[f > 600] = 0; mm = np.fft.irfft(X, nm)
+        yawn_ = np.concatenate([inh, np.zeros(int(0.04 * sr2)), vo_y, mm]) * pk_y * (0.6 + 0.35 * amt_y)
+        gap = np.zeros(int(0.12 * sr2)); fd = int(0.008 * sr2); a_ = yv[:cut].copy(); b_ = yv[cut:].copy()
+        if len(a_) > fd: a_[-fd:] *= np.linspace(1, 0, fd)
+        if len(b_) > fd: b_[:fd] *= np.linspace(0, 1, fd)
+        pre = np.concatenate([a_, gap if len(a_) else np.zeros(0)]); yawn_t[:] = [len(pre) / sr2, (len(pre) + len(yawn_)) / sr2]
+        yv = np.concatenate([pre, yawn_, gap if len(b_) else np.zeros(0), b_])
+        r1 = 1 - 0.12 * amt_y; pos, outp = 0.0, []
+        while pos < len(yv) - 1: outp.append(pos); pos += 1 + (r1 - 1) * pos / len(yv)
+        outp = np.array(outp); yv = np.interp(outp, np.arange(len(yv)), yv)
+        conv = lambda s_: float(np.searchsorted(outp, s_ * sr2)) / sr2; yawn_t[:] = [round(conv(yawn_t[0]), 3), round(conv(yawn_t[1]), 3)]
+        y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    laugh_t = []
+    if L.get("laugh"):  # EP104 voices upgrade: LAUGH (can't keep a straight face). "laugh": amt 0..1 or {"amt": 0..1, "mid": true, "tail": n}.
+        # (1) Giggle tremor: the line's pitch shakes at ~5.5 Hz (a modulated fractional delay, +-(2..5) %) and its loudness pulses with it,
+        # both growing towards the end (the laugh is winning). (2) "mid": two short "hh-ha" bursts are spliced into the deepest word gap
+        # near the middle. (3) A synthesized laugh tail: n "ha"s (aspirated /h/ noise 800-3000 Hz, then a voiced /a/ of 28 harmonics with
+        # F1 820 / F2 1250 / F3 2600 formants, each a bit lower and quieter), ending in a squeaky in-breath "hee" (f0 x2.3, /i/ formants).
+        # (4) Every "ha" start/end goes to the JSON ("laugh": [[t0, t1], ...]) so shoulders and heads can bounce with them.
+        lw = L["laugh"] if isinstance(L["laugh"], dict) else {"amt": float(L["laugh"])}; amt_l = float(lw.get("amt", 1.0))
+        rg_l = np.random.default_rng(__import__("zlib").crc32(("laugh" + L["text"]).encode())); yv = np.asarray(y, dtype=np.float64); pk_l = float(np.abs(yv).max()) or 1
+        f0b = f0_of(yv.astype(np.float32), sr2) or 160.0
+        def bpn_l(n, lo, hi):
+            X = np.fft.rfft(rg_l.normal(0, 1, n)); f = np.fft.rfftfreq(n, 1 / sr2); X[(f < lo) | (f > hi)] = 0; z = np.fft.irfft(X, n); return z / max(1e-9, np.abs(z).max())
+        def ha(f0s, dur, F, hdur=0.05, amp=1.0):
+            nh = int(hdur * sr2); h_ = bpn_l(nh, 800, 3000) * np.sin(np.pi * np.arange(nh) / nh) * 0.35
+            nv = int(dur * sr2); u = np.arange(nv) / nv; f0c = f0s * (1.0 - 0.12 * u) * (1 + 0.01 * np.sin(2 * np.pi * 6 * np.arange(nv) / sr2))
+            ph = 2 * np.pi * np.cumsum(f0c) / sr2; v = np.zeros(nv)
+            for kh in range(1, 29):
+                fk = kh * f0c; a = (np.exp(-((fk - F[0]) / 140) ** 2) + 0.6 * np.exp(-((fk - F[1]) / 180) ** 2) + 0.25 * np.exp(-((fk - F[2]) / 260) ** 2) + 0.04) / kh ** 0.6
+                v += a * np.sin(kh * ph) * (fk < 5500)
+            env_ = np.minimum(1, u / 0.08) * (1 - u) ** 1.2; v = v / max(1e-9, np.abs(v).max()) * env_ + bpn_l(nv, 500, 3500) * env_ * 0.12
+            return np.concatenate([h_, v]) * amp
+        # (1) tremor
+        nn = len(yv); tt_ = np.arange(nn) / sr2; grow = 0.35 + 0.65 * (np.arange(nn) / nn)
+        D = (0.0006 + 0.0012 * amt_l) * sr2 * grow; lfo = np.sin(2 * np.pi * 5.5 * tt_ + 0.6 * np.sin(2 * np.pi * 0.7 * tt_))
+        yv = np.interp(np.arange(nn) - D * (1 + lfo), np.arange(nn), yv) * (1 - 0.3 * amt_l * grow * (0.5 + 0.5 * lfo))
+        segs = []
+        if lw.get("mid"):
+            fr = int(0.01 * sr2); rms = np.array([np.sqrt(np.mean(yv[i:i + fr] ** 2)) for i in range(0, len(yv) - fr, fr)]); sm_ = np.convolve(rms, np.ones(7) / 7, mode="same")
+            c0 = len(rms) // 2; lo_ = max(5, c0 - len(rms) // 4); hi_ = min(len(rms) - 5, c0 + len(rms) // 4)
+            if hi_ > lo_:
+                cut = (lo_ + int(np.argmin(sm_[lo_:hi_]))) * fr; fd = int(0.008 * sr2); a_ = yv[:cut].copy(); b_ = yv[cut:].copy(); a_[-fd:] *= np.linspace(1, 0, fd); b_[:fd] *= np.linspace(0, 1, fd)
+                parts, tcur = [a_], len(a_)
+                for i in range(2):
+                    hh = ha(f0b * (1.45 - 0.08 * i), 0.12, (820, 1250, 2600), 0.04, 0.7); segs.append([tcur / sr2, (tcur + len(hh)) / sr2]); parts += [hh, np.zeros(int(0.05 * sr2))]; tcur += len(hh) + int(0.05 * sr2)
+                yv = np.concatenate(parts + [b_])
+        nt = int(lw.get("tail", 3 + round(3 * amt_l))); tail = [np.zeros(int(0.08 * sr2))]; tcur = len(yv) + len(tail[0])
+        for i in range(nt):
+            hh = ha(f0b * (1.6 - 0.07 * i) * (1 + 0.04 * rg_l.normal()), 0.13 + 0.02 * rg_l.random(), (820, 1250, 2600), 0.045, 0.95 - 0.06 * i)
+            segs.append([tcur / sr2, (tcur + len(hh)) / sr2]); g_ = np.zeros(int((0.045 + 0.02 * rg_l.random()) * sr2)); tail += [hh, g_]; tcur += len(hh) + len(g_)
+        if nt:
+            hee = ha(f0b * 2.3, 0.22, (320, 2300, 3000), 0.12, 0.5); hee *= np.linspace(0.3, 1, len(hee)) ** 0.5; segs.append([tcur / sr2, (tcur + len(hee)) / sr2]); tail.append(hee)
+        tl = np.concatenate(tail) * pk_l * (0.55 + 0.35 * amt_l)
+        yv = np.concatenate([yv, tl]); laugh_t[:] = [[round(a, 3), round(b, 3)] for a, b in segs]
+        y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     if ny is None: ny = len(y)
     n = sr2 // 30
     env = [float(np.sqrt(np.mean(y[i:i + n] ** 2))) for i in range(0, ny, n)]   # EP74: the mouth/caption track ends with the dry line
@@ -486,7 +572,7 @@ for L in lines:
         sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
         c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
     wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {})})
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {})})
     for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])
