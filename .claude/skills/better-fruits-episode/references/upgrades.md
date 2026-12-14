@@ -103,3 +103,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP75 | visuals | fx GRADE.thermal (ironbow palette from blurred luminance + scan bands) and heatUp(objs,k,col,minL) emissive heat/frost tint |
 | EP76 | environment | env_kit makeCasino({x}): slot machines with canvas reels (setReels/pull/coinsAt), roulette with a spinning wheel, card table, cashier cage, chandeliers, neon sign, setJackpot |
 | EP77 | voices | make_vo "gramophone": 0..1 per line, a 1920s record: horn band-pass, tube saturation, wow + flutter, hiss with the once-per-turn thump, crackle clicks, needle noise lead-in |
+| EP78 | visuals | fx GRADE.tilt/tiltY/tiltW: tilt-shift miniature (sharp band, growing 24-tap disc blur with bright-tap bokeh) + drone HUD and SIGNAL LOST static |

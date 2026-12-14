@@ -1,0 +1,68 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo78",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.6,
+   "text": "The drone checks the store. Nobody ever looks up."
+  },
+  {
+   "who": "bn",
+   "t0": 7.3,
+   "text": "I'm a pilot now!"
+  },
+  {
+   "who": "pa",
+   "t0": 9.2,
+   "text": "EVERYTHING LOOKS SO TINY!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 12.4,
+   "text": "There's the guard. Stay high."
+  },
+  {
+   "who": "bn",
+   "t0": 15.4,
+   "text": "He's waving! Hi!"
+  },
+  {
+   "who": "pa",
+   "t0": 19.8,
+   "text": "WHERE'S THE DRONE?!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 23.5,
+   "text": "Lost something? It flew home. I followed it."
+  },
+  {
+   "who": "sb",
+   "t0": 26.9,
+   "text": "Banana..."
+  }
+ ]
+}
