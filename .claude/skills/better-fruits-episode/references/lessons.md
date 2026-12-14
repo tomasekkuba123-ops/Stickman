@@ -194,3 +194,5 @@
 - A blanket cylinder sized for the body swallowed the whole close-up: size props on a character from the torso, not the root. A hard sneeze push-in (camera moves 0.4 m forward) crops the eyes, start the close-up 0.6 m farther back. Viewer check: partial re-render 59 frames.
 
 - Glowing lens emissive turns into blank white discs in NV (keep goggle emissive ~0.35); in a dark set a close-up camera 3 m in front of a character on the -z side can end up behind the vault wall, check the wall z. Viewer check: Strawberry eyes cropped in front() close-ups (camera up 0.25 + back 0.3), Banana seen side-on while talking (turned to a camera spot), partial re-render 261 frames.
+
+- EP88: an InstancedMesh (drops) needs frustumCulled = false or it vanishes when its bounding sphere leaves the view; thin light-coloured particles on a light greenhouse background are invisible, make them darker and bigger; big decoy props block cameras, so stand the trio in a clear aisle.

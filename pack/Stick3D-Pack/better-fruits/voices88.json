@@ -1,0 +1,63 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo88",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The Golden Seed. Grab it and go."
+  },
+  {
+   "who": "bn",
+   "t0": 8.0,
+   "text": "It smells like my grandma in here!"
+  },
+  {
+   "who": "pa",
+   "t0": 10.9,
+   "text": "WHY IS IT RAINING INSIDE?!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 13.4,
+   "text": "Someone's coming. Act like fruit!"
+  },
+  {
+   "who": "gd",
+   "t0": 18.6,
+   "text": "Hmm. These look ripe."
+  },
+  {
+   "who": "gd",
+   "t0": 22.2,
+   "text": "First prize. Biggest banana in the show."
+  },
+  {
+   "who": "bn",
+   "t0": 25.4,
+   "text": "I WON?!",
+   "fx": "shout"
+  }
+ ]
+}

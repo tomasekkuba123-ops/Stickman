@@ -113,3 +113,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP85 | environment | makeRooftop + makeHeli: reusable rooftop set and helicopter with spinning rotors and searchlight |
 | EP86 | voices | make_vo "stuffy": head-cold voice (m->b, n->d, nasal EQ, rasp, sniffs) |
 | EP87 | visuals | GRADE.nvg night vision: auto-gain phosphor, sensor noise, halo burn-out when the lights come on, tube mask |
+| EP88 | environment | env_kit makeGreenhouse: glass house, instanced beds, giant decoys, grow lights, sprinkler mist and drops |

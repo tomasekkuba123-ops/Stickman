@@ -1903,3 +1903,180 @@ function makeHeli() {
   const update = (t, spin = 1) => { rotor.rotation.y = t * 22 * spin; tail.rotation.x = t * 40 * spin; blur.material.opacity = 0.18 * spin; };
   return { g, rotor, tail, seat, light, beam, update };
 }
+
+/* EP88 environment upgrade: makeGreenhouse({x}) = FRUIT CITY BOTANICAL GARDEN glasshouse. 12 x 16 m, white steel gable frame with glass panes,
+   a brick centre path, two long raised soil beds full of instanced leafy plants and hanging fruit, a SHOW BED of giant fruit decoys
+   (strawberries, banana bunches, pineapples, so a fruit can hide among them), pink grow-light bars, a ridge sprinkler pipe whose nozzles spray
+   mist cones (update(t, spray 0..1)), drifting mist sprites, a potting bench, hanging baskets, and the GOLDEN SEED under a glass dome on a
+   pedestal at the far end. Returns {group, K, seed, dome, showBed (K-space centre), update(t, spray)}. -------------------------------------- */
+function makeGreenhouse(o = {}) {
+  const LX = o.x ?? -96000, K = (x, y, z) => V(LX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(LX + x, y, z); b.receiveShadow = true; G.add(b); return b; };
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  // floor: gravel + a brick path down the middle
+  const grT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#8a7a64"; g.fillRect(0, 0, w, w); for (let i = 0; i < 900; i++) { g.fillStyle = `hsl(30,${10 + 20 * hash(i)}%,${30 + 35 * hash(i * 7)}%)`; g.fillRect(256 * hash(i * 3), 256 * hash(i * 5), 3, 3); } });
+  grT.wrapS = grT.wrapT = THREE.RepeatWrapping; grT.repeat.set(6, 8);
+  bx(14, 0.1, 18, 0, -0.05, -2, mat("#ffffff", { map: grT, roughness: 1 }));
+  const brT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#6a3a2a"; g.fillRect(0, 0, w, w); for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) { g.fillStyle = `hsl(12,${45 + 15 * hash(i + j * 9)}%,${36 + 10 * hash(i * 3 + j)}%)`; g.fillRect(i * 64 + (j % 2) * 32 + 2, j * 32 + 2, 60, 28); } });
+  brT.wrapS = brT.wrapT = THREE.RepeatWrapping; brT.repeat.set(1, 8);
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 17), mat("#ffffff", { map: brT, roughness: 0.85 })); path.rotation.x = -PI / 2; path.position.set(LX, 0.012, -2); path.receiveShadow = true; G.add(path);
+  // glass + white steel frame (walls to 3.2 m, gable ridge at 5.4 m)
+  const steel = mat("#f2f4f2", { roughness: 0.35, metalness: 0.5 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: "#d8f0e8", roughness: 0.05, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
+  const W = 6, Z0 = -10.5, Z1 = 6.5, WH = 3.2, RH = 5.4, rl = Math.hypot(W, RH - WH), ra = Math.atan2(RH - WH, W);
+  for (let z = Z0; z <= Z1 + 0.01; z += 2.125) { for (const s of [-1, 1]) { bx(0.1, WH, 0.1, s * W, WH / 2, z, steel); const r = bx(rl, 0.1, 0.1, s * W / 2, (WH + RH) / 2, z, steel); r.rotation.z = -s * ra; } bx(2 * W, 0.08, 0.08, 0, WH, z, steel); }
+  for (const s of [-1, 1]) { for (const y of [0.9, WH]) bx(0.1, 0.1, Z1 - Z0, s * W, y, (Z0 + Z1) / 2, steel);
+    const wg = new THREE.Mesh(new THREE.PlaneGeometry(Z1 - Z0, WH), glass); wg.rotation.y = PI / 2; wg.position.set(LX + s * W, WH / 2, (Z0 + Z1) / 2); G.add(wg);
+    const rg = new THREE.Mesh(new THREE.PlaneGeometry(rl, Z1 - Z0), glass); rg.rotation.set(-PI / 2, 0, 0); rg.rotation.order = "ZXY"; rg.rotation.z = -s * ra; rg.position.set(LX + s * W / 2, (WH + RH) / 2, (Z0 + Z1) / 2); G.add(rg); }
+  bx(0.12, 0.12, Z1 - Z0, 0, RH, (Z0 + Z1) / 2, steel);
+  // end walls (gable glass) with the back wall darker green behind the seed
+  for (const z of [Z0, Z1]) { const sh = new THREE.Shape(); sh.moveTo(-W, 0); sh.lineTo(W, 0); sh.lineTo(W, WH); sh.lineTo(0, RH); sh.lineTo(-W, WH); sh.lineTo(-W, 0);
+    const e = new THREE.Mesh(new THREE.ShapeGeometry(sh), glass); e.position.set(LX, 0, z); G.add(e); }
+  bx(12, 0.9, 0.12, 0, 0.45, Z0, mat("#5a6a5a", { roughness: 0.8 }));
+  // outside: a soft green-and-sky backdrop so the glass reads (big curved card)
+  const skyT = canvasTex(1024, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#8ac8ff"); gr.addColorStop(0.6, "#d8f0ff"); gr.addColorStop(0.62, "#5a9a4a"); gr.addColorStop(1, "#3a6a2a"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) { g.fillStyle = `hsl(${100 + 30 * hash(i)},40%,${25 + 15 * hash(i * 3)}%)`; g.beginPath(); g.arc(w * hash(i * 7), h * 0.6, 20 + 40 * hash(i * 5), PI, 0); g.fill(); } });
+  const sky = new THREE.Mesh(new THREE.CylinderGeometry(40, 40, 30, 40, 1, true), new THREE.MeshBasicMaterial({ map: skyT, side: THREE.BackSide })); sky.position.set(LX, 9, -2); G.add(sky);
+  // raised beds with soil + instanced plants and hanging fruit
+  const wood = mat("#8a5a34", { roughness: 0.75 }), soil = mat("#3a2618", { roughness: 1 });
+  for (const s of [-1, 1]) { bx(2.6, 0.6, 13, s * 3.9, 0.3, -2.5, wood, true); bx(2.4, 0.05, 12.8, s * 3.9, 0.61, -2.5, soil); }
+  const leafM = mat("#3a9a3a", { roughness: 0.7 }), leaf = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.42, 0), leafM, 64); leaf.castShadow = true;
+  const fr = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 10, 8), mat("#ffffff", { roughness: 0.4 }), 160);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(); let li = 0, fi = 0;
+  for (const s of [-1, 1]) for (let i = 0; i < 32; i++) { const x = LX + s * (3.3 + 1.1 * hash(i * 3 + s)), z = -8.6 + i * 0.4, y = 0.95 + 0.4 * hash(i * 5 + s);
+    q.setFromEuler(new THREE.Euler(hash(i) * 3, hash(i * 2) * 3, 0)); m4.compose(V(x, y, z), q, V(1, 0.8 + 0.6 * hash(i * 9 + s), 1)); leaf.setMatrixAt(li++, m4);
+    for (let k = 0; k < 5 && fi < 160; k++) { m4.compose(V(x + (hash(i * 11 + k) - 0.5) * 0.7, y - 0.1 + 0.4 * hash(i * 13 + k), z + (hash(i * 17 + k) - 0.5) * 0.6), q.identity(), V(1, 1, 1)); fr.setMatrixAt(fi, m4);
+      fr.setColorAt(fi++, col.set(["#e83a3a", "#ff8a1a", "#ffd23a", "#c83a8a"][Math.floor(hash(i * 7 + k * 3) * 4)])); } }
+  leaf.count = li; fr.count = fi; G.add(leaf, fr);
+  // the SHOW BED: low planter in the middle of the path with giant fruit decoys (gaps left for the trio)
+  const showBed = K(0, 0, -3.2);
+  bx(4.6, 0.25, 2.0, 0, 0.125, -3.2, wood); bx(4.4, 0.04, 1.8, 0, 0.26, -3.2, soil);
+  const seedT = canvasTex(128, 128, (g, w) => { g.fillStyle = "#e8283a"; g.fillRect(0, 0, w, w); g.fillStyle = "#ffe28a"; for (let i = 0; i < 40; i++) { g.beginPath(); g.ellipse(128 * hash(i * 3), 128 * hash(i * 7), 3, 5, 0, 0, PI * 2); g.fill(); } });
+  const pinT = canvasTex(128, 128, (g, w) => { g.fillStyle = "#c88a2a"; g.fillRect(0, 0, w, w); g.strokeStyle = "#7a4a14"; g.lineWidth = 5; for (let i = -4; i < 8; i++) { g.beginPath(); g.moveTo(i * 24, 0); g.lineTo(i * 24 + 128, 128); g.stroke(); g.beginPath(); g.moveTo(i * 24 + 128, 0); g.lineTo(i * 24, 128); g.stroke(); } });
+  const leafG = mat("#2a8a2a", { roughness: 0.6 });
+  const decoy = (kind, x, z, sc = 1) => { const d = new THREE.Group(); d.position.copy(K(x, 0.26, z)); d.scale.setScalar(sc); G.add(d);
+    if (kind === "s") { const b = mesh(new THREE.SphereGeometry(0.45, 20, 14), mat("#ffffff", { map: seedT, roughness: 0.35 }), true); b.scale.set(1, 1.15, 1); b.position.y = 0.55; d.add(b);
+      for (let i = 0; i < 6; i++) { const l = mesh(new THREE.ConeGeometry(0.1, 0.35, 5), leafG); l.position.set(0.15 * Math.cos(i), 1.08, 0.15 * Math.sin(i)); l.rotation.set(0.9 * Math.sin(i), 0, 0.9 * Math.cos(i)); d.add(l); } }
+    else if (kind === "p") { const b = mesh(new THREE.SphereGeometry(0.38, 20, 14), mat("#ffffff", { map: pinT, roughness: 0.6 }), true); b.scale.set(1, 1.5, 1); b.position.y = 0.6; d.add(b);
+      for (let i = 0; i < 9; i++) { const l = mesh(new THREE.ConeGeometry(0.07, 0.7, 4), leafG); l.position.set(0.08 * Math.cos(i * 0.7), 1.35, 0.08 * Math.sin(i * 0.7)); l.rotation.set(0.5 * Math.sin(i * 0.7), 0, 0.5 * Math.cos(i * 0.7)); d.add(l); } }
+    else { for (let i = 0; i < 4; i++) { const b = mesh(new THREE.CapsuleGeometry(0.13, 0.8, 4, 10), mat("#ffd84a", { roughness: 0.5 }), true); b.position.set(-0.24 + i * 0.16, 0.7, 0); b.rotation.z = 0.25 - i * 0.12; d.add(b); }
+      const st = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.3, 6), mat("#5a4a2a")); st.position.y = 1.2; d.add(st); }
+    return d; };
+  const decoys = [decoy("s", -1.9, -3.5, 1.1), decoy("p", -1.0, -2.6, 1.0), decoy("b", 0.6, -3.8, 1.1), decoy("s", 1.9, -2.7, 0.95), decoy("p", 2.0, -3.9, 1.1), decoy("s", -0.4, -3.9, 0.8)];
+  // pink grow-light bars over the beds
+  const growM = glow("#ff5ac8"); for (const s of [-1, 1]) for (const z of [-7.5, -4, -0.5, 3]) { bx(0.12, 0.06, 2.6, s * 3.9, 2.8, z, growM); bx(0.02, 0.4, 0.02, s * 3.9, 3.0, z, steel); }
+  for (const s of [-1, 1]) { const L = new THREE.PointLight("#ff7ad8", 4, 7, 1.6); L.position.copy(K(s * 3.9, 2.6, -2.5)); G.add(L); }
+  // ridge sprinkler pipe + mist cones
+  bx(0.08, 0.08, 15, 0, 4.5, -2, mat("#5a6a7a", { metalness: 0.7, roughness: 0.35 }));
+  const mistM = new THREE.MeshBasicMaterial({ color: "#e8f6ff", transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+  const cones = []; for (let z = -8; z <= 4; z += 2.4) { const c = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.6, 18, 1, true), mistM); c.position.copy(K(0, 2.7, z)); G.add(c); cones.push(c); }
+  const dropG = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 0.2, 0.03), new THREE.MeshBasicMaterial({ color: "#7ab4e8", transparent: true, opacity: 0.85 }), 500); G.add(dropG); dropG.frustumCulled = false;
+  // drifting mist sprites
+  const puffT = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,0.55)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+  const mists = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, transparent: true, opacity: 0.22, depthWrite: false })); s.scale.setScalar(2.5 + 2 * hash(i)); G.add(s); mists.push(s); }
+  // potting bench + pots, hanging baskets, sign
+  bx(3.0, 0.08, 0.8, -4.4, 0.95, 5.4, wood); for (const x of [-5.7, -3.1]) bx(0.08, 0.95, 0.7, x, 0.47, 5.4, wood);
+  const potM = mat("#c86a3a", { roughness: 0.8 }); for (let i = 0; i < 5; i++) { const p = mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.26, 12), potM, true); p.position.copy(K(-5.5 + i * 0.55, 1.12, 5.4)); G.add(p); const pl = mesh(new THREE.IcosahedronGeometry(0.18, 0), leafM); pl.position.copy(K(-5.5 + i * 0.55, 1.36, 5.4)); G.add(pl); }
+  for (const [x, z] of [[-2.2, -6], [2.2, -6], [-2.2, 1], [2.2, 1]]) { const b = mesh(new THREE.SphereGeometry(0.35, 12, 8, 0, PI * 2, PI / 2, PI / 2), potM); b.position.copy(K(x, 3.6, z)); G.add(b);
+    const pl = mesh(new THREE.IcosahedronGeometry(0.4, 0), leafM); pl.position.copy(K(x, 3.55, z)); pl.scale.y = 0.6; G.add(pl); bx(0.02, 1.0, 0.02, x, 4.1, z, steel); }
+  const signT = canvasTex(768, 160, (g, w, h) => { g.fillStyle = "#1f4a2a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#f2e6b0"; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = "#f2e6b0"; g.textAlign = "center"; g.font = "900 64px Inter"; g.fillText("FRUIT CITY BOTANICAL", w / 2, 100); });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.88), new THREE.MeshBasicMaterial({ map: signT })); sign.position.copy(K(0, 3.6, Z0 + 0.1)); G.add(sign);
+  // the GOLDEN SEED: pedestal + glass dome + glowing seed + a DO NOT TOUCH card
+  const ped = mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.1, 20), mat("#e8e4da", { roughness: 0.5 }), true); ped.position.copy(K(0, 0.55, -8.7)); G.add(ped);
+  const seed = mesh(new THREE.SphereGeometry(0.13, 16, 12), new THREE.MeshStandardMaterial({ color: "#ffd23a", emissive: "#ffb000", emissiveIntensity: 1.5, metalness: 0.8, roughness: 0.2 })); seed.scale.set(0.8, 1.2, 0.8); seed.position.copy(K(0, 1.32, -8.7)); G.add(seed);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 14, 0, PI * 2, 0, PI / 2), new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.02, transparent: true, opacity: 0.22, depthWrite: false })); dome.position.copy(K(0, 1.1, -8.7)); G.add(dome);
+  const sL = new THREE.PointLight("#ffc84a", 3, 4, 1.5); sL.position.copy(K(0, 1.6, -8.3)); G.add(sL);
+  const cardT = canvasTex(256, 96, (g, w, h) => { g.fillStyle = "#fff8e0"; g.fillRect(0, 0, w, h); g.fillStyle = "#c82a2a"; g.textAlign = "center"; g.font = "900 34px Inter"; g.fillText("GOLDEN SEED", w / 2, 40); g.fillStyle = "#2a2a2a"; g.font = "700 24px Inter"; g.fillText("DO NOT TOUCH", w / 2, 78); });
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.26), new THREE.MeshBasicMaterial({ map: cardT })); card.position.copy(K(0, 0.85, -8.23)); G.add(card);
+  const sun = new THREE.PointLight("#fff4d8", 10, 22, 1.2); sun.position.copy(K(-2, 7.5, 0)); G.add(sun);
+  function update(t, spray = 0) {
+    cones.forEach((c, i) => { c.material.opacity = 0.1 * spray * (0.8 + 0.2 * Math.sin(t * 7 + i)); });
+    let n = 0; if (spray > 0) for (let i = 0; i < 500; i++) { const z = -8 + 2.4 * (i % 6), a = hash(i * 3) * PI * 2, r = 1.5 * Math.sqrt(hash(i * 7)), u = (t * 1.3 + hash(i * 11)) % 1;
+      m4.compose(K(r * u * Math.cos(a), 4.4 - 4.2 * u, z + r * u * Math.sin(a)), q.identity(), V(1, 1, 1)); dropG.setMatrixAt(n++, m4); }
+    dropG.count = n; dropG.instanceMatrix.needsUpdate = true;
+    mists.forEach((s, i) => { s.position.copy(K(-4 + 8 * hash(i * 3) + 0.4 * Math.sin(t * 0.2 + i), 0.6 + 1.2 * hash(i * 5), -9 + 15 * hash(i * 7) + 0.3 * Math.cos(t * 0.15 + i))); s.material.opacity = 0.12 + 0.18 * spray; });
+    seed.rotation.y = t * 0.8;
+  }
+  update(0, 0);
+  return { group: G, K, seed, dome, decoys, showBed, update, sun };
+}
+
+/* EP91 environment upgrade: makeGym({x}) = a training gym, 12 x 12 m. Speckled rubber floor with a wooden lifting platform, two-tone walls,
+   a mirror wall, two treadmills with scrolling belts and glowing consoles (update(t) scrolls each at TM[i].speed), a dumbbell rack, a bench
+   press with a loaded barbell, a squat rack, a punching bag on a chain (bag.swing = angle in rad, set per frame), a row of lockers,
+   motivational posters, ceiling light panels and a big wall banner (o.banner, default "FRUIT PD ACADEMY") behind a pull-down cover
+   (setCover(0..1): 1 = covered by a plain "GYM" sheet, 0 = rolled up). Returns {group, K, TM, bag, barbell, dumbbells, setCover, update}. */
+function makeGym(o = {}) {
+  const LX = o.x ?? -108000, K = (x, y, z) => V(LX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(LX + x, y, z); b.receiveShadow = true; G.add(b); return b; };
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const flT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#26282e"; g.fillRect(0, 0, w, w); for (let i = 0; i < 1400; i++) { g.fillStyle = ["#3a3e48", "#5a5e6a", "#c83a3a", "#3a8ad8"][Math.floor(hash(i * 3) * 4) % 4]; g.globalAlpha = 0.5; g.fillRect(256 * hash(i), 256 * hash(i * 7), 2, 2); } g.globalAlpha = 1; g.fillStyle = "#1a1c20"; g.fillRect(0, 0, w, 2); g.fillRect(0, 0, 2, w); });
+  flT.wrapS = flT.wrapT = THREE.RepeatWrapping; flT.repeat.set(12, 12);
+  bx(12.4, 0.1, 12.4, 0, -0.05, 0, mat("#ffffff", { map: flT, roughness: 0.95 }));
+  const wdT = canvasTex(256, 256, (g, w) => { for (let i = 0; i < 8; i++) { g.fillStyle = `hsl(32,${45 + 10 * hash(i)}%,${48 + 10 * hash(i * 3)}%)`; g.fillRect(0, i * 32, w, 31); } });
+  bx(3.2, 0.06, 2.6, 2.4, 0.03, -3.4, mat("#ffffff", { map: wdT, roughness: 0.6 }));   // lifting platform
+  const wallT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#e8e8ec"; g.fillRect(0, 0, w, w); g.fillStyle = "#2a3a6a"; g.fillRect(0, 160, w, 96); g.fillStyle = "#ffd23a"; g.fillRect(0, 150, w, 10); });
+  wallT.wrapS = THREE.RepeatWrapping; wallT.repeat.set(4, 1); const wallM = mat("#ffffff", { map: wallT, roughness: 0.85 });
+  bx(12.4, 4.2, 0.2, 0, 2.1, -6.2, wallM); bx(0.2, 4.2, 12.4, 6.2, 2.1, 0, wallM); bx(12.4, 4.2, 0.2, 0, 2.1, 6.2, wallM);
+  bx(0.2, 4.2, 12.4, -6.2, 2.1, 0, wallM);
+  bx(12.4, 0.12, 12.4, 0, 4.2, 0, mat("#3a3c44", { roughness: 0.9 }));
+  // mirror wall (left)
+  const mir = bx(0.04, 2.4, 7.0, -6.08, 1.5, -0.5, mat("#dfe6ee", { metalness: 1, roughness: 0.04 }));
+  for (const z of [-4.0, -0.5, 3.0]) bx(0.08, 2.5, 0.06, -6.05, 1.5, z, mat("#9aa0aa", { metalness: 0.8, roughness: 0.3 }));
+  // ceiling light panels
+  for (const x of [-3, 0, 3]) for (const z of [-3, 1, 4.5]) bx(1.6, 0.05, 0.5, x, 4.12, z, glow("#f4f8ff"));
+  for (const [x, z] of [[-2.5, -2], [2.5, -2], [0, 3]]) { const L = new THREE.PointLight("#f4f6ff", 12, 12, 1.3); L.position.copy(K(x, 3.8, z)); G.add(L); }
+  // treadmills (right wall, facing -x... they face the mirror): belts scroll
+  const dark = mat("#202228", { roughness: 0.5 }), steel = mat("#c8ccd4", { metalness: 0.85, roughness: 0.25 });
+  const beltT = canvasTex(64, 256, (g, w, h) => { g.fillStyle = "#18181c"; g.fillRect(0, 0, w, h); g.fillStyle = "#2a2a30"; for (let i = 0; i < 16; i++) g.fillRect(0, i * 16, w, 6); });
+  beltT.wrapS = beltT.wrapT = THREE.RepeatWrapping;
+  const TM = [];
+  for (const [i, z] of [[0, -1.2], [1, 0.6]]) { const g = new THREE.Group(); g.position.copy(K(4.6, 0, z)); g.rotation.y = -PI / 2; G.add(g);   // runner faces -x
+    const base = mesh(new THREE.BoxGeometry(0.8, 0.18, 2.0), dark, true); base.position.y = 0.09; g.add(base);
+    const bt = beltT.clone(); bt.needsUpdate = true; bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(1, 2);
+    const belt = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1.9), new THREE.MeshStandardMaterial({ map: bt, roughness: 0.9 })); belt.rotation.x = -PI / 2; belt.position.y = 0.185; g.add(belt);
+    for (const s of [-1, 1]) { const p = mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.15, 8), steel); p.position.set(s * 0.36, 0.75, 0.8); p.rotation.x = -0.25; g.add(p); const r = mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.6, 8), steel); r.rotation.x = PI / 2; r.position.set(s * 0.36, 1.05, 0.5); g.add(r); }
+    const con = mesh(new THREE.BoxGeometry(0.75, 0.32, 0.12), dark); con.position.set(0, 1.35, 0.95); con.rotation.x = -0.5; g.add(con);
+    const scrT = canvasTex(256, 96, (q, w, h) => { q.fillStyle = "#001a10"; q.fillRect(0, 0, w, h); q.fillStyle = "#3aff8a"; q.font = "700 40px monospace"; q.fillText(i ? "12.0 km/h" : "16.5 km/h", 14, 60); });
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.19), glow("#ffffff")); scr.material.map = scrT; scr.position.set(0, 1.36, 0.88); scr.rotation.x = -0.5 + PI; scr.rotation.z = PI; g.add(scr);
+    TM.push({ g, belt: bt, speed: 0, pos: g.position.clone() }); }
+  // dumbbell rack along the back wall
+  bx(3.6, 0.08, 0.5, -2.2, 0.55, -5.6, steel); bx(3.6, 0.08, 0.5, -2.2, 0.95, -5.6, steel); for (const x of [-3.9, -0.5]) bx(0.08, 1.0, 0.5, x, 0.5, -5.6, steel);
+  const dbM = mat("#2a2c32", { roughness: 0.4, metalness: 0.4 }); const dumbbells = [];
+  for (let i = 0; i < 12; i++) { const d = new THREE.Group(); const r = 0.07 + 0.012 * (i % 6); for (const s of [-1, 1]) { const h = mesh(new THREE.CylinderGeometry(r, r, 0.09, 12), dbM); h.rotation.z = PI / 2; h.position.x = s * 0.13; d.add(h); }
+    const bar = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.22, 8), steel); bar.rotation.z = PI / 2; d.add(bar); d.position.copy(K(-3.7 + (i % 6) * 0.6, i < 6 ? 0.66 : 1.06, -5.6)); G.add(d); dumbbells.push(d); }
+  // bench press with a loaded barbell on the platform
+  bx(0.35, 0.08, 1.3, 2.4, 0.5, -3.3, mat("#c83a3a", { roughness: 0.5 })); bx(0.1, 0.45, 0.1, 2.4, 0.25, -3.8, steel); bx(0.1, 0.45, 0.1, 2.4, 0.25, -2.8, steel);
+  for (const s of [-1, 1]) bx(0.06, 1.15, 0.06, 2.4 + s * 0.55, 0.6, -3.95, steel);
+  const barbell = new THREE.Group(); barbell.position.copy(K(2.4, 1.12, -3.92)); G.add(barbell);
+  { const bar = mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.9, 10), steel); bar.rotation.z = PI / 2; barbell.add(bar);
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const pl = mesh(new THREE.CylinderGeometry(0.23 - k * 0.04, 0.23 - k * 0.04, 0.05, 20), mat(["#c83a3a", "#3a6ad8", "#ffd23a"][k], { roughness: 0.5 })); pl.rotation.z = PI / 2; pl.position.x = s * (0.7 + k * 0.06); barbell.add(pl); } }
+  // squat rack
+  for (const [x, z] of [[-0.6, -5.4], [0.6, -5.4], [-0.6, -4.4], [0.6, -4.4]]) bx(0.08, 2.3, 0.08, x + 3.9, 1.15, z, steel);
+  bx(1.3, 0.08, 0.08, 3.9, 2.3, -5.4, steel); bx(1.3, 0.08, 0.08, 3.9, 2.3, -4.4, steel);
+  // punching bag on a chain
+  const bag = new THREE.Group(); bag.position.copy(K(-3.0, 3.9, 1.8)); G.add(bag); bag.swing = 0;
+  { const ch = mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.0, 6), steel); ch.position.y = -0.5; bag.add(ch);
+    const b = mesh(new THREE.CapsuleGeometry(0.32, 1.0, 6, 16), mat("#c82a2a", { roughness: 0.45, clearcoat: 0.4 }), true); b.position.y = -1.75; bag.add(b);
+    const bd = mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.08, 16), mat("#1a1a1a")); bd.position.y = -1.35; bag.add(bd); }
+  // lockers (front wall)
+  const lkM = mat("#3a6ad8", { roughness: 0.4, metalness: 0.4 });
+  for (let i = 0; i < 8; i++) { const l = bx(0.55, 2.0, 0.5, -4.2 + i * 0.58, 1.0, 5.85, lkM); for (let k = 0; k < 3; k++) bx(0.3, 0.02, 0.02, -4.2 + i * 0.58, 1.7 - k * 0.05, 5.59, mat("#1a2a4a")); }
+  // posters
+  const poster = (txt, sub, col, x, z, ry) => { const t = canvasTex(256, 360, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); g.fillStyle = "#ffffff"; g.textAlign = "center"; g.font = "900 44px Inter"; txt.split(" ").forEach((wd, i) => g.fillText(wd, w / 2, 90 + i * 52)); g.font = "700 24px Inter"; g.fillText(sub, w / 2, 330); });
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.26), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 })); p.position.copy(K(x, 2.2, z)); p.rotation.y = ry; G.add(p); };
+  poster("NO PAIN NO GAIN", "DAY 1", "#c83a3a", 6.08, -4.2, -PI / 2); poster("NEVER SKIP LEG DAY", "SERIOUSLY", "#2a8a4a", 6.08, 3.0, -PI / 2); poster("TRAIN HARD", "STAY HONEST", "#6a3ad8", 1.5, -6.08, 0);
+  // banner + pull-down cover on the back wall
+  const banT = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = "#1a2a5a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#ffd23a"; g.lineWidth = 14; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = "#ffd23a"; g.textAlign = "center"; g.font = "900 110px Inter"; g.fillText(o.banner || "FRUIT PD ACADEMY", w / 2, 160); g.font = "700 36px Inter"; g.fillStyle = "#ffffff"; g.fillText("TRAINING CENTRE", w / 2, 220); });
+  const ban = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 1.25), new THREE.MeshStandardMaterial({ map: banT, roughness: 0.6 })); ban.position.copy(K(-1.8, 3.15, -6.08)); G.add(ban);
+  const covT = canvasTex(512, 128, (g, w, h) => { g.fillStyle = "#f2f2ee"; g.fillRect(0, 0, w, h); g.fillStyle = "#2a2a2a"; g.textAlign = "center"; g.font = "900 90px Inter"; g.fillText("GYM", w / 2, 100); });
+  const cov = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 1.35), new THREE.MeshStandardMaterial({ map: covT, roughness: 0.8 })); cov.position.copy(K(-1.8, 3.15, -6.05)); G.add(cov);
+  const roll = mesh(new THREE.CylinderGeometry(0.07, 0.07, 5.2, 12), mat("#d8d8d0")); roll.rotation.z = PI / 2; roll.position.copy(K(-1.8, 3.85, -6.0)); G.add(roll);
+  const setCover = (k) => { k = Math.max(0.001, Math.min(1, k)); cov.scale.y = k; cov.position.y = 3.825 - 0.675 * k; cov.visible = k > 0.01; };
+  setCover(o.covered === false ? 0 : 1);
+  // water fountain
+  bx(0.5, 0.9, 0.4, 5.9, 0.45, 4.6, steel);
+  function update(t) { TM.forEach((m) => { m.belt.offset.y = -t * m.speed * 0.5; }); bag.rotation.x = bag.swing || 0; }
+  update(0);
+  return { group: G, K, TM, bag, barbell, dumbbells, setCover, update };
+}
