@@ -208,3 +208,5 @@
 - In 9:16 a wide object (a 4.8 m frame) needs ~7.4 m of camera distance at fov 60; hide props (cases, ropes) that block a POV instead of fighting the camera.
 
 - Cameras placed by hand next to seated/standing characters often end up inside a body; check every new shot with a still before the render.
+
+- A white haze over a whole cold set was bloom from bright frost walls right next to a strong light, not fog: bisect by toggling lights/passes and raise the bloom threshold.

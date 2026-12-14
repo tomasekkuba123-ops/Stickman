@@ -419,6 +419,43 @@ for L in lines:
         yv = np.concatenate([yv[:lw + int(0.06 * sr2)], np.zeros(int(0.05 * sr2)), brr * 0.45 * sv_a * pk_s, np.zeros(int(0.1 * sr2))])
         y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     nd = len(y); echo_t = []; ny = None
+    if L.get("mouthful"):  # EP98 voices upgrade: MOUTHFUL (talking with the mouth full of cake). "mouthful": 0..1. (1) the jaw chews at
+        # ~3.3 Hz (jittered): a chew envelope c(t) crossfades the voice between a muffled version (lowpass 2.6 kHz -> 1.7 kHz with amt, the
+        # highs and the "s/t" consonants gone, +7 dB "mmf" boost at 260 Hz) and an almost closed-mouth hum (lowpass 420 Hz) when the jaw shuts;
+        # (2) wet chewing squelches in every pause > 140 ms (12-30 ms band-passed noise bursts 500-2500 Hz, rhythmic at the chew rate, plus a
+        # low lip smack); (3) a GULP after the last word: a throat thump (falling sine 260 -> 90 Hz, 140 ms) under a short squelch.
+        mf_a = float(L["mouthful"]); yv = np.asarray(y, dtype=np.float64); rg_m = np.random.default_rng(__import__("zlib").crc32(("mf" + L["text"]).encode()))
+        def fft_lp(x, fc, lo=0.0, boost=None):
+            X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / sr2); g = 1 / (1 + (f / fc) ** 6); g[f < lo] = 0
+            if boost: g = g * (1 + (10 ** (boost[1] / 20) - 1) * np.exp(-((f - boost[0]) / (0.6 * boost[0])) ** 2))
+            return np.fft.irfft(X * g, len(x))
+        muf = fft_lp(yv, 2600 - 900 * mf_a, 60, (260, 7)); hum = fft_lp(yv, 420, 60, (220, 6)) * 1.5
+        tt_m = np.arange(len(yv)) / sr2; rate = 3.3 * (1 + 0.12 * np.sin(2 * np.pi * 0.7 * tt_m + rg_m.uniform(0, 6)))
+        ph_m = 2 * np.pi * np.cumsum(rate) / sr2; c_m = (0.5 + 0.5 * np.sin(ph_m)) ** 2 * (0.35 + 0.55 * mf_a)   # 0 open .. ~0.9 jaw shut
+        yv = muf * (1 - c_m) + hum * c_m
+        fr_ = int(0.02 * sr2); lv = np.array([np.sqrt(np.mean(yv[i:i + fr_] ** 2)) for i in range(0, len(yv), fr_)]); pk = float(lv.max()) or 1
+        quiet = lv < 0.08 * pk; pk_amp = float(np.abs(yv).max()) or 1
+        def bp_m(n, lo, hi):
+            X = np.fft.rfft(rg_m.normal(0, 1, n)); f = np.fft.rfftfreq(n, 1 / sr2); X[(f < lo) | (f > hi)] = 0; z = np.fft.irfft(X, n); return z / max(1e-9, np.abs(z).max())
+        def squelch(at, amp):
+            n = int(rg_m.uniform(0.012, 0.03) * sr2); e_ = np.exp(-np.arange(n) / (0.3 * n)) * np.sin(np.pi * np.minimum(1, np.arange(n) / (0.15 * n)) / 2)
+            w = bp_m(n, rg_m.uniform(500, 900), rg_m.uniform(1600, 2500)) * e_ * amp; e2 = min(len(out_m), at + n); out_m[at:e2] += w[: e2 - at]
+            ns = int(0.012 * sr2); sm = np.sin(2 * np.pi * 140 * np.arange(ns) / sr2) * np.exp(-np.arange(ns) / (0.25 * ns)) * amp * 0.5; e3 = min(len(out_m), at + ns); out_m[at:e3] += sm[: e3 - at]
+        out_m = np.concatenate([yv, np.zeros(int(0.45 * sr2))])
+        i = 0; per = int(sr2 / 3.3)
+        while i < len(quiet):   # pauses > 140 ms get chewing
+            if quiet[i]:
+                j = i
+                while j < len(quiet) and quiet[j]: j += 1
+                if (j - i) * fr_ > 0.14 * sr2 and j < len(quiet):
+                    for at in range(i * fr_ + int(0.03 * sr2), j * fr_ - int(0.03 * sr2), per): squelch(at + int(rg_m.integers(0, int(0.02 * sr2))), pk_amp * rg_m.uniform(0.25, 0.45) * mf_a)
+                i = j
+            else: i += 1
+        ee = len(yv) + int(0.08 * sr2)
+        for k_ in range(2): squelch(ee + int(k_ * 0.09 * sr2), pk_amp * 0.4 * mf_a)
+        ng = int(0.14 * sr2); tg = np.arange(ng) / sr2; fg = 260 * np.exp(-tg / 0.08) + 90; gp = np.sin(2 * np.pi * np.cumsum(fg) / sr2) * np.sin(np.pi * tg / 0.14) ** 2 * pk_amp * 0.8 * mf_a
+        g0 = ee + int(0.2 * sr2); g1 = min(len(out_m), g0 + ng); out_m[g0:g1] += gp[: g1 - g0]
+        y = (out_m / max(1e-6, np.abs(out_m).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2); ny = len(yv)
     if L.get("canyon"):  # EP74 voices upgrade: CANYON ECHO. "canyon": {"n": 3, "gap": 0.6, "tail": 0.6, "decay": 0.55, "lp": 0.35}.
         # The last `tail` seconds (the last word) come back n times from across the canyon, `gap` s apart: each repeat is quieter (decay^i),
         # duller (one-pole lowpass gets heavier), a bit wider in time (smeared with a short diffuse echo) and slightly lower, like the sound
