@@ -1533,3 +1533,102 @@ function makeCarWash(o = {}) {
   update(0);
   return { group: G, K, update, topY, setLight, wrapL, wrapR, top: topG, blobs, lights, tint, lotLights, sign, lamps };
 }
+/* ---------- EP76 environment upgrade: makeCasino({x}) — the LUCKY FRUIT casino floor (room x -9..9, z -7..7, ceiling 4.6).
+   A row of 5 slot machines against the back wall (slots[i], fronts at z -5.0, x = SLOTX[i]; the hero is i = 2 at x 0): each has a reel
+   screen (setReels(i, syms, spin) with syms from SYMS: "cherry","seven","bell","bar","sb","bn","pa","pop","star" and spin 0..1 per reel =
+   still .. blurred), a lever (pull(i, k)), a top lamp and a coin tray (coinsAt(i) = world point to spawn coins). A roulette table at
+   (-4.6, 0, 1.6) (spinWheel(t, rate)), a card table at (4.6, 0, 1.6) with chip stacks, a cashier cage on the right wall, gold-trimmed red
+   walls, patterned carpet, two chandeliers, a neon "LUCKY FRUIT" sign over the slots and setJackpot(k, t) that flashes the room. ---------- */
+function makeCasino(o = {}) {
+  const CX = o.x ?? -51000, K = (x, y, z) => V(CX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(CX + x, y, z); b.receiveShadow = true; G.add(b); return b; };
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const gold = mat("#e8b830", { metalness: 0.9, roughness: 0.25 });
+  // carpet, walls, ceiling
+  const cpT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#5a0a1e"; g.fillRect(0, 0, w, w); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const x = i * 64 + 32, y = j * 64 + 32; g.strokeStyle = "#d8a030"; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y - 22); g.lineTo(x + 22, y); g.lineTo(x, y + 22); g.lineTo(x - 22, y); g.closePath(); g.stroke(); g.fillStyle = "#1a3a8a"; g.beginPath(); g.arc(x, y, 7, 0, 6.3); g.fill(); g.fillStyle = "#2a8a4a"; g.fillRect(i * 64, j * 64, 6, 6); } });
+  cpT.wrapS = cpT.wrapT = THREE.RepeatWrapping; cpT.repeat.set(6, 5);
+  bx(18, 0.1, 14, 0, -0.05, 0, mat("#ffffff", { map: cpT, roughness: 0.95 }));
+  const wallM = mat("#6a0e22", { roughness: 0.6 }), trim = gold, dark = mat("#140a10", { roughness: 0.6 });
+  bx(18, 4.6, 0.2, 0, 2.3, -7.1, wallM); bx(0.2, 4.6, 14, -9.1, 2.3, 0, wallM); bx(0.2, 4.6, 14, 9.1, 2.3, 0, wallM); bx(18, 4.6, 0.2, 0, 2.3, 7.1, wallM);
+  for (const [w, d, x, z] of [[18, 0.25, 0, -6.95], [0.25, 14, -8.95, 0], [0.25, 14, 8.95, 0]]) { bx(w, 0.12, d, x, 1.1, z, trim); bx(w, 0.18, d, x, 4.4, z, trim); }
+  bx(18, 0.2, 14, 0, 4.7, 0, mat("#20080e", { roughness: 0.8 }));
+  // neon sign over the slots
+  const sT = canvasTex(1024, 220, (g, w, h) => { g.fillStyle = "rgba(0,0,0,0)"; g.clearRect(0, 0, w, h); g.font = "italic 900 130px Inter"; g.textAlign = "center"; g.lineWidth = 12; g.strokeStyle = "#ff2a6a"; g.strokeText("LUCKY FRUIT", w / 2, 150); g.fillStyle = "#fff0f8"; g.fillText("LUCKY FRUIT", w / 2, 150); for (let i = 0; i < 18; i++) { g.fillStyle = i % 2 ? "#ffd84a" : "#ff2a6a"; g.beginPath(); g.arc(40 + i * 55, 196, 9, 0, 6.3); g.fill(); } });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 1.5), new THREE.MeshBasicMaterial({ map: sT, transparent: true, toneMapped: false })); sign.position.copy(K(0, 3.75, -6.95)); G.add(sign);
+  // slot machines
+  const SLOTX = [-3.6, -1.8, 0, 1.8, 3.6], SYMS = ["cherry", "seven", "bell", "bar", "sb", "bn", "pa", "pop", "star"];
+  function drawSym(g, s, x, y, r) {
+    g.save(); g.translate(x, y); g.lineWidth = 4; g.strokeStyle = "#1a1020";
+    if (s === "cherry") { g.strokeStyle = "#2a8a2a"; g.beginPath(); g.moveTo(-r * 0.35, -r * 0.05); g.quadraticCurveTo(0, -r * 0.9, r * 0.35, -r * 0.8); g.moveTo(r * 0.35, -r * 0.05); g.lineTo(r * 0.3, -r * 0.8); g.stroke(); g.fillStyle = "#e8102a"; for (const dx of [-0.38, 0.38]) { g.beginPath(); g.arc(dx * r, r * 0.25, r * 0.36, 0, 6.3); g.fill(); } }
+    else if (s === "seven") { g.font = `italic 900 ${r * 2}px Inter`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#e8102a"; g.fillText("7", 0, r * 0.08); g.lineWidth = 3; g.strokeText("7", 0, r * 0.08); }
+    else if (s === "bell") { g.fillStyle = "#ffc820"; g.beginPath(); g.moveTo(-r * 0.7, r * 0.5); g.quadraticCurveTo(-r * 0.6, -r * 0.9, 0, -r * 0.85); g.quadraticCurveTo(r * 0.6, -r * 0.9, r * 0.7, r * 0.5); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.arc(0, r * 0.62, r * 0.16, 0, 6.3); g.fill(); }
+    else if (s === "bar") { g.fillStyle = "#1a1020"; g.fillRect(-r * 0.9, -r * 0.4, r * 1.8, r * 0.8); g.fillStyle = "#fff"; g.font = `900 ${r * 0.62}px Inter`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("BAR", 0, 2); }
+    else if (s === "sb") { g.fillStyle = "#e81a3a"; g.beginPath(); g.moveTo(0, r * 0.85); g.bezierCurveTo(-r * 1.0, r * 0.2, -r * 0.8, -r * 0.7, 0, -r * 0.55); g.bezierCurveTo(r * 0.8, -r * 0.7, r * 1.0, r * 0.2, 0, r * 0.85); g.fill(); g.fillStyle = "#2a9a3a"; g.beginPath(); g.ellipse(0, -r * 0.62, r * 0.5, r * 0.16, 0, 0, 6.3); g.fill(); g.fillStyle = "#ffe080"; for (let i = 0; i < 7; i++) g.fillRect(-r * 0.4 + (i % 3) * r * 0.35, -r * 0.2 + ((i / 3) | 0) * r * 0.3, 3, 4); }
+    else if (s === "bn") { g.fillStyle = "#ffd82a"; g.beginPath(); g.arc(-r * 0.2, -r * 0.1, r * 0.85, -0.6, 1.9); g.arc(-r * 0.55, -r * 0.45, r * 0.75, 1.75, -0.45, true); g.fill(); g.stroke(); }
+    else if (s === "pa") { g.fillStyle = "#e8a22a"; g.beginPath(); g.ellipse(0, r * 0.2, r * 0.5, r * 0.65, 0, 0, 6.3); g.fill(); g.strokeStyle = "#8a5a10"; g.lineWidth = 2; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(-r * 0.5, r * 0.2 + i * r * 0.22); g.lineTo(r * 0.5, r * 0.2 + i * r * 0.22 + r * 0.2); g.stroke(); } g.fillStyle = "#2a9a3a"; for (const a of [-0.5, 0, 0.5]) { g.save(); g.translate(0, -r * 0.4); g.rotate(a); g.fillRect(-r * 0.08, -r * 0.55, r * 0.16, r * 0.55); g.restore(); } }
+    else if (s === "pop") { g.fillStyle = "#ff8ab0"; g.fillRect(-r * 0.45, -r * 0.75, r * 0.9, r * 0.75); g.fillStyle = "#ffffff"; g.fillRect(-r * 0.45, 0, r * 0.9, r * 0.4); g.fillStyle = "#7ac8ff"; g.fillRect(-r * 0.45, r * 0.4, r * 0.9, r * 0.35); g.fillStyle = "#16163a"; g.fillRect(-r * 0.5, -r * 0.95, r, r * 0.25); g.fillStyle = "#111"; for (const dx of [-0.18, 0.18]) { g.beginPath(); g.arc(dx * r, -r * 0.38, r * 0.08, 0, 6.3); g.fill(); } }
+    else if (s === "star") { g.fillStyle = "#ffe23a"; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, rr = i % 2 ? r * 0.4 : r * 0.9; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); g.stroke(); }
+    g.restore(); }
+  const slots = SLOTX.map((sx, i) => { const s = new THREE.Group(); s.position.copy(K(sx, 0, -5.6)); G.add(s);
+    const cabCol = ["#2a2a8a", "#8a1a2a", "#c8a020", "#8a1a2a", "#2a2a8a"][i];
+    const cab = mesh(rbox(1.4, 2.5, 1.1, 0.12), mat(cabCol, { roughness: 0.35, clearcoat: 0.8 }), true); cab.position.y = 1.25; s.add(cab);
+    const bez = mesh(rbox(1.2, 0.9, 0.1, 0.06), gold); bez.position.set(0, 1.55, 0.56); s.add(bez);
+    const cv = document.createElement("canvas"); cv.width = 384; cv.height = 192; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.53), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false })); scr.position.set(0, 1.55, 0.615); s.add(scr);
+    const top = mesh(new THREE.CylinderGeometry(0.5, 0.6, 0.35, 20), gold); top.position.y = 2.65; s.add(top);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 10, 0, PI * 2, 0, PI / 2), glow("#ffd84a")); lamp.position.y = 2.82; s.add(lamp);
+    const panel = mesh(rbox(1.2, 0.25, 0.45, 0.05), mat("#1a1020", { roughness: 0.4 })); panel.position.set(0, 0.95, 0.7); panel.rotation.x = 0.35; s.add(panel);
+    for (let b = 0; b < 3; b++) { const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 12), glow(["#ff3a5a", "#3aff7a", "#3a8aff"][b])); bt.position.set(-0.3 + b * 0.3, 1.04, 0.74); bt.rotation.x = 0.35 + PI / 2; s.add(bt); }
+    const tray = mesh(rbox(0.9, 0.18, 0.35, 0.04), gold); tray.position.set(0, 0.35, 0.62); s.add(tray);
+    const lev = new THREE.Group(); lev.position.set(0.76, 1.35, 0.1); s.add(lev);
+    const lb = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 10), gold); lb.rotation.z = PI / 2; lb.position.x = 0.1; lev.add(lb);
+    const arm = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.85, 10), mat("#d0d0d8", { metalness: 0.9, roughness: 0.2 })); arm.position.set(0.22, 0.42, 0); lev.add(arm);
+    const knob = mesh(new THREE.SphereGeometry(0.11, 16, 12), mat("#e8102a", { roughness: 0.2, clearcoat: 1 })); knob.position.set(0.22, 0.88, 0); lev.add(knob);
+    return { g: s, cv, tx, lev, lamp, syms: ["cherry", "seven", "bell"] }; });
+  function setReels(i, syms, spin = [0, 0, 0], t = 0, banner = "") { const sl = slots[i], g = sl.cv.getContext("2d"), w = 384, h = 192; sl.syms = syms;
+    g.fillStyle = "#1a0a14"; g.fillRect(0, 0, w, h);
+    for (let r = 0; r < 3; r++) { const x0 = 12 + r * 122, sp = spin[r] || 0; g.save(); g.beginPath(); g.rect(x0, 10, 112, h - 20); g.clip();
+      const gr = g.createLinearGradient(0, 10, 0, h - 10); gr.addColorStop(0, "#c8c0b8"); gr.addColorStop(0.5, "#ffffff"); gr.addColorStop(1, "#c8c0b8"); g.fillStyle = gr; g.fillRect(x0, 10, 112, h - 20);
+      if (sp > 0.02) { const off = (t * 900 * sp + r * 61) % 120; for (let k = -1; k < 3; k++) { const s2 = SYMS[(Math.floor(t * 7.5 * sp + r * 3 + k) % SYMS.length + SYMS.length) % SYMS.length]; g.globalAlpha = 1 - 0.55 * sp; drawSym(g, s2, x0 + 56, k * 120 + off - 10, 36); } g.globalAlpha = 1;
+        g.fillStyle = `rgba(255,255,255,${0.35 * sp})`; for (let k = 0; k < 6; k++) g.fillRect(x0, 10 + ((k * 31 + t * 600) % (h - 20)), 112, 6); }
+      else drawSym(g, syms[r], x0 + 56, h / 2, 46);
+      g.restore(); g.strokeStyle = "#e8b830"; g.lineWidth = 4; g.strokeRect(x0, 10, 112, h - 20); }
+    if (banner) { g.fillStyle = "rgba(10,0,20,0.6)"; g.fillRect(0, h / 2 - 34, w, 68); g.font = "italic 900 58px Inter"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 8; g.strokeStyle = "#1a0a14"; g.strokeText(banner, w / 2, h / 2 + 2); g.fillStyle = ((t * 6) | 0) % 2 ? "#ffe23a" : "#ff3a6a"; g.fillText(banner, w / 2, h / 2 + 2); }
+    sl.tx.needsUpdate = true; }
+  slots.forEach((_, i) => setReels(i, [SYMS[(i * 2) % 9], SYMS[(i * 2 + 3) % 9], SYMS[(i * 5 + 1) % 9]]));
+  function pull(i, k) { slots[i].lev.rotation.x = 1.1 * k; }
+  const coinsAt = (i) => K(SLOTX[i], 0.45, -4.9);
+  // roulette table
+  const RT = new THREE.Group(); RT.position.copy(K(-4.6, 0, 1.6)); G.add(RT);
+  const felt = mat("#0e6a3a", { roughness: 0.9 }), wood = mat("#5a2a14", { roughness: 0.5, clearcoat: 0.6 });
+  { const tb = mesh(rbox(3.4, 0.2, 1.8, 0.08), felt, true); tb.position.y = 1.0; RT.add(tb); const rim = mesh(rbox(3.6, 0.16, 2.0, 0.08), wood, true); rim.position.y = 0.9; RT.add(rim);
+    for (const [x, z] of [[-1.5, -0.7], [1.5, -0.7], [-1.5, 0.7], [1.5, 0.7]]) { const l = mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.9, 8), wood); l.position.set(x, 0.45, z); RT.add(l); }
+    const grid = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.2), new THREE.MeshBasicMaterial({ map: canvasTex(340, 240, (g, w, h) => { g.fillStyle = "#0e6a3a"; g.fillRect(0, 0, w, h); g.strokeStyle = "#f4f0e0"; g.lineWidth = 2; for (let i = 0; i < 12; i++) for (let j = 0; j < 3; j++) { g.fillStyle = (i + j) % 2 ? "#c81a2a" : "#141014"; g.fillRect(10 + i * 26, 20 + j * 60, 24, 56); g.strokeRect(10 + i * 26, 20 + j * 60, 24, 56); g.fillStyle = "#fff"; g.font = "900 14px Inter"; g.fillText(String(1 + i * 3 + j), 14 + i * 26, 52 + j * 60); } }) }));
+    grid.rotation.x = -PI / 2; grid.position.set(0.6, 1.105, 0); RT.add(grid); }
+  const wheel = new THREE.Group(); wheel.position.set(-1.0, 1.12, 0); RT.add(wheel);
+  { const bowl = mesh(new THREE.CylinderGeometry(0.62, 0.55, 0.14, 32), wood); wheel.add(bowl);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.03, 37), new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (g, w) => { for (let i = 0; i < 37; i++) { g.fillStyle = i === 0 ? "#1a8a3a" : i % 2 ? "#c81a2a" : "#141014"; g.beginPath(); g.moveTo(w / 2, w / 2); g.arc(w / 2, w / 2, w / 2, (i / 37) * 6.283, ((i + 1) / 37) * 6.283); g.fill(); } g.fillStyle = "#c8a030"; g.beginPath(); g.arc(w / 2, w / 2, w * 0.18, 0, 6.3); g.fill(); }), roughness: 0.4 }));
+    disc.position.y = 0.08; wheel.add(disc); wheel.userData.disc = disc;
+    const sp = mesh(new THREE.CylinderGeometry(0.03, 0.06, 0.2, 8), gold); sp.position.y = 0.18; wheel.add(sp); }
+  const ball = mesh(new THREE.SphereGeometry(0.04, 12, 8), mat("#ffffff", { roughness: 0.2 })); RT.add(ball);
+  function spinWheel(t, rate = 1) { wheel.userData.disc.rotation.y = t * 2.2 * rate; const a = -t * 4.5 * rate; ball.position.set(-1.0 + Math.cos(a) * 0.52, 1.22, Math.sin(a) * 0.52); }
+  // card table with chips
+  const CT = new THREE.Group(); CT.position.copy(K(4.6, 0, 1.6)); G.add(CT);
+  { const tb = mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.16, 32, 1, false, 0, PI), felt, true); tb.position.y = 1.0; tb.rotation.y = PI / 2; CT.add(tb); const rim = mesh(new THREE.TorusGeometry(1.3, 0.08, 8, 32, PI), wood); rim.rotation.x = -PI / 2; rim.rotation.z = PI / 2; rim.position.y = 1.06; CT.add(rim);
+    const ped = mesh(new THREE.CylinderGeometry(0.3, 0.5, 1.0, 16), wood); ped.position.y = 0.5; CT.add(ped);
+    const chipCols = ["#e81a2a", "#2a6aff", "#2aa84a", "#141014", "#ffd23a"];
+    for (let s = 0; s < 6; s++) { const n = 3 + (s * 7) % 6; for (let k = 0; k < n; k++) { const c = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.025, 16), mat(chipCols[(s + k) % 5], { roughness: 0.4 })); c.position.set(-0.4 + (s % 3) * 0.4, 1.09 + k * 0.026, -0.5 + ((s / 3) | 0) * 0.35); CT.add(c); } }
+    for (let k = 0; k < 5; k++) { const cd = mesh(new THREE.BoxGeometry(0.18, 0.005, 0.26), mat("#f8f8f8", { roughness: 0.5 })); cd.position.set(0.25 + k * 0.05, 1.085, 0.2); cd.rotation.y = 0.2 * k; CT.add(cd); } }
+  // cashier cage on the right wall
+  { const cage = new THREE.Group(); cage.position.copy(K(8.0, 0, -2.0)); G.add(cage); const ctr = mesh(rbox(1.6, 1.1, 3.4, 0.05), wood, true); ctr.position.y = 0.55; cage.add(ctr);
+    for (let i = 0; i < 14; i++) { const b = mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.2, 6), gold); b.position.set(-0.75, 2.2, -1.6 + i * 0.245); cage.add(b); }
+    const st = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(320, 80, (g, w, h) => { g.fillStyle = "#1a0a14"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd84a"; g.font = "900 48px Inter"; g.textAlign = "center"; g.fillText("CASHIER", w / 2, 58); }) })); st.position.set(-0.8, 3.5, 0); st.rotation.y = -PI / 2; cage.add(st); }
+  // chandeliers
+  const chand = [-3.5, 3.5].map((x) => { const c = new THREE.Group(); c.position.copy(K(x, 3.9, 0.5)); G.add(c); const ring = mesh(new THREE.TorusGeometry(0.8, 0.05, 8, 32), gold); ring.rotation.x = PI / 2; c.add(ring);
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * PI * 2; const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), glow("#fff0c8")); b.position.set(Math.cos(a) * 0.8, -0.08, Math.sin(a) * 0.8); c.add(b); const d = mesh(new THREE.ConeGeometry(0.05, 0.25, 6), mat("#e8f0ff", { roughness: 0.05, transmission: 0.6 })); d.position.set(Math.cos(a) * 0.65, -0.35, Math.sin(a) * 0.65); d.rotation.x = PI; c.add(d); }
+    const p = new THREE.PointLight("#ffe0b0", 14, 12, 1.4); p.position.y = -0.3; c.add(p); return p; });
+  const tints = [["#ff2a6a", -6, -4], ["#ffd84a", 6, -4], ["#3a6aff", 0, 5]].map(([c, x, z]) => { const p = new THREE.PointLight(c, 4, 12, 1.6); p.position.copy(K(x, 3.2, z)); G.add(p); return p; });
+  const slotL = new THREE.PointLight("#ffe8c0", 6, 8, 1.4); slotL.position.copy(K(0, 3.2, -3.4)); G.add(slotL);
+  function setJackpot(k, t) { slots.forEach((s, i) => s.lamp.material.color.set(k > 0 && ((t * 8 + i) | 0) % 2 ? "#ff3a6a" : "#ffd84a")); tints.forEach((p, i) => (p.intensity = 4 + k * 10 * (((t * 6 + i) | 0) % 2))); slotL.intensity = 6 + 10 * k; }
+  return { group: G, K, slots, SLOTX, SYMS, setReels, pull, coinsAt, spinWheel, roulette: RT, card: CT, chand, tints, slotL, setJackpot, sign };
+}

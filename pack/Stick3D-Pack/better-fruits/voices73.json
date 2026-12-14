@@ -1,0 +1,71 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo73",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.7,
+   "text": "This car is covered in evidence. Wash it."
+  },
+  {
+   "who": "bn",
+   "t0": 7.5,
+   "text": "Yay! I love car washes!"
+  },
+  {
+   "who": "pa",
+   "t0": 9.4,
+   "text": "WAIT! WHERE IS THE ROOF?!"
+  },
+  {
+   "who": "bn",
+   "t0": 11.3,
+   "text": "We don't have a roof."
+  },
+  {
+   "who": "pa",
+   "t0": 13.6,
+   "text": "AAAAH! FOAM!"
+  },
+  {
+   "who": "bn",
+   "t0": 21.0,
+   "text": "Ooh, what does this button do?"
+  },
+  {
+   "who": "gd",
+   "t0": 23.3,
+   "text": "Thanks for washing my car."
+  },
+  {
+   "who": "sb",
+   "t0": 25.6,
+   "text": "YOUR car?!"
+  },
+  {
+   "who": "gd",
+   "t0": 26.6,
+   "text": "You stole it on Tuesday."
+  }
+ ]
+}

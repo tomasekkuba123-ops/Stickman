@@ -164,3 +164,5 @@
 - In a narrow corridor, characters facing a door must be shot from cameras along the corridor axis; a camera behind them only sees backs and walls.
 
 - A character inside a glass dome needs a camera close and level with the dome; from above, the glass reflections hide the face.
+
+- An open-top car seen through its windshield gets a white glare slab: hide the windshield glass mesh for cabin shots. Emissive tints like frost or heat need a minimum lightness (minL) so dark faces and eyes do not wash out.
