@@ -1,0 +1,69 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo93",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Guard! Into the frame. Don't move."
+  },
+  {
+   "who": "bn",
+   "t0": 7.0,
+   "text": "Like a painting?"
+  },
+  {
+   "who": "gd",
+   "t0": 11.7,
+   "text": "Hmm. Exquisite brushwork."
+  },
+  {
+   "who": "pa",
+   "t0": 14.2,
+   "text": "My nose itches.",
+   "whisper": 1
+  },
+  {
+   "who": "gd",
+   "t0": 17.8,
+   "text": "Did that painting just... blink?"
+  },
+  {
+   "who": "sb",
+   "t0": 19.9,
+   "text": "Nobody. Move.",
+   "whisper": 1
+  },
+  {
+   "who": "gd",
+   "t0": 21.5,
+   "text": "Lovely. I'll take it. For the station."
+  },
+  {
+   "who": "bn",
+   "t0": 25.9,
+   "text": "Do we get to keep the frame?",
+   "whisper": 1
+  }
+ ]
+}

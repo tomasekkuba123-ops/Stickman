@@ -383,6 +383,41 @@ for L in lines:
             h_ = hic(); hic_t.append(round((tot + int(0.062 * sr2)) / sr2, 3)); parts += [h_, np.zeros(int(0.07 * sr2))]; tot += len(h_) + int(0.07 * sr2); prev = c
         parts.append(fade(bump(y[prev:]), a_out=False) if picks else y[prev:]); y = np.concatenate(parts).astype(np.float64)
         y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    if L.get("shiver"):  # EP95 voices upgrade: SHIVER (freezing cold). "shiver": 0..1. (1) the first syllable stutters: the 90 ms after the
+        # line's onset is played 2 (amt > 0.6: 3) extra times with 45 ms gaps ("I-i-i-it's"); (2) jaw chatter: amplitude tremolo at ~12 Hz
+        # with a jittered rate plus a 9 Hz pitch wobble (variable-rate resampling); (3) teeth clicks: in every pause > 120 ms a burst of
+        # 2 ms band-passed clicks at ~17 Hz; (4) a lip-trill "brrr" (110 Hz buzz with 26 Hz flutter) after the last word.
+        sv_a = float(L["shiver"]); yv = np.asarray(y, dtype=np.float64); rg_s = np.random.default_rng(__import__("zlib").crc32(("shv" + L["text"]).encode()))
+        def bp_s(n, lo, hi):
+            X = np.fft.rfft(rg_s.normal(0, 1, n)); f = np.fft.rfftfreq(n, 1 / sr2); X[(f < lo) | (f > hi)] = 0; z = np.fft.irfft(X, n); return z / max(1e-9, np.abs(z).max())
+        frs = int(0.01 * sr2); rm_s = np.array([np.sqrt(np.mean(yv[i:i + frs] ** 2)) for i in range(0, len(yv) - frs, frs)]); th_s = 0.12 * (rm_s.max() or 1)
+        on_s = int(np.argmax(rm_s > th_s)) * frs; sl = int(0.09 * sr2); seg_s = yv[on_s:on_s + sl].copy(); fd = int(0.008 * sr2)
+        seg_s[:fd] *= np.linspace(0, 1, fd); seg_s[-fd:] *= np.linspace(1, 0, fd)
+        rep = 3 if sv_a > 0.6 else 2; gap = np.zeros(int(0.045 * sr2))
+        yv = np.concatenate([yv[:on_s]] + [np.concatenate([seg_s * (0.8 + 0.2 * k / rep), gap]) for k in range(rep)] + [yv[on_s:]])
+        n_s = len(yv); tt_s = np.arange(n_s) / sr2
+        rate = 12 + 1.5 * np.sin(2 * np.pi * 0.7 * tt_s); ph_s = 2 * np.pi * np.cumsum(rate) / sr2
+        yv *= 1 - 0.42 * sv_a * (0.5 + 0.5 * np.sin(ph_s))
+        pos_s = np.cumsum(1 + 0.035 * sv_a * np.sin(2 * np.pi * 9 * tt_s)); pos_s = pos_s[pos_s < n_s - 1]; yv = np.interp(pos_s, np.arange(n_s), yv)
+        rm2 = np.array([np.sqrt(np.mean(yv[i:i + frs] ** 2)) for i in range(0, len(yv) - frs, frs)]); quiet = rm2 < 0.08 * (rm2.max() or 1)
+        pk_s = float(np.abs(yv).max()) or 1; i = 0
+        while i < len(quiet):
+            if quiet[i]:
+                j = i
+                while j < len(quiet) and quiet[j]: j += 1
+                if j - i >= 12 and i > 0:
+                    for c0 in range(i * frs + int(0.02 * sr2), min(j * frs, i * frs + int(0.26 * sr2)), int(sr2 / 17)):
+                        nk = int(0.002 * sr2); ck = bp_s(nk * 3, 1800, 5200)[:nk] * np.exp(-np.arange(nk) / (0.0006 * sr2)) * 0.22 * sv_a * pk_s
+                        if c0 + nk < len(yv): yv[c0:c0 + nk] += ck
+                i = j
+            else: i += 1
+        nb = int(0.38 * sr2); tb = np.arange(nb) / sr2; pb = 2 * np.pi * np.cumsum(110 + 6 * np.sin(2 * np.pi * 5 * tb)) / sr2
+        brr = sum(np.sin(k * pb) / k for k in range(1, 9)) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 26 * tb))) * np.minimum(1, tb / 0.03) * np.exp(-tb / 0.22)
+        X = np.fft.rfft(brr); f = np.fft.rfftfreq(nb, 1 / sr2); X *= np.exp(-((f - 300) / 260) ** 2) + 0.3 * np.exp(-((f - 1100) / 300) ** 2); brr = np.fft.irfft(X, nb); brr /= max(1e-9, np.abs(brr).max())
+        lw = len(yv) - 1
+        while lw > 0 and abs(yv[lw]) < 0.05 * pk_s: lw -= 1
+        yv = np.concatenate([yv[:lw + int(0.06 * sr2)], np.zeros(int(0.05 * sr2)), brr * 0.45 * sv_a * pk_s, np.zeros(int(0.1 * sr2))])
+        y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     nd = len(y); echo_t = []; ny = None
     if L.get("canyon"):  # EP74 voices upgrade: CANYON ECHO. "canyon": {"n": 3, "gap": 0.6, "tail": 0.6, "decay": 0.55, "lp": 0.35}.
         # The last `tail` seconds (the last word) come back n times from across the canyon, `gap` s apart: each repeat is quieter (decay^i),

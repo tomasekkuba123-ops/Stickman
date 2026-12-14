@@ -202,3 +202,9 @@
 - EP90: a seated NPC needs its seat height + a small backward offset or it hovers in front of the cushion; props held at the chest (popcorn) are placed from the head position, not the arm, so they stay in frame.
 
 - EP91: when an NPC says the twist line, give it its own close-up (camera from the direction it faces), not a voice over a prop reveal; standLegs(c, spread) is the leg API for jumping jacks.
+
+- Rubberband smooths per-frame pitch commands away, so hard autotune needs a vocoder resynthesis; handheld mic props must point up out of the fist or they hide in it or cover the eye.
+
+- In 9:16 a wide object (a 4.8 m frame) needs ~7.4 m of camera distance at fov 60; hide props (cases, ropes) that block a POV instead of fighting the camera.
+
+- Cameras placed by hand next to seated/standing characters often end up inside a body; check every new shot with a still before the render.

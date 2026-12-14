@@ -2177,3 +2177,69 @@ function makeLibrary(o = {}) {
   update(0); setLamps(1);
   return { group: G, K, ladder, setLadder, lamps, setLamps, bell, stamp, sign, book, dome, bookL, moon, amb, deskL, fallBooks, update, BK };
 }
+
+/* ---------- EP97 environment upgrade: makeGarage — one level of an underground parking garage (floor x -14..14, z -14..14, ceiling 3.6).
+   Concrete floor with painted bays, a driving loop (lane centre x / z = +-9) around a central block of bays, round pillars with
+   yellow/black foot stripes and bay-number plates at x +-6, z -9.6..9.6; parked cars in the bays (cars[], makeCar clones);
+   fluorescent tube rows on the ceiling (setLights(t, flicker 0..1): some tubes stutter); green EXIT signs with arrows that point in
+   circles (the gag), a big "P3" on the walls, an up-ramp at the back-left; and the way out: a lane gap in the front wall at x 9 with an
+   EXIT BARRIER (arm hinged at x 7.6, z 13.0; setBarrier(k) 0 down .. 1 up), a pay BOOTH on the left of the lane (x 6.4, z 11.4, its
+   sliding window faces +x: setWindow(k)), booth light (boothL) and a ticket machine. lane(u) gives the loop path for a driving car. ---------- */
+function makeGarage(o = {}) {
+  const GX = o.x ?? -160000, K = (x, y, z) => V(GX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(GX + x, y, z); b.receiveShadow = true; G.add(b); return b; };
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const flT = canvasTex(1024, 1024, (g, w) => { g.fillStyle = "#7a7c80"; g.fillRect(0, 0, w, w); for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${hash(i) > 0.5 ? 255 : 0},${hash(i) > 0.5 ? 255 : 0},${hash(i) > 0.5 ? 255 : 0},0.05)`; g.fillRect(w * hash(i * 3), w * hash(i * 7), 3, 3); }
+    const s = w / 28; g.strokeStyle = "#e8e8e0"; g.lineWidth = 4;
+    for (const zs of [-1, 1]) for (let i = -3; i <= 3; i++) { const x = (14 + i * 2.6) * s; g.beginPath(); g.moveTo(x, (14 + zs * 4.6) * s); g.lineTo(x, (14 + zs * 1.2) * s); g.stroke(); }   // central bays
+    for (let i = -5; i <= 5; i++) { const x = (14 + i * 2.6) * s; g.beginPath(); g.moveTo(x, 0.4 * s); g.lineTo(x, 3.6 * s); g.stroke(); g.beginPath(); g.moveTo(x, 24.4 * s); g.lineTo(x, 27.6 * s); g.stroke(); }   // wall bays
+    g.strokeStyle = "#e8c83a"; g.setLineDash([30, 24]); g.lineWidth = 5; g.strokeRect(5 * s, 5 * s, 18 * s, 18 * s); g.setLineDash([]);
+    g.fillStyle = "#e8e8e0"; g.font = "900 60px Inter"; g.textAlign = "center"; for (const [x, z, r] of [[5, 14, 0], [23, 14, PI], [14, 5, -PI / 2], [14, 23, PI / 2]]) { g.save(); g.translate(x * s, z * s); g.rotate(r); g.fillText("➜", 0, 20); g.restore(); } });
+  bx(28, 0.1, 28, 0, -0.05, 0, mat("#ffffff", { map: flT, roughness: 0.8 }));
+  const conc = mat("#8a8c90", { roughness: 0.9 }), stripe = canvasTex(64, 64, (g) => { for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? "#141414" : "#f2c81a"; g.beginPath(); g.moveTo(i * 32 - 32, 64); g.lineTo(i * 32, 0); g.lineTo(i * 32 + 32, 0); g.lineTo(i * 32, 64); g.fill(); } });
+  stripe.wrapS = THREE.RepeatWrapping; stripe.repeat.set(4, 1);
+  bx(28, 3.7, 0.3, 0, 1.85, -14, conc); bx(0.3, 3.7, 28, -14, 1.85, 0, conc); bx(0.3, 3.7, 28, 14, 1.85, 0, conc);
+  bx(21.0, 3.7, 0.3, -3.5, 1.85, 14, conc); bx(2.2, 3.7, 0.3, 12.9, 1.85, 14, conc); bx(28.4, 0.2, 28.4, 0, 3.7, 0, mat("#6a6c70", { roughness: 0.95 }));
+  for (const z of [-7, 0, 7]) bx(28, 0.4, 0.5, 0, 3.4, z, conc);   // ceiling beams
+  const pillars = [];
+  for (const x of [-6.0, 6.0]) for (let i = 0; i < 5; i++) { const z = -9.6 + i * 4.8; const p = mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.6, 18), conc, true); p.position.copy(K(x, 1.8, z)); G.add(p); pillars.push(p);
+    const st = mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.7, 18), mat("#ffffff", { map: stripe, roughness: 0.6 })); st.position.copy(K(x, 0.35, z)); G.add(st);
+    const lab = "ABCD"[(x > 0 ? 2 : 0) + (i % 2)] + (i + 1); const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.4), new THREE.MeshBasicMaterial({ map: canvasTex(100, 80, (g, w, h) => { g.fillStyle = "#1a4a9a"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "900 46px Inter"; g.textAlign = "center"; g.fillText(lab, w / 2, 58); }) }));
+    for (const s of [-1, 1]) { const q = pl.clone(); q.position.copy(K(x + s * 0.36, 2.2, z)); q.rotation.y = s * PI / 2; G.add(q); } }
+  // parked cars
+  const cars = []; const cc = [["#3a7aff", "#ffd23a"], ["#2a2a30", "#ff3a3a"], ["#e8e8ec", "#3a8aff"], ["#7aff6a", "#2a2a30"], ["#ff9a2a", "#ffffff"], ["#9a5aff", "#7affea"]];
+  [[-3.9, -3.0, 0], [1.3, -3.0, 0], [3.9, 3.0, PI], [-1.3, 3.0, PI], [-11.7, -12.2, 0], [6.5, -12.2, 0], [-6.5, 12.2, PI], [1.3, 12.2, PI]].forEach(([x, z, r], i) => { const c = makeCar(...cc[i % cc.length]); c.position.copy(K(x, 0, z)); c.rotation.y = r; c.scale.setScalar(0.78); G.add(c); cars.push(c); });
+  // ceiling tubes
+  const tubes = [];
+  for (const x of [-9, 0, 9]) for (let i = 0; i < 6; i++) { const z = -11 + i * 4.4; const t = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 1.6), glow("#eef6ff")); t.position.copy(K(x, 3.45, z)); G.add(t); tubes.push(t); }
+  const lights = [[-9, -6], [-9, 6], [9, -6], [9, 6], [0, 0], [0, -9], [0, 9]].map(([x, z]) => { const L = new THREE.PointLight("#e8f2ff", 14, 14, 1.4); L.position.copy(K(x, 3.1, z)); G.add(L); return L; });
+  const setLights = (t, fl = 0) => tubes.forEach((tb, i) => { const bad = hash(i * 7.7) < 0.2 * (1 + fl); const on = !bad || hash(Math.floor(t * 9) + i * 13) > 0.35; tb.material.color.set(on ? "#eef6ff" : "#30343a"); });
+  // EXIT signs (arrows chasing each other round the loop)
+  const exitTex = (dir) => canvasTex(220, 80, (g, w, h) => { g.fillStyle = "#0e6a2a"; g.fillRect(0, 0, w, h); g.fillStyle = "#e8ffe8"; g.font = "900 44px Inter"; g.textAlign = "center"; g.fillText("EXIT " + dir, w / 2, 56); });
+  [[-14 + 0.18, 2.6, -4, PI / 2, "➜"], [14 - 0.18, 2.6, 4, -PI / 2, "➜"], [-4, 2.6, -14 + 0.18, 0, "➜"], [4, 2.6, 14 - 0.18, PI, "➜"], [-6.0, 2.9, 4.8, -PI / 2, "⬅"], [6.0, 2.9, -4.8, PI / 2, "⬅"]].forEach(([x, y, z, r, d]) => {
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.4), new THREE.MeshBasicMaterial({ map: exitTex(d), toneMapped: false })); sg.position.copy(K(x + (Math.abs(x) === 6.0 ? Math.sign(x) * 0.37 : 0), y, z)); sg.rotation.y = r; G.add(sg); });
+  // big P3 on the walls
+  const p3 = canvasTex(256, 256, (g, w) => { g.fillStyle = "#f2c81a"; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 6, 0, PI * 2); g.fill(); g.fillStyle = "#141414"; g.font = "900 130px Inter"; g.textAlign = "center"; g.fillText("P3", w / 2, w / 2 + 46); });
+  for (const [x, z, r] of [[0, -13.83, 0], [-13.83, 0, PI / 2], [13.83, 0, -PI / 2]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(1.0, 32), new THREE.MeshBasicMaterial({ map: p3 })); m.position.copy(K(x, 2.1, z)); m.rotation.y = r; G.add(m); }
+  // up-ramp (back left corner)
+  const ramp = mesh(new THREE.BoxGeometry(3.6, 0.2, 8), conc); ramp.position.copy(K(-11.6, 1.2, -9.5)); ramp.rotation.x = 0.3; G.add(ramp);
+  // exit lane: barrier + booth
+  bx(0.3, 0.9, 0.3, 7.6, 0.45, 13.0, mat("#f2c81a")); const arm = new THREE.Group(); arm.position.copy(K(7.6, 0.95, 13.0)); G.add(arm);
+  { const a = mesh(new THREE.BoxGeometry(3.4, 0.12, 0.08), mat("#ffffff", { map: canvasTex(256, 16, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#ffffff" : "#e01a1a"; g.fillRect(i * 32, 0, 32, h); } }), roughness: 0.4 })); a.position.x = 1.7; arm.add(a); }
+  const setBarrier = (k) => { arm.rotation.z = (PI / 2 - 0.05) * k; };
+  const booth = new THREE.Group(); booth.position.copy(K(6.4, 0, 11.4)); G.add(booth);
+  { const wm = mat("#e8e0d0", { roughness: 0.6 }); const add = (w, h, d, x, y, z, m) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, true); b.position.set(x, y, z); booth.add(b); return b; };
+    add(1.8, 1.1, 1.8, 0, 0.55, 0, wm); add(1.8, 0.6, 1.8, 0, 2.7, 0, wm); add(0.1, 1.1, 1.8, -0.85, 1.65, 0, wm); add(1.8, 1.1, 0.1, 0, 1.65, -0.85, wm); add(1.8, 1.1, 0.1, 0, 1.65, 0.85, wm);
+    add(2.0, 0.08, 2.0, 0, 3.04, 0, mat("#e01a1a")); add(0.5, 0.06, 1.2, 0.95, 1.12, 0, mat("#5a5a60"));
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({ map: canvasTex(320, 80, (g, w, h) => { g.fillStyle = "#e01a1a"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "900 46px Inter"; g.textAlign = "center"; g.fillText("PAY HERE", w / 2, 58); }), toneMapped: false })); sg.position.set(0.91, 2.7, 0); sg.rotation.y = PI / 2; booth.add(sg); }
+  const boothWin = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshPhysicalMaterial({ color: "#cfe8ff", roughness: 0.05, transparent: true, opacity: 0.28, side: THREE.DoubleSide })); boothWin.rotation.y = PI / 2; booth.add(boothWin);
+  const setWindow = (k) => boothWin.position.set(0.9, 1.65, -0.55 * k + 0.05);
+  const boothL = new THREE.PointLight("#fff0c8", 6, 4, 1.4); boothL.position.set(0, 2.2, 0); booth.add(boothL);
+  const tm = mesh(new THREE.BoxGeometry(0.5, 1.3, 0.4), mat("#2a4a9a", { roughness: 0.4 }), true); tm.position.copy(K(5.1, 0.65, 11.4)); G.add(tm);
+  setBarrier(0); setWindow(0); setLights(0);
+  // the driving loop (counter-clockwise): round the central block, past the exit, round again, then up to the barrier. u 0..1
+  const WP = [[-9, -3], [-9, -9], [9, -9], [9, 9], [-9, 9], [-9, -9], [9, -9], [9, 10.4]].map(([x, z]) => V(x, 0, z));
+  const segs = []; let tot = 0; for (let i = 1; i < WP.length; i++) { const l = WP[i].distanceTo(WP[i - 1]); segs.push(l); tot += l; }
+  const lane = (u) => { let d = Math.max(0, Math.min(1, u)) * tot; for (let i = 0; i < segs.length; i++) { if (d <= segs[i] || i === segs.length - 1) { const k = Math.min(1, d / segs[i]); return K(0, 0, 0).add(WP[i].clone().lerp(WP[i + 1], k)); } d -= segs[i]; } };
+  return { group: G, K, cars, pillars, tubes, lights, setLights, arm, setBarrier, booth, boothWin, setWindow, boothL, lane, laneLen: tot };
+}

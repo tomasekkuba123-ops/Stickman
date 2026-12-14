@@ -1,0 +1,82 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo94",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The rarest book in Fruit City. Not a sound.",
+   "whisper": 1
+  },
+  {
+   "who": "bn",
+   "t0": 7.6,
+   "text": "Sorry.",
+   "whisper": 1
+  },
+  {
+   "who": "pa",
+   "t0": 9.6,
+   "text": "Whoa. Whoa. Whoa!",
+   "whisper": 0.7
+  },
+  {
+   "who": "sb",
+   "t0": 13.6,
+   "text": "Nobody heard that.",
+   "whisper": 1
+  },
+  {
+   "who": "gd",
+   "t0": 15.6,
+   "text": "Shhh."
+  },
+  {
+   "who": "gd",
+   "t0": 17.5,
+   "text": "Library cards, please."
+  },
+  {
+   "who": "bn",
+   "t0": 19.4,
+   "text": "I have one!"
+  },
+  {
+   "who": "gd",
+   "t0": 21.6,
+   "text": "Overdue. Since nineteen ninety nine."
+  },
+  {
+   "who": "gd",
+   "t0": 24.0,
+   "text": "Your fine is ten years."
+  },
+  {
+   "who": "pa",
+   "t0": 26.0,
+   "text": "TEN YEARS?!",
+   "whisper": 0.6,
+   "fx": "shout"
+  }
+ ]
+}

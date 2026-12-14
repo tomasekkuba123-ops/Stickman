@@ -1,0 +1,86 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo92",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The Golden Mic. We win it, we keep it."
+  },
+  {
+   "who": "bn",
+   "t0": 7.4,
+   "text": "I'm a banana, and I'm on the run!",
+   "autotune": {
+    "key": "A",
+    "scale": "minor",
+    "amt": 1,
+    "dbl": 0.6
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 11.2,
+   "text": "RUN! RUN! RUN! RUN!",
+   "fx": "shout",
+   "autotune": {
+    "key": "A",
+    "scale": "minor",
+    "amt": 1,
+    "dbl": 0.7
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 14.3,
+   "text": "This is not part of the plan.",
+   "autotune": {
+    "key": "A",
+    "scale": "minor",
+    "amt": 1,
+    "dbl": 0.6
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 18.9,
+   "text": "Ten out of ten."
+  },
+  {
+   "who": "gd",
+   "t0": 21.3,
+   "text": "And the prize... is a trip downtown."
+  },
+  {
+   "who": "bn",
+   "t0": 25.0,
+   "text": "Can we do an encore?",
+   "autotune": {
+    "key": "C",
+    "scale": "major",
+    "amt": 1,
+    "dbl": 0.6
+   }
+  }
+ ]
+}

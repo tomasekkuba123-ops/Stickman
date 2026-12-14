@@ -117,3 +117,6 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP89 | voices | make_vo "hiccup": n synthesized hiccups spliced into word gaps, times exported to the page |
 | EP90 | visuals | fx GRADE.sketch/sketchCol: pencil storyboard (outlines, hatching by darkness, paper, boiling lines, marker wash) |
 | EP91 | environment | env_kit makeGym: treadmills, mirror wall, weights, swinging bag, lockers, roll-up academy banner |
+| EP92 | voices | make_vo "autotune": f0 tracking, scale snapping, vocoder resynthesis with hard note steps, doubled track |
+| EP93 | visuals | fx GRADE.paint: Kuwahara filter, edge-aligned brush strokes, canvas weave, impasto emboss, varnish tint |
+| EP94 | environment | env_kit makeLibrary: instanced book shelves, rail ladder, reading lamps, desk with bell and stamp, rare book dome, falling-book avalanche |
