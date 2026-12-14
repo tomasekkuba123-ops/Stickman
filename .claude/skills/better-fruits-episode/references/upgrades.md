@@ -145,3 +145,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP118 | environment | makeFarm: farm yard with swaying instanced corn, windmill, chickens |
 | EP119 | voices | make_vo bumpy: shaky ride voice synced to body jolts |
 | EP120 | visuals | GRADE.film: silent-movie look + intertitle cards |
+| EP121 | environment | makeHarbor: animated water, pier, containers, crane, speedboat + wake |

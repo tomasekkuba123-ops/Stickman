@@ -1,0 +1,80 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo121",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Loot's in. Boat's ready. Go!"
+  },
+  {
+   "who": "pa",
+   "t0": 6.8,
+   "text": "I'M DRIVING!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 8.5,
+   "text": "Should I untie the rope?"
+  },
+  {
+   "who": "sb",
+   "t0": 10.5,
+   "text": "No time! Full speed!",
+   "fx": "shout"
+  },
+  {
+   "who": "pa",
+   "t0": 15.6,
+   "text": "WHY ARE WE GOING BACKWARDS?!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 19.0,
+   "text": "Nice boat."
+  },
+  {
+   "who": "gd",
+   "t0": 20.9,
+   "text": "Shame about the knot."
+  },
+  {
+   "who": "sb",
+   "t0": 23.3,
+   "text": "Banana!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 24.5,
+   "text": "I asked!"
+  },
+  {
+   "who": "gd",
+   "t0": 26.2,
+   "text": "Hands where I can see them."
+  }
+ ]
+}

@@ -2979,3 +2979,107 @@ function makeHarbor(o = {}) {
   update(0);
   return { group: G, K, waveAt, update, boat, wake, setLamps, lamps, bollards, crane, water, moon };
 }
+
+/* ================= EP124 environment upgrade: makeAquarium — a dark public aquarium hall built around a GIANT TANK (12 x 6 x 5 m):
+   front glass with a steel frame, blue water volume + gradient back wall, sand floor with animated caustics (two scrolling Voronoi
+   layers), rocks, swaying instanced kelp, coral, three instanced fish SCHOOLS (each fish wags), a procedural SHARK patrolling a
+   figure-eight (tail + body wave), rising bubble columns, a GIANT CLAM that opens (setClam) around a glowing golden PEARL, a round
+   JELLYFISH tank with pulsing glowing bells, a wavy water surface + a steel CATWALK with railing along the top front edge (deck y 6.15),
+   benches, a glowing "FRUIT CITY AQUARIUM" sign. TANK: x -6..6, y 0..6, z -8..-3, water surface WY 5.7; front glass at z -3. ===== */
+function makeAquarium(o = {}) {
+  const AX = o.x ?? -520000, K = (x, y, z) => V(AX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const T = { x0: -6, x1: 6, y0: 0, y1: 6, z0: -8, z1: -3, WY: 5.7 };
+  /* hall */
+  const floorM = mat("#141a24", { roughness: 0.35, clearcoat: 0.6 }); const fl = mesh(new THREE.PlaneGeometry(40, 30), floorM, false); fl.rotation.x = -PI / 2; fl.position.copy(K(0, 0, 4)); fl.receiveShadow = true; G.add(fl);
+  const wallM = mat("#0c1018", { roughness: 0.9 }); for (const [w, h, x, y, z, ry] of [[40, 12, 0, 6, -10.5, 0], [30, 12, -14, 6, 4, PI / 2], [30, 12, 14, 6, 4, -PI / 2]]) { const m_ = mesh(new THREE.PlaneGeometry(w, h), wallM, false); m_.position.copy(K(x, y, z)); m_.rotation.y = ry; G.add(m_); }
+  /* caustics texture */
+  const causT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#000"; g.fillRect(0, 0, w, w); const pts = []; for (let i = 0; i < 26; i++) pts.push([hash(i * 3.1) * w, hash(i * 7.7) * w]);
+    const id = g.getImageData(0, 0, w, w); for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { let d1 = 1e9, d2 = 1e9; for (const [px, py] of pts) for (const ox of [-w, 0, w]) for (const oy of [-w, 0, w]) { const d = Math.hypot(x - px - ox, y - py - oy); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+      const v = Math.max(0, 1 - (d2 - d1) / 7); const i = (y * w + x) * 4; id.data[i] = id.data[i + 1] = id.data[i + 2] = 255 * v * v; id.data[i + 3] = 255; } g.putImageData(id, 0, 0); }, false);
+  causT.wrapS = causT.wrapT = THREE.RepeatWrapping; causT.repeat.set(3, 1.4); const caus2 = causT.clone(); caus2.needsUpdate = true; caus2.repeat.set(2.3, 1.1);
+  /* tank interior */
+  const sandM = new THREE.MeshStandardMaterial({ color: "#c8b48a", roughness: 0.95, emissive: "#6ad8ff", emissiveMap: causT, emissiveIntensity: 0.55 });
+  const sandG = new THREE.PlaneGeometry(12, 5, 40, 16); sandG.rotateX(-PI / 2); { const p = sandG.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 0.12 * noise1(p.getX(i) * 0.8) + 0.08 * noise1(p.getZ(i) * 1.3 + 3)); sandG.computeVertexNormals(); }
+  const sand = mesh(sandG, sandM, false); sand.position.copy(K(0, 0.15, -5.5)); sand.receiveShadow = true; G.add(sand);
+  const sand2 = new THREE.Mesh(sandG, new THREE.MeshBasicMaterial({ map: caus2, color: "#3aa8d8", transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })); sand2.position.copy(K(0, 0.17, -5.5)); G.add(sand2);
+  const backT = canvasTex(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#2aa8e0"); gr.addColorStop(0.5, "#0c4a80"); gr.addColorStop(1, "#06203a"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(12, 6), new THREE.MeshBasicMaterial({ map: backT })); back.position.copy(K(0, 3, -7.98)); G.add(back);
+  for (const s of [-1, 1]) { const sw = new THREE.Mesh(new THREE.PlaneGeometry(5, 6), new THREE.MeshBasicMaterial({ map: backT, side: THREE.DoubleSide })); sw.position.copy(K(s * 5.98, 3, -5.5)); sw.rotation.y = PI / 2; G.add(sw); }
+  const waterM = new THREE.MeshPhysicalMaterial({ color: "#2a8ac8", transparent: true, opacity: 0.18, roughness: 0.1, depthWrite: false, side: THREE.BackSide }); const wv = new THREE.Mesh(new THREE.BoxGeometry(11.9, 5.7, 4.9), waterM); wv.position.copy(K(0, 2.85, -5.5)); G.add(wv);
+  const surfG = new THREE.PlaneGeometry(12, 5, 36, 16); surfG.rotateX(-PI / 2); const surfB = surfG.attributes.position.array.slice();
+  const surf = new THREE.Mesh(surfG, new THREE.MeshPhysicalMaterial({ color: "#5ac8f0", transparent: true, opacity: 0.55, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false })); surf.position.copy(K(0, T.WY, -5.5)); G.add(surf);
+  const glassM = new THREE.MeshPhysicalMaterial({ color: "#d8f4ff", transparent: true, opacity: 0.1, roughness: 0.02, clearcoat: 1, depthWrite: false }); const glass = new THREE.Mesh(new THREE.PlaneGeometry(12, 6), glassM); glass.position.copy(K(0, 3, -2.98)); G.add(glass);
+  const steel = mat("#3a4250", { metalness: 0.7, roughness: 0.35 });
+  for (const [w, h, x, y] of [[12.6, 0.3, 0, 0.15], [12.6, 0.3, 0, 6.05], [0.3, 6.2, -6.15, 3], [0.3, 6.2, 6.15, 3], [0.12, 6, -2, 3], [0.12, 6, 2, 3]]) { const b = mesh(new THREE.BoxGeometry(w, h, 0.3), steel); b.position.copy(K(x, y, -2.9)); G.add(b); }
+  /* catwalk on top front edge */
+  const grateT = canvasTex(128, 128, (g, w) => { g.fillStyle = "#2a3038"; g.fillRect(0, 0, w, w); g.strokeStyle = "#6a7480"; g.lineWidth = 3; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16, w); g.stroke(); g.beginPath(); g.moveTo(0, i * 16); g.lineTo(w, i * 16); g.stroke(); } }); grateT.wrapS = grateT.wrapT = THREE.RepeatWrapping; grateT.repeat.set(12, 1.4);
+  const deck = mesh(new THREE.BoxGeometry(12.6, 0.12, 1.4), mat("#ffffff", { map: grateT, metalness: 0.6, roughness: 0.4 }), true); deck.position.copy(K(0, 6.09, -2.35)); G.add(deck);
+  for (let x = -6; x <= 6; x += 1.5) { const p = mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.0, 6), steel); p.position.copy(K(x, 6.65, -1.7)); G.add(p); }
+  const rail = mesh(new THREE.CylinderGeometry(0.035, 0.035, 12.6, 8), mat("#e8b818", { roughness: 0.4 })); rail.rotation.z = PI / 2; rail.position.copy(K(0, 7.15, -1.7)); G.add(rail);
+  const ladder = new THREE.Group(); ladder.position.copy(K(6.6, 0, -2.2)); G.add(ladder); for (const s of [-0.25, 0.25]) { const r = mesh(new THREE.CylinderGeometry(0.03, 0.03, 6.2, 6), steel); r.position.set(s, 3.1, 0); ladder.add(r); } for (let y = 0.4; y < 6.2; y += 0.4) { const r = mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), steel); r.rotation.z = PI / 2; r.position.set(0, y, 0); ladder.add(r); }
+  /* rocks, coral, kelp */
+  const rockM = mat("#4a4a58", { roughness: 0.9 }); for (let i = 0; i < 9; i++) { const r = mesh(new THREE.DodecahedronGeometry(0.4 + 0.6 * hash(i * 3.3), 0), rockM, true); r.position.copy(K(-5.3 + 10.6 * hash(i * 1.7), 0.25, -7.4 + 2.6 * hash(i * 2.9))); r.scale.set(1.3, 0.8, 1); r.rotation.y = i; G.add(r); }
+  const coralCols = ["#ff6a8a", "#ff9a3a", "#c87aff", "#ffd23a"]; for (let i = 0; i < 14; i++) { const c = mesh(new THREE.ConeGeometry(0.12 + 0.1 * hash(i), 0.5 + 0.7 * hash(i * 5), 7), mat(coralCols[i % 4], { roughness: 0.6, emissive: coralCols[i % 4], emissiveIntensity: 0.15 })); c.position.copy(K(-5.5 + 11 * hash(i * 4.1), 0.45, -7.6 + 3.8 * hash(i * 6.2))); c.rotation.z = 0.3 * (hash(i * 9) - 0.5); G.add(c); }
+  const NK = 34, kelpI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.18, 1, 0.04), mat("#3a8a3a", { roughness: 0.7, emissive: "#0a3a1a", side: THREE.DoubleSide }), NK * 6); kelpI.frustumCulled = false; G.add(kelpI);
+  const kelpP = []; for (let i = 0; i < NK; i++) kelpP.push([-5.6 + 11.2 * hash(i * 2.3 + 0.5), -7.7 + 2.2 * hash(i * 5.3), 2.5 + 2.6 * hash(i * 7.1), hash(i) * 6]);
+  /* fish schools */
+  const fishG = new THREE.SphereGeometry(0.12, 10, 6); fishG.scale(0.6, 0.8, 1.6); { const tail = new THREE.ConeGeometry(0.1, 0.16, 4); tail.rotateX(-PI / 2); tail.translate(0, 0, -0.26); }
+  const NF = 90, fishI = new THREE.InstancedMesh(fishG, mat("#ffffff", { roughness: 0.4, clearcoat: 0.6 }), NF); fishI.frustumCulled = false; G.add(fishI);
+  const finI = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 0.16, 4).rotateX(PI / 2), mat("#ffffff", { roughness: 0.5 }), NF); finI.frustumCulled = false; G.add(finI);
+  const FC = ["#ffa020", "#ffd23a", "#3ac8ff", "#ff5a8a", "#f4f4f8"]; for (let i = 0; i < NF; i++) { const c = new THREE.Color(FC[Math.floor(i / 30) * 2 % 5]).lerp(new THREE.Color(FC[(i * 7) % 5]), 0.2); fishI.setColorAt(i, c); finI.setColorAt(i, c); }
+  /* shark */
+  const shark = new THREE.Group(); G.add(shark); const shM = mat("#7a8a9a", { roughness: 0.45, clearcoat: 0.5 }), belly = mat("#e8eef4", { roughness: 0.5 });
+  const sb_ = new THREE.Group(); shark.add(sb_); const bdy = mesh(new THREE.SphereGeometry(0.5, 20, 14), shM, true); bdy.scale.set(0.7, 0.75, 2.6); sb_.add(bdy);
+  const bel = mesh(new THREE.SphereGeometry(0.48, 16, 10), belly); bel.scale.set(0.66, 0.5, 2.3); bel.position.y = -0.14; sb_.add(bel);
+  const dor = mesh(new THREE.ConeGeometry(0.28, 0.7, 4), shM); dor.position.set(0, 0.55, 0.1); dor.rotation.x = -0.4; dor.scale.z = 0.25; sb_.add(dor);
+  for (const s of [-1, 1]) { const pf = mesh(new THREE.ConeGeometry(0.22, 0.7, 4), shM); pf.position.set(s * 0.4, -0.15, 0.4); pf.rotation.set(0.3, 0, s * 1.2); pf.scale.z = 0.25; sb_.add(pf); const e = mesh(new THREE.SphereGeometry(0.05, 8, 6), mat("#0a0a0a", { roughness: 0.2 })); e.position.set(s * 0.25, 0.1, 1.05); sb_.add(e); }
+  const tailG = new THREE.Group(); tailG.position.z = -1.2; sb_.add(tailG); const tf = mesh(new THREE.ConeGeometry(0.35, 0.9, 4), shM); tf.rotation.x = PI / 2; tf.scale.x = 0.2; tf.position.z = -0.3; tailG.add(tf);
+  const tf2 = mesh(new THREE.ConeGeometry(0.22, 0.6, 3), shM); tf2.position.set(0, 0.25, -0.45); tf2.rotation.x = -0.7; tf2.scale.z = 0.25; tailG.add(tf2);
+  const grin = mesh(new THREE.TorusGeometry(0.16, 0.02, 6, 16, PI), mat("#2a1a20")); grin.position.set(0, -0.12, 1.1); grin.rotation.x = PI / 2 + 0.3; grin.rotation.z = PI; sb_.add(grin);
+  shark.scale.setScalar(1.15);
+  /* clam + pearl */
+  const clam = new THREE.Group(); clam.position.copy(K(1.6, 0.25, -6.2)); G.add(clam); const shellM = mat("#a8b8c8", { roughness: 0.5, clearcoat: 0.5 });
+  const half = (up) => { const g_ = new THREE.SphereGeometry(0.75, 24, 10, 0, PI * 2, 0, PI / 2); const m_ = mesh(g_, shellM, true); m_.scale.set(1, 0.35, 0.85); if (!up) m_.rotation.x = PI; return m_; };
+  const lower = half(false); clam.add(lower); const upperP = new THREE.Group(); upperP.position.set(0, 0, -0.6); clam.add(upperP); const upper = half(true); upper.position.z = 0.6; upperP.add(upper);
+  const pearl = mesh(new THREE.SphereGeometry(0.2, 20, 14), new THREE.MeshPhysicalMaterial({ color: "#ffd860", roughness: 0.15, metalness: 0.6, clearcoat: 1, emissive: "#ffb020", emissiveIntensity: 0.6 }), true); pearl.position.copy(K(1.6, 0.42, -6.1)); G.add(pearl);
+  const pearlL = new THREE.PointLight("#ffd060", 4, 4, 1.5); pearlL.position.copy(K(1.6, 1.0, -5.9)); scene.add(pearlL);
+  const setClam = (k) => { upperP.rotation.x = -0.9 * k; };
+  setClam(1);
+  /* jellyfish tank */
+  const jt = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 4.2, 28, 1, true), new THREE.MeshPhysicalMaterial({ color: "#2a1a5a", transparent: true, opacity: 0.35, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false })); jt.position.copy(K(9.2, 2.6, -5)); G.add(jt);
+  const jb = mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.5, 28), steel); jb.position.copy(K(9.2, 0.25, -5)); G.add(jb); const jc = mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.3, 28), steel); jc.position.copy(K(9.2, 4.85, -5)); G.add(jc);
+  const jellies = []; for (let i = 0; i < 6; i++) { const j = new THREE.Group(); const bell = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 8, 0, PI * 2, 0, PI / 2), new THREE.MeshBasicMaterial({ color: ["#ff7ad8", "#b07aff", "#7ad8ff"][i % 3], transparent: true, opacity: 0.75, toneMapped: false })); j.add(bell);
+    for (let k = 0; k < 5; k++) { const tn = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.004, 0.7, 4), new THREE.MeshBasicMaterial({ color: "#ffc8f0", transparent: true, opacity: 0.6, toneMapped: false })); tn.position.set(0.15 * Math.cos(k * 1.26), -0.35, 0.15 * Math.sin(k * 1.26)); j.add(tn); }
+    G.add(j); jellies.push(j); }
+  const jl = new THREE.PointLight("#c87aff", 6, 6, 1.5); jl.position.copy(K(9.2, 3, -3.4)); scene.add(jl);
+  /* bubbles */
+  const NB = 60, bubI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshPhysicalMaterial({ color: "#e8f8ff", transparent: true, opacity: 0.6, roughness: 0.05 }), NB); bubI.frustumCulled = false; G.add(bubI);
+  /* tank lights + sign + benches */
+  const tl1 = new THREE.PointLight("#4ab8ff", 30, 14, 1.3); tl1.position.copy(K(-3, 5, -5.5)); scene.add(tl1); const tl2 = new THREE.PointLight("#4ab8ff", 30, 14, 1.3); tl2.position.copy(K(3, 5, -5.5)); scene.add(tl2);
+  const hallL = new THREE.PointLight("#2a6aa8", 14, 22, 1.2); hallL.position.copy(K(0, 4, 2)); scene.add(hallL);
+  const sgT = canvasTex(1024, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.font = "italic 900 92px Inter"; g.textAlign = "center"; g.shadowColor = "#3ad8ff"; g.shadowBlur = 24; g.fillStyle = "#bff4ff"; g.fillText("FRUIT CITY AQUARIUM", w / 2, 100); });
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.25), new THREE.MeshBasicMaterial({ map: sgT, transparent: true, toneMapped: false })); sg.position.copy(K(0, 9.0, -10.4)); G.add(sg);
+  for (const x of [-3.5, 3.5]) { const b = mesh(new THREE.BoxGeometry(2.6, 0.45, 0.6), mat("#2a3040", { roughness: 0.6 }), true); b.position.copy(K(x, 0.3, 3.2)); G.add(b); }
+  /* update */
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S3 = V(1, 1, 1);
+  const sharkAt = (t) => { const a = t * 0.42; return K(3.8 * Math.sin(a), 2.6 + 0.5 * Math.sin(a * 2 + 1), -5.6 + 1.1 * Math.sin(a * 2)); };
+  function update(t) {
+    causT.offset.set(t * 0.05, t * 0.03); caus2.offset.set(-t * 0.04, t * 0.05);
+    const sp = surfG.attributes.position.array; for (let i = 0; i < sp.length; i += 3) sp[i + 1] = 0.05 * S(surfB[i] * 1.4 + t * 1.6) + 0.04 * S(surfB[i + 2] * 1.9 - t * 1.2); surfG.attributes.position.needsUpdate = true; surfG.computeVertexNormals();
+    let n = 0; kelpP.forEach(([x, z, h, ph]) => { const segs = 6; let px = x, py = 0.2, pz = z, ang = 0; for (let s = 0; s < segs; s++) { const sl = h / segs; ang += 0.12 * S(t * 0.9 + ph + s * 0.6); E.set(0.08 * S(t * 0.7 + ph), ph, ang); Q.setFromEuler(E); M.compose(K(px, py + sl / 2, pz), Q, V(1, sl, 1)); kelpI.setMatrixAt(n++, M); px += Math.sin(-ang) * sl * 0.9; py += Math.cos(ang) * sl; } });
+    kelpI.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < NF; i++) { const sch = Math.floor(i / 30), j = i % 30; const a = t * (0.35 + 0.12 * sch) + sch * 2.1 + 0.08 * j; const cx = 4.0 * Math.sin(a + sch), cy = 1.4 + sch * 1.3 + 0.4 * Math.sin(a * 1.7 + j), cz = -5.5 + 1.3 * Math.cos(a * 1.3 + sch);
+      const ox = 0.5 * (hash(j * 3.1) - 0.5) * 2, oy = 0.35 * (hash(j * 5.7) - 0.5) * 2, oz = 0.5 * (hash(j * 7.3) - 0.5) * 2;
+      const nx = 4.0 * Math.cos(a + sch), nz = -1.3 * 1.3 * Math.sin(a * 1.3 + sch); const yaw = Math.atan2(nx, nz);
+      E.set(0, yaw + 0.25 * S(t * 12 + j), 0); Q.setFromEuler(E); const p = K(cx + ox, cy + oy, cz + oz); M.compose(p, Q, S3); fishI.setMatrixAt(i, M);
+      const tp = p.clone().add(V(-Math.sin(yaw) * 0.26, 0, -Math.cos(yaw) * 0.26)); E.set(0, yaw - 0.5 * S(t * 12 + j), 0); Q.setFromEuler(E); M.compose(tp, Q, S3); finI.setMatrixAt(i, M); }
+    fishI.instanceMatrix.needsUpdate = true; finI.instanceMatrix.needsUpdate = true;
+    const p0 = sharkAt(t), p1 = sharkAt(t + 0.05); shark.position.copy(p0); shark.lookAt(p1); tailG.rotation.y = 0.45 * S(t * 3.2); sb_.rotation.y = 0.06 * S(t * 3.2 + 1);
+    jellies.forEach((j, i) => { const ph = i * 1.7, pulse = 0.5 + 0.5 * S(t * 2.2 + ph); j.position.copy(K(9.2 + 0.6 * S(i * 2.1 + t * 0.2), 1.2 + ((t * 0.25 + i * 0.55) % 3.2), -5 + 0.6 * C(i * 3.3 + t * 0.2))); j.children[0].scale.set(1 + 0.18 * pulse, 1 - 0.25 * pulse, 1 + 0.18 * pulse); });
+    for (let i = 0; i < NB; i++) { const col = i % 3, x = [-4.2, 0.2, 4.6][col], h = ((t * (0.7 + 0.3 * hash(i)) + hash(i * 3.3) * 6) % 5.5); M.compose(K(x + 0.1 * S(t * 3 + i), 0.3 + h, -6.6 + 0.2 * hash(i * 7)), Q.identity(), V(1, 1, 1).multiplyScalar(0.6 + 0.8 * hash(i * 5))); bubI.setMatrixAt(i, M); }
+    bubI.instanceMatrix.needsUpdate = true;
+  }
+  update(0);
+  return { group: G, K, T, setClam, clam, pearl, pearlL, shark, sharkAt, update, glass, surf, lights: [tl1, tl2, hallL] };
+}

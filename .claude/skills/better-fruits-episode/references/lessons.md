@@ -258,3 +258,5 @@
 - EP120: in a film-grade stretch the dialogue goes on intertitle cards; keep each card 1.5 s+ and render the scene undercranked (ts snapped to 12 fps) so it reads as old film.
 
 - EP119: a shot() if-chain that starts with "tt > X" and ends with "tt < X" leaves frame t == X with no shot (renderAt crashes, the capture writes nothing): use >= on the first test or end the chain with an unconditional return.
+
+- EP121: wake foam discs read as plates if they are opaque or big: keep them small, 0.3 opacity, and fade them with age.
