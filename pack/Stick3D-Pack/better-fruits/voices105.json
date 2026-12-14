@@ -1,0 +1,77 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo105",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Gentlemen. The plan."
+  },
+  {
+   "who": "sb",
+   "t0": 7.0,
+   "text": "Step one. Banana distracts the guard."
+  },
+  {
+   "who": "sb",
+   "t0": 9.9,
+   "text": "Step two. Pineapple cuts the power."
+  },
+  {
+   "who": "sb",
+   "t0": 12.6,
+   "text": "Step three. I walk out with the gold."
+  },
+  {
+   "who": "bn",
+   "t0": 15.4,
+   "text": "Question. Who is the guard in the drawing?"
+  },
+  {
+   "who": "sb",
+   "t0": 18.0,
+   "text": "Nobody. A random guard."
+  },
+  {
+   "who": "pa",
+   "t0": 19.8,
+   "text": "HE LOOKS VERY REAL!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 23.0,
+   "text": "I like the plan."
+  },
+  {
+   "who": "gd",
+   "t0": 24.9,
+   "text": "Except step three."
+  },
+  {
+   "who": "bn",
+   "t0": 27.0,
+   "text": "Step four: run?"
+  }
+ ]
+}

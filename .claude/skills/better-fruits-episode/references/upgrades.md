@@ -130,3 +130,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP102 | visuals | fx GRADE.vhs + vhsRew: tape wobble, tracking bands, chroma smear, head-switch noise, rewind streaks |
 | EP103 | environment | env_kit makeCourtroom: walnut panels, judge bench with seal, two-tier jury box, witness stand, bar gate, gallery, window shafts with dust, gavel |
 | EP104 | voices | make_vo "laugh": giggle tremor, spliced hh-ha bursts, synthesized ha-ha tail with squeaky in-breath, laugh times to the page |
+| EP105 | visuals | fx GRADE.blueprint + bpDraw: Sobel + colour edges as white lines on blue paper, grids, mottling, top-down draw-on reveal behind a glowing scan line |
