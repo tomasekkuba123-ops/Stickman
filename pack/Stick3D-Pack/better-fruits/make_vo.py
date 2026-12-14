@@ -284,6 +284,105 @@ for L in lines:
         y = y + bpn2(len(y), 150, 900) * env_ * 0.8 * st_
         y = np.concatenate([sniff(0.32, 0.55 * st_), np.zeros(int(0.06 * sr2)), y, np.zeros(int(0.08 * sr2)), sniff(0.14, 0.35 * st_), np.zeros(int(0.04 * sr2)), sniff(0.18, 0.4 * st_)])
         y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    if L.get("autotune"):  # EP92 voices upgrade: AUTOTUNE. "autotune": {"key": "C", "scale": "major"|"minor"|"pent", "amt": 0..1, "dbl": 0..1}
+        # or just 1. f0 is tracked every 10 ms (autocorrelation of the 900 Hz-lowpassed signal, 70-520 Hz, voiced when the normalised
+        # peak > 0.45), median-smoothed, and each voiced frame is snapped to the nearest note of the scale, with no glide between notes,
+        # so the voice jumps in hard steps: the robotic pop-chart effect. dbl adds a detuned doubled track for a "produced" sheen.
+        at_ = L["autotune"] if isinstance(L["autotune"], dict) else {}; amt_a = float(at_.get("amt", 1.0)); dbl_a = float(at_.get("dbl", 0.5))
+        keys_a = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11}
+        sc_a = {"major": [0, 2, 4, 5, 7, 9, 11], "minor": [0, 2, 3, 5, 7, 8, 10], "pent": [0, 2, 4, 7, 9]}[at_.get("scale", "major")]; k0 = keys_a.get(at_.get("key", "C"), 0)
+        allowed_a = np.array([m for m in range(24, 100) if (m - k0) % 12 in sc_a])
+        yy_a = np.asarray(y, dtype=np.float64); X_a = np.fft.rfft(yy_a); f_a = np.fft.rfftfreq(len(yy_a), 1 / sr2); X_a[f_a > 900] = 0; lp_a = np.fft.irfft(X_a, len(yy_a))
+        hop_a = int(0.01 * sr2); win_a = int(0.04 * sr2); lo_a, hi_a = int(sr2 / 520), int(sr2 / 70); f0s_a = []; rmsA_a = []
+        for i_a in range(0, len(yy_a) - win_a, hop_a):
+            fr_ = lp_a[i_a:i_a + win_a] * np.hanning(win_a); rmsA_a.append(np.sqrt(np.mean(yy_a[i_a:i_a + win_a] ** 2)))
+            ac_a = np.correlate(fr_, fr_, "full")[win_a - 1:]; 
+            if ac_a[0] <= 1e-9: f0s_a.append(0); continue
+            seg_ = ac_a[lo_a:hi_a] / ac_a[0]; j_a = int(np.argmax(seg_)); f0s_a.append(sr2 / (lo_a + j_a) if seg_[j_a] > 0.45 else 0)
+        rmsA_a = np.array(rmsA_a); f0s_a = np.array(f0s_a); f0s_a[rmsA_a < 0.05 * (rmsA_a.max() or 1)] = 0
+        f0m_a = f0s_a.copy()
+        for i_a in range(1, len(f0s_a) - 1):
+            w3_a = [v for v in f0s_a[i_a - 1:i_a + 2] if v > 0]
+            f0m_a[i_a] = float(np.median(w3_a)) if len(w3_a) >= 2 else 0
+        # rubberband smooths per-frame ratio changes away, so the tuned voice is rebuilt with a vocoder instead: a band-limited saw that
+        # sits exactly on the snapped note (hard steps between notes) is shaped frame by frame with the voice's cepstrally smoothed
+        # spectral envelope, then mixed over the original by the voiced mask (consonants stay natural).
+        N_a = 2048; H_a = N_a // 8; wn_a = np.hanning(N_a); nfr_a = 1 + max(0, (len(yy_a) - N_a) // H_a)
+        tf_a = np.arange(len(f0m_a)) * hop_a / sr2; tgt_f = np.zeros(len(f0m_a))
+        lastf_a = 0
+        for i_a, f0_a in enumerate(f0m_a):
+            if f0_a > 0: mi_a = 69 + 12 * np.log2(f0_a / 440); lastf_a = 440 * 2 ** ((allowed_a[np.argmin(np.abs(allowed_a - mi_a))] - 69) / 12); tgt_f[i_a] = lastf_a
+        vm_a = (f0m_a > 0).astype(float); vm_a = np.convolve(vm_a, np.ones(5) / 5, "same")
+        fs_ = np.interp(np.arange(len(yy_a)) / sr2, tf_a, tgt_f); fs_ = np.where(fs_ > 0, fs_, (lastf_a or 150))
+        ph_a = np.cumsum(2 * np.pi * fs_ / sr2); car_a = np.zeros(len(yy_a))
+        for k_a in range(1, 40): car_a += np.where(k_a * fs_ < 0.45 * sr2, np.sin(k_a * ph_a) / k_a, 0)
+        ob_ = np.zeros(len(yy_a) + N_a); nrm_a = np.zeros(len(yy_a) + N_a); lif_a = int(sr2 / 600)
+        def senv_(x):
+            m = np.abs(np.fft.rfft(x)) + 1e-9; c = np.fft.irfft(np.log(m)); c[lif_a:-lif_a] = 0; return np.exp(np.fft.rfft(c).real)
+        for fi_a in range(nfr_a):
+            i_a = fi_a * H_a; V_a = np.fft.rfft(yy_a[i_a:i_a + N_a] * wn_a); C_a = np.fft.rfft(car_a[i_a:i_a + N_a] * wn_a)
+            Y_a = C_a / senv_(car_a[i_a:i_a + N_a] * wn_a) * senv_(yy_a[i_a:i_a + N_a] * wn_a)
+            ob_[i_a:i_a + N_a] += np.fft.irfft(Y_a) * wn_a; nrm_a[i_a:i_a + N_a] += wn_a ** 2
+        voc_a = ob_[:len(yy_a)] / np.maximum(nrm_a[:len(yy_a)], 1e-3); vmask_a = np.interp(np.arange(len(yy_a)) / sr2, tf_a, vm_a) * amt_a
+        voc_a *= np.sqrt(np.mean(yy_a ** 2)) / max(1e-9, np.sqrt(np.mean(voc_a[vmask_a > 0.5] ** 2)) if (vmask_a > 0.5).any() else 1)
+        y2 = vmask_a * voc_a + (1 - vmask_a) * yy_a + 0.25 * vmask_a * yy_a
+        if dbl_a > 0:   # doubled track: the tuned voice delayed 14 ms and detuned +8 cents by resampling, mixed under
+            d_a = int(0.014 * sr2); idx_a = np.arange(len(y2)) * 2 ** (8 / 1200); dt_a = np.interp(idx_a, np.arange(len(y2)), y2, right=0)
+            y2 = y2 + 0.45 * dbl_a * np.concatenate([np.zeros(d_a), dt_a[:-d_a]])
+        y = (y2 / max(1e-6, np.abs(y2).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    hic_t = []
+    if L.get("hiccup"):  # EP89 voices upgrade: HICCUPS. "hiccup": n = how many hiccups break the line. Word gaps are found from the RMS
+        # envelope (as in "breath"); n of them (spread evenly, plus one right before the first word when n >= 3) get a synthesized hiccup:
+        # a tiny sharp inhale, then a 110 ms voiced "hic" (glottal pulse train gliding 540 -> 300 Hz through F1 ~450 / F2 ~2300 Hz formants,
+        # 4 ms attack, fast exponential decay) closed by a soft "k" click. The word after each hiccup jumps up in pitch for 0.25 s. The
+        # hiccup times go to the JSON ("hic": [s after t0]) so the page can jerk the character's body on each one.
+        nh = int(L["hiccup"]); rg = np.random.default_rng(__import__("zlib").crc32(("hic" + L["text"]).encode())); pk = float(np.max(np.abs(y))) or 1
+        def bpn3(n, lo, hi):
+            X = np.fft.rfft(rg.normal(0, 1, n)); f = np.fft.rfftfreq(n, 1 / sr2); X *= np.clip((f - lo * 0.8) / (lo * 0.4), 0, 1) * np.clip((hi * 1.2 - f) / (hi * 0.4), 0, 1)
+            z = np.fft.irfft(X, n); return z / max(1e-9, np.abs(z).max())
+        def hic():
+            ni = int(0.05 * sr2); inh = bpn3(ni, 1500, 5000) * np.linspace(0, 1, ni) ** 2 * 0.18
+            nv = int(0.11 * sr2); tt = np.arange(nv) / sr2; f0 = 300 + 240 * np.exp(-tt / 0.03); ph = 2 * np.pi * np.cumsum(f0) / sr2
+            src = sum(np.sin(k * ph) / k for k in range(1, 14))
+            X = np.fft.rfft(src); f = np.fft.rfftfreq(nv, 1 / sr2); X *= 0.15 + np.exp(-((f - 450) / 160) ** 2) + 0.7 * np.exp(-((f - 2300) / 380) ** 2) + 0.3 * np.exp(-((f - 3200) / 400) ** 2)
+            v_ = np.fft.irfft(X, nv); v_ /= max(1e-9, np.abs(v_).max()); env_ = np.minimum(1, tt / 0.004) * np.exp(-tt / 0.045); v_ *= env_ * 0.95; v_[-int(0.004 * sr2):] *= np.linspace(1, 0, int(0.004 * sr2))
+            nk = int(0.018 * sr2); k_ = bpn3(nk, 1800, 4200) * np.exp(-np.arange(nk) / (0.004 * sr2)) * 0.25
+            return np.concatenate([inh, np.zeros(int(0.012 * sr2)), v_, k_]) * pk
+        fr = int(0.01 * sr2); nfr = len(y) // fr; rms = np.array([np.sqrt(np.mean(y[i * fr:(i + 1) * fr] ** 2)) for i in range(nfr)]); thr = 0.1 * rms.max()
+        loud = np.where(rms > thr)[0]; first, last = (loud[0], loud[-1]) if len(loud) else (0, nfr - 1)
+        gaps = []; i = first
+        while i < last:
+            if rms[i] <= thr:
+                j = i
+                while j < last and rms[j] <= thr: j += 1
+                if j - i >= 3: gaps.append(((i + j) // 2) * fr)
+                i = j
+            else: i += 1
+        if len(gaps) < nh:   # TTS words often run together: fall back to the deepest RMS dips between words
+            sm_ = np.convolve(rms, np.ones(5) / 5, mode="same"); cand = [i for i in range(first + 15, last - 15) if sm_[i] == sm_[max(0, i - 12):i + 13].min()]
+            cand.sort(key=lambda i: sm_[i]); gaps = sorted(set(gaps + [i * fr for i in cand[: nh * 2]]))
+        picks = []
+        if nh >= 3: picks.append(max(0, first * fr - int(0.03 * sr2)))
+        k_left = nh - len(picks)
+        if gaps and k_left > 0: idx = np.linspace(0, len(gaps) - 1, min(k_left, len(gaps))).round().astype(int); picks += [gaps[j] for j in sorted(set(idx))]
+        picks = sorted(set(picks)); parts = []; prev = 0; tot = 0
+        def bump(seg_):   # the word after a hiccup comes out higher: +4 semitones fading over 0.25 s (resample-based)
+            nb = min(len(seg_), int(0.25 * sr2));
+            if nb < 32: return seg_
+            r = 1 + 0.26 * np.linspace(1, 0, nb); pos = np.cumsum(r); pos = pos[pos < len(seg_) - 1]
+            head = np.interp(pos, np.arange(len(seg_)), seg_); return np.concatenate([head, seg_[int(pos[-1]) + 1:]]) if len(pos) else seg_
+        fd = int(0.006 * sr2)
+        def fade(seg_, a_in=True, a_out=True):
+            seg_ = np.array(seg_, dtype=np.float64)
+            if len(seg_) > 2 * fd:
+                if a_in: seg_[:fd] *= np.linspace(0, 1, fd)
+                if a_out: seg_[-fd:] *= np.linspace(1, 0, fd)
+            return seg_
+        for c in picks:
+            parts.append(fade(y[prev:c] if not parts else bump(y[prev:c]), a_in=bool(parts))); tot += len(parts[-1])
+            h_ = hic(); hic_t.append(round((tot + int(0.062 * sr2)) / sr2, 3)); parts += [h_, np.zeros(int(0.07 * sr2))]; tot += len(h_) + int(0.07 * sr2); prev = c
+        parts.append(fade(bump(y[prev:]), a_out=False) if picks else y[prev:]); y = np.concatenate(parts).astype(np.float64)
+        y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     nd = len(y); echo_t = []; ny = None
     if L.get("canyon"):  # EP74 voices upgrade: CANYON ECHO. "canyon": {"n": 3, "gap": 0.6, "tail": 0.6, "decay": 0.55, "lp": 0.35}.
         # The last `tail` seconds (the last word) come back n times from across the canyon, `gap` s apart: each repeat is quieter (decay^i),
@@ -315,7 +414,7 @@ for L in lines:
         sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
         c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
     wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {})})
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {})})
     for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])

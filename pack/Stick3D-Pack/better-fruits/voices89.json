@@ -1,0 +1,75 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo89",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Laser grid. Nobody touch a thing."
+  },
+  {
+   "who": "bn",
+   "t0": 7.4,
+   "text": "Got it, boss. Quiet as a mouse.",
+   "hiccup": 3
+  },
+  {
+   "who": "pa",
+   "t0": 11.0,
+   "text": "STOP HICCUPPING!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 12.8,
+   "text": "Hold your breath. Ten seconds."
+  },
+  {
+   "who": "bn",
+   "t0": 17.45,
+   "text": "Mm.",
+   "hiccup": 3
+  },
+  {
+   "who": "gd",
+   "t0": 19.6,
+   "text": "Boo."
+  },
+  {
+   "who": "bn",
+   "t0": 21.4,
+   "text": "Hey! They're gone!"
+  },
+  {
+   "who": "gd",
+   "t0": 23.2,
+   "text": "Glad I could help. You're under arrest."
+  },
+  {
+   "who": "bn",
+   "t0": 26.0,
+   "text": "Thank you!",
+   "hiccup": 1
+  }
+ ]
+}

@@ -196,3 +196,5 @@
 - Glowing lens emissive turns into blank white discs in NV (keep goggle emissive ~0.35); in a dark set a close-up camera 3 m in front of a character on the -z side can end up behind the vault wall, check the wall z. Viewer check: Strawberry eyes cropped in front() close-ups (camera up 0.25 + back 0.3), Banana seen side-on while talking (turned to a camera spot), partial re-render 261 frames.
 
 - EP88: an InstancedMesh (drops) needs frustumCulled = false or it vanishes when its bounding sphere leaves the view; thin light-coloured particles on a light greenhouse background are invisible, make them darker and bigger; big decoy props block cameras, so stand the trio in a clear aisle.
+
+- EP89: a new top-level const in an episode tail can clash with one in the shared head (alarm), node --check catches it; rename with a suffix.

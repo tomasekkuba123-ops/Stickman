@@ -114,3 +114,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP86 | voices | make_vo "stuffy": head-cold voice (m->b, n->d, nasal EQ, rasp, sniffs) |
 | EP87 | visuals | GRADE.nvg night vision: auto-gain phosphor, sensor noise, halo burn-out when the lights come on, tube mask |
 | EP88 | environment | env_kit makeGreenhouse: glass house, instanced beds, giant decoys, grow lights, sprinkler mist and drops |
+| EP89 | voices | make_vo "hiccup": n synthesized hiccups spliced into word gaps, times exported to the page |
