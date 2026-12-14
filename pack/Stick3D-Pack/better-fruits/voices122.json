@@ -1,0 +1,117 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo122",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Zip line to the vault. Easy.",
+   "windy": {
+    "amt": 0.35
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 6.8,
+   "text": "WHY IS IT SO WINDY?!",
+   "fx": "shout",
+   "windy": {
+    "amt": 0.8,
+    "gusts": [
+     0.9
+    ]
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 8.9,
+   "text": "What?!",
+   "windy": {
+    "amt": 0.9
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 10.4,
+   "text": "I said DON'T let go!",
+   "fx": "shout",
+   "windy": {
+    "amt": 0.9,
+    "eat": [
+     [
+      0.36,
+      0.66
+     ]
+    ]
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 13.0,
+   "text": "Okay!",
+   "windy": {
+    "amt": 0.8
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 15.0,
+   "text": "THE DIAMOND!",
+   "fx": "shout",
+   "windy": {
+    "amt": 1.0,
+    "gusts": [
+     0.5
+    ]
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 18.4,
+   "text": "Looking for this?",
+   "fx": "megaphone"
+  },
+  {
+   "who": "sb",
+   "t0": 20.6,
+   "text": "The wind was HIM?!",
+   "windy": {
+    "amt": 0.7
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 22.9,
+   "text": "I let go, like you said!",
+   "windy": {
+    "amt": 0.7
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 25.5,
+   "text": "Forecast: jail.",
+   "fx": "megaphone"
+  }
+ ]
+}

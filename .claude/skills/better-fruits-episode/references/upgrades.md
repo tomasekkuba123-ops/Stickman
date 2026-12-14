@@ -146,3 +146,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP119 | voices | make_vo bumpy: shaky ride voice synced to body jolts |
 | EP120 | visuals | GRADE.film: silent-movie look + intertitle cards |
 | EP121 | environment | makeHarbor: animated water, pier, containers, crane, speedboat + wake |
+| EP122 | voices | make_vo windy: shouting into a gale, eaten words |

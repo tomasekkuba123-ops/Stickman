@@ -260,3 +260,5 @@
 - EP119: a shot() if-chain that starts with "tt > X" and ends with "tt < X" leaves frame t == X with no shot (renderAt crashes, the capture writes nothing): use >= on the first test or end the chain with an unconditional return.
 
 - EP121: wake foam discs read as plates if they are opaque or big: keep them small, 0.3 opacity, and fade them with age.
+
+- EP122: a caption word the wind "eats" must match the eat span in the audio; put the gust times into the page and blow those caption letters away on the same beat.
