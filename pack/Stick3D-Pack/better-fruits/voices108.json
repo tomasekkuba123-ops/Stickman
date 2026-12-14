@@ -1,0 +1,84 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo108",
+ "room": "room",
+ "lines": [
+  {
+   "who": "bn",
+   "t0": 4.4,
+   "text": "Good night, boss.",
+   "yawn": {
+    "at": 1,
+    "amt": 0.6
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 7.6,
+   "text": "No sleeping. We plan."
+  },
+  {
+   "who": "gd",
+   "t0": 10.4,
+   "text": "For the greatest heist ever...",
+   "fx": "echo"
+  },
+  {
+   "who": "gd",
+   "t0": 12.8,
+   "text": "the Golden Trophy goes to... Banana!",
+   "fx": "echo"
+  },
+  {
+   "who": "bn",
+   "t0": 15.8,
+   "text": "I'd like to thank my boss."
+  },
+  {
+   "who": "pa",
+   "t0": 17.8,
+   "text": "BANANA! BANANA!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 19.6,
+   "text": "Banana... wake up...",
+   "fx": "echo"
+  },
+  {
+   "who": "gd",
+   "t0": 21.9,
+   "text": "Wake up. You're under arrest."
+  },
+  {
+   "who": "bn",
+   "t0": 24.2,
+   "text": "Five more minutes?"
+  },
+  {
+   "who": "gd",
+   "t0": 25.4,
+   "text": "Fine. Five minutes."
+  }
+ ]
+}

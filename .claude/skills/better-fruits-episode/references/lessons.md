@@ -238,3 +238,5 @@
 - addReact only knows laugh, yes, whoa, ugh and huh: any other name crashes the page with ".env undefined". Check the reaction names before the stills run.
 
 - Never use a voLines field that is not a number for timing (wid is not one): l.wid made NaN and a black frame. Take the line length from l.env.length / 30.
+
+- An NPC who speaks the last line must face the camera: one that faces the trio shows its back in every front shot. Turn it toward the lens before the line (here Pop turns around and sits down).

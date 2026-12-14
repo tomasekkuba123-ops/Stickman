@@ -133,5 +133,6 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP105 | visuals | fx GRADE.blueprint + bpDraw: Sobel + colour edges as white lines on blue paper, grids, mottling, top-down draw-on reveal behind a glowing scan line |
 | EP106 | environment | env_kit makePrison: cell block with instanced bars, opening doors, upper tier, bunks, flickering lamps, searchlight, flip-up poster + floor hole |
 | EP107 | voices | make_vo "sneeze": build-up "ah... ah..." with rising pitch and breath, explosive "choo" with noise burst and room slap, sniffle after |
+| EP108 | visuals | fx GRADE.dream: soft glow bloom, pastel lift, swirling wobble, dreamy vignette for dream sequences |
 | EP109 | environment | env_kit makeLighthouse: sea with waves, headland, striped tower with turning beams + setBeam, pier, boat with oars + rope, keeper hut, moon/stars, dawn update |
 | EP110 | voices | make_vo "cry": tearful wobble + voice cracks, sob in-breaths in the deepest gaps, a synthesized wail tail and a sniffle; sob/wail times go to the page |
