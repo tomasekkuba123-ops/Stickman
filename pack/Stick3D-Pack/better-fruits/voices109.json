@@ -1,0 +1,78 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo109",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.5,
+   "text": "The keeper's boat. Tonight we row to Treasure Island."
+  },
+  {
+   "who": "bn",
+   "t0": 8.0,
+   "text": "Boss, what about the big light?"
+  },
+  {
+   "who": "sb",
+   "t0": 10.4,
+   "text": "Freeze!",
+   "whisper": 0.8
+  },
+  {
+   "who": "pa",
+   "t0": 11.6,
+   "text": "IT'S SO BRIGHT!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 14.0,
+   "text": "Row! Row! ROW!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 20.6,
+   "text": "Are we there yet?",
+   "yawn": {
+    "at": 1,
+    "amt": 0.5
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 23.6,
+   "text": "Morning. Nice workout."
+  },
+  {
+   "who": "sb",
+   "t0": 25.0,
+   "text": "Banana. Did you untie the rope?"
+  },
+  {
+   "who": "bn",
+   "t0": 26.8,
+   "text": "What rope?"
+  }
+ ]
+}

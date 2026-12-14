@@ -2686,3 +2686,115 @@ function makeCampsite(o = {}) {
       glint.material.opacity = 0.35 + 0.15 * S(t * 2); }
   };
 }
+
+/* ================= EP115 environment upgrade: makePool({x}) — indoor aquatic centre at night.
+   Deck y 0, tiled floor; POOL basin x -4..4, z -16..-2, water surface y WY (-0.15), depth 1.8 (floor y -1.8).
+   Animated water (displaced plane, two-layer scrolling caustics on the pool floor, underwater lights), lane ropes at x -2/0/2
+   that bob with the waves, a diving board at the deep end (board tip K(1.5,1.2,-14.4)) with a ladder, a curvy water slide
+   (top platform K(-6.6,4,-13), exit K(-3.6,0.25,-8.6)), a tall lifeguard chair at CHAIR (seat top K(5.4,2.0,-6.2)), benches,
+   wall banner "FRUIT CITY AQUA CENTER", windows, ceiling lamps (setLights(k) switches the big lights 0..1),
+   splash system: splash(list) with [{t, x, z, s}] -> droplet bursts + expanding rings at the water. update(t) animates all.
+   waveAt(x, z, t) gives the water height at a point (use it to bob swimmers). ================= */
+function makePool(o = {}) {
+  const CX = o.x ?? -400000, K = (x, y, z) => V(CX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const WY = -0.15, glow = (c, op = 1) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false, transparent: op < 1, opacity: op, depthWrite: op >= 1 });
+  const tileT = (base, line, n) => { const t_ = canvasTex(256, 256, (g, w) => { g.fillStyle = base; g.fillRect(0, 0, w, w); g.strokeStyle = line; g.lineWidth = 3; for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(0, (i * w) / n); g.lineTo(w, (i * w) / n); g.stroke(); g.beginPath(); g.moveTo((i * w) / n, 0); g.lineTo((i * w) / n, w); g.stroke(); } }); t_.wrapS = t_.wrapT = THREE.RepeatWrapping; return t_; };
+  // deck (floor with a hole for the pool, built from 4 slabs)
+  const deckT = tileT("#d8dee4", "#aab4bc", 8); deckT.repeat.set(6, 6);
+  const deckM = mat("#ffffff", { map: deckT, roughness: 0.35, metalness: 0.05 });
+  const slab = (x0, x1, z0, z1) => { const g_ = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g_.rotateX(-PI / 2); const m_ = mesh(g_, deckM); m_.position.copy(K((x0 + x1) / 2, 0, (z0 + z1) / 2)); m_.receiveShadow = true; G.add(m_); };
+  slab(-14, 14, -2, 12); slab(-14, 14, -26, -16); slab(-14, -4, -16, -2); slab(4, 14, -16, -2);
+  // basin
+  const poolT = tileT("#4ab8e0", "#2a88b8", 6); poolT.repeat.set(4, 1);
+  const poolM = mat("#ffffff", { map: poolT, roughness: 0.3 });
+  const wall = (w, h, x, y, z, ry) => { const m_ = mesh(new THREE.PlaneGeometry(w, h), poolM); m_.position.copy(K(x, y, z)); m_.rotation.y = ry; m_.receiveShadow = true; G.add(m_); };
+  wall(8, 1.8, 0, -0.9, -16, 0); wall(8, 1.8, 0, -0.9, -2, PI); wall(14, 1.8, -4, -0.9, -9, PI / 2); wall(14, 1.8, 4, -0.9, -9, -PI / 2);
+  // floor with caustics (two scrolling layers mixed in a canvas-free way: a caustic texture used as emissiveMap + map)
+  const cauT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#3aa8d8"; g.fillRect(0, 0, w, w); g.strokeStyle = "rgba(220,250,255,0.55)"; g.lineWidth = 3;
+    const P_ = []; for (let i = 0; i < 26; i++) P_.push([w * hash(i * 2.3), w * hash(i * 4.1)]);
+    for (let y = 0; y < w; y += 2) for (let x = 0; x < w; x += 2) { let d1 = 1e9, d2 = 1e9; for (const p of P_) for (const ox of [-w, 0, w]) for (const oy of [-w, 0, w]) { const d = Math.hypot(x - p[0] - ox, y - p[1] - oy); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+      const e = d2 - d1; if (e < 4) { g.fillStyle = `rgba(230,255,255,${0.75 * (1 - e / 4)})`; g.fillRect(x, y, 2, 2); } } });
+  cauT.wrapS = cauT.wrapT = THREE.RepeatWrapping; cauT.repeat.set(3, 5);
+  const cau2 = cauT.clone(); cau2.needsUpdate = true; cau2.repeat.set(2.3, 3.8);
+  const floorM = mat("#ffffff", { map: cauT, emissive: "#ffffff", emissiveMap: cau2, emissiveIntensity: 0.35, roughness: 0.4 });
+  { const g_ = new THREE.PlaneGeometry(8, 14); g_.rotateX(-PI / 2); const f = mesh(g_, floorM); f.position.copy(K(0, -1.8, -9)); f.receiveShadow = true; G.add(f); }
+  // lane stripes on the floor
+  for (const x of [-3, -1, 1, 3]) { const g_ = new THREE.PlaneGeometry(0.25, 12); g_.rotateX(-PI / 2); const s_ = mesh(g_, mat("#1a4a8a", { roughness: 0.5 })); s_.position.copy(K(x, -1.79, -9)); G.add(s_); }
+  // coping (edge)
+  const copM = mat("#f4f6f8", { roughness: 0.4 });
+  for (const [w, d, x, z] of [[8.6, 0.3, 0, -1.85], [8.6, 0.3, 0, -16.15], [0.3, 14.6, -4.15, -9], [0.3, 14.6, 4.15, -9]]) { const c_ = mesh(new THREE.BoxGeometry(w, 0.1, d), copM, true); c_.position.copy(K(x, 0.03, z)); G.add(c_); }
+  // water
+  const wG = new THREE.PlaneGeometry(8, 14, 48, 84); wG.rotateX(-PI / 2); const wBase = wG.attributes.position.array.slice();
+  const water = new THREE.Mesh(wG, new THREE.MeshPhysicalMaterial({ color: "#3ac0e8", roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.62, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide }));
+  water.position.copy(K(0, WY, -9)); water.renderOrder = 2; G.add(water);
+  const uwL = []; for (const z of [-5, -9, -13]) for (const x of [-4.05, 4.05]) { const l_ = mesh(new THREE.CircleGeometry(0.18, 14), glow("#cff4ff")); l_.position.copy(K(x, -0.9, z)); l_.rotation.y = x < 0 ? PI / 2 : -PI / 2; G.add(l_); }
+  const poolL = new THREE.PointLight("#5ad8ff", 10, 14, 1.4); poolL.position.copy(K(0, -0.6, -9)); G.add(poolL);
+  // lane ropes
+  const ropeX = [-2, 0, 2], NB = 46, ropeI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 8, 6), mat("#ffffff", { roughness: 0.4 }), ropeX.length * NB);
+  for (let r = 0; r < ropeX.length; r++) for (let i = 0; i < NB; i++) ropeI.setColorAt(r * NB + i, new THREE.Color(i < 5 || i > NB - 6 ? "#e8402a" : i % 4 < 2 ? "#2a6ae8" : "#f4f4f4"));
+  G.add(ropeI);
+  // diving board (deep end, far side)
+  const boardG = new THREE.Group(); G.add(boardG);
+  { const base = mesh(new THREE.BoxGeometry(0.8, 1.2, 1.2), mat("#3a6aa8", { roughness: 0.5 }), true); base.position.copy(K(1.5, 0.6, -17.0)); boardG.add(base);
+    const b = mesh(new THREE.BoxGeometry(0.6, 0.08, 3.2), mat("#f4f0e0", { roughness: 0.6 }), true); b.position.copy(K(1.5, 1.24, -15.8)); boardG.add(b);
+    const lad = mat("#c8ccd4", { metalness: 0.8, roughness: 0.3 }); for (const s of [-1, 1]) { const r_ = mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), lad); r_.position.copy(K(1.5 + s * 0.3, 0.7, -17.8)); r_.rotation.x = 0.2; boardG.add(r_); }
+    for (let i = 0; i < 4; i++) { const st = mesh(new THREE.BoxGeometry(0.6, 0.03, 0.1), lad); st.position.copy(K(1.5, 0.25 + i * 0.3, -17.8 + 0.06 * i)); boardG.add(st); } }
+  // water slide: tube along a curve from the tower into the pool
+  const slideC = new THREE.CatmullRomCurve3([K(-6.6, 4.0, -13.0), K(-8.0, 3.4, -10.5), K(-6.8, 2.6, -8.0), K(-8.4, 1.7, -6.0), K(-6.2, 1.0, -6.6), K(-4.6, 0.55, -8.0), K(-3.6, 0.25, -8.6)]);
+  const slideG = new THREE.TubeGeometry(slideC, 120, 0.55, 14, false);
+  const slide = mesh(slideG, mat("#ffb020", { roughness: 0.3, clearcoat: 1 }), true); G.add(slide);
+  { const tw = mat("#2a8a6a", { roughness: 0.6 }); const pl = mesh(new THREE.BoxGeometry(1.6, 0.15, 1.6), tw, true); pl.position.copy(K(-6.6, 3.92, -13.6)); G.add(pl);
+    for (const [x, z] of [[-7.3, -14.3], [-5.9, -14.3], [-7.3, -12.9], [-5.9, -12.9]]) { const p_ = mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.9, 8), tw, true); p_.position.copy(K(x, 1.95, z)); G.add(p_); }
+    for (const [x, y, z] of [[-8.0, 3.0, -10.5], [-8.4, 1.4, -6.0], [-6.8, 2.2, -8.0]]) { const p_ = mesh(new THREE.CylinderGeometry(0.07, 0.07, y, 8), tw, true); p_.position.copy(K(x, y / 2 - 0.5, z)); G.add(p_); } }
+  // lifeguard chair
+  const CHAIR = K(5.4, 0, -6.2), chairG = new THREE.Group(); chairG.position.copy(CHAIR); G.add(chairG);
+  { const wM = mat("#f4f4f0", { roughness: 0.5 }), rM = mat("#e8402a", { roughness: 0.5 });
+    for (const [x, z] of [[-0.45, -0.4], [0.45, -0.4], [-0.45, 0.45], [0.45, 0.45]]) { const l_ = mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.0, 8), wM, true); l_.position.set(x, 1.0, z); l_.rotation.set(z * -0.1, 0, x * 0.1); chairG.add(l_); }
+    const seat = mesh(new THREE.BoxGeometry(0.9, 0.1, 0.7), rM, true); seat.position.set(0, 1.95, 0); chairG.add(seat);
+    const back = mesh(new THREE.BoxGeometry(0.9, 0.9, 0.08), rM, true); back.position.set(0, 2.45, 0.38); chairG.add(back);
+    for (let i = 0; i < 5; i++) { const r_ = mesh(new THREE.BoxGeometry(0.9, 0.04, 0.06), wM); r_.position.set(0, 0.3 + i * 0.35, -0.45); chairG.add(r_); }
+    const umb = mesh(new THREE.ConeGeometry(1.1, 0.4, 12, 1, true), mat("#ffd040", { roughness: 0.6, side: THREE.DoubleSide })); umb.position.set(0, 3.6, 0.2); chairG.add(umb);
+    const pole = mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 6), wM); pole.position.set(0, 2.9, 0.4); chairG.add(pole);
+    const ring_ = mesh(new THREE.TorusGeometry(0.32, 0.09, 8, 20), rM, true); ring_.position.set(0.55, 1.3, -0.5); ring_.rotation.y = 0.3; chairG.add(ring_); }
+  // hall: walls, windows, banner, ceiling lamps
+  const hallM = mat("#e8eef2", { roughness: 0.7 });
+  const hw = (w, h, x, y, z, ry) => { const m_ = mesh(new THREE.PlaneGeometry(w, h), hallM); m_.position.copy(K(x, y, z)); m_.rotation.y = ry; m_.receiveShadow = true; G.add(m_); };
+  hw(28, 9, 0, 4.5, -26, 0); hw(38, 9, -14, 4.5, -7, PI / 2); hw(38, 9, 14, 4.5, -7, -PI / 2);
+  { const c_ = mesh(new THREE.PlaneGeometry(28, 38), mat("#c8d0d8", { roughness: 0.8, side: THREE.DoubleSide })); c_.rotation.x = PI / 2; c_.position.copy(K(0, 9, -7)); G.add(c_); }
+  const winM = glow("#0e1a3a"); for (let i = 0; i < 5; i++) { const w_ = mesh(new THREE.PlaneGeometry(4, 4.5), winM); w_.position.copy(K(-11 + i * 5.5, 5.2, -25.95)); G.add(w_);
+    const fr = mesh(new THREE.BoxGeometry(4.2, 0.12, 0.1), mat("#9aa4b0")); fr.position.copy(K(-11 + i * 5.5, 5.2, -25.9)); G.add(fr); }
+  const banT = canvasTex(1024, 160, (g, w, h) => { g.fillStyle = "#1a5aa8"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd040"; g.fillRect(0, h - 14, w, 14); g.font = "italic 900 84px Inter, sans-serif"; g.textAlign = "center"; g.fillStyle = "#ffffff"; g.fillText("FRUIT CITY AQUA CENTER", w / 2, 108); });
+  { const b = mesh(new THREE.PlaneGeometry(10, 1.56), new THREE.MeshStandardMaterial({ map: banT, roughness: 0.8 })); b.position.copy(K(0, 7.8, -25.9)); G.add(b); }
+  const lampM = glow("#ffffff"), lamps = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { const l_ = mesh(new THREE.BoxGeometry(2.2, 0.08, 0.6), lampM); l_.position.copy(K(-7 + i * 7, 8.95, -20 + j * 6)); G.add(l_); lamps.push(l_); }
+  const bigL = new THREE.PointLight("#f4f8ff", 0, 40, 1.1); bigL.position.copy(K(0, 8, -8)); G.add(bigL);
+  const bigL2 = new THREE.PointLight("#f4f8ff", 0, 40, 1.1); bigL2.position.copy(K(0, 8, 2)); G.add(bigL2);
+  // benches + towels + a few props
+  for (const z of [-4, -9, -14]) { const b = mesh(new THREE.BoxGeometry(0.5, 0.45, 2.2), mat("#3a6aa8", { roughness: 0.6 }), true); b.position.copy(K(-12.5, 0.225, z)); G.add(b);
+    const tw = mesh(new THREE.BoxGeometry(0.45, 0.05, 0.6), mat(["#ff6a8a", "#ffd040", "#5ad89a"][(-z) % 3], { roughness: 0.9 })); tw.position.copy(K(-12.5, 0.48, z + 0.4)); G.add(tw); }
+  { const sign = canvasTex(256, 256, (g, w) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, w); g.strokeStyle = "#e8402a"; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, w - 16); g.fillStyle = "#e8402a"; g.font = "900 46px Inter, sans-serif"; g.textAlign = "center"; g.fillText("NO", w / 2, 90); g.fillText("RUNNING", w / 2, 150); g.fillStyle = "#1a1a1a"; g.font = "700 30px Inter, sans-serif"; g.fillText("DEEP END 1.8m", w / 2, 210); });
+    const s_ = mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.MeshStandardMaterial({ map: sign, roughness: 0.7 })); s_.position.copy(K(8.5, 2.2, -25.9)); G.add(s_); }
+  // splashes: droplets + rings
+  const NSPL = 4, NDR = 60, dp = new Float32Array(NSPL * NDR * 3), drops = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: "#e8fbff", size: 0.09, transparent: true, opacity: 0.9, toneMapped: false, depthWrite: false }));
+  drops.geometry.setAttribute("position", new THREE.BufferAttribute(dp, 3)); drops.frustumCulled = false; G.add(drops);
+  const rings = []; for (let i = 0; i < NSPL * 2; i++) { const r_ = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40), new THREE.MeshBasicMaterial({ color: "#e8fbff", transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); r_.rotation.x = -PI / 2; r_.renderOrder = 3; G.add(r_); rings.push(r_); }
+  const sheets = []; for (let i = 0; i < NSPL; i++) { const s_ = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.25, 1, 20, 1, true), new THREE.MeshBasicMaterial({ color: "#e0f8ff", transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); s_.renderOrder = 3; G.add(s_); sheets.push(s_); }
+  let SPL = [], lightK = 0;
+  const waveAt = (x, z, t) => { let h = 0.03 * S(x * 1.3 + t * 1.6) + 0.025 * S(z * 1.1 - t * 1.3) + 0.015 * S((x + z) * 2.3 + t * 2.4);
+    for (const s of SPL) { const age = t - s.t; if (age < 0 || age > 4) continue; const d = Math.hypot(x - s.x, z - s.z), fr = age * 2.6; h += s.s * 0.22 * Math.exp(-Math.pow((d - fr) / 0.7, 2)) * S((d - fr) * 4) * Math.exp(-age * 0.8) / (1 + d * 0.4); } return h; };
+  return { group: G, K, WY, CHAIR, slideC, waveAt, boardTip: K(1.5, 1.28, -14.4), POOL: { x0: -4, x1: 4, z0: -16, z1: -2 },
+    splash(list) { SPL = list.slice(0, NSPL); },
+    setLights(k) { lightK = k; },
+    update(t) {
+      const a = wG.attributes.position.array; for (let i = 0; i < a.length; i += 3) a[i + 1] = wBase[i + 1] + waveAt(wBase[i], wBase[i + 2] - 9, t);
+      wG.attributes.position.needsUpdate = true; wG.computeVertexNormals();
+      cauT.offset.set(t * 0.03, t * 0.05); cau2.offset.set(-t * 0.04, t * 0.025); floorM.emissiveIntensity = 0.25 + 0.15 * S(t * 1.3);
+      const m4 = new THREE.Matrix4(); for (let r = 0; r < ropeX.length; r++) for (let i = 0; i < NB; i++) { const z = -2.2 - (i / (NB - 1)) * 13.6, x = ropeX[r]; m4.makeTranslation(CX + x, WY + 0.03 + waveAt(x, z, t), z); ropeI.setMatrixAt(r * NB + i, m4); } ropeI.instanceMatrix.needsUpdate = true;
+      for (let k = 0; k < NSPL; k++) { const s = SPL[k], age = s ? t - s.t : -1, on = s && age >= 0 && age < 1.6;
+        for (let i = 0; i < NDR; i++) { if (!on) { dp.set([0, -99, 0], (k * NDR + i) * 3); continue; } const h = hash(i * 3.7 + k), a_ = hash(i * 1.3 + k * 7) * PI * 2, v = (2 + 4 * h) * s.s, up = (3 + 5 * hash(i * 5.1 + k)) * Math.sqrt(s.s);
+          const y = WY + up * age - 4.9 * age * age; dp.set(y < WY - 0.1 ? [0, -99, 0] : [CX + s.x + Math.cos(a_) * v * age * 0.5, y, s.z + Math.sin(a_) * v * age * 0.5], (k * NDR + i) * 3); }
+        for (let j = 0; j < 2; j++) { const r_ = rings[k * 2 + j], ag = age - j * 0.25; r_.visible = on && ag > 0; if (!r_.visible) continue; r_.position.set(CX + s.x, WY + 0.04 + waveAt(s.x, s.z, t), s.z); r_.scale.setScalar(0.3 + ag * 2.2 * s.s); r_.material.opacity = 0.7 * (1 - ag / 1.6); }
+        const sh = sheets[k]; sh.visible = on && age < 0.8; if (sh.visible) { const e = age / 0.8; sh.position.set(CX + s.x, WY + 0.5 * s.s * (0.2 + 1.6 * Math.sin(PI * e)) / 2, s.z); sh.scale.set(s.s * (0.6 + 1.6 * e), s.s * (0.2 + 1.6 * Math.sin(PI * e)), s.s * (0.6 + 1.6 * e)); sh.material.opacity = 0.65 * (1 - e); } }
+      drops.geometry.attributes.position.needsUpdate = true;
+      lamps.forEach((l_) => l_.material.color.setScalar(0.15 + 0.85 * lightK)); bigL.intensity = bigL2.intensity = 260 * lightK; poolL.intensity = 10 + 4 * S(t * 2); }
+  };
+}
