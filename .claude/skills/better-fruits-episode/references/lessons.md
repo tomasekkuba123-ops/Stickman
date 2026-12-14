@@ -232,3 +232,5 @@
 - In a stylized grade an empty set reads as an empty frame: every blueprint shot needs a character or a big prop in it, not just floor lines and an arrow.
 
 - Prison bars in front of the faces for a whole episode tire the eye; shoot most dialogue from the corridor at an angle through the open door or inside the cell, and keep bars for the establishing shots.
+
+- A front camera for an NPC can be blocked by characters that stand behind it in the story but are not in the shot: check the stills at every cut and frame the NPC from a position close to its face (here head + (0.15, 0.3, -1.3), fov 54).

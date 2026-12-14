@@ -1,0 +1,84 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo107",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The Golden Seed. In and out. Quietly.",
+   "whisper": 1
+  },
+  {
+   "who": "bn",
+   "t0": 7.2,
+   "text": "Boss, aren't you allergic to flowers?"
+  },
+  {
+   "who": "sb",
+   "t0": 9.6,
+   "text": "Strawberries are not allergic to",
+   "sneeze": {
+    "at": 1,
+    "amt": 1,
+    "n": 3
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 14.15,
+   "text": "BLESS YOU!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 15.3,
+   "text": "Shh! Both of you!",
+   "whisper": 1
+  },
+  {
+   "who": "gd",
+   "t0": 19.6,
+   "text": "Gesundheit."
+  },
+  {
+   "who": "gd",
+   "t0": 21.4,
+   "text": "Here. Have a tissue."
+  },
+  {
+   "who": "gd",
+   "t0": 23.6,
+   "text": "Oh no.",
+   "sneeze": {
+    "at": 1,
+    "amt": 1,
+    "n": 3
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 27.4,
+   "text": "Bless you!"
+  }
+ ]
+}

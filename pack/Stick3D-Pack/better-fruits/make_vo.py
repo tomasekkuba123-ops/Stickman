@@ -603,6 +603,31 @@ for L in lines:
         tl = np.concatenate(tail) * pk_l * (0.55 + 0.35 * amt_l)
         yv = np.concatenate([yv, tl]); laugh_t[:] = [[round(a, 3), round(b, 3)] for a, b in segs]
         y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    slow_t = []
+    if L.get("slowmo"):  # EP113 voices upgrade: SLOW-MO. "slowmo": rate 0..1 or {"at": 0..1 where it starts (snapped to the nearest word gap),
+        # "rate": 0.25..0.6 playback speed, "end": 0..1 where it ends (default the end of the line)}. The part between is replayed like a
+        # slowed tape: plain resampling, so the pitch drops with the speed (a deep "nooooo"); a soft low-pass, a long dark reverb tail and a
+        # low swell under it sell the movie slow-motion. (EP113) "slowmo": [start, end] (line time) goes to the page so it can slow the scene.
+        sm = L["slowmo"] if isinstance(L["slowmo"], dict) else {"rate": float(L["slowmo"])}; rate = float(sm.get("rate", 0.4)); at_m = float(sm.get("at", 0.0)); en_m = float(sm.get("end", 1.0))
+        yv = np.asarray(y, dtype=np.float64); nn = len(yv); fr = int(0.01 * sr2)
+        rms = np.array([np.sqrt(np.mean(yv[i:i + fr] ** 2)) for i in range(0, max(fr, nn - fr), fr)]); sm_ = np.convolve(rms, np.ones(5) / 5, mode="same")
+        def snap(x):
+            if x <= 0.01: return 0
+            if x >= 0.99: return nn
+            c0 = int(x * len(sm_)); lo_, hi_ = max(1, c0 - 25), min(len(sm_) - 1, c0 + 25); return (lo_ + int(np.argmin(sm_[lo_:hi_]))) * fr
+        a_ = snap(at_m); b_ = max(a_ + fr, snap(en_m)); seg_ = yv[a_:b_]; m = int(len(seg_) / rate)
+        slow = np.interp(np.arange(m) * rate, np.arange(len(seg_)), seg_)
+        k_ = max(1, int(sr2 / 3000)); slow = np.convolve(slow, np.ones(k_) / k_, mode="same")   # soften the top
+        tail_n = int(1.2 * sr2); rv = np.zeros(m + tail_n); rg_m = np.random.default_rng(7)
+        for d_, g_ in [(0.043, 0.5), (0.071, 0.42), (0.113, 0.33), (0.167, 0.26), (0.239, 0.2), (0.331, 0.15), (0.457, 0.1)]:
+            o_ = int(d_ * sr2); rv[o_:o_ + m] += slow * g_
+        out_ = np.concatenate([slow, np.zeros(tail_n)]) + rv * 0.6
+        tq = np.arange(len(out_)) / sr2; swell = np.sin(2 * np.pi * 55 * tq) * 0.12 * np.minimum(1, tq / 0.4) * np.exp(-np.maximum(0, tq - m / sr2) * 2.5)
+        out_ = out_ + swell * (np.abs(slow).max() if m else 1)
+        pre, post = yv[:a_], yv[b_:]; fd = int(0.006 * sr2)
+        if len(pre) > fd: pre = pre.copy(); pre[-fd:] *= np.linspace(1, 0.3, fd)
+        yv = np.concatenate([pre, out_, post]); slow_t[:] = [round(len(pre) / sr2, 3), round((len(pre) + m) / sr2, 3)]
+        y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     cry_t = []
     if L.get("cry"):  # EP110 voices upgrade: CRY (bawling). "cry": amt 0..1 or {"amt": 0..1, "sobs": n per gap, "wail": seconds}.
         # (1) Tearful wobble: an irregular 6-8 Hz pitch shake (modulated fractional delay) + amplitude tremble, growing along the line.
@@ -676,7 +701,7 @@ for L in lines:
         sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
         c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
     wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {})})
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {})})
     for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])

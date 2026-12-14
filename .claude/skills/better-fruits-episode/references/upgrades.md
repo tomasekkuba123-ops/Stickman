@@ -132,3 +132,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP104 | voices | make_vo "laugh": giggle tremor, spliced hh-ha bursts, synthesized ha-ha tail with squeaky in-breath, laugh times to the page |
 | EP105 | visuals | fx GRADE.blueprint + bpDraw: Sobel + colour edges as white lines on blue paper, grids, mottling, top-down draw-on reveal behind a glowing scan line |
 | EP106 | environment | env_kit makePrison: cell block with instanced bars, opening doors, upper tier, bunks, flickering lamps, searchlight, flip-up poster + floor hole |
+| EP107 | voices | make_vo "sneeze": build-up "ah... ah..." with rising pitch and breath, explosive "choo" with noise burst and room slap, sniffle after |
