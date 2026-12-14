@@ -236,3 +236,5 @@
 - A front camera for an NPC can be blocked by characters that stand behind it in the story but are not in the shot: check the stills at every cut and frame the NPC from a position close to its face (here head + (0.15, 0.3, -1.3), fov 54).
 
 - addReact only knows laugh, yes, whoa, ugh and huh: any other name crashes the page with ".env undefined". Check the reaction names before the stills run.
+
+- Never use a voLines field that is not a number for timing (wid is not one): l.wid made NaN and a black frame. Take the line length from l.env.length / 30.

@@ -628,6 +628,40 @@ for L in lines:
         if len(pre) > fd: pre = pre.copy(); pre[-fd:] *= np.linspace(1, 0.3, fd)
         yv = np.concatenate([pre, out_, post]); slow_t[:] = [round(len(pre) / sr2, 3), round((len(pre) + m) / sr2, 3)]
         y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    helium_t = []
+    if L.get("helium"):  # EP116 voices upgrade: HELIUM. "helium": amt 0..1 or {"amt": 0..1, "at": 0..1 where it starts (snapped to a word gap),
+        # "end": 0..1, "inhale": true (a balloon gulp "hhff" + rubber squeak before it), "deflate": true (the last ~0.35 s glides even higher
+        # and thins out like air escaping)}. The part is pitch- AND formant-shifted up (rubberband without formant keeping = the cartoon
+        # balloon voice: x1.45..1.8 with amt), given a thin nasal band (+3 dB 2.5-4 kHz, low cut 220 Hz) and a little flutter. Line times
+        # [start, end] of the helium part go to the page as "helium" (so it can squeeze the balloon / shake the speaker).
+        hw = L["helium"] if isinstance(L["helium"], dict) else {"amt": float(L["helium"])}; amt_h = float(hw.get("amt", 1.0)); at_h = float(hw.get("at", 0.0)); en_h = float(hw.get("end", 1.0))
+        yv = np.asarray(y, dtype=np.float64); nn = len(yv); fr = int(0.01 * sr2)
+        rms = np.array([np.sqrt(np.mean(yv[i:i + fr] ** 2)) for i in range(0, max(fr, nn - fr), fr)]); sm_ = np.convolve(rms, np.ones(5) / 5, mode="same")
+        def snap_h(x):
+            if x <= 0.01: return 0
+            if x >= 0.99: return nn
+            c0 = int(x * len(sm_)); lo_, hi_ = max(1, c0 - 25), min(len(sm_) - 1, c0 + 25); return (lo_ + int(np.argmin(sm_[lo_:hi_]))) * fr
+        a_ = snap_h(at_h); b_ = max(a_ + fr, snap_h(en_h)); seg_ = yv[a_:b_].astype(np.float32)
+        r_h = 1.45 + 0.35 * amt_h; tin, tout = name + ".hin.wav", name + ".hout.wav"; sf.write(tin, seg_, sr2)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tin, "-af", f"rubberband=pitch={r_h:.3f}:transients=crisp,highpass=f=220,equalizer=f=3200:t=q:w=1.2:g=3,vibrato=f=11:d=0.08", "-ar", str(sr2), tout], check=True)
+        hel, _ = sf.read(tout); hel = np.asarray(hel, dtype=np.float64)
+        if hel.ndim > 1: hel = hel.mean(axis=1)
+        import os as _os; _os.remove(tin); _os.remove(tout)
+        if hw.get("deflate") and len(hel) > int(0.5 * sr2):   # air escaping: the last 0.35 s speeds up (pitch glides up) and gets breathy
+            dn = int(0.35 * sr2); tl_ = hel[-dn:]; rate_ = np.linspace(1.0, 1.9, dn); pos_ = np.cumsum(rate_); pos_ = pos_[pos_ < dn - 1]
+            gl = np.interp(pos_, np.arange(dn), tl_); rg_h = np.random.default_rng(5); air = rg_h.standard_normal(len(gl)) * np.abs(gl).max() * 0.12
+            air = np.convolve(air, np.ones(3) / 3, mode="same") * np.linspace(0.2, 1, len(gl)); hel = np.concatenate([hel[:-dn], (gl + air) * np.linspace(1, 0.15, len(gl))])
+        pk_h = float(np.abs(yv).max()) or 1; hel = hel / max(1e-6, np.abs(hel).max()) * pk_h * 0.9
+        pre, post = yv[:a_], yv[b_:]; inh = np.zeros(0)
+        if hw.get("inhale"):   # "hhhff" gulp from the balloon (band noise 900-3500 Hz rising) + a short rubber squeak (f0 glide 900->1400 Hz)
+            rg_i = np.random.default_rng(11); n_ = int(0.42 * sr2); nz = rg_i.standard_normal(n_); sp_ = np.fft.rfft(nz); fq = np.fft.rfftfreq(n_, 1 / sr2)
+            sp_[(fq < 900) | (fq > 3500)] = 0; nz = np.fft.irfft(sp_, n_); nz = nz / (np.abs(nz).max() or 1) * pk_h * 0.35 * np.sin(np.linspace(0, np.pi, n_)) ** 0.7
+            m_ = int(0.12 * sr2); ph_ = 2 * np.pi * np.cumsum(np.linspace(900, 1400, m_)) / sr2; sq = np.sin(ph_) * pk_h * 0.25 * np.sin(np.linspace(0, np.pi, m_)) * (1 + 0.5 * np.sin(ph_ * 2.01))
+            inh = np.concatenate([sq, np.zeros(int(0.04 * sr2)), nz, np.zeros(int(0.08 * sr2))])
+        fd = int(0.006 * sr2)
+        if len(pre) > fd: pre = pre.copy(); pre[-fd:] *= np.linspace(1, 0.3, fd)
+        yv = np.concatenate([pre, inh, hel, post]); helium_t[:] = [round((len(pre) + len(inh)) / sr2, 3), round((len(pre) + len(inh) + len(hel)) / sr2, 3)]
+        y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     cry_t = []
     if L.get("cry"):  # EP110 voices upgrade: CRY (bawling). "cry": amt 0..1 or {"amt": 0..1, "sobs": n per gap, "wail": seconds}.
         # (1) Tearful wobble: an irregular 6-8 Hz pitch shake (modulated fractional delay) + amplitude tremble, growing along the line.
@@ -701,7 +735,7 @@ for L in lines:
         sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
         c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
     wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {})})
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {})})
     for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])

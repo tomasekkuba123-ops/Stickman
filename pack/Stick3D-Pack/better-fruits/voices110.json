@@ -1,0 +1,87 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo110",
+ "room": "room",
+ "lines": [
+  {
+   "who": "gd",
+   "t0": 4.4,
+   "text": "Freeze! You're all under arrest."
+  },
+  {
+   "who": "sb",
+   "t0": 7.0,
+   "text": "Plan C. Cry.",
+   "whisper": 0.8
+  },
+  {
+   "who": "pa",
+   "t0": 8.4,
+   "text": "I just wanted... a family!",
+   "cry": {
+    "amt": 1.0,
+    "sobs": 3,
+    "wail": 1.0
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 12.3,
+   "text": "And a hug!",
+   "cry": {
+    "amt": 0.8,
+    "sobs": 2,
+    "wail": 0.8
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 15.0,
+   "text": "Oh no. Don't cry."
+  },
+  {
+   "who": "gd",
+   "t0": 16.7,
+   "text": "That's so sad!",
+   "cry": {
+    "amt": 1.0,
+    "sobs": 3,
+    "wail": 1.2
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 23.2,
+   "text": "I'm sad. Not stupid."
+  },
+  {
+   "who": "sb",
+   "t0": 25.3,
+   "text": "Can I have a hug too?",
+   "cry": {
+    "amt": 0.6,
+    "sobs": 2,
+    "wail": 0.6
+   }
+  }
+ ]
+}
