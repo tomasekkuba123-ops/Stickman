@@ -1,0 +1,72 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo86",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Big news. The bank job is tonight.",
+   "stuffy": 1.0
+  },
+  {
+   "who": "sb",
+   "t0": 7.9,
+   "text": "Ah... ah... ACHOO!",
+   "stuffy": 0.6,
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 10.2,
+   "text": "Bless you!"
+  },
+  {
+   "who": "pa",
+   "t0": 11.6,
+   "text": "YOU CAN'T ROB A BANK WITH A COLD!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 14.8,
+   "text": "I'm fine. I'm totally fine.",
+   "stuffy": 1.0
+  },
+  {
+   "who": "gd",
+   "t0": 21.0,
+   "text": "Chicken soup. For the patient."
+  },
+  {
+   "who": "gd",
+   "t0": 23.8,
+   "text": "The bank job can wait until Monday."
+  },
+  {
+   "who": "sb",
+   "t0": 26.6,
+   "text": "Thank you.",
+   "stuffy": 1.0
+  }
+ ]
+}

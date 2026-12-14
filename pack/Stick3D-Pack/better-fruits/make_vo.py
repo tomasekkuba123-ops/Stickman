@@ -121,6 +121,12 @@ for L in lines:
             for j in range(min(n, len(ws))):
                 w0 = ws[j]; c0 = w0[0]; ws[j] = f"{c0}... {c0}-{w0}" if c0.isalpha() else w0
             L = {**L, "text": " ".join(ws)}
+        # EP86 voices upgrade: "stuffy" 0..1 = a HEAD COLD. The text is read through a blocked nose: nasals turn into their oral twins
+        # (m -> b, n -> d: "my nose" -> "by dose"), the voice gets the nasal-murmur EQ (boost ~300 Hz, dip 1 kHz, dull top), a hoarse
+        # rasp, a wet sniff before the line and a short sniffle after it. "said" keeps the original text for captions (voLines().said).
+        if L.get("stuffy"):
+            import re as _re
+            L = {**L, "said": L["text"], "text": _re.sub(r"[mnMN]", lambda m_: {"m": "b", "n": "d", "M": "B", "N": "D"}[m_.group(0)], L["text"])}
         vv = L.get("voice", v["voice"]); lg = LANGS.get(L.get("lang", ""), "en-gb" if vv.startswith("b") else "en-us")
         a, sr = k.create(L["text"], voice=vv, speed=speed, lang=lg)
     sf.write("vo_raw.wav", a, sr)
@@ -135,6 +141,7 @@ for L in lines:
              "giant": "rubberband=pitch=0.58:formant=shifted,lowpass=f=3800,aecho=0.8:0.8:35:0.25,volume=1.4",
              "robot": "afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75,aecho=0.8:0.7:9:0.3,highpass=f=150,volume=18,alimiter=limit=0.9"}
     if L.get("morph"): fxc.insert(0, MORPH[L["morph"]])
+    if L.get("stuffy"): st_ = float(L["stuffy"]); fxc.insert(0, f"equalizer=f=300:t=q:w=1.2:g={7 * st_:.1f},equalizer=f=1000:t=q:w=1.0:g={-9 * st_:.1f},lowpass=f={int(4200 - 1600 * st_)},volume=1.6")
     rm = L.get("room", cfg.get("room"))
     if rm: fxc.append(ROOMS[rm])
     # EP65 voices upgrade: distance. "dist": metres from the listener (camera). Air absorbs the highs (lowpass falls with distance), the
@@ -264,6 +271,18 @@ for L in lines:
         wh = (outw / np.maximum(norm, 1e-3))[N:N + len(y)]
         wh = wh / max(1e-9, np.abs(wh).max()) * float(np.abs(y).max())
         y = (1 - ww) * 0.6 * y + ww * wh * 1.1
+        y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    if L.get("stuffy"):  # EP86: sniff before, sniffle after, hoarse rasp following the voice envelope
+        st_ = float(L["stuffy"]); rg = np.random.default_rng(__import__("zlib").crc32(("st" + L["text"]).encode()))
+        def bpn2(n, lo, hi):
+            X = np.fft.rfft(rg.normal(0, 1, n)); f = np.fft.rfftfreq(n, 1 / sr2); X *= np.clip((f - lo * 0.8) / (lo * 0.4), 0, 1) * np.clip((hi * 1.2 - f) / (hi * 0.4), 0, 1)
+            z = np.fft.irfft(X, n); return z / max(1e-9, np.abs(z).max())
+        pk = float(np.abs(y).max()) or 1.0
+        def sniff(d, a):
+            n = int(d * sr2); e = np.sin(np.linspace(0, np.pi, n)) ** 0.6 * np.linspace(0.6, 1.0, n); return bpn2(n, 1800, 6500) * e * a * pk
+        env_ = np.convolve(np.abs(y), np.ones(int(0.015 * sr2)) / int(0.015 * sr2), mode="same")
+        y = y + bpn2(len(y), 150, 900) * env_ * 0.8 * st_
+        y = np.concatenate([sniff(0.32, 0.55 * st_), np.zeros(int(0.06 * sr2)), y, np.zeros(int(0.08 * sr2)), sniff(0.14, 0.35 * st_), np.zeros(int(0.04 * sr2)), sniff(0.18, 0.4 * st_)])
         y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     nd = len(y); echo_t = []; ny = None
     if L.get("canyon"):  # EP74 voices upgrade: CANYON ECHO. "canyon": {"n": 3, "gap": 0.6, "tail": 0.6, "decay": 0.55, "lp": 0.35}.

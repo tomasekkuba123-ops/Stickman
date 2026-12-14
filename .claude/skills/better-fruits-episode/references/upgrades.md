@@ -111,3 +111,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP83 | voices | make_vo "whisper": STFT envelope smoothing + random phase = unvoiced whisper, mixed with w |
 | EP84 | visuals | GRADE.drops lens raindrops (refraction, sliding drops with trails) + instanced rain field + lightning silhouettes |
 | EP85 | environment | makeRooftop + makeHeli: reusable rooftop set and helicopter with spinning rotors and searchlight |
+| EP86 | voices | make_vo "stuffy": head-cold voice (m->b, n->d, nasal EQ, rasp, sniffs) |
