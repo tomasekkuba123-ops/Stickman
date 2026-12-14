@@ -186,3 +186,5 @@
 - Glossy white ice under strong spots blooms onto dark costumes as a white haze (only visible in sequential renders): keep ice off-white with some roughness, spots ~16, bloom strength ~0.2. Negative modulo in an ad index crashed the builder.
 
 - Whisper check: autocorrelation periodicity drops 0.64 -> 0.20. Close-ups at 2.3 m crop the eyes of the big heads (use 3.2 m); a face camera placed in front of a character near a wall/vault door ends up inside it - offset sideways.
+
+- Rooftop with a trio + landing heli: close-up cameras of the pilot land inside the trio unless the trio stands >=1 m back from the pad; check the final framing with fov 62 so the edge character is not cut.

@@ -1,0 +1,62 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo85",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.5,
+   "text": "The heli-taxi lands at midnight. Then we're gone."
+  },
+  {
+   "who": "bn",
+   "t0": 8.4,
+   "text": "I booked it on my phone! Five stars!"
+  },
+  {
+   "who": "pa",
+   "t0": 11.2,
+   "text": "IT'S SO WINDY UP HERE!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 17.0,
+   "text": "Finally."
+  },
+  {
+   "who": "gd",
+   "t0": 19.8,
+   "text": "Heli-taxi for Banana?"
+  },
+  {
+   "who": "gd",
+   "t0": 22.6,
+   "text": "Next stop. The police station."
+  },
+  {
+   "who": "bn",
+   "t0": 25.4,
+   "text": "He has five stars too!"
+  }
+ ]
+}
