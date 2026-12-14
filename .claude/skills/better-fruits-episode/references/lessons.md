@@ -154,3 +154,5 @@
 - God rays need a dark surrounding; on a bright set the shafts vanish, so drop ambient before relying on RAYS.
 
 - In a narrow kitchen set, put cameras along the aisle; a camera behind a character facing the counter hides its face.
+
+- A prop that must appear later (the juice stand) has to be hidden until its beat, or it spoils the reveal in wide shots.

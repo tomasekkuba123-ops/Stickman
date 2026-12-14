@@ -93,3 +93,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP65 | voices | make_vo "dist" (distance: lowpass, quieter, room echo grows with metres) + "pan" (left/right in the mix), the caption shows an arrow and "(far away)" |
 | EP66 | visuals | RAYS god rays: volumetric light shafts in the grade |
 | EP67 | environment | makeKitchen: tiles, stoves, pans, freezer |
+| EP69 | visuals | GRADE haze/mir: heat shimmer + inferior mirage mirroring the sky |
