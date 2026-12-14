@@ -200,3 +200,5 @@
 - EP89: a new top-level const in an episode tail can clash with one in the shared head (alarm), node --check catches it; rename with a suffix.
 
 - EP90: a seated NPC needs its seat height + a small backward offset or it hovers in front of the cushion; props held at the chest (popcorn) are placed from the head position, not the arm, so they stay in frame.
+
+- EP91: when an NPC says the twist line, give it its own close-up (camera from the direction it faces), not a voice over a prop reveal; standLegs(c, spread) is the leg API for jumping jacks.

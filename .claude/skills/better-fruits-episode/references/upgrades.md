@@ -116,3 +116,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP88 | environment | env_kit makeGreenhouse: glass house, instanced beds, giant decoys, grow lights, sprinkler mist and drops |
 | EP89 | voices | make_vo "hiccup": n synthesized hiccups spliced into word gaps, times exported to the page |
 | EP90 | visuals | fx GRADE.sketch/sketchCol: pencil storyboard (outlines, hatching by darkness, paper, boiling lines, marker wash) |
+| EP91 | environment | env_kit makeGym: treadmills, mirror wall, weights, swinging bag, lockers, roll-up academy banner |

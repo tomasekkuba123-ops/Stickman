@@ -2080,3 +2080,100 @@ function makeGym(o = {}) {
   update(0);
   return { group: G, K, TM, bag, barbell, dumbbells, setCover, update };
 }
+
+/* ---------- EP94 environment upgrade: makeLibrary — an old grand library at night (room x -7..7, z -8..6, ceiling 6.4).
+   Herringbone wood floor with a long red rug; floor-to-ceiling BOOKSHELVES on both side walls and the back wall (instanced books in
+   six cloth colours, ~2600 spines with random heights/tilts); a ROLLING LADDER on a brass rail along the back shelf (setLadder(x):
+   x -5..5); two reading tables at (+-2.6, -1) with green banker's lamps (setLamps(k) 0..1, lamps[] lights) and chairs; the
+   librarian's DESK at (4.4, 3.2) facing -x with a brass bell (bell), a date stamp (stamp) and a "SILENCE PLEASE" sign over it; the
+   RARE BOOK (book, open on a lectern under a glass dome at (0, -6.2), dome) with its own soft glow; a book cart; a tall arched window
+   on the left wall with blue moonlight; dust motes in the light (update(t)); and a BOOK AVALANCHE: fallBooks(k) tips 40 books out
+   of the back shelf at the right end of the ladder rail (x 3.5..5.7, z -7.5) and tumbles them onto the floor (k 0..1, deterministic). ---------- */
+function makeLibrary(o = {}) {
+  const LX = o.x ?? -120000, K = (x, y, z) => V(LX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(LX + x, y, z); b.receiveShadow = true; G.add(b); return b; };
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const flT = canvasTex(512, 512, (g, w) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 8; j++) { g.fillStyle = `hsl(28,${40 + 12 * hash(i * 13 + j)}%,${26 + 10 * hash(i * 7 + j * 3)}%)`;
+    g.save(); g.translate(j * 64 + ((i % 2) ? 32 : 0), i * 32); g.fillRect(0, 0, 62, 30); g.restore(); } });
+  flT.wrapS = flT.wrapT = THREE.RepeatWrapping; flT.repeat.set(4, 4);
+  bx(14, 0.1, 14, 0, -0.05, -1, mat("#ffffff", { map: flT, roughness: 0.55, clearcoat: 0.4, clearcoatRoughness: 0.4 }));
+  const rugT = canvasTex(128, 512, (g, w, h) => { g.fillStyle = "#7a1420"; g.fillRect(0, 0, w, h); g.strokeStyle = "#d8a84a"; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16); g.lineWidth = 2; g.strokeRect(18, 18, w - 36, h - 36); });
+  bx(2.6, 0.02, 11, 0, 0.01, -1.2, mat("#ffffff", { map: rugT, roughness: 0.95 }));
+  const wallM = mat("#3a2418", { roughness: 0.85 }), woodM = mat("#5a3420", { roughness: 0.6 }), darkW = mat("#2a170e", { roughness: 0.7 }), brass = mat("#d8a84a", { metalness: 0.9, roughness: 0.3 });
+  bx(14, 6.4, 0.2, 0, 3.2, -8.1, wallM); bx(0.2, 6.4, 14, -7.1, 3.2, -1, wallM); bx(0.2, 6.4, 14, 7.1, 3.2, -1, wallM); bx(14, 6.4, 0.2, 0, 3.2, 6.1, wallM);
+  bx(14.2, 0.2, 14.2, 0, 6.45, -1, mat("#24160e", { roughness: 0.9 }));
+  for (const z of [-6, -2, 2]) bx(14, 0.25, 0.3, 0, 6.25, z, darkW);   // ceiling beams
+  // shelves: frames + instanced books
+  const shelves = [];   // {x, z, ry, w} : shelf units of 2 m width, 6 rows
+  for (let i = 0; i < 6; i++) { const z = -7.2 + i * 2.1; if (z > 3.2) break; shelves.push({ x: -6.75, z, ry: PI / 2 }); shelves.push({ x: 6.75, z, ry: -PI / 2 }); }
+  for (let i = 0; i < 6; i++) shelves.push({ x: -5.25 + i * 2.1, z: -7.75, ry: 0 });
+  const NB = shelves.length * 6 * 22, BK = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat("#ffffff", { roughness: 0.75 }), NB); BK.frustumCulled = false; G.add(BK);
+  const cols = ["#7a1a1a", "#1a3a6a", "#1a5a32", "#6a4a12", "#3a1a5a", "#2a2a2a", "#8a6a3a"]; const M4 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), EE = new THREE.Euler(); let bi = 0;
+  shelves.forEach((s, si) => { const g = new THREE.Group(); g.position.copy(K(s.x, 0, s.z)); g.rotation.y = s.ry; G.add(g);
+    const side = (x) => { const m = mesh(new THREE.BoxGeometry(0.08, 6.0, 0.5), woodM); m.position.set(x, 3.0, 0); g.add(m); }; side(-1.02); side(1.02);
+    const back = mesh(new THREE.BoxGeometry(2.0, 6.0, 0.04), darkW); back.position.set(0, 3.0, -0.23); g.add(back);
+    for (let r = 0; r < 7; r++) { const b = mesh(new THREE.BoxGeometry(2.04, 0.06, 0.5), woodM); b.position.set(0, 0.12 + r * 0.92, 0); g.add(b); }
+    g.updateMatrixWorld(true);
+    for (let r = 0; r < 6; r++) { let x = -0.96; for (let k = 0; k < 22 && x < 0.92; k++) { const h_ = 0.5 + 0.3 * hash(si * 977 + r * 31 + k), w_ = 0.05 + 0.05 * hash(si * 13 + r * 7 + k * 3), tl = hash(k * 5 + r + si) > 0.9 ? 0.25 : 0;
+        const p = V(x + w_ / 2 + (tl ? 0.06 : 0), 0.15 + r * 0.92 + h_ / 2, 0.02 + 0.04 * hash(k + si)); x += w_ + 0.004 + (tl ? 0.1 : 0);
+        if (hash(si * 3 + r * 11 + k * 17) < 0.05) continue;   // gaps
+        EE.set(0, 0, tl); QQ.setFromEuler(EE); M4.compose(p.applyMatrix4(g.matrixWorld), QQ.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, s.ry, 0))), V(w_, h_, 0.36));
+        BK.setMatrixAt(bi, M4); BK.setColorAt(bi, new THREE.Color(cols[Math.floor(hash(bi * 1.37) * cols.length)]).multiplyScalar(0.7 + 0.5 * hash(bi * 2.1))); bi++; } } });
+  BK.count = bi; BK.instanceMatrix.needsUpdate = true; if (BK.instanceColor) BK.instanceColor.needsUpdate = true;
+  // rolling ladder on a brass rail along the back shelves
+  bx(12.6, 0.05, 0.05, 0, 5.4, -7.3, brass);
+  const ladder = new THREE.Group(); G.add(ladder);
+  { for (const s of [-1, 1]) { const r = mesh(new THREE.BoxGeometry(0.07, 5.8, 0.07), woodM); r.position.set(s * 0.28, 2.9, 0); ladder.add(r); }
+    for (let i = 0; i < 14; i++) { const r = mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.56, 8), brass); r.rotation.z = PI / 2; r.position.set(0, 0.3 + i * 0.4, 0); ladder.add(r); }
+    for (const s of [-1, 1]) { const w = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12), brass); w.rotation.x = PI / 2; w.position.set(s * 0.28, 0.06, 0.02); ladder.add(w); }
+    ladder.rotation.x = -0.18; }
+  const setLadder = (x) => { ladder.position.copy(K(x, 0, -6.4)); };
+  setLadder(-3.2);
+  // reading tables + green lamps + chairs
+  const lamps = [], lampShades = [];
+  for (const s of [-1, 1]) { const tx = s * 2.6; bx(1.6, 0.08, 3.2, tx, 0.86, -1, woodM, true); for (const [dx, dz] of [[-0.7, -1.5], [0.7, -1.5], [-0.7, 1.5], [0.7, 1.5]]) bx(0.08, 0.86, 0.08, tx + dx, 0.43, -1 + dz, darkW);
+    for (const z of [-2, 0]) { const sh = mesh(new THREE.CylinderGeometry(0.06, 0.2, 0.16, 16, 1, true), mat("#1a6a3a", { emissive: "#0a3a1a", emissiveIntensity: 0.4, side: THREE.DoubleSide }), true); sh.position.copy(K(tx, 1.32, z)); sh.rotation.z = s * 0.15; G.add(sh); lampShades.push(sh);
+      const st = mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.42, 8), brass); st.position.copy(K(tx, 1.1, z)); G.add(st); const bs = mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.03, 14), brass); bs.position.copy(K(tx, 0.91, z)); G.add(bs);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), glow("#fff0c0")); bulb.position.copy(K(tx, 1.27, z)); G.add(bulb);
+      const L = new THREE.PointLight("#ffd890", 6, 5, 1.6); L.position.copy(K(tx, 1.22, z)); G.add(L); lamps.push({ L, bulb }); }
+    for (const z of [-2.2, -1, 0.2]) for (const sx of [-1, 1]) { const cx = tx + sx * 1.15; bx(0.5, 0.06, 0.5, cx, 0.5, z, darkW); bx(0.06, 0.6, 0.5, cx + sx * 0.25, 0.8, z, darkW); for (const [dx, dz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) bx(0.05, 0.5, 0.05, cx + dx, 0.25, z + dz, darkW); } }
+  const setLamps = (k) => lamps.forEach((l, i) => { const p = ss(seg(k, i * 0.1, i * 0.1 + 0.25)); l.L.intensity = 6 * p; l.bulb.material.color.setScalar(lerp(0.15, 1, p)).multiply(new THREE.Color("#fff0c0")); });
+  // librarian desk, bell, stamp, sign
+  bx(1.0, 1.05, 2.6, 4.4, 0.52, 3.2, woodM, true); bx(1.15, 0.06, 2.75, 4.4, 1.07, 3.2, darkW);
+  const bell = new THREE.Group(); bell.position.copy(K(4.25, 1.1, 2.4)); G.add(bell); { const d = mesh(new THREE.SphereGeometry(0.09, 16, 10, 0, PI * 2, 0, PI / 2), brass); bell.add(d); const b = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 16), darkW); bell.add(b); const k = mesh(new THREE.SphereGeometry(0.02, 8, 6), brass); k.position.y = 0.1; bell.add(k); }
+  const stamp = new THREE.Group(); stamp.position.copy(K(4.3, 1.1, 3.9)); G.add(stamp); { const h = mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.14, 12), mat("#3a1a0a")); h.position.y = 0.16; stamp.add(h); const k = mesh(new THREE.SphereGeometry(0.05, 10, 8), mat("#3a1a0a")); k.position.y = 0.25; stamp.add(k); const b = mesh(new THREE.BoxGeometry(0.12, 0.07, 0.08), mat("#1a1a1a")); b.position.y = 0.05; stamp.add(b); }
+  const lampD = mesh(new THREE.CylinderGeometry(0.06, 0.2, 0.16, 16, 1, true), mat("#1a6a3a", { emissive: "#0a3a1a", emissiveIntensity: 0.4, side: THREE.DoubleSide })); lampD.position.copy(K(4.5, 1.5, 3.4)); G.add(lampD);
+  const deskL = new THREE.PointLight("#ffd890", 5, 4, 1.6); deskL.position.copy(K(4.5, 1.4, 3.4)); G.add(deskL);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.5), new THREE.MeshBasicMaterial({ map: canvasTex(400, 100, (g, w, h) => { g.fillStyle = "#1a0e08"; g.fillRect(0, 0, w, h); g.strokeStyle = "#d8a84a"; g.lineWidth = 5; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = "#f2d8a0"; g.textAlign = "center"; g.font = "italic 900 50px Georgia"; g.fillText("SILENCE PLEASE", w / 2, 66); }) }));
+  sign.position.copy(K(6.98, 3.4, 3.2)); sign.rotation.y = -PI / 2; G.add(sign);
+  // the rare book on a lectern under a glass dome
+  bx(0.7, 1.0, 0.5, 0, 0.5, -6.2, darkW, true); bx(0.86, 0.06, 0.66, 0, 1.03, -6.2, brass);
+  const book = new THREE.Group(); book.position.copy(K(0, 1.1, -6.2)); G.add(book);
+  { const cv = mat("#5a1010", { roughness: 0.6 }), pg = mat("#f2e8cc", { roughness: 0.9 }); for (const s of [-1, 1]) { const c = mesh(new THREE.BoxGeometry(0.3, 0.02, 0.4), cv); c.position.set(s * 0.15, 0.01, 0); c.rotation.z = -s * 0.12; book.add(c); const p = mesh(new THREE.BoxGeometry(0.28, 0.04, 0.37), pg); p.position.set(s * 0.145, 0.04, 0); p.rotation.z = -s * 0.12; book.add(p); }
+    const gl = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), glow("#ffe8a0")); gl.position.y = 0.12; gl.scale.set(3, 0.4, 3); book.add(gl); }
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 16, 0, PI * 2, 0, PI / 2), new THREE.MeshPhysicalMaterial({ color: "#dff0ff", roughness: 0.03, transparent: true, opacity: 0.18, depthWrite: false })); dome.position.copy(K(0, 1.06, -6.2)); dome.scale.set(1, 1.3, 1); G.add(dome);
+  const bookL = new THREE.SpotLight("#ffe8c0", 18, 7, 0.32, 0.5, 1.2); bookL.position.copy(K(0, 5.8, -5.6)); bookL.target.position.copy(K(0, 1.1, -6.2)); G.add(bookL, bookL.target);
+  // book cart
+  bx(1.2, 0.05, 0.5, -3.8, 0.45, 2.6, woodM); bx(1.2, 0.05, 0.5, -3.8, 0.95, 2.6, woodM); for (const [dx, dz] of [[-0.55, -0.2], [0.55, -0.2], [-0.55, 0.2], [0.55, 0.2]]) bx(0.04, 0.95, 0.04, -3.8 + dx, 0.5, 2.6 + dz, brass);
+  for (let i = 0; i < 9; i++) bx(0.08, 0.32, 0.3, -4.3 + i * 0.11, 1.13, 2.6, mat(cols[i % cols.length]));
+  // arched window with moonlight
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 3.6), glow("#3a5a9a")); win.position.copy(K(-7.0, 3.4, 4.6)); win.rotation.y = PI / 2; G.add(win);
+  for (const d of [-0.45, 0.45]) bx(0.06, 3.6, 0.06, -6.98, 3.4, 4.6 + d, darkW); for (const y of [2.4, 3.4, 4.4]) bx(0.06, 0.06, 1.8, -6.98, y, 4.6, darkW);
+  const moon = new THREE.SpotLight("#7a9aff", 30, 16, 0.5, 0.6, 1.0); moon.position.copy(K(-6.6, 5.0, 4.6)); moon.target.position.copy(K(0, 0, 0)); G.add(moon, moon.target);
+  const amb = new THREE.PointLight("#c89a60", 8, 20, 1.0); amb.position.copy(K(0, 5.6, -1)); G.add(amb);
+  // dust motes
+  const ND = 220, DU = new THREE.InstancedMesh(new THREE.SphereGeometry(0.012, 5, 4), glow("#fff0c8"), ND); DU.frustumCulled = false; G.add(DU);
+  // book avalanche
+  const NF = 40, FB = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat("#ffffff", { roughness: 0.75 }), NF); FB.frustumCulled = false; G.add(FB);
+  for (let i = 0; i < NF; i++) FB.setColorAt(i, new THREE.Color(cols[i % cols.length]).multiplyScalar(0.8 + 0.4 * hash(i * 9.1)));
+  const fallBooks = (k) => { for (let i = 0; i < NF; i++) { const r = i % 4, d0 = hash(i * 3.7) * 0.25, u = Math.max(0, (k - d0) / (1 - d0));
+      const y0 = 1.1 + r * 0.92, x0 = 3.5 + 2.2 * hash(i * 1.3), z0 = -7.5, fall = Math.min(1, u * 1.8), tumble = u * (4 + 6 * hash(i * 5.5));
+      const z = z0 + (0.3 + 1.7 * hash(i * 2.2)) * Math.min(1, u * 2.2), x = x0, y = Math.max(0.05 + 0.03 * (i % 3), y0 * (1 - fall * fall));
+      EE.set(tumble * (hash(i) - 0.5) * 2, tumble * 0.6, fall > 0.999 ? PI / 2 * (i % 2) : tumble); QQ.setFromEuler(EE);
+      M4.compose(K(x, y, z), QQ, k > d0 ? V(0.06 + 0.04 * hash(i), 0.5 + 0.2 * hash(i * 4), 0.36) : V(0, 0, 0)); FB.setMatrixAt(i, M4); } FB.instanceMatrix.needsUpdate = true; if (FB.instanceColor) FB.instanceColor.needsUpdate = true; };
+  fallBooks(0);
+  const update = (t) => { for (let i = 0; i < ND; i++) { const ph = hash(i * 4.4) * 50; const x = (hash(i) - 0.5) * 8, z = -6 + hash(i * 7.1) * 9, y = 0.6 + ((hash(i * 2.3) * 5 + t * 0.05 * (0.5 + hash(i))) % 5);
+      M4.compose(K(x + 0.15 * S(t * 0.3 + ph), y, z + 0.15 * C(t * 0.27 + ph)), QQ.identity(), V(1, 1, 1)); DU.setMatrixAt(i, M4); } DU.instanceMatrix.needsUpdate = true; };
+  update(0); setLamps(1);
+  return { group: G, K, ladder, setLadder, lamps, setLamps, bell, stamp, sign, book, dome, bookL, moon, amb, deskL, fallBooks, update, BK };
+}

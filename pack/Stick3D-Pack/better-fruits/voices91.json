@@ -1,0 +1,68 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo91",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Heist training. We need to get in shape."
+  },
+  {
+   "who": "bn",
+   "t0": 7.5,
+   "text": "Is it supposed to go this fast?!"
+  },
+  {
+   "who": "pa",
+   "t0": 10.9,
+   "text": "LOOK AT ME! I'M SO STRONG!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 13.5,
+   "text": "Watch and learn."
+  },
+  {
+   "who": "gd",
+   "t0": 18.3,
+   "text": "Not bad, recruits."
+  },
+  {
+   "who": "gd",
+   "t0": 20.2,
+   "text": "Twenty jumping jacks. Now."
+  },
+  {
+   "who": "sb",
+   "t0": 23.9,
+   "text": "Wait. Why does a cop run a gym?",
+   "breath": 0.8
+  },
+  {
+   "who": "gd",
+   "t0": 26.1,
+   "text": "Welcome to the Police Academy."
+  }
+ ]
+}
