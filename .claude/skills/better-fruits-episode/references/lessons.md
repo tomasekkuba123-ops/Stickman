@@ -254,3 +254,5 @@
 - EP117: in a POV the prop in front of the camera (glass case) fills the frame: move props out of the POV line first. Hue from hsv() must go through cos(2pi(h - [0,1/3,2/3])) or colours come out wrong.
 
 - EP113: a slow-mo stretch makes a line 2-3x longer: plan the next line after the stretched length, not the written one.
+
+- EP120: in a film-grade stretch the dialogue goes on intertitle cards; keep each card 1.5 s+ and render the scene undercranked (ts snapped to 12 fps) so it reads as old film.

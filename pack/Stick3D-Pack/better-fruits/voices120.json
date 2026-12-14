@@ -1,0 +1,76 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo120",
+ "room": "hall",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The golden reel. Grab it."
+  },
+  {
+   "who": "bn",
+   "t0": 7.0,
+   "text": "Ooh, can we watch a movie first?"
+  },
+  {
+   "who": "pa",
+   "t0": 9.4,
+   "text": "NO MOVIES! WE ARE WORKING!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 12.8,
+   "text": "Why is everything so old?!",
+   "gramophone": 0.8
+  },
+  {
+   "who": "pa",
+   "t0": 15.2,
+   "text": "WE ARE IN A SILENT MOVIE!",
+   "fx": "shout",
+   "gramophone": 0.8
+  },
+  {
+   "who": "gd",
+   "t0": 18.8,
+   "text": "Stop in the name of the law!",
+   "gramophone": 0.8
+  },
+  {
+   "who": "gd",
+   "t0": 22.6,
+   "text": "Show's over."
+  },
+  {
+   "who": "gd",
+   "t0": 24.3,
+   "text": "Rated: three to five years."
+  },
+  {
+   "who": "bn",
+   "t0": 26.9,
+   "text": "Can we at least get popcorn?"
+  }
+ ]
+}

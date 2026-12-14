@@ -143,3 +143,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP116 | voices | make_vo "helium": pitch + formant shift up, thin nasal band + flutter, optional balloon gulp/squeak before and an air-escaping glide after; helium times go to the page |
 | EP117 | visuals | GRADE.neon: night-vision neon edge look + POV HUD |
 | EP118 | environment | makeFarm: farm yard with swaying instanced corn, windmill, chickens |
+| EP120 | visuals | GRADE.film: silent-movie look + intertitle cards |
