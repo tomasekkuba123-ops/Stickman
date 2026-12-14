@@ -106,3 +106,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP78 | visuals | fx GRADE.tilt/tiltY/tiltW: tilt-shift miniature (sharp band, growing 24-tap disc blur with bright-tap bokeh) + drone HUD and SIGNAL LOST static |
 | EP79 | environment | env_kit makeLaundromat({x}): washers with spinning drums + opening portholes (holeBox cabinets), soap machine, MEGA DRY dryer that tumbles its load, folding table, chairs, night window, neon sign, floor foam |
 | EP80 | voices | make_vo "breath": band-limited pants in gaps, inhale/exhale, breathy noise + tremor |
+| EP81 | visuals | fx GRADE.pixel/pal: 8-bit look (block sampling, dithered palette, LCD grid) + chip sfx (coin/die/warp) |

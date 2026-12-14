@@ -180,3 +180,5 @@
 - A solid box behind a glass porthole hides whatever is inside the drum: a cabinet with a window needs a real hole in its front (shape with a hole + thin walls). A dark disc for the recess does the same, so use a ring.
 
 - Breath pants need gain ~0.6 or they vanish under music; TTS ellipses do not always make a pause, so the pant is placed on detected gaps (>=8 frames).
+
+- A giant NPC must fit under the ceiling (2.3x Pop poked through a 4.2 m roof -> 1.6x); camera paths must not pass through characters. A side-scroller needs the runners in single file and a pure side camera (hide props between camera and runners), else it shows 4 s of backs.
