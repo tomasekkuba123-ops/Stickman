@@ -248,3 +248,5 @@
 - EP115: a strong point light that fills a whole hall washes out the frame (and bloom); keep big fills low (~25) and raise the bloom threshold with the lights. Room padding makes voice lines look longer than they are: check caption overlap on stills around each t0.
 
 - EP118: K() vs V() — a prop placed with V(-4,...) lands at world x -4 instead of the set offset; always build set-local positions with the set K(). Scale a held prop down (0.6) or it hides the holder face.
+
+- EP112: a campfire is the only key light, so its flicker must be slow and small (two sines + noise, +-15 %) or the whole frame strobes; give faces a weak cool rim from the sky so the back half is not black.

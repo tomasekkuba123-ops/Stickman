@@ -1,0 +1,89 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo112",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Hideout night. Nobody finds us here."
+  },
+  {
+   "who": "pa",
+   "t0": 7.3,
+   "text": "Legend says... when the fire goes out..."
+  },
+  {
+   "who": "pa",
+   "t0": 10.6,
+   "text": "the POPSICLE COP appears!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 12.6,
+   "text": "That's not real. Right?",
+   "laugh": {
+    "amt": 0.4,
+    "tail": 2
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 15.3,
+   "text": "Boss?",
+   "whisper": 0.7
+  },
+  {
+   "who": "pa",
+   "t0": 17.4,
+   "text": "AAAAAH!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 18.9,
+   "text": "Mind if I join? I brought marshmallows."
+  },
+  {
+   "who": "gd",
+   "t0": 22.0,
+   "text": "Now. My scary story."
+  },
+  {
+   "who": "gd",
+   "t0": 24.0,
+   "text": "Three fruits... went to jail... forever.",
+   "fx": "echo"
+  },
+  {
+   "who": "sb",
+   "t0": 27.0,
+   "text": "AAAAH!",
+   "fx": "shout",
+   "with": [
+    "bn",
+    "pa"
+   ]
+  }
+ ]
+}
