@@ -1,0 +1,104 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo74",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.7,
+   "text": "We lost them. Nobody can hear us out here."
+  },
+  {
+   "who": "bn",
+   "t0": 7.7,
+   "text": "Hellooo!",
+   "canyon": {
+    "n": 3,
+    "gap": 0.62,
+    "tail": 0.6,
+    "decay": 0.55
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 11.0,
+   "text": "WE ARE THE BEST THIEVES!",
+   "fx": "shout",
+   "canyon": {
+    "n": 3,
+    "gap": 0.62,
+    "tail": 0.55,
+    "decay": 0.55
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 14.4,
+   "text": "Shh! Don't tell the canyon!"
+  },
+  {
+   "who": "bn",
+   "t0": 16.3,
+   "text": "We stole the golden cactus!",
+   "canyon": {
+    "n": 3,
+    "gap": 0.62,
+    "tail": 0.65,
+    "decay": 0.55
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 20.6,
+   "text": "You're under arrest!",
+   "dist": 14,
+   "canyon": {
+    "n": 3,
+    "gap": 0.62,
+    "tail": 0.6,
+    "decay": 0.55
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 24.0,
+   "text": "That's not our echo."
+  },
+  {
+   "who": "gd",
+   "t0": 25.2,
+   "text": "Nope. It's me."
+  },
+  {
+   "who": "pa",
+   "t0": 26.6,
+   "text": "ECHO! HELP!",
+   "fx": "shout",
+   "canyon": {
+    "n": 3,
+    "gap": 0.5,
+    "tail": 0.4,
+    "decay": 0.55
+   }
+  }
+ ]
+}

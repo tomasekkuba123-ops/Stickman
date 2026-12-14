@@ -104,9 +104,10 @@ gradePass.enabled = false; composer.addPass(gradePass);
 /* EP75 visuals upgrade: GRADE.thermal (0..1) = thermal camera. Luminance (lightly blurred) is mapped to an "ironbow" false-colour palette
    (black-violet cold -> magenta -> orange -> white hot) with faint scan bands. Heat is brightness, so in a thermal shot darken the world
    (exposure / lights down) and call heatUp(objects, k) to make warm bodies glow: it sets an emissive on every mesh under them (k 0..1, a
-   colder value for cold bodies), heatUp(objects, 0) restores them. */
-function heatUp(objs, k, col = "#ffffff") { for (const o of objs) o.traverse((m) => { if (!m.isMesh || !m.material) return; const ms = Array.isArray(m.material) ? m.material : [m.material];
-  ms.forEach((mt) => { if (!mt.emissive) return; if (!mt.userData.em0) mt.userData.em0 = { c: mt.emissive.clone(), i: mt.emissiveIntensity }; if (k <= 0) { mt.emissive.copy(mt.userData.em0.c); mt.emissiveIntensity = mt.userData.em0.i; } else { mt.emissive.set(col); mt.emissiveIntensity = k; } }); }); }
+   colder value for cold bodies), heatUp(objects, 0) restores them. minL: skip materials darker than this (keeps pupils and
+   outlines dark when it is used as a frost / glow tint). */
+function heatUp(objs, k, col = "#ffffff", minL = 0) { for (const o of objs) o.traverse((m) => { if (!m.isMesh || !m.material) return; const ms = Array.isArray(m.material) ? m.material : [m.material];
+  ms.forEach((mt) => { if (!mt.emissive) return; if (minL > 0 && k > 0 && mt.color && (mt.color.r * 0.2126 + mt.color.g * 0.7152 + mt.color.b * 0.0722) < minL) { if (mt.userData.em0) { mt.emissive.copy(mt.userData.em0.c); mt.emissiveIntensity = mt.userData.em0.i; } return; } if (!mt.userData.em0) mt.userData.em0 = { c: mt.emissive.clone(), i: mt.emissiveIntensity }; if (k <= 0) { mt.emissive.copy(mt.userData.em0.c); mt.emissiveIntensity = mt.userData.em0.i; } else { mt.emissive.set(col); mt.emissiveIntensity = k; } }); }); }
 function applyGrade() {
   gradePass.enabled = BLOOM && GRADE.on; if (!gradePass.enabled) return; const u = gradePass.uniforms, G = GRADE;
   u.sat.value = G.sat; u.keepHue.value = G.keepHue; u.keepW.value = G.keepW; u.contrast.value = G.contrast; u.lift.value.set(...G.lift); u.gain.value.set(...G.gain); u.temp.value = G.temp; u.sepia.value = G.sepia;

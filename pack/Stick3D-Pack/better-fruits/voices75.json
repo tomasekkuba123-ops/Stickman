@@ -1,0 +1,73 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo75",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.7,
+   "text": "Pop has a thermal camera. He can see body heat."
+  },
+  {
+   "who": "bn",
+   "t0": 7.7,
+   "text": "Ooh! What's body heat?"
+  },
+  {
+   "who": "pa",
+   "t0": 11.0,
+   "text": "THE FREEZER! GO GO GO!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 17.6,
+   "text": "Hmm. Nobody here."
+  },
+  {
+   "who": "bn",
+   "t0": 19.6,
+   "text": "I can't feel my peel.",
+   "fx": "tremble",
+   "room": "small"
+  },
+  {
+   "who": "sb",
+   "t0": 21.6,
+   "text": "Stop chattering!",
+   "fx": "whisper+tremble",
+   "room": "small"
+  },
+  {
+   "who": "gd",
+   "t0": 24.0,
+   "text": "Your teeth are very loud."
+  },
+  {
+   "who": "pa",
+   "t0": 26.5,
+   "text": "WE REGRET NOTHING!",
+   "fx": "shout+tremble",
+   "room": "small"
+  }
+ ]
+}

@@ -99,3 +99,5 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP71 | voices | make_vo doppler {v, d, at}: pass-by pitch/speed/loudness shift |
 | EP72 | visuals | GRADE fish/fishR: peephole fisheye lens (barrel distortion, glass rim) |
 | EP73 | environment | env_kit makeCarWash({x}): tunnel with soak/foam arches, spinning wrap and top brushes, rinse, blower, traffic light, update(t,{soak,foam,brush,rinse,blow}) |
+| EP74 | voices | make_vo "canyon": the last loud word comes back n times, gap/decay/lowpass per repeat, echo times exported for captions |
+| EP75 | visuals | fx GRADE.thermal (ironbow palette from blurred luminance + scan bands) and heatUp(objs,k,col,minL) emissive heat/frost tint |

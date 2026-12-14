@@ -166,3 +166,7 @@
 - A character inside a glass dome needs a camera close and level with the dome; from above, the glass reflections hide the face.
 
 - An open-top car seen through its windshield gets a white glare slab: hide the windshield glass mesh for cabin shots. Emissive tints like frost or heat need a minimum lightness (minL) so dark faces and eyes do not wash out.
+
+- For an echo, cut the repeat from the last LOUD sample, not from the padded end of the file, or every repeat is mostly silence. Stop the mouth and caption tracks at the dry end of the line so the echoes do not move the mouth.
+
+- A camera placed for a set must be checked against the walls of that set: freezer shots from outside the wall showed only grey. Check the camera position in the room bounds before the stills.

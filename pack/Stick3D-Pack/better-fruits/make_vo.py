@@ -204,6 +204,22 @@ for L in lines:
         end = len(y) - int(0.33 * sr2)
         for j in range(int(4 + 5 * uw)): blub(end + int(j * 0.035 * sr2 + rg.integers(0, int(0.02 * sr2))), rg.uniform(250, 700), rg.uniform(0.03, 0.05), pk * rg.uniform(0.12, 0.25))
         y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    if L.get("gramophone"):  # EP77 voices upgrade: an OLD RECORD (1920s gramophone). "gramophone": 0..1 = age. Narrow horn band (~350-3200 Hz),
+        # a soft tube saturation, wow (0.55 Hz) + flutter (7 Hz) pitch wobble from a variable-rate read, surface hiss, crackle (random clicks)
+        # and a slow "thump" of the record going round (0.6 Hz), plus a short lead-in of needle noise before the voice starts. Seeded by the text.
+        ag = float(L["gramophone"]); rg = np.random.default_rng(__import__("zlib").crc32(("gr" + L["text"]).encode()))
+        n0 = len(y); tt_ = np.arange(n0) / sr2; rate = 1.0 + 0.012 * ag * np.sin(2 * np.pi * 0.55 * tt_) + 0.004 * ag * np.sin(2 * np.pi * 7.0 * tt_)
+        pos = np.cumsum(rate) - rate[0]; pos = pos[pos < n0 - 1]; y = np.interp(pos, np.arange(n0), y).astype(np.float32)
+        sf.write("vo_gr.wav", y, sr2)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "vo_gr.wav", "-af", f"highpass=f={int(250 + 150 * ag)},highpass=f={int(250 + 150 * ag)},lowpass=f={int(4200 - 1200 * ag)},lowpass=f={int(4200 - 1200 * ag)},acompressor=threshold=-22dB:ratio=4,volume=2.2,aecho=0.8:0.5:12:0.2", "-ar", str(sr2), "-ac", "1", "vo_gr2.wav"], check=True)
+        y, _ = sf.read("vo_gr2.wav"); y = np.tanh(y * (1.5 + 1.5 * ag)) / np.tanh(1.5 + 1.5 * ag)
+        lead = int(0.45 * sr2); y = np.concatenate([np.zeros(lead), y, np.zeros(int(0.3 * sr2))]); n1 = len(y); pk = float(np.max(np.abs(y))) or 1
+        hiss = rg.normal(0, 1, n1); hs = np.zeros(n1); acc = 0.0
+        for j in range(n1): acc += 0.35 * (hiss[j] - acc); hs[j] = acc
+        y = y + hs * pk * 0.05 * ag * (0.8 + 0.2 * np.sin(2 * np.pi * 0.6 * np.arange(n1) / sr2))
+        for _ in range(int((10 + 30 * ag) * n1 / sr2)):
+            at = int(rg.integers(0, n1 - 200)); ln = int(rg.integers(8, 60)); y[at:at + ln] += pk * rg.uniform(0.15, 0.6) * ag * rg.choice([-1, 1]) * np.exp(-np.arange(ln) / (ln / 4))
+        y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     nd = len(y); echo_t = []; ny = None
     if L.get("canyon"):  # EP74 voices upgrade: CANYON ECHO. "canyon": {"n": 3, "gap": 0.6, "tail": 0.6, "decay": 0.55, "lp": 0.35}.
         # The last `tail` seconds (the last word) come back n times from across the canyon, `gap` s apart: each repeat is quieter (decay^i),
