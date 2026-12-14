@@ -1,0 +1,104 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo125",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The gold trophy is at the finish line.",
+   "puff": {
+    "amt": 0.45,
+    "gasps": 1
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 7.1,
+   "text": "So we just have to run there?",
+   "puff": {
+    "amt": 0.6,
+    "gasps": 1
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 9.6,
+   "text": "HOW FAR IS IT?!",
+   "fx": "shout",
+   "puff": {
+    "amt": 0.7,
+    "gasps": 0
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 12.3,
+   "text": "Forty one more kilometers.",
+   "puff": {
+    "amt": 1.0,
+    "gasps": 2,
+    "end": true
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 15.2,
+   "text": "Lovely night for a jog."
+  },
+  {
+   "who": "bn",
+   "t0": 17.4,
+   "text": "He's not even sweating!",
+   "puff": {
+    "amt": 1.0,
+    "gasps": 2
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 21.7,
+   "text": "Trophy. Trophy.",
+   "puff": {
+    "amt": 1.0,
+    "gasps": 1,
+    "end": true,
+    "spm": 0
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 23.7,
+   "text": "Congratulations. You finished."
+  },
+  {
+   "who": "sb",
+   "t0": 26.0,
+   "text": "Is the police car air conditioned?",
+   "puff": {
+    "amt": 0.9,
+    "gasps": 2,
+    "spm": 0
+   }
+  }
+ ]
+}

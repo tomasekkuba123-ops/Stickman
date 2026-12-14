@@ -770,6 +770,34 @@ for L in lines:
         ev = np.convolve(np.abs(yv), np.ones(int(0.03 * sr2)) / int(0.03 * sr2), mode="same"); yo += bpn_p(nn, 1000, 5000) * ev * (0.35 + 0.6 * amt_p)
         puff_t = {"steps": [round(float(s_), 3) for s_ in steps], "gasps": [[round(a, 3), round(b, 3)] for a, b in gsp]}
         y = (yo / max(1e-6, np.abs(yo).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    phone_t = {}
+    if L.get("phone"):  # EP128 voices upgrade: BAD PHONE LINE. "phone": amt 0..1 or {"amt": 0..1, "drops": [[s0, s1], ...] line seconds
+        # where the signal breaks up, "auto": n extra random micro-dropouts, "loud": true (shouting into the phone: clipped), "seed"}.
+        # (1) Narrowband: FFT mask 300-3400 Hz with a nasal bump at 1.4 kHz. (2) Codec: per-20 ms frame gain jitter + mu-law quantisation
+        # to 5-8 bits (worse with amt) and a faint hiss floor. (3) Every drop span is rebuilt from 40 ms frames: each frame is either
+        # digital "krrzt" (band noise chopped at 45 Hz), a frozen frame repeated (robot warble) or silence, so words go missing.
+        # (4) "loud": tanh overdrive. Drop spans go to the page as "phone": {"drops": [[t0, t1], ...]} so captions can glitch those words.
+        pw = L["phone"] if isinstance(L["phone"], dict) else {"amt": float(L["phone"])}; amt_f = float(pw.get("amt", 1.0))
+        rg_f = np.random.default_rng(int(pw.get("seed", __import__("zlib").crc32(("phone" + L["text"]).encode())))); yv = np.asarray(y, dtype=np.float64); nn = len(yv); pk_f = float(np.abs(yv).max()) or 1
+        X = np.fft.rfft(yv); fq = np.fft.rfftfreq(nn, 1 / sr2); X *= ((fq > 300) & (fq < 3400)) * (1 + 0.8 * np.exp(-((fq - 1400) / 300) ** 2)); yv = np.fft.irfft(X, nn)
+        fr = int(0.02 * sr2); gj = np.repeat(1 + 0.18 * amt_f * rg_f.standard_normal(nn // fr + 1), fr)[:nn]; yv = yv * gj
+        yv = yv / (np.abs(yv).max() or 1); bits = 8 - 3 * amt_f; mu = 255.0; cmp_ = np.sign(yv) * np.log1p(mu * np.abs(yv)) / np.log1p(mu); q = 2 ** bits; cmp_ = np.round(cmp_ * q) / q; yv = np.sign(cmp_) * (np.expm1(np.abs(cmp_) * np.log1p(mu)) / mu)
+        drops = [[float(a), float(b)] for a, b in pw.get("drops", [])]
+        for _ in range(int(pw.get("auto", 0))): a = 0.2 + rg_f.random() * max(0.1, nn / sr2 - 0.5); drops.append([a, a + 0.06 + 0.08 * rg_f.random()])
+        f40 = int(0.04 * sr2)
+        for a, b in drops:
+            i0, i1 = max(0, int(a * sr2)), min(nn, int(b * sr2)); frz = yv[max(0, i0 - f40):i0].copy() if i0 >= f40 else np.zeros(f40)
+            for j in range(i0, i1, f40):
+                m_ = min(f40, i1 - j); r_ = rg_f.random()
+                if r_ < 0.45:   # krrzt
+                    nz = rg_f.standard_normal(m_); Xn = np.fft.rfft(nz); fn = np.fft.rfftfreq(m_, 1 / sr2); Xn[(fn < 900) | (fn > 3200)] = 0; nz = np.fft.irfft(Xn, m_); nz /= (np.abs(nz).max() or 1)
+                    yv[j:j + m_] = nz * 0.45 * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 45 * np.arange(m_) / sr2)))
+                elif r_ < 0.75: yv[j:j + m_] = frz[:m_] * 0.8
+                else: yv[j:j + m_] = 0
+        yv += rg_f.standard_normal(nn) * 0.008 * (0.5 + amt_f)
+        if pw.get("loud"): yv = np.tanh(yv * 4.0) / np.tanh(4.0)
+        phone_t = {"drops": [[round(a, 3), round(b, 3)] for a, b in sorted(drops)]}
+        y = (yv / max(1e-6, np.abs(yv).max()) * 0.9 * min(1.0, pk_f / 0.9 + 0.1)).astype(np.float32); sf.write(name, y, sr2)
     cry_t = []
     if L.get("cry"):  # EP110 voices upgrade: CRY (bawling). "cry": amt 0..1 or {"amt": 0..1, "sobs": n per gap, "wail": seconds}.
         # (1) Tearful wobble: an irregular 6-8 Hz pitch shake (modulated fractional delay) + amplitude tremble, growing along the line.
@@ -843,7 +871,7 @@ for L in lines:
         sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
         c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
     wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {}), **({"bumpy": bump_t} if bump_t else {}), **({"windy": wind_t} if wind_t else {}), **({"puff": puff_t} if puff_t else {})})
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {}), **({"bumpy": bump_t} if bump_t else {}), **({"windy": wind_t} if wind_t else {}), **({"puff": puff_t} if puff_t else {}), **({"phone": phone_t} if phone_t else {})})
     for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])

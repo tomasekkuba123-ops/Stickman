@@ -266,3 +266,5 @@
 - EP114: a full-screen kaleidoscope hides the faces; keep each kaleido stretch under 1.5 s and cut back to a face shot right after so the viewer sees who got hypnotized.
 
 - EP123: a turbo/zoom blur on a shot looking through a windshield turns the glass into haze: hide the windshield mesh for turbo shots and put turboC on the projected look point.
+
+- EP125: when the trophy sits in the hand nearest the camera it covers the face; raise that arm sideways (armR z 2.4) or move the prop to the other hand.
