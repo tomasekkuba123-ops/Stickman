@@ -192,3 +192,5 @@
 - Lens drops over a face read as blotches: keep drops <= 0.2 in the final and on faces; a body cam on a thin character drifts off the body, mount it on the head (hat cam). Viewer check: close-ups at 2.5 m cropped Strawberry eyes, 3.3 m fixed it (partial re-render 219 frames).
 
 - A blanket cylinder sized for the body swallowed the whole close-up: size props on a character from the torso, not the root. A hard sneeze push-in (camera moves 0.4 m forward) crops the eyes, start the close-up 0.6 m farther back. Viewer check: partial re-render 59 frames.
+
+- Glowing lens emissive turns into blank white discs in NV (keep goggle emissive ~0.35); in a dark set a close-up camera 3 m in front of a character on the -z side can end up behind the vault wall, check the wall z. Viewer check: Strawberry eyes cropped in front() close-ups (camera up 0.25 + back 0.3), Banana seen side-on while talking (turned to a camera spot), partial re-render 261 frames.

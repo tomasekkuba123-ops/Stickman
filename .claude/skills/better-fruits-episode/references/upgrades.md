@@ -112,3 +112,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP84 | visuals | GRADE.drops lens raindrops (refraction, sliding drops with trails) + instanced rain field + lightning silhouettes |
 | EP85 | environment | makeRooftop + makeHeli: reusable rooftop set and helicopter with spinning rotors and searchlight |
 | EP86 | voices | make_vo "stuffy": head-cold voice (m->b, n->d, nasal EQ, rasp, sniffs) |
+| EP87 | visuals | GRADE.nvg night vision: auto-gain phosphor, sensor noise, halo burn-out when the lights come on, tube mask |

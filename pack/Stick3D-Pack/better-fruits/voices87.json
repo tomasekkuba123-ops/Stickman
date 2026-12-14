@@ -1,0 +1,62 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo87",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "I cut the power. Goggles on."
+  },
+  {
+   "who": "bn",
+   "t0": 8.2,
+   "text": "Whoa! Everything is green!"
+  },
+  {
+   "who": "pa",
+   "t0": 11.0,
+   "text": "I CAN SEE EVERYTHING!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 13.8,
+   "text": "The vault is right there. Nobody move."
+  },
+  {
+   "who": "gd",
+   "t0": 19.6,
+   "text": "Power's back on."
+  },
+  {
+   "who": "gd",
+   "t0": 22.2,
+   "text": "Goggles off. Hands up."
+  },
+  {
+   "who": "bn",
+   "t0": 25.0,
+   "text": "Can we keep the goggles?"
+  }
+ ]
+}
