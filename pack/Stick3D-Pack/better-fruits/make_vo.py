@@ -251,6 +251,20 @@ for L in lines:
         env_ = np.convolve(np.abs(y), np.ones(int(0.02 * sr2)) / int(0.02 * sr2), mode="same")
         y = y * (1 + 0.12 * bb * np.sin(2 * np.pi * 5.5 * np.arange(len(y)) / sr2)) + bpn(len(y), 2000, 7000) * env_ * 0.9 * bb
         y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    if L.get("whisper"):  # EP83 voices upgrade: WHISPER. "whisper": 0..1. STFT (1024/256, hann): each frame's magnitude is smoothed over
+        # ~20 bins so the harmonics (the pitch) disappear and only the vocal-tract envelope stays, then re-synthesized with random phase =
+        # unvoiced breath shaped like the words. Lows below ~350 Hz are cut, 2-6 kHz air lifted; w mixes it with the dry voice (w 1 = pure whisper).
+        ww = float(L["whisper"]); rg = np.random.default_rng(__import__("zlib").crc32(("wh" + L["text"]).encode()))
+        N, H = 1024, 256; win = np.hanning(N); pad = np.concatenate([np.zeros(N), y.astype(np.float64), np.zeros(N)]); nf = (len(pad) - N) // H
+        f = np.fft.rfftfreq(N, 1 / sr2); tilt = np.clip((f - 250) / 300, 0, 1) * (1 + 0.8 * np.exp(-((f - 4000) / 2200) ** 2)) * np.clip((9000 - f) / 2000, 0, 1)
+        ker = np.ones(21) / 21; outw = np.zeros(len(pad)); norm = np.zeros(len(pad))
+        for i in range(nf):
+            fr_ = pad[i * H:i * H + N] * win; M = np.abs(np.fft.rfft(fr_)); Me = np.sqrt(np.convolve(M ** 2, ker, mode="same")) * tilt
+            z = np.fft.irfft(Me * np.exp(1j * rg.uniform(0, 2 * np.pi, len(Me))), N) * win; outw[i * H:i * H + N] += z; norm[i * H:i * H + N] += win ** 2
+        wh = (outw / np.maximum(norm, 1e-3))[N:N + len(y)]
+        wh = wh / max(1e-9, np.abs(wh).max()) * float(np.abs(y).max())
+        y = (1 - ww) * 0.6 * y + ww * wh * 1.1
+        y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     nd = len(y); echo_t = []; ny = None
     if L.get("canyon"):  # EP74 voices upgrade: CANYON ECHO. "canyon": {"n": 3, "gap": 0.6, "tail": 0.6, "decay": 0.55, "lp": 0.35}.
         # The last `tail` seconds (the last word) come back n times from across the canyon, `gap` s apart: each repeat is quieter (decay^i),

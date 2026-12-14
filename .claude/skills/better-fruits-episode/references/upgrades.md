@@ -107,3 +107,5 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP79 | environment | env_kit makeLaundromat({x}): washers with spinning drums + opening portholes (holeBox cabinets), soap machine, MEGA DRY dryer that tumbles its load, folding table, chairs, night window, neon sign, floor foam |
 | EP80 | voices | make_vo "breath": band-limited pants in gaps, inhale/exhale, breathy noise + tremor |
 | EP81 | visuals | fx GRADE.pixel/pal: 8-bit look (block sampling, dithered palette, LCD grid) + chip sfx (coin/die/warp) |
+| EP82 | environment | env_kit makeIceRink: marked glossy ice, boards + glass, goals, bleachers, scoreboard, spots, trophy case, resurfacer with wet strip |
+| EP83 | voices | make_vo "whisper": STFT envelope smoothing + random phase = unvoiced whisper, mixed with w |
