@@ -210,3 +210,5 @@
 - Cameras placed by hand next to seated/standing characters often end up inside a body; check every new shot with a still before the render.
 
 - A white haze over a whole cold set was bloom from bright frost walls right next to a strong light, not fog: bisect by toggling lights/passes and raise the bloom threshold.
+
+- A second camera rendered into a WebGLRenderTarget gives a live in-scene monitor; render it before the main pass with the grade switched off, and check new top-level const names against the shared head (SX was taken).

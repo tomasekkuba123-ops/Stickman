@@ -1,0 +1,68 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo96",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "This jammer scrambles every camera in the bank."
+  },
+  {
+   "who": "bn",
+   "t0": 7.1,
+   "text": "So we're invisible?"
+  },
+  {
+   "who": "sb",
+   "t0": 8.7,
+   "text": "Totally."
+  },
+  {
+   "who": "pa",
+   "t0": 10.4,
+   "text": "THEN LET'S DANCE!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 18.5,
+   "text": "Nice moves."
+  },
+  {
+   "who": "gd",
+   "t0": 21.0,
+   "text": "Smile. You're on camera.",
+   "fx": "radio"
+  },
+  {
+   "who": "sb",
+   "t0": 23.5,
+   "text": "Is the jammer even charged?"
+  },
+  {
+   "who": "bn",
+   "t0": 25.3,
+   "text": "I used it to charge my phone."
+  }
+ ]
+}
