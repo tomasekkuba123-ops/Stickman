@@ -162,3 +162,5 @@
 - When an effect is timed in the audio (doppler pass), drive the animation from the voice line timing, not the other way round.
 
 - In a narrow corridor, characters facing a door must be shot from cameras along the corridor axis; a camera behind them only sees backs and walls.
+
+- A character inside a glass dome needs a camera close and level with the dome; from above, the glass reflections hide the face.

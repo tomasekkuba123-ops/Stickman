@@ -1,0 +1,82 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo68",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.7,
+   "text": "The sunken treasure. Finally.",
+   "underwater": 0.8
+  },
+  {
+   "who": "bn",
+   "t0": 6.8,
+   "text": "I can't hear you! My mask is full of bubbles!",
+   "underwater": 1.0
+  },
+  {
+   "who": "pa",
+   "t0": 9.4,
+   "text": "OPEN THE CHEST!",
+   "fx": "shout",
+   "underwater": 0.8
+  },
+  {
+   "who": "sb",
+   "t0": 12.9,
+   "text": "I... O... U... Pop?",
+   "underwater": 0.8
+  },
+  {
+   "who": "bn",
+   "t0": 15.0,
+   "text": "Who is I.O.U.?",
+   "underwater": 0.8
+  },
+  {
+   "who": "pa",
+   "t0": 18.3,
+   "text": "SUBMARINE!",
+   "fx": "shout",
+   "underwater": 0.8
+  },
+  {
+   "who": "gd",
+   "t0": 20.0,
+   "text": "Fruit PD. Marine unit.",
+   "fx": "radio"
+  },
+  {
+   "who": "sb",
+   "t0": 22.3,
+   "text": "How did he get here first?",
+   "underwater": 0.8
+  },
+  {
+   "who": "gd",
+   "t0": 24.3,
+   "text": "You have the right to remain wet.",
+   "fx": "radio"
+  }
+ ]
+}

@@ -204,18 +204,38 @@ for L in lines:
         end = len(y) - int(0.33 * sr2)
         for j in range(int(4 + 5 * uw)): blub(end + int(j * 0.035 * sr2 + rg.integers(0, int(0.02 * sr2))), rg.uniform(250, 700), rg.uniform(0.03, 0.05), pk * rg.uniform(0.12, 0.25))
         y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    nd = len(y); echo_t = []; ny = None
+    if L.get("canyon"):  # EP74 voices upgrade: CANYON ECHO. "canyon": {"n": 3, "gap": 0.6, "tail": 0.6, "decay": 0.55, "lp": 0.35}.
+        # The last `tail` seconds (the last word) come back n times from across the canyon, `gap` s apart: each repeat is quieter (decay^i),
+        # duller (one-pole lowpass gets heavier), a bit wider in time (smeared with a short diffuse echo) and slightly lower, like the sound
+        # bouncing off a far rock wall. The mouth envelope stays on the dry part only, and the echo times go to the JSON ("echo": [[dt, gain]])
+        # so the page can draw the repeating word drifting away.
+        cy = L["canyon"]; ne = int(cy.get("n", 3)); gap = float(cy.get("gap", 0.6)); tail = float(cy.get("tail", 0.6)); dec = float(cy.get("decay", 0.55)); lpk = float(cy.get("lp", 0.35))
+        loud = np.nonzero(np.abs(y) > 0.06 * np.abs(y).max())[0]; ee = int(loud[-1]) + int(0.04 * sr2) if len(loud) else nd; ee = min(nd, ee)
+        tl = y[max(0, ee - int(tail * sr2)):ee].astype(np.float64); fade = np.ones(len(tl)); fl = min(len(tl), int(0.02 * sr2)); fade[:fl] = np.linspace(0, 1, fl); tl = tl * fade
+        tot = max(nd, ee + int((ne * gap + 0.4) * sr2)); yy = np.zeros(tot + len(tl)); yy[:nd] = y
+        for i in range(1, ne + 1):
+            a_ = min(0.95, lpk + 0.18 * i); e_ = np.zeros(len(tl)); acc = 0.0
+            for j in range(len(tl)): acc = acc + (1 - a_) * (tl[j] - acc); e_[j] = acc
+            rate = 1.0 - 0.025 * i; idx = np.arange(0, len(e_) - 1, rate); e_ = np.interp(idx, np.arange(len(e_)), e_)
+            sm = np.zeros(len(e_) + int(0.09 * sr2)); sm[:len(e_)] += e_
+            for dly, g_ in ((0.031, 0.35), (0.057, 0.25), (0.083, 0.15)): d_ = int(dly * sr2); sm[d_:d_ + len(e_)] += g_ * e_
+            st = ee - len(tl) + int(i * gap * sr2); gn = dec ** i; yy[st:st + len(sm)] += gn * sm[: len(yy) - st]
+            echo_t.append([round((ee - len(tl)) / sr2 + i * gap, 3), round(gn, 3)])
+        y = (yy / max(1e-6, np.abs(yy).max()) * 0.92).astype(np.float32); sf.write(name, y, sr2); ny = min(len(y), ee + int(0.12 * sr2))
+    if ny is None: ny = len(y)
     n = sr2 // 30
-    env = [float(np.sqrt(np.mean(y[i:i + n] ** 2))) for i in range(0, len(y), n)]
+    env = [float(np.sqrt(np.mean(y[i:i + n] ** 2))) for i in range(0, ny, n)]   # EP74: the mouth/caption track ends with the dry line
     m = max(env) or 1; env = [round(min(1, e / m * 1.2), 2) for e in env]
     # EP33: mouth width track from the spectral centroid per frame: bright sounds (ee, s) -> wide, dark (oo, oh) -> round
     wid = []
-    for i in range(0, len(y), n):
+    for i in range(0, ny, n):
         fr = y[i:i + n]
         if len(fr) < 64 or np.sqrt(np.mean(fr ** 2)) < 0.02 * m: wid.append(0); continue
         sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
         c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
     wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {})})
     for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])
