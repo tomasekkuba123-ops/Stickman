@@ -1,0 +1,75 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo123",
+ "room": "car",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Getaway car. Nobody's faster."
+  },
+  {
+   "who": "pa",
+   "t0": 6.6,
+   "text": "WE ARE STUCK BEHIND A TRUCK!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 9.0,
+   "text": "Ooh! What does the turbo button do?"
+  },
+  {
+   "who": "sb",
+   "t0": 11.3,
+   "text": "Don't touch the..."
+  },
+  {
+   "who": "pa",
+   "t0": 13.3,
+   "text": "AAAAAAAAAH!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 18.6,
+   "text": "Welcome to the station.",
+   "room": "outdoor"
+  },
+  {
+   "who": "bn",
+   "t0": 20.7,
+   "text": "The turbo knew the way!"
+  },
+  {
+   "who": "sb",
+   "t0": 22.9,
+   "text": "Turbo... to the police station?"
+  },
+  {
+   "who": "gd",
+   "t0": 25.3,
+   "text": "Self-driving. Very law-abiding.",
+   "room": "outdoor"
+  }
+ ]
+}
