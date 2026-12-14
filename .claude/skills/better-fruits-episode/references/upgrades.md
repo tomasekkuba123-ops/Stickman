@@ -128,3 +128,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP100 | environment | env_kit makeCityHall: marble rotunda, columns, coffered dome with oculus light, chandelier, cheering instanced balcony audience, golden 100 trophy, podium, unrolling banner, confetti cannons, house lights |
 | EP101 | voices | make_vo "yawn": synthesized yawn spliced at a word gap (inhale, gliding aaa-ooh with moving formants, mm), drooping tired line, yawn times to the page |
 | EP102 | visuals | fx GRADE.vhs + vhsRew: tape wobble, tracking bands, chroma smear, head-switch noise, rewind streaks |
+| EP103 | environment | env_kit makeCourtroom: walnut panels, judge bench with seal, two-tier jury box, witness stand, bar gate, gallery, window shafts with dust, gavel |

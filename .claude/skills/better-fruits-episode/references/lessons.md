@@ -224,3 +224,5 @@
 - EP101: a loop variable named k shadowed the kokoro instance k in make_vo (crash "int has no attribute create") - never reuse k/sr/y names inside effect blocks. Headlight discs (toneMapped false) facing the camera bloom into a white fog in night street wides: drop bloomPass.strength to ~0.12 for that shot and set it back explicitly in every other shot (bloom settings are global state).
 
 - A reveal (pause ring, zoom) must stay on screen at least 1.5 s; check its start/end against the caption timing, not only the event time.
+
+- A camera path that swings past a character must clear the leaves/hair, not only the head sphere; check mid-path stills, not just the ends.

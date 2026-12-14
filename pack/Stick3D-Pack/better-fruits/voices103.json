@@ -1,0 +1,83 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo103",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Relax. Nobody can prove anything."
+  },
+  {
+   "who": "pa",
+   "t0": 7.0,
+   "text": "WHO IS THE JUDGE?!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 9.4,
+   "text": "Order in the court."
+  },
+  {
+   "who": "bn",
+   "t0": 11.6,
+   "text": "Okay. And who's the jury?"
+  },
+  {
+   "who": "gd",
+   "t0": 14.4,
+   "text": "Guilty.",
+   "fx": "echo"
+  },
+  {
+   "who": "sb",
+   "t0": 16.2,
+   "text": "We didn't even start!"
+  },
+  {
+   "who": "gd",
+   "t0": 18.2,
+   "text": "Any last words?"
+  },
+  {
+   "who": "bn",
+   "t0": 20.4,
+   "text": "Can we be on the jury too?"
+  },
+  {
+   "who": "gd",
+   "t0": 22.6,
+   "text": "Request granted."
+  },
+  {
+   "who": "gd",
+   "t0": 24.6,
+   "text": "Next case. The Heist Club."
+  },
+  {
+   "who": "bn",
+   "t0": 27.1,
+   "text": "Guilty!"
+  }
+ ]
+}
