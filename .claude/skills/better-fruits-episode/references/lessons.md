@@ -226,3 +226,5 @@
 - A reveal (pause ring, zoom) must stay on screen at least 1.5 s; check its start/end against the caption timing, not only the event time.
 
 - A camera path that swings past a character must clear the leaves/hair, not only the head sphere; check mid-path stills, not just the ends.
+
+- front() follows the character facing; when a character turns to face someone, the camera can end up in the wall. For "X faces Y" shots build the camera from the X->Y direction (3/4 between them), not from X rotation.

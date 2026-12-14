@@ -516,6 +516,49 @@ for L in lines:
         outp = np.array(outp); yv = np.interp(outp, np.arange(len(yv)), yv)
         conv = lambda s_: float(np.searchsorted(outp, s_ * sr2)) / sr2; yawn_t[:] = [round(conv(yawn_t[0]), 3), round(conv(yawn_t[1]), 3)]
         y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    sneeze_t = []
+    if L.get("sneeze"):  # EP107 voices upgrade: SNEEZE. "sneeze": amt 0..1 or {"at": 0..1 where in the line (1 = after it, 0 = before), "amt", "n": 2..4 build-ups}.
+        # (1) The build-up: n rising "ah"s (additive voiced /a/, 28 harmonics, F1 800 / F2 1300 / F3 2600; f0 climbs 1.2x -> 2.0x of the
+        # speaker's pitch, each longer and louder) separated by sharp inhales (band noise 600-3000 Hz with a rising centre).
+        # (2) The "CHOO": a 25 ms broadband burst (1-7 kHz) on a fast attack, then a short voiced /u/ (F1 320 / F2 800) whose f0 drops from
+        # 2.2x to 1.2x, a noisy exhale tail, and (3) a little sniff 0.3 s later. Cut point = the deepest word gap near "at".
+        # (4) "sneeze": [build_start, choo_time] goes to the JSON so heads can tilt back during the build and snap forward on the choo.
+        sz = L["sneeze"] if isinstance(L["sneeze"], dict) else {"amt": float(L["sneeze"])}; amt_s = float(sz.get("amt", 1.0)); at_s = float(sz.get("at", 1.0)); nb_s = int(sz.get("n", 3))
+        rg_s = np.random.default_rng(__import__("zlib").crc32(("sneeze" + L["text"]).encode())); yv = np.asarray(y, dtype=np.float64); pk_s = float(np.abs(yv).max()) or 1
+        f0b = f0_of(yv.astype(np.float32), sr2) or 160.0
+        def bpn_s(n, lo, hi):
+            X = np.fft.rfft(rg_s.normal(0, 1, n)); f = np.fft.rfftfreq(n, 1 / sr2); X[(f < lo) | (f > hi)] = 0; z = np.fft.irfft(X, n); return z / max(1e-9, np.abs(z).max())
+        def vow(f0a, f0z, dur, F, att=0.06):
+            nv = int(dur * sr2); u = np.arange(nv) / nv; f0c = f0a + (f0z - f0a) * u; ph = 2 * np.pi * np.cumsum(f0c) / sr2; v = np.zeros(nv)
+            for kh in range(1, 29):
+                fk = kh * f0c; a = (np.exp(-((fk - F[0]) / 140) ** 2) + 0.6 * np.exp(-((fk - F[1]) / 180) ** 2) + 0.25 * np.exp(-((fk - F[2]) / 260) ** 2) + 0.04) / kh ** 0.6
+                v += a * np.sin(kh * ph) * (fk < 6000)
+            env_ = np.minimum(1, u / att) * (1 - u) ** 0.8; return v / max(1e-9, np.abs(v).max()) * env_
+        parts = []; 
+        for i in range(nb_s):
+            ni = int((0.16 + 0.04 * i) * sr2); inh = bpn_s(ni, 600 + 300 * i, 3000 + 500 * i) * np.sin(np.pi * np.arange(ni) / ni) * (0.18 + 0.06 * i)
+            r0 = 1.2 + 0.8 * i / max(1, nb_s - 1); a_ = vow(f0b * r0, f0b * (r0 + 0.12), 0.2 + 0.07 * i, (800, 1300, 2600)) * (0.45 + 0.2 * i)
+            parts += [inh, np.zeros(int(0.03 * sr2)), a_, np.zeros(int((0.18 - 0.03 * i) * sr2))]
+        build = np.concatenate(parts)
+        nbst = int(0.025 * sr2); burst = bpn_s(nbst, 1000, 7000) * np.exp(-np.arange(nbst) / (0.008 * sr2)) * 1.0
+        choo = vow(f0b * 2.2, f0b * 1.2, 0.22, (320, 800, 2400), att=0.01) * 0.9
+        ne = int(0.35 * sr2); exh = bpn_s(ne, 500, 4000) * np.exp(-np.arange(ne) / (0.09 * sr2)) * 0.45
+        ns = int(0.12 * sr2); sniff = bpn_s(ns, 2500, 7000) * np.sin(np.pi * np.arange(ns) / ns) * 0.2
+        chooP = np.concatenate([burst, choo]); chooP[:len(exh)] += exh[:len(chooP)] if len(exh) <= len(chooP) else exh[:len(chooP)]
+        tailP = np.concatenate([chooP, exh[len(chooP):] if len(exh) > len(chooP) else np.zeros(0), np.zeros(int(0.3 * sr2)), sniff])
+        snz = np.concatenate([build, tailP]) * pk_s * (0.7 + 0.3 * amt_s)
+        fr = int(0.01 * sr2); rms = np.array([np.sqrt(np.mean(yv[i:i + fr] ** 2)) for i in range(0, max(1, len(yv) - fr), fr)]); sm_ = np.convolve(rms, np.ones(7) / 7, mode="same")
+        c0 = int(at_s * len(rms)); lo_ = max(5, c0 - len(rms) // 4); hi_ = min(len(rms) - 5, c0 + len(rms) // 4)
+        cut = (lo_ + int(np.argmin(sm_[lo_:hi_]))) * fr if hi_ > lo_ else len(yv)
+        if at_s >= 0.98: cut = len(yv)
+        if at_s <= 0.02: cut = 0
+        gap = np.zeros(int(0.1 * sr2)); fd = int(0.008 * sr2); a2 = yv[:cut].copy(); b2 = yv[cut:].copy()
+        if len(a2) > fd: a2[-fd:] *= np.linspace(1, 0, fd)
+        if len(b2) > fd: b2[:fd] *= np.linspace(0, 1, fd)
+        pre = np.concatenate([a2, gap if len(a2) else np.zeros(0)])
+        sneeze_t[:] = [round(len(pre) / sr2, 3), round((len(pre) + len(build)) / sr2, 3)]
+        yv = np.concatenate([pre, snz, gap if len(b2) else np.zeros(0), b2])
+        y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     laugh_t = []
     if L.get("laugh"):  # EP104 voices upgrade: LAUGH (can't keep a straight face). "laugh": amt 0..1 or {"amt": 0..1, "mid": true, "tail": n}.
         # (1) Giggle tremor: the line's pitch shakes at ~5.5 Hz (a modulated fractional delay, +-(2..5) %) and its loudness pulses with it,
@@ -560,6 +603,67 @@ for L in lines:
         tl = np.concatenate(tail) * pk_l * (0.55 + 0.35 * amt_l)
         yv = np.concatenate([yv, tl]); laugh_t[:] = [[round(a, 3), round(b, 3)] for a, b in segs]
         y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    cry_t = []
+    if L.get("cry"):  # EP110 voices upgrade: CRY (bawling). "cry": amt 0..1 or {"amt": 0..1, "sobs": n per gap, "wail": seconds}.
+        # (1) Tearful wobble: an irregular 6-8 Hz pitch shake (modulated fractional delay) + amplitude tremble, growing along the line.
+        # (2) Voice cracks: 2-3 short upward pitch breaks (a fast delay ramp = +~25 % pitch for ~90 ms) on loud frames.
+        # (3) Sob in-breaths: in the two deepest word gaps, n stuttered voiced inhales "hu-hu-huh" (breathy /u/ with a rising f0, noisy).
+        # (4) A synthesized wail tail "waaa-aah": /u/->/a/ formant glide, f0 from x1.9 falling to x1.3 with a wide 5 Hz vibrato and two
+        #     sob dips, then a wet sniffle. (5) "cry": [[t0, t1], ...] of every sob and the wail goes to the JSON so heads/shoulders heave.
+        cw = L["cry"] if isinstance(L["cry"], dict) else {"amt": float(L["cry"])}; amt_c = float(cw.get("amt", 1.0))
+        rg_c = np.random.default_rng(__import__("zlib").crc32(("cry" + L["text"]).encode())); yv = np.asarray(y, dtype=np.float64); pk_c = float(np.abs(yv).max()) or 1
+        f0c_ = f0_of(yv.astype(np.float32), sr2) or 160.0
+        def bpn_c(n, lo, hi):
+            X = np.fft.rfft(rg_c.normal(0, 1, n)); f = np.fft.rfftfreq(n, 1 / sr2); X[(f < lo) | (f > hi)] = 0; z = np.fft.irfft(X, n); return z / max(1e-9, np.abs(z).max())
+        def vowel(f0a, f0b_, dur, Fa, Fb, vib=0.0, breath=0.3):
+            nv = int(dur * sr2); u = np.arange(nv) / nv; tq = np.arange(nv) / sr2
+            f0 = (f0a + (f0b_ - f0a) * u) * (1 + vib * np.sin(2 * np.pi * 5.0 * tq + 2 * np.sin(2 * np.pi * 0.9 * tq)))
+            ph = 2 * np.pi * np.cumsum(f0) / sr2; v = np.zeros(nv); F = [Fa[i] + (Fb[i] - Fa[i]) * u for i in range(3)]
+            for kh in range(1, 31):
+                fk = kh * f0; a = (np.exp(-((fk - F[0]) / 150) ** 2) + 0.6 * np.exp(-((fk - F[1]) / 190) ** 2) + 0.25 * np.exp(-((fk - F[2]) / 260) ** 2) + 0.03) / kh ** 0.6
+                v += a * np.sin(kh * ph) * (fk < 6000)
+            return v / max(1e-9, np.abs(v).max()) + bpn_c(nv, 600, 4000) * breath
+        # (1) wobble
+        nn = len(yv); tt_ = np.arange(nn) / sr2; grow = 0.4 + 0.6 * (np.arange(nn) / nn)
+        lfo = np.sin(2 * np.pi * 6.5 * tt_ + 1.2 * np.sin(2 * np.pi * 1.3 * tt_)); D = (0.0008 + 0.0014 * amt_c) * sr2 * grow
+        dl = D * (1 + lfo)
+        # (2) cracks on loud frames
+        fr = int(0.01 * sr2); rms = np.array([np.sqrt(np.mean(yv[i:i + fr] ** 2)) for i in range(0, max(fr, nn - fr), fr)])
+        loud = np.where(rms > 0.5 * rms.max())[0]
+        for ci in (rg_c.choice(loud, size=min(len(loud), 2 + int(amt_c > 0.6)), replace=False) if len(loud) else []):
+            a0 = ci * fr; L_ = int(0.09 * sr2); idx = np.arange(a0, min(nn, a0 + L_)); dl[idx] += 0.25 * (idx - a0) * np.sin(np.pi * (idx - a0) / L_) ** 0.3
+        yv = np.interp(np.arange(nn) - dl, np.arange(nn), yv) * (1 - 0.35 * amt_c * grow * (0.5 + 0.5 * np.sin(2 * np.pi * 7.3 * tt_)))
+        # (3) sobs in the two deepest gaps
+        segs = []; nsob = int(cw.get("sobs", 3))
+        sm_ = np.convolve(rms, np.ones(7) / 7, mode="same"); cand = []
+        for _ in range(2):
+            lo_, hi_ = 8, len(sm_) - 8
+            if hi_ <= lo_: break
+            m_ = sm_.copy(); m_[:lo_] = 9; m_[hi_:] = 9
+            for c_ in cand: m_[max(0, c_ - 30):c_ + 30] = 9
+            c_ = int(np.argmin(m_))
+            if m_[c_] < 0.25 * rms.max(): cand.append(c_)
+        cuts = sorted(c_ * fr for c_ in cand); parts, prev, shift = [], 0, 0
+        for cut in cuts:
+            fd = int(0.008 * sr2); a_ = yv[prev:cut].copy(); a_[-fd:] *= np.linspace(1, 0, fd); parts.append(a_); tcur = sum(len(q) for q in parts)
+            for i in range(nsob):
+                d_ = 0.09 + 0.03 * rg_c.random(); hu = vowel(f0c_ * (1.5 + 0.15 * i), f0c_ * (1.7 + 0.15 * i), d_, (330, 800, 2300), (360, 900, 2400), 0, 0.8)
+                e_ = np.sin(np.pi * np.arange(len(hu)) / len(hu)) ** 0.7; hu *= e_ * (0.45 + 0.1 * i)
+                segs.append([tcur / sr2, (tcur + len(hu)) / sr2]); g_ = np.zeros(int((0.04 + 0.03 * rg_c.random()) * sr2)); parts += [hu * pk_c, g_]; tcur += len(hu) + len(g_)
+            prev = cut
+        b_ = yv[prev:].copy()
+        if cuts: fd = int(0.008 * sr2); b_[:fd] *= np.linspace(0, 1, fd)
+        yv = np.concatenate(parts + [b_])
+        # (4) wail + sniffle
+        wl = float(cw.get("wail", 0.6 + 0.6 * amt_c))
+        if wl > 0:
+            gap = np.zeros(int(0.06 * sr2)); w_ = vowel(f0c_ * 1.9, f0c_ * 1.3, wl, (350, 750, 2300), (850, 1250, 2600), 0.045, 0.25)
+            u = np.arange(len(w_)) / len(w_); env_ = np.minimum(1, u / 0.12) * (1 - u) ** 0.8 * (1 - 0.55 * np.exp(-((u - 0.45) / 0.05) ** 2) - 0.55 * np.exp(-((u - 0.72) / 0.05) ** 2))
+            w_ = w_ * env_ * 0.85; t0w = len(yv) + len(gap); segs.append([t0w / sr2, (t0w + len(w_)) / sr2])
+            ns = int(0.28 * sr2); us = np.arange(ns) / ns; sn = bpn_c(ns, 1500, 6000) * np.sin(np.pi * us) ** 2 * (0.4 + 0.6 * us) * 0.35
+            yv = np.concatenate([yv, gap, w_ * pk_c, np.zeros(int(0.08 * sr2)), sn * pk_c])
+        cry_t[:] = [[round(a, 3), round(b, 3)] for a, b in segs]
+        y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     if ny is None: ny = len(y)
     n = sr2 // 30
     env = [float(np.sqrt(np.mean(y[i:i + n] ** 2))) for i in range(0, ny, n)]   # EP74: the mouth/caption track ends with the dry line
@@ -572,7 +676,7 @@ for L in lines:
         sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
         c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
     wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {})})
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {})})
     for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])

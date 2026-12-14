@@ -1,0 +1,90 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo104",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Sound sensors. One laugh and we're done.",
+   "whisper": 1
+  },
+  {
+   "who": "bn",
+   "t0": 7.2,
+   "text": "Hee. Sorry. Pineapple's face.",
+   "laugh": {
+    "amt": 0.5,
+    "tail": 2
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 10.0,
+   "text": "WHAT'S WRONG WITH MY FACE?!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 12.2,
+   "text": "Banana. Do. Not. Laugh."
+  },
+  {
+   "who": "bn",
+   "t0": 14.4,
+   "text": "Okay. Okay.",
+   "laugh": {
+    "amt": 1,
+    "tail": 5
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 17.8,
+   "text": "Evening. Who laughed?"
+  },
+  {
+   "who": "bn",
+   "t0": 19.8,
+   "text": "Not the boss. The boss never laughs."
+  },
+  {
+   "who": "gd",
+   "t0": 22.2,
+   "text": "Never? Not even at this?"
+  },
+  {
+   "who": "sb",
+   "t0": 24.6,
+   "text": "Heh.",
+   "laugh": {
+    "amt": 1,
+    "tail": 7
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 27.5,
+   "text": "Boss laughed!"
+  }
+ ]
+}
