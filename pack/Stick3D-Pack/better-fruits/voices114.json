@@ -1,0 +1,87 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo114",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Plan H. Hypnosis."
+  },
+  {
+   "who": "gd",
+   "t0": 6.4,
+   "text": "Evening, fruits."
+  },
+  {
+   "who": "sb",
+   "t0": 8.0,
+   "text": "You are getting very... sleepy..."
+  },
+  {
+   "who": "pa",
+   "t0": 11.4,
+   "text": "Yes... master...",
+   "speed": 0.8
+  },
+  {
+   "who": "bn",
+   "t0": 13.0,
+   "text": "So... sleepy...",
+   "yawn": {
+    "at": 1,
+    "amt": 0.4
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 16.2,
+   "text": "Not YOU two!"
+  },
+  {
+   "who": "gd",
+   "t0": 17.4,
+   "text": "My turn."
+  },
+  {
+   "who": "gd",
+   "t0": 19.2,
+   "text": "You will walk... to the police van.",
+   "fx": "echo"
+  },
+  {
+   "who": "sb",
+   "t0": 23.2,
+   "text": "We will walk to the police van.",
+   "with": [
+    "bn",
+    "pa"
+   ],
+   "speed": 0.85
+  },
+  {
+   "who": "gd",
+   "t0": 26.2,
+   "text": "Good fruits."
+  }
+ ]
+}

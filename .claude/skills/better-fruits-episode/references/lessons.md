@@ -262,3 +262,5 @@
 - EP121: wake foam discs read as plates if they are opaque or big: keep them small, 0.3 opacity, and fade them with age.
 
 - EP122: a caption word the wind "eats" must match the eat span in the audio; put the gust times into the page and blow those caption letters away on the same beat.
+
+- EP114: a full-screen kaleidoscope hides the faces; keep each kaleido stretch under 1.5 s and cut back to a face shot right after so the viewer sees who got hypnotized.
