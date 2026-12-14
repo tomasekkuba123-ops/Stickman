@@ -1,0 +1,100 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo116",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Pop knows our voices. So... disguise."
+  },
+  {
+   "who": "sb",
+   "t0": 7.3,
+   "text": "We are totally normal adults.",
+   "helium": {
+    "amt": 0.8,
+    "inhale": true
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 10.0,
+   "text": "I SOUND AMAZING!",
+   "fx": "shout",
+   "helium": {
+    "amt": 1.0
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 11.9,
+   "text": "Hello mister officer!",
+   "helium": {
+    "amt": 1.0,
+    "inhale": true,
+    "deflate": true
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 14.4,
+   "text": "Hello. Are you... three ducks?"
+  },
+  {
+   "who": "sb",
+   "t0": 17.1,
+   "text": "Yes. Quack.",
+   "helium": {
+    "amt": 0.8
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 18.8,
+   "text": "Ducks can fly. Prove it."
+  },
+  {
+   "who": "bn",
+   "t0": 20.9,
+   "text": "Easy!",
+   "helium": {
+    "amt": 1.0
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 23.6,
+   "text": "WE'RE FLYING!",
+   "fx": "shout",
+   "helium": {
+    "amt": 1.0,
+    "deflate": true
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 25.6,
+   "text": "Huh. Ducks. Definitely ducks."
+  }
+ ]
+}

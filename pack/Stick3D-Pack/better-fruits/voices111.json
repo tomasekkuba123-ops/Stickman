@@ -1,0 +1,82 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo111",
+ "room": "room",
+ "lines": [
+  {
+   "who": "gd",
+   "t0": 4.4,
+   "text": "The Legend of the Heist Club."
+  },
+  {
+   "who": "gd",
+   "t0": 7.3,
+   "text": "Three fruits. Fearless. Brilliant."
+  },
+  {
+   "who": "sb",
+   "t0": 10.3,
+   "text": "Finally. Some respect."
+  },
+  {
+   "who": "bn",
+   "t0": 12.0,
+   "text": "That's us!"
+  },
+  {
+   "who": "gd",
+   "t0": 13.3,
+   "text": "They stole the Golden Pineapple..."
+  },
+  {
+   "who": "pa",
+   "t0": 15.9,
+   "text": "WE DID?!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 17.3,
+   "text": "for four whole seconds."
+  },
+  {
+   "who": "sb",
+   "t0": 19.6,
+   "text": "Four?! It was at least five!"
+  },
+  {
+   "who": "bn",
+   "t0": 21.9,
+   "text": "Can we see the next window?"
+  },
+  {
+   "who": "gd",
+   "t0": 23.9,
+   "text": "Sure. Stand right there."
+  },
+  {
+   "who": "gd",
+   "t0": 26.4,
+   "text": "Smile."
+  }
+ ]
+}
