@@ -1,0 +1,78 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo102",
+ "room": "room",
+ "lines": [
+  {
+   "who": "bn",
+   "t0": 4.4,
+   "text": "Day one of our documentary!"
+  },
+  {
+   "who": "sb",
+   "t0": 6.9,
+   "text": "This is the bank. Nobody's here."
+  },
+  {
+   "who": "pa",
+   "t0": 9.4,
+   "text": "LOOK AT ALL THIS GOLD!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 12.0,
+   "text": "We were never here."
+  },
+  {
+   "who": "bn",
+   "t0": 14.5,
+   "text": "Our first movie!"
+  },
+  {
+   "who": "sb",
+   "t0": 16.2,
+   "text": "Wait. Rewind."
+  },
+  {
+   "who": "pa",
+   "t0": 19.8,
+   "text": "HE'S IN EVERY SHOT!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 21.7,
+   "text": "Hi. Can I get a copy?"
+  },
+  {
+   "who": "gd",
+   "t0": 23.7,
+   "text": "For the evidence locker."
+  },
+  {
+   "who": "bn",
+   "t0": 25.8,
+   "text": "Do you want it signed?"
+  }
+ ]
+}

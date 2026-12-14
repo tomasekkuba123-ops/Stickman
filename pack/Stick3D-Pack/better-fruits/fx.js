@@ -49,13 +49,13 @@ function present() {
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 /* EP72 visuals upgrade: GRADE.fish (0..1) peephole / fisheye: barrel distortion (centre magnified, edges squeezed) inside a circle of
    radius fishR (in screen heights), a dark lens falloff, a glassy rim and black outside. Render with a wide camera fov (~110). */
-const GRADE = { on: false, sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeC: [0.5, 0.5], wipeR: 0, t: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0, haze: 0, hazeY: 0.5, hazeW: 0.08, mir: 0, fish: 0, fishR: 0.46, thermal: 0, tilt: 0, tiltY: 0.5, tiltW: 0.1, pixel: 0, pal: 0, drops: 0, dropSlide: 1, nvg: 0, nvgGain: 6, nvgR: 0, sketch: 0, sketchCol: 0, paint: 0, paintR: 7, paintWarm: 0.5, glitch: 0, ascii: 0, asciiCell: 14, asciiCol: 0, asciiRain: 0,
-  set(o) { Object.assign(this, { sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeR: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0, haze: 0, hazeY: 0.5, hazeW: 0.08, mir: 0, fish: 0, fishR: 0.46, thermal: 0, tilt: 0, tiltY: 0.5, tiltW: 0.1, pixel: 0, pal: 0, drops: 0, dropSlide: 1, nvg: 0, nvgGain: 6, nvgR: 0, sketch: 0, sketchCol: 0, paint: 0, paintR: 7, paintWarm: 0.5, glitch: 0, ascii: 0, asciiCell: 14, asciiCol: 0, asciiRain: 0 }, o); this.on = true; return this; } };
+const GRADE = { on: false, sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeC: [0.5, 0.5], wipeR: 0, t: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0, haze: 0, hazeY: 0.5, hazeW: 0.08, mir: 0, fish: 0, fishR: 0.46, thermal: 0, tilt: 0, tiltY: 0.5, tiltW: 0.1, pixel: 0, pal: 0, drops: 0, dropSlide: 1, nvg: 0, nvgGain: 6, nvgR: 0, sketch: 0, sketchCol: 0, paint: 0, paintR: 7, paintWarm: 0.5, glitch: 0, ascii: 0, asciiCell: 14, asciiCol: 0, asciiRain: 0, vhs: 0, vhsRew: 0, blueprint: 0, bpDraw: 1, dream: 0, dreamWob: 0.5,
+  set(o) { Object.assign(this, { sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeR: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0, haze: 0, hazeY: 0.5, hazeW: 0.08, mir: 0, fish: 0, fishR: 0.46, thermal: 0, tilt: 0, tiltY: 0.5, tiltW: 0.1, pixel: 0, pal: 0, drops: 0, dropSlide: 1, nvg: 0, nvgGain: 6, nvgR: 0, sketch: 0, sketchCol: 0, paint: 0, paintR: 7, paintWarm: 0.5, glitch: 0, ascii: 0, asciiCell: 14, asciiCol: 0, asciiRain: 0, vhs: 0, vhsRew: 0, blueprint: 0, bpDraw: 1, dream: 0, dreamWob: 0.5 }, o); this.on = true; return this; } };
 const gradePass = new ShaderPass({
-  uniforms: { tAscii: { value: canvasTex(640, 64, (g, w, h) => { g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "900 58px monospace"; g.textAlign = "center"; " .:-=+*#%@".split("").forEach((c, i) => g.fillText(c, i * 64 + 32, 50)); }) }, ascii: { value: 0 }, asciiCell: { value: 14 }, asciiCol: { value: 0 }, asciiRain: { value: 0 }, tDiffuse: { value: null }, sat: { value: 1 }, keepHue: { value: -1 }, keepW: { value: 0.07 }, contrast: { value: 1 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) },
+  uniforms: { tAscii: { value: canvasTex(640, 64, (g, w, h) => { g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "900 58px monospace"; g.textAlign = "center"; " .:-=+*#%@".split("").forEach((c, i) => g.fillText(c, i * 64 + 32, 50)); }) }, ascii: { value: 0 }, asciiCell: { value: 14 }, asciiCol: { value: 0 }, asciiRain: { value: 0 }, vhs: { value: 0 }, vhsRew: { value: 0 }, blueprint: { value: 0 }, bpDraw: { value: 1 }, dream: { value: 0 }, dreamWob: { value: 0.5 }, tDiffuse: { value: null }, sat: { value: 1 }, keepHue: { value: -1 }, keepW: { value: 0.07 }, contrast: { value: 1 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) },
     temp: { value: 0 }, sepia: { value: 0 }, grain: { value: 0 }, ca: { value: 0 }, vig: { value: 0 }, mixK: { value: 1 }, wipeC: { value: new THREE.Vector2(0.5, 0.5) }, wipeR: { value: 0 }, time: { value: 0 }, poster: { value: 0 }, ink: { value: 0 }, dots: { value: 0 }, wipeInv: { value: 0 }, xray: { value: 0 }, twin: { value: 0 }, haze: { value: 0 }, hazeY: { value: 0.5 }, hazeW: { value: 0.08 }, mir: { value: 0 }, fish: { value: 0 }, fishR: { value: 0.46 }, thermal: { value: 0 }, tilt: { value: 0 }, tiltY: { value: 0.5 }, tiltW: { value: 0.1 }, pixel: { value: 0 }, pal: { value: 0 }, drops: { value: 0 }, dropSlide: { value: 1 }, nvg: { value: 0 }, nvgGain: { value: 6 }, nvgR: { value: 0 }, sketch: { value: 0 }, sketchCol: { value: 0 }, paint: { value: 0 }, paintR: { value: 7 }, paintWarm: { value: 0.5 }, glitch: { value: 0 }, xcol: { value: new THREE.Vector3(0.45, 0.95, 1.0) }, res: { value: new THREE.Vector2(W * SCALE, H * SCALE) } },
   vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, keepHue, keepW, contrast, temp, sepia, grain, ca, vig, mixK, wipeR, time, poster, ink, dots, wipeInv, xray, twin, haze, hazeY, hazeW, mir, fish, fishR, thermal, tilt, tiltY, tiltW, pixel, pal, drops, dropSlide, nvg, nvgGain, nvgR, sketch, sketchCol, paint, paintR, paintWarm, glitch, ascii, asciiCell, asciiCol, asciiRain; uniform sampler2D tAscii; uniform vec3 lift, gain, xcol; uniform vec2 wipeC, res; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, keepHue, keepW, contrast, temp, sepia, grain, ca, vig, mixK, wipeR, time, poster, ink, dots, wipeInv, xray, twin, haze, hazeY, hazeW, mir, fish, fishR, thermal, tilt, tiltY, tiltW, pixel, pal, drops, dropSlide, nvg, nvgGain, nvgR, sketch, sketchCol, paint, paintR, paintWarm, glitch, ascii, asciiCell, asciiCol, asciiRain, vhs, vhsRew, blueprint, bpDraw, dream, dreamWob; uniform sampler2D tAscii; uniform vec3 lift, gain, xcol; uniform vec2 wipeC, res; varying vec2 vUv;
     vec3 hsv(vec3 c){ vec4 K = vec4(0., -1./3., 2./3., -1.); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
       float d = q.x - min(q.w, q.y); return vec3(abs(q.z + (q.w - q.y) / (6. * d + 1e-10)), d / (q.x + 1e-10), q.x); }
     float lum(vec2 u){ return dot(texture2D(tDiffuse, u).rgb, vec3(0.2126, 0.7152, 0.0722)); }
@@ -70,6 +70,20 @@ const gradePass = new ShaderPass({
         vec2 blk = floor(vUv * res / (24.0 * res.x / 1080.0)); float hb = h21(blk + fr * 1.37);
         if (hb < glitch * 0.18) { gBlk = 1.0; uv = (floor(uv * res / 24.0) * 24.0 + 12.0) / res + (vec2(h21(blk + 2.0), h21(blk + 5.0)) - 0.5) * 0.06 * glitch; }   // corrupted macroblocks
         gSplit = glitch * (0.004 + 0.012 * step(0.7, hr)); }
+      float vTrk = 0.0;
+      if (vhs > 0.0) { float ln = floor(vUv.y * 480.0);   // EP102: VHS tape. 480 "lines": wobble, rolling tracking band(s), head-switch noise at the bottom
+        uv.x += vhs * (0.0012 * sin(ln * 0.21 + time * 7.0) + 0.0008 * (h21(vec2(ln, floor(time * 30.0))) - 0.5));
+        float nb = 1.0 + 4.0 * vhsRew;
+        for (int i = 0; i < 5; i++) { if (float(i) >= nb) break; float by = fract(time * (0.13 + 0.9 * vhsRew) * (1.0 + 0.37 * float(i)) + 0.23 * float(i));
+          float d = abs(vUv.y - by); float bw = 0.018 + 0.03 * vhsRew; if (d < bw) { float k = 1.0 - d / bw; vTrk = max(vTrk, k); uv.x += vhs * k * (h21(vec2(ln, floor(time * 30.0) + float(i))) - 0.5) * (0.03 + 0.05 * vhsRew); } }
+        if (vUv.y < 0.025) { uv.x += vhs * (0.025 - vUv.y) * 2.5 * (0.5 + h21(vec2(ln, floor(time * 30.0)))); vTrk = max(vTrk, 0.6); }
+        uv.y += vhs * vhsRew * 0.004 * sin(time * 40.0); }
+      float dR = 0.0;
+      if (dream > 0.0) { vec2 dc = (vUv - 0.5) * vec2(res.x / res.y, 1.0); dR = length(dc);   // EP108: DREAM. edges swirl, everything breathes
+        float sw = dream * dreamWob * smoothstep(0.22, 0.62, dR) * (0.9 + 0.3 * sin(time * 1.3));
+        float an = sw * 1.4 * sin(time * 0.7 + dR * 6.0); vec2 rd = vec2(dc.x * cos(an) - dc.y * sin(an), dc.x * sin(an) + dc.y * cos(an));
+        vec2 wuv = rd / vec2(res.x / res.y, 1.0) + 0.5; wuv += dream * dreamWob * 0.006 * vec2(sin(vUv.y * 18.0 + time * 2.0), cos(vUv.x * 14.0 + time * 1.7));
+        uv = mix(uv, wuv, dream); }
       if (pixel > 0.5) { vec2 cell = vec2(pixel) / res; uv = (floor(vUv / cell) + 0.5) * cell; }
       float hb = 0.0, mb = 0.0, fr = 0.0;
       float dRim = 0.0, dHi = 0.0;
@@ -150,6 +164,19 @@ const gradePass = new ShaderPass({
         g *= 0.92 + 0.08 * sin(vUv.y * res.y * 1.3 + time * 60.0);
         if (h21(vec2(fr, 9.9)) < 0.08 * glitch) g = g.gbr;   // a colour-channel swap flash now and then
       }
+      if (vhs > 0.0) { vec2 px1 = vec2(1.0 / res.x, 0.0) * (res.x / 1080.0);   // luma slightly soft, chroma heavily smeared and late (YIQ)
+        mat3 toY = mat3(0.299, 0.596, 0.211, 0.587, -0.274, -0.523, 0.114, -0.322, 0.312); mat3 toR = mat3(1.0, 1.0, 1.0, 0.956, -0.272, -1.106, 0.621, -0.647, 1.703);
+        vec3 yS = vec3(0.0), cS = vec3(0.0);
+        for (int i = -2; i <= 2; i++) yS += toY * texture2D(tDiffuse, uv + px1 * float(i) * 1.5).rgb;
+        for (int i = 0; i < 8; i++) cS += toY * texture2D(tDiffuse, uv - px1 * (4.0 + float(i) * 3.0)).rgb;
+        vec3 yiq = vec3(yS.x / 5.0, cS.y / 8.0 * 0.85, cS.z / 8.0 * 0.85);
+        vec3 vc = clamp(toR * yiq, 0.0, 1.0);
+        vc = vc * vec3(1.02, 0.98, 1.06) + vec3(0.02, 0.01, 0.04); vc = mix(vc, vc * vc * (3.0 - 2.0 * vc), 0.35);
+        vc += (h21(vUv * res + floor(time * 30.0)) - 0.5) * 0.08 * (1.0 + vTrk * 4.0);
+        vc = mix(vc, vec3(h21(vec2(floor(vUv.x * res.x / 3.0), floor(vUv.y * 480.0) + floor(time * 30.0)))), vTrk * 0.55);
+        vc *= 0.93 + 0.07 * sin(vUv.y * 480.0 * 3.14159);
+        vc = mix(vc, vc + vec3(0.25), vhsRew * step(0.985, h21(vec2(floor(vUv.y * 240.0), floor(time * 30.0)))));   // rewind streaks
+        g = mix(g, vc, vhs); }
       if (ascii > 0.0) { vec2 csz = vec2(asciiCell, asciiCell * 1.6) * res.x / 1080.0; vec2 px = vUv * res; vec2 cell = floor(px / csz); vec2 f = fract(px / csz);   // EP99: ASCII terminal
         vec3 c3 = texture2D(tDiffuse, (cell + 0.5) * csz / res).rgb; float L = clamp(pow(dot(c3, vec3(0.2126, 0.7152, 0.0722)), 0.6) * 1.6, 0.0, 0.999);
         float sp = 0.25 + 0.5 * h21(vec2(cell.x, 3.3)), head = fract(-time * sp + h21(vec2(cell.x, 7.1))) * (res.y / csz.y + 12.0), dy = cell.y - head;
@@ -176,6 +203,35 @@ const gradePass = new ShaderPass({
         vec3 sk = mix(paper, lead, ink * (0.85 + 0.15 * h21(vUv * res + bo)));
         sk = mix(sk, sk * (0.55 + 0.6 * c / max(0.2, lum(uv))), sketchCol * (1.0 - ink * 0.7));   // marker wash keeps some of the hue
         g = mix(g, sk, sketch); }
+      if (dream > 0.0) { vec3 gl = vec3(0.0); float wsum = 0.0;   // soft glow: 12-tap blur of the bright parts
+        for (int i = 0; i < 12; i++) { float a = float(i) * 0.5236; vec2 o = vec2(cos(a), sin(a)) * (10.0 + 8.0 * mod(float(i), 2.0)) / res * (res.x / 1080.0); vec3 sm = texture2D(tDiffuse, uv + o).rgb; gl += sm * smoothstep(0.35, 1.0, lum(uv + o)) + sm * 0.25; wsum += 1.25; }
+        gl /= wsum; vec3 dv = g + gl * 0.9;
+        float L2 = dot(dv, vec3(0.299, 0.587, 0.114)); dv = mix(vec3(L2), dv, 0.8);
+        vec3 tint = mix(vec3(1.0, 0.82, 0.95), vec3(0.78, 0.92, 1.05), vUv.y + 0.08 * sin(time + vUv.x * 4.0)); dv = dv * tint * 0.92 + vec3(0.1, 0.07, 0.12);
+        vec3 rb = 0.5 + 0.5 * cos(6.2832 * (dR * 1.6 - time * 0.15 + vec3(0.0, 0.33, 0.67)));
+        dv = mix(dv, dv + rb * 0.35, smoothstep(0.38, 0.7, dR) * 0.8);
+        vec2 sp = vUv * res * (1080.0 / res.x) / 42.0; vec2 si = floor(sp), sf = fract(sp) - 0.5; float hs = h21(si);
+        float tw = step(0.93, hs) * pow(max(0.0, sin(time * (2.0 + 3.0 * hs) + hs * 40.0)), 6.0);
+        float star = tw * (smoothstep(0.08, 0.0, abs(sf.x) * (1.0 + 40.0 * abs(sf.y))) + smoothstep(0.08, 0.0, abs(sf.y) * (1.0 + 40.0 * abs(sf.x)))) ;
+        dv += vec3(1.0, 0.95, 0.85) * star * 1.2;
+        dv = mix(dv, vec3(1.0, 0.94, 1.0), smoothstep(0.5, 0.85, dR) * 0.55);
+        g = mix(g, dv, dream); }
+      if (blueprint > 0.0) { vec2 e = 1.6 / res * (res.x / 1080.0);   // EP105: BLUEPRINT
+        float tl = lum(uv + vec2(-e.x, e.y)), tc = lum(uv + vec2(0., e.y)), tr = lum(uv + e), ml = lum(uv - vec2(e.x, 0.)), mr = lum(uv + vec2(e.x, 0.)), bl = lum(uv - e), bc = lum(uv - vec2(0., e.y)), br = lum(uv + vec2(e.x, -e.y));
+        float sx = tr + 2.0 * mr + br - tl - 2.0 * ml - bl, sy = tl + 2.0 * tc + tr - bl - 2.0 * bc - br;
+        vec3 cx = texture2D(tDiffuse, uv + vec2(e.x * 1.5, 0.)).rgb - texture2D(tDiffuse, uv - vec2(e.x * 1.5, 0.)).rgb, cy = texture2D(tDiffuse, uv + vec2(0., e.y * 1.5)).rgb - texture2D(tDiffuse, uv - vec2(0., e.y * 1.5)).rgb;
+        float edge = max(smoothstep(0.10, 0.34, length(vec2(sx, sy))), smoothstep(0.14, 0.4, length(cx) + length(cy)));
+        vec2 px = vUv * res * (1080.0 / res.x);
+        float gmin = max(smoothstep(0.92, 1.0, 1.0 - abs(fract(px.x / 27.0) - 0.5) * 2.0), smoothstep(0.92, 1.0, 1.0 - abs(fract(px.y / 27.0) - 0.5) * 2.0));
+        float gmaj = max(smoothstep(0.975, 1.0, 1.0 - abs(fract(px.x / 135.0) - 0.5) * 2.0), smoothstep(0.975, 1.0, 1.0 - abs(fract(px.y / 135.0) - 0.5) * 2.0));
+        float mott = h21(floor(px / 3.0)) * 0.03 + 0.04 * sin(px.x * 0.004 + px.y * 0.003) + 0.03 * sin(px.y * 0.011);
+        vec3 paper = vec3(0.06, 0.24, 0.55) + mott + vec3(0.04, 0.08, 0.12) * smoothstep(0.2, 0.9, lum(uv)) * 0.8;
+        paper += vec3(0.25, 0.32, 0.4) * (gmin * 0.10 + gmaj * 0.22);
+        float vis = 1.0 - smoothstep(-0.003, 0.003, (1.0 - vUv.y) - bpDraw * 1.02);
+        vec3 bpc = mix(paper, vec3(0.9, 0.96, 1.0), edge * 0.95 * vis);
+        float scan = exp(-pow(((1.0 - vUv.y) - bpDraw * 1.02) * 180.0, 2.0)) * step(bpDraw, 0.999);
+        bpc += vec3(0.5, 0.8, 1.0) * scan * 0.8;
+        g = mix(g, bpc, blueprint); }
       if (pal > 0.5) { float bay = fract(dot(floor(vUv * res / max(pixel, 1.0)), vec2(0.5, 0.25))) - 0.375; g = floor(g * pal + 0.5 + bay * 0.6) / pal;
         if (pixel > 0.5) { vec2 f = fract(vUv * res / pixel); g *= 0.86 + 0.14 * step(0.12, f.x) * step(0.12, f.y); } }
       if (drops > 0.0) { g *= 1.0 - 0.22 * dRim; g += vec3(0.55, 0.6, 0.65) * dHi * 0.35; }
@@ -201,6 +257,19 @@ function heatUp(objs, k, col = "#ffffff", minL = 0) { for (const o of objs) o.tr
    cells, big ones in front) sit on the glass; each drop is a tiny lens that refracts the frame upside-down inside it, gets a dark rim and a
    specular highlight; the front layer slides down per column (dropSlide = speed) and some columns leave a wet trail. Works on any shot:
    storm, car wash, sprinkler, sneezing pineapple. GRADE.set({drops: 0.6, t}) (t drives the sliding). ---------------------------------- */
+/* EP108 visuals upgrade: GRADE.dream (0..1) = DREAM SEQUENCE. UV stage: the picture swirls around the centre more and more towards the
+   edges (angle ~ sin(time + r)), plus a slow liquid wobble (dreamWob 0..1 scales both). Colour stage: a soft 12-tap glow added on top,
+   slightly desaturated pastel grade (pink at the bottom to sky blue at the top), a rainbow halo near the edges, twinkling four-point
+   sparkles on a 42 px grid and a milky white vignette. Ramp dream 0 -> 1 to fall asleep, 1 -> 0 to wake up. ---------------------- */
+/* EP105 visuals upgrade: GRADE.blueprint (0..1) = THE PLAN ON BLUEPRINT PAPER. A Sobel on luminance plus a colour-difference edge
+   (so a red fruit on a red wall still gets its outline) draws white technical lines on deep-blue paper with a fine 27 px grid, a major
+   135 px grid and a mottled cyanotype tint; brighter areas are a touch lighter. bpDraw (0..1) reveals the drawing top-to-bottom behind a
+   glowing scan line (1 = fully drawn). Pair it with mixK to fade blueprint -> real shot. Put arrows/labels on the 2D overlay. ----- */
+/* EP102 visuals upgrade: GRADE.vhs (0..1) = HOME VIDEO ON VHS. 480-line look: every line wobbles a little, a tracking band rolls up the
+   picture (lines jitter sideways and fill with snow), head-switching noise tears the bottom 2.5 %, luma is a little soft while chroma is
+   smeared ~30 px and late (YIQ, colour bleeding to the right), slightly lifted blacks and warm/blue cast, grain and scanlines. vhsRew (0..1)
+   = REWIND/FAST-SEARCH: more and faster tracking bands, white streaks and a vertical shake. Draw the camcorder OSD (PLAY, REC dot, date
+   stamp) on the 2D overlay. -------------------------------------------------------------------------------------------------------- */
 /* EP99 visuals upgrade: GRADE.ascii (0..1) = ASCII TERMINAL. The frame is cut into character cells (asciiCell 1080p pixels wide, 1.6x
    tall); each cell's luminance picks a glyph from " .:-=+*#%@" (a canvas atlas, tAscii) drawn in phosphor green (asciiCol 0) or in the
    cell's own colour (asciiCol 1), with faint scanlines. asciiRain (0..1) adds falling columns of bright random glyphs ("code rain") at
@@ -233,7 +302,7 @@ function applyGrade() {
   u.sat.value = G.sat; u.keepHue.value = G.keepHue; u.keepW.value = G.keepW; u.contrast.value = G.contrast; u.lift.value.set(...G.lift); u.gain.value.set(...G.gain); u.temp.value = G.temp; u.sepia.value = G.sepia;
   u.drops.value = G.drops; u.dropSlide.value = G.dropSlide; u.grain.value = G.grain; u.ca.value = G.ca; u.vig.value = G.vig; u.mixK.value = G.mixK; u.wipeC.value.set(...G.wipeC); u.wipeR.value = G.wipeR; u.time.value = G.t; u.poster.value = G.poster; u.ink.value = G.ink; u.dots.value = G.dots; u.wipeInv.value = G.wipeInv; u.xray.value = G.xray; u.twin.value = G.twin; u.haze.value = G.haze; u.hazeY.value = G.hazeY; u.hazeW.value = G.hazeW; u.mir.value = G.mir; u.fish.value = G.fish; u.fishR.value = G.fishR; u.thermal.value = G.thermal; u.tilt.value = G.tilt; u.tiltY.value = G.tiltY; u.tiltW.value = G.tiltW; u.pixel.value = G.pixel * SCALE; u.pal.value = G.pal; u.nvg.value = G.nvg; u.nvgGain.value = G.nvgGain; u.nvgR.value = G.nvgR; u.sketch.value = G.sketch; u.sketchCol.value = G.sketchCol; u.xcol.value.set(...G.xcol);
   u.paint.value = G.paint; u.paintR.value = G.paintR; u.paintWarm.value = G.paintWarm;
-  u.glitch.value = G.glitch; u.ascii.value = G.ascii; u.asciiCell.value = G.asciiCell; u.asciiCol.value = G.asciiCol; u.asciiRain.value = G.asciiRain;
+  u.glitch.value = G.glitch; u.ascii.value = G.ascii; u.asciiCell.value = G.asciiCell; u.asciiCol.value = G.asciiCol; u.asciiRain.value = G.asciiRain; u.vhs.value = G.vhs; u.vhsRew.value = G.vhsRew; u.blueprint.value = G.blueprint; u.bpDraw.value = G.bpDraw; u.dream.value = G.dream; u.dreamWob.value = G.dreamWob;
 }
 /* ---------- EP66 visuals upgrade: GOD RAYS (screen-space light shafts). RAYS.on = true and RAYS.at = a world point (the sun, a skylight,
    a lamp): every pixel marches 48 steps toward that point's screen position and gathers the bright pixels it crosses (above thr), with a
