@@ -1,0 +1,68 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo79",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.6,
+   "text": "We launder the money. Like real criminals."
+  },
+  {
+   "who": "bn",
+   "t0": 7.3,
+   "text": "And I brought soap! All the soap!"
+  },
+  {
+   "who": "pa",
+   "t0": 10.2,
+   "text": "IT'S SPINNING! THE MONEY IS SPINNING!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 13.5,
+   "text": "Banana. Why is there foam everywhere?"
+  },
+  {
+   "who": "bn",
+   "t0": 16.0,
+   "text": "Extra clean money!"
+  },
+  {
+   "who": "gd",
+   "t0": 20.1,
+   "text": "Forty minutes on high heat. I'm a popsicle."
+  },
+  {
+   "who": "gd",
+   "t0": 23.5,
+   "text": "Money laundering is a crime. Even with soap."
+  },
+  {
+   "who": "pa",
+   "t0": 26.6,
+   "text": "BUT IT SMELLS SO GOOD!",
+   "fx": "shout"
+  }
+ ]
+}

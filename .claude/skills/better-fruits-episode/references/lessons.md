@@ -176,3 +176,5 @@
 - A voice that has no mouth (a record, a radio) can still be a speaker: give it its own who ("rec") in the voices file, drive a prop (the horn) from talk(who), and colour its captions differently so viewers know who is talking.
 
 - Tilt-shift only reads as a miniature from high up, looking down at 35-50 degrees, with lots of small detail in the sharp band. A low shot just looks out of focus. Raise saturation and contrast with it.
+
+- A solid box behind a glass porthole hides whatever is inside the drum: a cabinet with a window needs a real hole in its front (shape with a hole + thin walls). A dark disc for the recess does the same, so use a ring.

@@ -1658,7 +1658,7 @@ function makeLaundromat(o = {}) {
   for (const x of [-3.4, -1.7, 0, 1.7, 3.4]) bx(0.08, 2.3, 0.1, x, 2.05, 4.4, mat("#c8ccd4", { metalness: 0.8, roughness: 0.3 }));
   // fluorescent tubes
   const tubes = []; for (const x of [-2.6, 0, 2.6]) for (const z of [-4.0, -1.0, 2.0]) { const tb = bx(0.12, 0.05, 1.4, x, 3.74, z, glow("#f4fbff")); tubes.push(tb); }
-  const fl = []; for (const [x, z] of [[-2, -3], [2, -3], [0, 1.5]]) { const L = new THREE.PointLight("#e8f6ff", 14, 9, 1.4); L.position.set(LX + x, 3.4, z); G.add(L); fl.push(L); }
+  const fl = []; for (const [x, z] of [[-2, -3], [2, -3], [0, 1.5]]) { const L = new THREE.PointLight("#e8f6ff", 8, 9, 1.4); L.position.set(LX + x, 3.4, z); G.add(L); fl.push(L); }
   // washers
   const whiteM = mat("#f4f6f8", { roughness: 0.3, clearcoat: 1 }), chromeM = mat("#d8dce4", { metalness: 0.95, roughness: 0.18 }), darkM = mat("#20242c", { roughness: 0.5 });
   const glassM = new THREE.MeshPhysicalMaterial({ color: "#cfe8ff", roughness: 0.05, transparent: true, opacity: 0.25, depthWrite: false });
@@ -1666,6 +1666,11 @@ function makeLaundromat(o = {}) {
   drumT.wrapS = THREE.RepeatWrapping; drumT.repeat.set(3, 1);
   const drumM = mat("#ffffff", { map: drumT, metalness: 0.7, roughness: 0.35, side: THREE.DoubleSide });
   const clothC = ["#ff5a7a", "#5ab8ff", "#ffd23a", "#7aff9a", "#c07aff"];
+  // a cabinet with a round hole in the front (so the drum behind the glass is visible): front plate with a hole + thin sides/top/bottom/back
+  function holeBox(parent, w, h, d, r, hy, m) { const g = new THREE.Group(); parent.add(g); const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(w / 2, h); sh.lineTo(-w / 2, h); sh.lineTo(-w / 2, 0);
+    const ho = new THREE.Path(); ho.absarc(0, hy, r, 0, PI * 2, true); sh.holes.push(ho); const fr = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false, curveSegments: 32 }), m, true); fr.position.z = d / 2 - 0.04; g.add(fr);
+    const t = 0.04; for (const [bw, bh, bd, x, y, z] of [[t, h, d, -w / 2 + t / 2, h / 2, 0], [t, h, d, w / 2 - t / 2, h / 2, 0], [w, t, d, 0, h - t / 2, 0], [w, t, d, 0, t / 2, 0], [w, h, t, 0, h / 2, -d / 2 + t / 2]]) { const b = mesh(new THREE.BoxGeometry(bw, bh, bd), m, true); b.position.set(x, y, z); g.add(b); }
+    return g; }
   function porthole(parent, r) { const door = new THREE.Group(); parent.add(door);
     const ring = mesh(new THREE.TorusGeometry(r, 0.045, 10, 36), chromeM); door.add(ring);
     const gl = new THREE.Mesh(new THREE.CircleGeometry(r, 32), glassM); gl.position.z = 0.01; door.add(gl);
@@ -1678,12 +1683,12 @@ function makeLaundromat(o = {}) {
   const washers = [];
   [-3.4, -2.2, -1.0, 0.2].forEach((x, i) => {
     const W = new THREE.Group(); W.position.copy(K(x, 0, -5.55)); G.add(W);
-    const body = mesh(rbox(1.0, 1.05, 0.8, 0.05), whiteM, true); body.position.y = 0.525; W.add(body);
+    holeBox(W, 1.0, 1.05, 0.8, 0.31, 0.5, whiteM);
     const panel = mesh(rbox(0.98, 0.16, 0.1, 0.03), mat("#2a9a8a", { roughness: 0.5 })); panel.position.set(0, 0.97, 0.36); W.add(panel);
     const led = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.07), glow("#ff3a3a")); led.position.set(0.24, 0.97, 0.415); W.add(led);
     const knob = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 16), chromeM); knob.rotation.x = PI / 2; knob.position.set(-0.3, 0.97, 0.42); W.add(knob);
     const slot = mesh(rbox(0.07, 0.11, 0.03, 0.01), chromeM); slot.position.set(0.0, 0.97, 0.42); W.add(slot);
-    const recess = new THREE.Mesh(new THREE.CircleGeometry(0.33, 32), darkM); recess.position.set(0, 0.5, 0.401); W.add(recess);
+    const recess = new THREE.Mesh(new THREE.RingGeometry(0.29, 0.36, 32), darkM); recess.position.set(0, 0.5, 0.401); W.add(recess);
     const dm = drumIn(W, 0.3, 0.6); dm.dr.position.set(0, 0.5, 0.08);
     const hinge = new THREE.Group(); hinge.position.set(-0.33, 0.5, 0.43); W.add(hinge); const door = porthole(hinge, 0.3); door.position.set(0.33, 0, 0);
     // laundry inside
@@ -1707,8 +1712,8 @@ function makeLaundromat(o = {}) {
     for (const [a, b] of [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]]) { const l = mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.45, 6), chromeM); l.position.set(a, 0.22, b); ch.add(l); } }
   // MEGA DRY on the right wall, door facing -x
   const DRY = new THREE.Group(); DRY.position.copy(K(4.25, 0, -1.6)); DRY.rotation.y = -PI / 2; G.add(DRY);
-  { const b = mesh(rbox(2.3, 3.0, 1.5, 0.06), mat("#c8ccd4", { metalness: 0.75, roughness: 0.3 }), true); b.position.y = 1.5; DRY.add(b);
-    const rec = new THREE.Mesh(new THREE.CircleGeometry(1.02, 40), darkM); rec.position.set(0, 1.42, 0.751); DRY.add(rec);
+  { holeBox(DRY, 2.3, 3.0, 1.5, 1.0, 1.42, mat("#c8ccd4", { metalness: 0.75, roughness: 0.3 }));
+    const rec = new THREE.Mesh(new THREE.RingGeometry(0.97, 1.06, 40), darkM); rec.position.set(0, 1.42, 0.751); DRY.add(rec);
     const t = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.3), new THREE.MeshBasicMaterial({ map: canvasTex(320, 60, (g, w, h) => { g.fillStyle = "#1a1e26"; g.fillRect(0, 0, w, h); g.fillStyle = "#ff8a2a"; g.font = "italic 900 40px Inter"; g.textAlign = "center"; g.fillText("MEGA DRY", w / 2, 44); }) }));
     t.position.set(0, 2.75, 0.76); DRY.add(t); }
   const dryDrum = drumIn(DRY, 0.98, 1.3); dryDrum.dr.position.set(0, 1.42, 0.05);
