@@ -1632,3 +1632,104 @@ function makeCasino(o = {}) {
   function setJackpot(k, t) { slots.forEach((s, i) => s.lamp.material.color.set(k > 0 && ((t * 8 + i) | 0) % 2 ? "#ff3a6a" : "#ffd84a")); tints.forEach((p, i) => (p.intensity = 4 + k * 10 * (((t * 6 + i) | 0) % 2))); slotL.intensity = 6 + 10 * k; }
   return { group: G, K, slots, SLOTX, SYMS, setReels, pull, coinsAt, spinWheel, roulette: RT, card: CT, chand, tints, slotL, setJackpot, sign };
 }
+/* ---------- EP79 environment upgrade: makeLaundromat({x}) — "SPIN CITY LAUNDRY", a night laundromat. Teal/white checker floor, a row of
+   4 front-load washers on the back wall (z -5.6) with chrome portholes, glass and a drum you can spin (contents: clothes or cash), a soap
+   vending machine, a MEGA DRY industrial dryer on the right wall (x 4.6, door faces -x) whose drum can tumble whatever is put inside,
+   a folding table, plastic chairs at the front window (night street glow), fluorescent tubes, a neon sign and floor foam.
+   update(t, { spin: [4 speeds], dry: speed, foam: 0..1, foamAt: washer index }) / openWasher(i, k) / openDryer(k). ---------- */
+function makeLaundromat(o = {}) {
+  const LX = o.x ?? -57000, K = (x, y, z) => V(LX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(LX + x, y, z); b.receiveShadow = true; G.add(b); return b; };
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const flT = canvasTex(256, 256, (g, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? "#e9f4f0" : "#2a9a8a"; g.fillRect(i * 64, j * 64, 64, 64); } g.fillStyle = "rgba(0,0,0,0.08)"; for (let i = 0; i <= 4; i++) { g.fillRect(i * 64 - 1, 0, 2, w); g.fillRect(0, i * 64 - 1, w, 2); } });
+  flT.wrapS = flT.wrapT = THREE.RepeatWrapping; flT.repeat.set(5, 5);
+  bx(10.4, 0.1, 10.4, 0, -0.05, -0.8, mat("#ffffff", { map: flT, roughness: 0.3, clearcoat: 0.5 }));
+  const wallT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#f2efe6"; g.fillRect(0, 0, w, w); g.fillStyle = "#ffd23a"; g.fillRect(0, 150, w, 18); g.fillStyle = "#2a9a8a"; g.fillRect(0, 168, w, 88); });
+  wallT.wrapS = THREE.RepeatWrapping; wallT.repeat.set(4, 1);
+  const wallM = mat("#ffffff", { map: wallT, roughness: 0.85 });
+  bx(10.4, 3.8, 0.2, 0, 1.9, -6.0, wallM); bx(0.2, 3.8, 10.4, -5.1, 1.9, -0.8, wallM); bx(0.2, 3.8, 10.4, 5.1, 1.9, -0.8, wallM);
+  bx(10.4, 0.15, 10.4, 0, 3.85, -0.8, mat("#e8e8ea", { roughness: 0.9 }));
+  // front: window wall at z 4.4 with a night street glow
+  bx(10.4, 0.9, 0.2, 0, 0.45, 4.4, wallM); bx(10.4, 0.6, 0.2, 0, 3.5, 4.4, wallM);
+  const nightT = canvasTex(512, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#0a0a28"); gr.addColorStop(1, "#3a1a4a"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 14; i++) { const x = i * 40 + 10 * hash(i), bh = 60 + 120 * hash(i * 3); g.fillStyle = "#14142a"; g.fillRect(x, h - bh, 36, bh); for (let k = 0; k < 10; k++) { g.fillStyle = hash(i * 31 + k) > 0.5 ? "#ffd87a" : "#2a2a44"; g.fillRect(x + 4 + (k % 3) * 11, h - bh + 8 + Math.floor(k / 3) * 16, 6, 8); } }
+    g.fillStyle = "#ff3a8a"; g.fillRect(60, 150, 90, 8); g.fillStyle = "#3ae8ff"; g.fillRect(320, 130, 110, 8); });
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(10.2, 2.3), glow("#ffffff")); win.material.map = nightT; win.material.color.setScalar(0.85); win.position.set(LX, 2.05, 4.55); win.rotation.y = PI; G.add(win);
+  for (const x of [-3.4, -1.7, 0, 1.7, 3.4]) bx(0.08, 2.3, 0.1, x, 2.05, 4.4, mat("#c8ccd4", { metalness: 0.8, roughness: 0.3 }));
+  // fluorescent tubes
+  const tubes = []; for (const x of [-2.6, 0, 2.6]) for (const z of [-4.0, -1.0, 2.0]) { const tb = bx(0.12, 0.05, 1.4, x, 3.74, z, glow("#f4fbff")); tubes.push(tb); }
+  const fl = []; for (const [x, z] of [[-2, -3], [2, -3], [0, 1.5]]) { const L = new THREE.PointLight("#e8f6ff", 14, 9, 1.4); L.position.set(LX + x, 3.4, z); G.add(L); fl.push(L); }
+  // washers
+  const whiteM = mat("#f4f6f8", { roughness: 0.3, clearcoat: 1 }), chromeM = mat("#d8dce4", { metalness: 0.95, roughness: 0.18 }), darkM = mat("#20242c", { roughness: 0.5 });
+  const glassM = new THREE.MeshPhysicalMaterial({ color: "#cfe8ff", roughness: 0.05, transparent: true, opacity: 0.25, depthWrite: false });
+  const drumT = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#b8bec8"; g.fillRect(0, 0, w, h); g.fillStyle = "#6a707a"; for (let i = 0; i < 16; i++) for (let j = 0; j < 8; j++) { g.beginPath(); g.arc(8 + i * 16, 8 + j * 16, 3, 0, PI * 2); g.fill(); } });
+  drumT.wrapS = THREE.RepeatWrapping; drumT.repeat.set(3, 1);
+  const drumM = mat("#ffffff", { map: drumT, metalness: 0.7, roughness: 0.35, side: THREE.DoubleSide });
+  const clothC = ["#ff5a7a", "#5ab8ff", "#ffd23a", "#7aff9a", "#c07aff"];
+  function porthole(parent, r) { const door = new THREE.Group(); parent.add(door);
+    const ring = mesh(new THREE.TorusGeometry(r, 0.045, 10, 36), chromeM); door.add(ring);
+    const gl = new THREE.Mesh(new THREE.CircleGeometry(r, 32), glassM); gl.position.z = 0.01; door.add(gl);
+    const hd = mesh(rbox(0.05, 0.16, 0.05, 0.02), chromeM); hd.position.set(r + 0.02, 0, 0.04); door.add(hd); return door; }
+  function drumIn(parent, r, d) { const dr = new THREE.Group(); parent.add(dr);
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d, 28, 1, true), drumM); cyl.rotation.x = PI / 2; dr.add(cyl);
+    const back = new THREE.Mesh(new THREE.CircleGeometry(r, 28), mat("#8a9098", { metalness: 0.6, roughness: 0.4 })); back.position.z = -d / 2; dr.add(back);
+    for (let k = 0; k < 3; k++) { const fin = mesh(new THREE.BoxGeometry(0.06, 0.08, d * 0.9), chromeM); const a = (k / 3) * PI * 2; fin.position.set(C(a) * (r - 0.04), S(a) * (r - 0.04), 0); fin.rotation.z = a; dr.add(fin); }
+    const load = new THREE.Group(); dr.add(load); return { dr, load }; }
+  const washers = [];
+  [-3.4, -2.2, -1.0, 0.2].forEach((x, i) => {
+    const W = new THREE.Group(); W.position.copy(K(x, 0, -5.55)); G.add(W);
+    const body = mesh(rbox(1.0, 1.05, 0.8, 0.05), whiteM, true); body.position.y = 0.525; W.add(body);
+    const panel = mesh(rbox(0.98, 0.16, 0.1, 0.03), mat("#2a9a8a", { roughness: 0.5 })); panel.position.set(0, 0.97, 0.36); W.add(panel);
+    const led = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.07), glow("#ff3a3a")); led.position.set(0.24, 0.97, 0.415); W.add(led);
+    const knob = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 16), chromeM); knob.rotation.x = PI / 2; knob.position.set(-0.3, 0.97, 0.42); W.add(knob);
+    const slot = mesh(rbox(0.07, 0.11, 0.03, 0.01), chromeM); slot.position.set(0.0, 0.97, 0.42); W.add(slot);
+    const recess = new THREE.Mesh(new THREE.CircleGeometry(0.33, 32), darkM); recess.position.set(0, 0.5, 0.401); W.add(recess);
+    const dm = drumIn(W, 0.3, 0.6); dm.dr.position.set(0, 0.5, 0.08);
+    const hinge = new THREE.Group(); hinge.position.set(-0.33, 0.5, 0.43); W.add(hinge); const door = porthole(hinge, 0.3); door.position.set(0.33, 0, 0);
+    // laundry inside
+    for (let k = 0; k < 6; k++) { const c = mesh(new THREE.SphereGeometry(0.09 + 0.05 * hash(i * 9 + k), 8, 6), mat(clothC[(i + k) % 5], { roughness: 0.9 })); const a = hash(i * 7 + k) * PI * 2; c.position.set(C(a) * 0.18, S(a) * 0.18 - 0.06, (hash(k * 3) - 0.5) * 0.3); c.scale.set(1.3, 0.7, 1); dm.load.add(c); }
+    washers.push({ g: W, drum: dm.dr, load: dm.load, hinge, led, pos: K(x, 0.5, -5.1) });
+  });
+  // soap vending machine
+  { const sv = new THREE.Group(); sv.position.copy(K(1.7, 0, -5.55)); G.add(sv);
+    const b = mesh(rbox(0.9, 1.9, 0.7, 0.04), mat("#ff5a8a", { roughness: 0.4 }), true); b.position.y = 0.95; sv.add(b);
+    const fr = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.9), new THREE.MeshBasicMaterial({ map: canvasTex(200, 270, (g, w, h) => { g.fillStyle = "#fff4fa"; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { g.fillStyle = ["#5ab8ff", "#ffd23a", "#7aff9a"][(i + j) % 3]; g.fillRect(16 + i * 62, 18 + j * 84, 44, 62); g.fillStyle = "#fff"; g.fillRect(24 + i * 62, 34 + j * 84, 28, 14); g.fillStyle = "#333"; g.font = "700 13px Inter"; g.fillText("$2", 28 + i * 62, 96 + j * 84); } }) }));
+    fr.position.set(0, 1.25, 0.36); sv.add(fr);
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.2), new THREE.MeshBasicMaterial({ map: canvasTex(256, 64, (g, w, h) => { g.fillStyle = "#ff5a8a"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "900 40px Inter"; g.textAlign = "center"; g.fillText("SOAP", w / 2, 46); }) }));
+    t.position.set(0, 1.8, 0.36); sv.add(t); }
+  // a laundry basket + a big soap bottle on the folding table
+  bx(2.4, 0.06, 1.0, -3.6, 0.92, 0.6, mat("#e8e2d4", { roughness: 0.6 })); for (const [x, z] of [[-4.7, 0.2], [-2.5, 0.2], [-4.7, 1.0], [-2.5, 1.0]]) bx(0.06, 0.9, 0.06, x, 0.45, z, chromeM);
+  for (let k = 0; k < 4; k++) bx(0.36, 0.05, 0.3, -4.2 + k * 0.4, 0.97 + 0.05 * (k % 2), 0.55, mat(clothC[k], { roughness: 0.9 }));
+  // plastic chairs at the window
+  for (const x of [-3, -1.8, 1.8, 3]) { const ch = new THREE.Group(); ch.position.copy(K(x, 0, 3.6)); ch.rotation.y = PI; G.add(ch); const cm = mat(x < 0 ? "#ffb02a" : "#3ab8ff", { roughness: 0.4 });
+    const s = mesh(rbox(0.46, 0.05, 0.44, 0.03), cm, true); s.position.y = 0.45; ch.add(s); const bk = mesh(rbox(0.46, 0.45, 0.05, 0.03), cm); bk.position.set(0, 0.7, -0.22); ch.add(bk);
+    for (const [a, b] of [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]]) { const l = mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.45, 6), chromeM); l.position.set(a, 0.22, b); ch.add(l); } }
+  // MEGA DRY on the right wall, door facing -x
+  const DRY = new THREE.Group(); DRY.position.copy(K(4.25, 0, -1.6)); DRY.rotation.y = -PI / 2; G.add(DRY);
+  { const b = mesh(rbox(2.3, 3.0, 1.5, 0.06), mat("#c8ccd4", { metalness: 0.75, roughness: 0.3 }), true); b.position.y = 1.5; DRY.add(b);
+    const rec = new THREE.Mesh(new THREE.CircleGeometry(1.02, 40), darkM); rec.position.set(0, 1.42, 0.751); DRY.add(rec);
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.3), new THREE.MeshBasicMaterial({ map: canvasTex(320, 60, (g, w, h) => { g.fillStyle = "#1a1e26"; g.fillRect(0, 0, w, h); g.fillStyle = "#ff8a2a"; g.font = "italic 900 40px Inter"; g.textAlign = "center"; g.fillText("MEGA DRY", w / 2, 44); }) }));
+    t.position.set(0, 2.75, 0.76); DRY.add(t); }
+  const dryDrum = drumIn(DRY, 0.98, 1.3); dryDrum.dr.position.set(0, 1.42, 0.05);
+  const dryHinge = new THREE.Group(); dryHinge.position.set(-1.0, 1.42, 0.8); DRY.add(dryHinge); const dryDoor = porthole(dryHinge, 0.98); dryDoor.position.set(1.0, 0, 0);
+  const dryLed = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.1), glow("#ff8a2a")); dryLed.position.set(0.7, 2.52, 0.76); DRY.add(dryLed);
+  // neon sign over the washers
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.75), new THREE.MeshBasicMaterial({ map: canvasTex(840, 150, (g, w, h) => { g.clearRect(0, 0, w, h); g.font = "italic 900 92px Inter"; g.textAlign = "center"; g.shadowColor = "#3ae8ff"; g.shadowBlur = 26; g.fillStyle = "#bff8ff"; g.fillText("SPIN CITY LAUNDRY", w / 2, 108); }), transparent: true, toneMapped: false }));
+  sign.position.copy(K(-1.4, 2.55, -5.88)); G.add(sign);
+  const neon = new THREE.PointLight("#3ae8ff", 4, 6, 1.5); neon.position.copy(K(-1.4, 2.5, -5.2)); G.add(neon);
+  // floor foam
+  const foamM = mat("#ffffff", { roughness: 0.95, sheen: 1, sheenColor: new THREE.Color("#cfe8ff") });
+  const foam = []; for (let i = 0; i < 90; i++) { const f = mesh(new THREE.SphereGeometry(0.22 + 0.16 * hash(i * 3), 10, 8), foamM); f.scale.y = 0.6; G.add(f); foam.push(f); }
+  function update(t, s = {}) {
+    const sp = s.spin || [];
+    washers.forEach((w, i) => { const v = sp[i] || 0; w.drum.rotation.z = -t * v; w.led.material.color.set(v > 0.1 ? "#3aff6a" : "#ff3a3a"); });
+    dryDrum.dr.rotation.z = -t * (s.dry || 0); dryLed.material.color.set((s.dry || 0) > 0.1 ? "#ff8a2a" : "#3a3a3a");
+    const fk = s.foam || 0, src = washers[s.foamAt ?? 0].pos;
+    foam.forEach((f, i) => { const r = Math.sqrt(hash(i * 11)) * (0.3 + 3.6 * fk), a = PI * (0.08 + 0.84 * hash(i * 13)); f.visible = fk > 0.02;
+      f.position.set(src.x + C(a) * r * 1.2, 0.05 + 0.25 * fk * hash(i * 5) + (r < 0.5 ? 0.3 * fk : 0), src.z + 0.35 + S(a) * r); f.scale.set(1, 0.6, 1).multiplyScalar(Math.min(1, fk * 3) * (0.85 + 0.15 * Math.sin(t * 2 + i))); });
+  }
+  const openWasher = (i, k) => { washers[i].hinge.rotation.y = -1.9 * k; };
+  const openDryer = (k) => { dryHinge.rotation.y = -1.7 * k; };
+  return { group: G, K, washers, dryer: { g: DRY, drum: dryDrum.dr, load: dryDrum.load }, update, openWasher, openDryer, sign, tubes, fl, foam };
+}

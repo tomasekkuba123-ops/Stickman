@@ -1,0 +1,68 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo76",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.7,
+   "text": "The vault is behind the slots. Nobody touch anything."
+  },
+  {
+   "who": "bn",
+   "t0": 7.8,
+   "text": "Ooh! A shiny lever!"
+  },
+  {
+   "who": "pa",
+   "t0": 12.4,
+   "text": "JACKPOT! WE'RE RICH!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 14.6,
+   "text": "Shh! Everybody is looking!"
+  },
+  {
+   "who": "gd",
+   "t0": 19.4,
+   "text": "Congratulations. You won a free ride."
+  },
+  {
+   "who": "bn",
+   "t0": 23.0,
+   "text": "Is it the fun kind of ride?"
+  },
+  {
+   "who": "gd",
+   "t0": 24.8,
+   "text": "It has sirens."
+  },
+  {
+   "who": "pa",
+   "t0": 26.6,
+   "text": "DOUBLE OR NOTHING!",
+   "fx": "shout"
+  }
+ ]
+}

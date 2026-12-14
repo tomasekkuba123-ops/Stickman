@@ -170,3 +170,5 @@
 - For an echo, cut the repeat from the last LOUD sample, not from the padded end of the file, or every repeat is mostly silence. Stop the mouth and caption tracks at the dry end of the line so the echoes do not move the mouth.
 
 - A camera placed for a set must be checked against the walls of that set: freezer shots from outside the wall showed only grey. Check the camera position in the room bounds before the stills.
+
+- A camera inside a character head shows a red screen with floating seed dots, and inside Banana it shows white pillars. Every time a character moves (BN to BN2), check the shots that come after against the new position.
