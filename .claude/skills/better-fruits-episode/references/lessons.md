@@ -250,3 +250,5 @@
 - EP118: K() vs V() — a prop placed with V(-4,...) lands at world x -4 instead of the set offset; always build set-local positions with the set K(). Scale a held prop down (0.6) or it hides the holder face.
 
 - EP112: a campfire is the only key light, so its flicker must be slow and small (two sines + noise, +-15 %) or the whole frame strobes; give faces a weak cool rim from the sky so the back half is not black.
+
+- EP117: in a POV the prop in front of the camera (glass case) fills the frame: move props out of the POV line first. Hue from hsv() must go through cos(2pi(h - [0,1/3,2/3])) or colours come out wrong.

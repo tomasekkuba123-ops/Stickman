@@ -140,4 +140,5 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP112 | environment | makeCampsite: forest campsite with a live campfire light, tents, lake |
 | EP115 | environment | makePool: indoor aqua center with animated water + caustics |
 | EP116 | voices | make_vo "helium": pitch + formant shift up, thin nasal band + flutter, optional balloon gulp/squeak before and an air-escaping glide after; helium times go to the page |
+| EP117 | visuals | GRADE.neon: night-vision neon edge look + POV HUD |
 | EP118 | environment | makeFarm: farm yard with swaying instanced corn, windmill, chickens |
