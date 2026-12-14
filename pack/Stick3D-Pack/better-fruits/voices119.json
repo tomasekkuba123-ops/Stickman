@@ -1,0 +1,112 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo119",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Getaway vehicle. Silent. Fast. Perfect."
+  },
+  {
+   "who": "pa",
+   "t0": 7.2,
+   "text": "PUSHING IS NOT PERFECT!",
+   "fx": "shout",
+   "bumpy": {
+    "amt": 0.5,
+    "rate": 3.5
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 10.2,
+   "text": "Is the road supposed to shake?",
+   "bumpy": {
+    "amt": 1.0,
+    "rate": 8
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 12.7,
+   "text": "Keep calm and roll!",
+   "bumpy": {
+    "amt": 1.0,
+    "rate": 8,
+    "at": [
+     0.6
+    ],
+    "stutter": true
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 15.0,
+   "text": "SPEED BUMPS!",
+   "fx": "shout",
+   "bumpy": {
+    "amt": 0.6,
+    "rate": 0,
+    "at": [
+     0.3,
+     0.75
+    ],
+    "stutter": true
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 18.3,
+   "text": "BRAKES!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 19.2,
+   "text": "It's a shopping cart!"
+  },
+  {
+   "who": "gd",
+   "t0": 21.8,
+   "text": "Nice cart. Got a receipt?"
+  },
+  {
+   "who": "gd",
+   "t0": 24.2,
+   "text": "Carts stay in the parking lot."
+  },
+  {
+   "who": "bn",
+   "t0": 26.6,
+   "text": "But we're still shaking!",
+   "bumpy": {
+    "amt": 1.0,
+    "rate": 9,
+    "at": [
+     0.4
+    ],
+    "stutter": true
+   }
+  }
+ ]
+}
