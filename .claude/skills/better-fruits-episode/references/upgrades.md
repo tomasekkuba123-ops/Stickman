@@ -138,6 +138,7 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP110 | voices | make_vo "cry": tearful wobble + voice cracks, sob in-breaths in the deepest gaps, a synthesized wail tail and a sniffle; sob/wail times go to the page |
 | EP111 | visuals | fx GRADE.glass: Voronoi stained-glass panes with lead came, posterized saturated colour, pointed stone arch frame |
 | EP112 | environment | makeCampsite: forest campsite with a live campfire light, tents, lake |
+| EP113 | voices | make_vo slowmo: line stretched + pitched down, slow-mo dive |
 | EP115 | environment | makePool: indoor aqua center with animated water + caustics |
 | EP116 | voices | make_vo "helium": pitch + formant shift up, thin nasal band + flutter, optional balloon gulp/squeak before and an air-escaping glide after; helium times go to the page |
 | EP117 | visuals | GRADE.neon: night-vision neon edge look + POV HUD |

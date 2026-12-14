@@ -662,6 +662,114 @@ for L in lines:
         if len(pre) > fd: pre = pre.copy(); pre[-fd:] *= np.linspace(1, 0.3, fd)
         yv = np.concatenate([pre, inh, hel, post]); helium_t[:] = [round((len(pre) + len(inh)) / sr2, 3), round((len(pre) + len(inh) + len(hel)) / sr2, 3)]
         y = (yv / max(1e-6, np.abs(yv).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    bump_t = []
+    if L.get("bumpy"):  # EP119 voices upgrade: BUMPY RIDE. "bumpy": amt 0..1 or {"amt": 0..1, "rate": jolts per second on a rough surface
+        # (cobbles ~7, 0 = none), "at": [line seconds of big jolts (speed bumps)], "stutter": true}. Each jolt is a short modulated delay
+        # pulse (the voice is shaken: pitch dips and snaps back), a loudness dip and a low "thud" under it; big jolts also squeeze out
+        # a breathy "uh" grunt and (stutter) repeat the 60 ms before them ("s-s-shaking"). Line times of every jolt go to the page as
+        # "bumpy" so the body / camera can bounce on exactly the same beats.
+        bw = L["bumpy"] if isinstance(L["bumpy"], dict) else {"amt": float(L["bumpy"])}; amt_b = float(bw.get("amt", 1.0)); rate_b = float(bw.get("rate", 7.0))
+        rg_b = np.random.default_rng(__import__("zlib").crc32(("bump" + L["text"]).encode())); yv = np.asarray(y, dtype=np.float64); nn = len(yv); dur_b = nn / sr2; pk_b = float(np.abs(yv).max()) or 1
+        small = []
+        if rate_b > 0:
+            tcur = 0.05 + 0.1 * rg_b.random()
+            while tcur < dur_b - 0.05: small.append(tcur); tcur += (1.0 / rate_b) * (0.6 + 0.8 * rg_b.random())
+        bigs = sorted(float(x) for x in bw.get("at", []) if 0 <= float(x) < dur_b)
+        if bw.get("stutter") and bigs:   # repeat the 60 ms before each big jolt (from the last jolt backwards so indices stay valid)
+            for tj in reversed(bigs):
+                i0 = int(tj * sr2); r_ = int(0.06 * sr2)
+                if i0 > r_ * 2: ch = yv[i0 - r_:i0].copy() * np.hanning(r_); yv = np.concatenate([yv[:i0], ch, np.zeros(int(0.015 * sr2)), ch, yv[i0:]])
+            sh = 0.0; nb = []
+            for tj in bigs: nb.append(tj + sh + 2 * 0.075); sh += 2 * 0.075
+            small = [t_ + sum(0.15 for b in bigs if b < t_) for t_ in small]; bigs = nb
+        nn = len(yv); tq = np.arange(nn) / sr2; d = np.zeros(nn); g = np.ones(nn)
+        for tj in small: w_ = np.exp(-((tq - tj) / 0.022) ** 2); d += 0.0025 * amt_b * (0.6 + 0.8 * rg_b.random()) * w_; g -= 0.25 * amt_b * w_
+        for tj in bigs: w_ = np.exp(-((tq - tj) / 0.035) ** 2); d += 0.006 * w_; g -= 0.55 * w_
+        src = np.arange(nn) - d * sr2; yb = np.interp(src, np.arange(nn), yv) * np.clip(g, 0.2, 1.0)
+        for tj in small + bigs:   # low thud under every jolt (bigger for the big ones)
+            big_ = tj in bigs; m_ = int((0.12 if big_ else 0.06) * sr2); i0 = int(tj * sr2)
+            if i0 + m_ >= nn: continue
+            th = np.sin(2 * np.pi * (55 if big_ else 75) * np.arange(m_) / sr2) * np.exp(-np.arange(m_) / sr2 / (0.04 if big_ else 0.02)) * pk_b * (0.35 if big_ else 0.12 * amt_b)
+            yb[i0:i0 + m_] += th
+        for tj in bigs:   # breathy "uh" pushed out by the jolt (noise burst shaped like a vowel)
+            m_ = int(0.09 * sr2); i0 = int((tj + 0.01) * sr2)
+            if i0 + m_ >= nn: continue
+            nz = rg_b.standard_normal(m_); sp_ = np.fft.rfft(nz); fq = np.fft.rfftfreq(m_, 1 / sr2); sp_ *= np.exp(-((fq - 600) / 350) ** 2) + 0.6 * np.exp(-((fq - 1100) / 400) ** 2)
+            uh = np.fft.irfft(sp_, m_); uh = uh / (np.abs(uh).max() or 1) * pk_b * 0.3 * np.hanning(m_); yb[i0:i0 + m_] += uh
+        bump_t[:] = [round(t_, 3) for t_ in sorted(small + bigs)]
+        y = (yb / max(1e-6, np.abs(yb).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    wind_t = []
+    if L.get("windy"):  # EP122 voices upgrade: WINDY (shouting into a gale / rotor downwash). "windy": amt 0..1 or {"amt": 0..1,
+        # "gusts": [line seconds], "eat": [[s0, s1], ...] = stretches the wind blows away (a word nobody hears), "seed"}.
+        # Under the voice: 1/f wind noise whose brightness and level breathe slowly, a low mic-rumble, and a 9-14 Hz buffeting flutter.
+        # The voice itself dips and goes dull (lowpass) at random and hard in every gust; in an "eat" stretch it drops to ~12 %,
+        # muffled and smeared, so the caption can blow that word away. Gust times (incl. eat centres) go to the page as "windy".
+        ww = L["windy"] if isinstance(L["windy"], dict) else {"amt": float(L["windy"])}; amt_w = float(ww.get("amt", 1.0))
+        rg_w = np.random.default_rng(int(ww.get("seed", __import__("zlib").crc32(("wind" + L["text"]).encode()))))
+        yv = np.asarray(y, dtype=np.float64); pad_w = int(0.25 * sr2); yv = np.concatenate([np.zeros(pad_w // 2), yv, np.zeros(pad_w)]); nn = len(yv); tq = np.arange(nn) / sr2; pk_w = float(np.abs(yv).max()) or 1
+        off_w = (pad_w // 2) / sr2
+        gusts = [float(g_) + off_w for g_ in ww.get("gusts", [])]; eats = [(float(a_) + off_w, float(b_) + off_w) for a_, b_ in ww.get("eat", [])]
+        slow = np.interp(tq, np.linspace(0, tq[-1], 12), rg_w.random(12))   # slow random breathing of the wind
+        gk = 0.35 * amt_w * slow
+        for g_ in gusts: gk += 0.6 * np.exp(-((tq - g_) / 0.3) ** 2)
+        ek = np.zeros(nn)
+        for a_, b_ in eats: ek = np.maximum(ek, np.clip(np.minimum((tq - a_ + 0.04) / 0.08, (b_ + 0.04 - tq) / 0.08), 0, 1))
+        gk = np.clip(np.maximum(gk, ek), 0, 1)
+        k_ = np.hanning(17); k_ /= k_.sum(); yl = np.convolve(yv, k_, mode="same"); k2 = np.hanning(41); k2 /= k2.sum(); yll = np.convolve(yv, k2, mode="same")
+        flut = 1 - 0.22 * amt_w * (0.5 + 0.5 * np.sin(2 * np.pi * (9 + 5 * slow) * tq))
+        yvo = (yv * (1 - gk) + yl * gk) * (1 - 0.55 * gk) * flut
+        yvo = yvo * (1 - ek) + yll * ek * 0.12
+        nz = rg_w.standard_normal(nn); sp_ = np.fft.rfft(nz); fq = np.fft.rfftfreq(nn, 1 / sr2); sp_ /= np.sqrt(np.maximum(fq, 30)); sp_ *= np.exp(-fq / 2500); wn = np.fft.irfft(sp_, nn); wn /= (np.abs(wn).max() or 1)
+        sp2 = np.fft.rfft(rg_w.standard_normal(nn)); sp2 *= (fq < 140) * 1.0; rb = np.fft.irfft(sp2, nn); rb /= (np.abs(rb).max() or 1)
+        wl = (0.10 + 0.25 * gk) * amt_w; yw = yvo + pk_w * (wn * wl * 0.9 + rb * wl * 0.6 * flut)
+        wind_t[:] = [round(g_, 3) for g_ in sorted(gusts + [(a_ + b_) / 2 for a_, b_ in eats])]
+        y = (yw / max(1e-6, np.abs(yw).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    puff_t = {}
+    if L.get("puff"):  # EP125 voices upgrade: OUT OF BREATH (talking while running). "puff": amt 0..1 or {"amt": 0..1, "spm": footfalls
+        # per minute (default 170), "gasps": how many word gaps get a gasp (default 2), "end": true = a long wheeze after the line, "seed"}.
+        # (1) Every footfall shakes the voice: a short delay pulse (pitch jolt) + a loudness dip, so words bounce on the stride.
+        # (2) Breathiness: band noise (1-5 kHz) that follows the voice envelope, more of it the more tired (amt).
+        # (3) Gasps: the deepest word gaps get a sharp voiced-less in-breath "hhah" (noise with a rising formant 700->1800 Hz) plus a
+        #     short exhale, pushing the rest of the line later. (4) "end": a wheezy "hhhh-huh" tail. Footfalls and gasp spans go to the
+        #     page as "puff": {"steps": [...], "gasps": [[t0, t1], ...]} so the run cycle and chest heave lock to the audio.
+        pw = L["puff"] if isinstance(L["puff"], dict) else {"amt": float(L["puff"])}; amt_p = float(pw.get("amt", 1.0)); spm = float(pw.get("spm", 170))
+        rg_p = np.random.default_rng(int(pw.get("seed", __import__("zlib").crc32(("puff" + L["text"]).encode())))); yv = np.asarray(y, dtype=np.float64); pk_p = float(np.abs(yv).max()) or 1
+        def bpn_p(n, lo, hi):
+            X = np.fft.rfft(rg_p.normal(0, 1, n)); f = np.fft.rfftfreq(n, 1 / sr2); X[(f < lo) | (f > hi)] = 0; z = np.fft.irfft(X, n); return z / max(1e-9, np.abs(z).max())
+        def gasp(dur):   # in-breath with a rising formant, then a tiny exhale
+            n_ = int(dur * sr2); u = np.arange(n_) / n_; X = np.fft.rfft(rg_p.normal(0, 1, n_)); out_ = np.zeros(n_)
+            for a_, b_ in ((0, 0.5), (0.5, 1.0)):   # two halves with the formant moving up
+                i0, i1 = int(a_ * n_), int(b_ * n_); m_ = i1 - i0; Xs = np.fft.rfft(rg_p.normal(0, 1, m_)); f = np.fft.rfftfreq(m_, 1 / sr2)
+                fc = 700 + 1100 * (a_ + b_) / 2; Xs *= np.exp(-((f - fc) / 500) ** 2) + 0.4 * np.exp(-((f - 2 * fc) / 800) ** 2); z = np.fft.irfft(Xs, m_); out_[i0:i1] = z / max(1e-9, np.abs(z).max())
+            env_ = np.minimum(1, u / 0.35) ** 1.5 * np.minimum(1, (1 - u) / 0.12); ex = bpn_p(int(0.07 * sr2), 400, 1500) * np.hanning(int(0.07 * sr2)) * 0.35
+            return np.concatenate([out_ * env_ * 0.5, np.zeros(int(0.02 * sr2)), ex])
+        fr = int(0.01 * sr2); rms = np.array([np.sqrt(np.mean(yv[i:i + fr] ** 2)) for i in range(0, max(fr, len(yv) - fr), fr)])
+        sm_ = np.convolve(rms, np.ones(7) / 7, mode="same"); cand = []
+        for _ in range(int(pw.get("gasps", 2))):
+            lo_, hi_ = 12, len(sm_) - 12
+            if hi_ <= lo_: break
+            m_ = sm_.copy(); m_[:lo_] = 9; m_[hi_:] = 9
+            for c_ in cand: m_[max(0, c_ - 35):c_ + 35] = 9
+            c_ = int(np.argmin(m_))
+            if m_[c_] < 0.3 * rms.max(): cand.append(c_)
+        parts, prev, gsp = [], 0, []
+        for cut in sorted(c_ * fr for c_ in cand):
+            fd = int(0.008 * sr2); a_ = yv[prev:cut].copy(); a_[-fd:] *= np.linspace(1, 0, fd); parts.append(a_); t_ = sum(len(q) for q in parts)
+            gg = gasp(0.2 + 0.06 * amt_p) * pk_p * (0.5 + 0.4 * amt_p); gsp.append([t_ / sr2, (t_ + len(gg)) / sr2]); parts.append(gg); prev = cut
+        b_ = yv[prev:].copy()
+        if prev: fd = int(0.008 * sr2); b_[:fd] *= np.linspace(0, 1, fd)
+        yv = np.concatenate(parts + [b_])
+        if pw.get("end"):
+            t_ = len(yv) + int(0.05 * sr2); gg = gasp(0.26) * pk_p * 0.7; wz = bpn_p(int(0.35 * sr2), 900, 3500) * np.sin(np.pi * np.arange(int(0.35 * sr2)) / int(0.35 * sr2)) * pk_p * 0.3
+            yv = np.concatenate([yv, np.zeros(int(0.05 * sr2)), gg, np.zeros(int(0.04 * sr2)), wz]); gsp.append([t_ / sr2, (t_ + len(gg)) / sr2])
+        nn = len(yv); tq = np.arange(nn) / sr2; per = 60.0 / max(spm, 1); ph0 = 0.05 + per * rg_p.random()
+        steps = list(np.arange(ph0, nn / sr2, per)) if spm > 0 else [];   # spm 0 = standing / crawling: no stride
+        d = np.zeros(nn); g = np.ones(nn)
+        for tj in steps: w_ = np.exp(-((tq - tj) / 0.025) ** 2); d += 0.0018 * amt_p * w_; g -= 0.3 * amt_p * w_
+        yo = np.interp(np.arange(nn) - d * sr2, np.arange(nn), yv) * np.clip(g, 0.3, 1)
+        ev = np.convolve(np.abs(yv), np.ones(int(0.03 * sr2)) / int(0.03 * sr2), mode="same"); yo += bpn_p(nn, 1000, 5000) * ev * (0.35 + 0.6 * amt_p)
+        puff_t = {"steps": [round(float(s_), 3) for s_ in steps], "gasps": [[round(a, 3), round(b, 3)] for a, b in gsp]}
+        y = (yo / max(1e-6, np.abs(yo).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     cry_t = []
     if L.get("cry"):  # EP110 voices upgrade: CRY (bawling). "cry": amt 0..1 or {"amt": 0..1, "sobs": n per gap, "wail": seconds}.
         # (1) Tearful wobble: an irregular 6-8 Hz pitch shake (modulated fractional delay) + amplitude tremble, growing along the line.
@@ -735,7 +843,7 @@ for L in lines:
         sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
         c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
     wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {})})
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {}), **({"bumpy": bump_t} if bump_t else {}), **({"windy": wind_t} if wind_t else {}), **({"puff": puff_t} if puff_t else {})})
     for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])

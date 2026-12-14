@@ -252,3 +252,5 @@
 - EP112: a campfire is the only key light, so its flicker must be slow and small (two sines + noise, +-15 %) or the whole frame strobes; give faces a weak cool rim from the sky so the back half is not black.
 
 - EP117: in a POV the prop in front of the camera (glass case) fills the frame: move props out of the POV line first. Hue from hsv() must go through cos(2pi(h - [0,1/3,2/3])) or colours come out wrong.
+
+- EP113: a slow-mo stretch makes a line 2-3x longer: plan the next line after the stretched length, not the written one.
