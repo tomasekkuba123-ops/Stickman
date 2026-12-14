@@ -1360,3 +1360,78 @@ function makeKitchen(o = {}) {
   setBurners(true); setFreezer(0); update(0);
   return { group: G, K, knife, whisk, setBurners, setDoors, setFreezer, freezerL, update, doors, fdoor, pots };
 }
+/* ---------- EP70 environment upgrade: makeBowling({x}) — a cosmic bowling alley at fruit scale (props ~2x human size).
+   Room x -6.4..6.4, z -24.5..6.5, ceiling 4.6. THREE LANES centred at x = LANES[i] (-3.4, 0, 3.4), 2.2 wide, foul line at z 0, pin
+   decks at z -19.6..-21.2, the pit behind them (z -21.6..-23.4) under a hanging masking unit with a "FRUIT BOWL" neon face. Gutters with
+   neon strips, approach carpet z 0..3, benches and a ball return at x ±1.7 (z 3..5), scoring screens over the approach (drawScreen(i, painter)),
+   a golden-pin trophy on a pedestal at (5.4, 0, 5.2). Pins: pins[lane][j] (10 per lane, j = 0 head pin) with .home; setPins(lane, t,
+   hitT, power) knocks them down from hitT with seeded scatter (fly back, spin, fall into the pit) and resets them before hitT.
+   setNeon(k) dims the neon/blacklight; spots (one per lane) light the decks. ---------- */
+function makeBowling(o = {}) {
+  const BX = o.x ?? -39000, K = (x, y, z) => V(BX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(BX + x, y, z); b.receiveShadow = true; G.add(b); return b; };
+  const neon = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false }); const NEON = [];
+  const LANES = [-3.4, 0, 3.4], LW = 2.2, L0 = 0, PZ = -19.6;
+  // floor, walls, ceiling
+  const carpT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#1a1030"; g.fillRect(0, 0, w, w); const cs = ["#ff3ab8", "#3ae8ff", "#ffe23a", "#7a3aff"]; for (let i = 0; i < 60; i++) { g.strokeStyle = cs[i % 4]; g.lineWidth = 4; g.beginPath(); const x = hash(i) * w, y = hash(i * 3) * w; if (i % 3 === 0) g.arc(x, y, 8 + 10 * hash(i * 7), 0, 6.3); else { g.moveTo(x, y); g.lineTo(x + 20, y + 14); g.lineTo(x + 6, y + 28); } g.stroke(); } });
+  carpT.wrapS = carpT.wrapT = THREE.RepeatWrapping; carpT.repeat.set(4, 1.4);
+  bx(12.8, 0.1, 3.6, 0, -0.05, 4.7, mat("#ffffff", { map: carpT, roughness: 0.95 }));
+  const wallT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#140c28"; g.fillRect(0, 0, w, w); const cs = ["#ff3ab8", "#3ae8ff", "#ffe23a"]; for (let i = 0; i < 26; i++) { g.fillStyle = cs[i % 3]; g.globalAlpha = 0.55; const x = hash(i * 5) * w, y = hash(i * 9) * w; g.beginPath(); g.arc(x, y, 3 + 5 * hash(i), 0, 6.3); g.fill(); } g.globalAlpha = 1; });
+  wallT.wrapS = wallT.wrapT = THREE.RepeatWrapping; wallT.repeat.set(6, 2);
+  const wallM = mat("#ffffff", { map: wallT, roughness: 0.8 }), dark = mat("#120a1e", { roughness: 0.7 }), steel = mat("#a8acb4", { metalness: 0.85, roughness: 0.3 });
+  bx(0.2, 4.6, 31, -6.5, 2.3, -9, wallM); bx(0.2, 4.6, 31, 6.5, 2.3, -9, wallM); bx(13, 4.6, 0.2, 0, 2.3, 6.6, wallM); bx(13, 4.6, 0.2, 0, 2.3, -24.6, dark);
+  bx(13, 0.2, 31, 0, 4.7, -9, mat("#0c0816", { roughness: 0.9 }));
+  bx(12.8, 0.1, 2.4, 0, -0.05, 1.7, mat("#2a1e3a", { roughness: 0.6 }));   // approach floor between carpet and foul line... (z 0.5..2.9)
+  // lanes
+  const laneT = canvasTex(128, 512, (g, w, h) => { for (let i = 0; i < 16; i++) { g.fillStyle = ["#e8c48a", "#dcb478", "#f0cc94", "#d8ae70"][i % 4]; g.fillRect((i * w) / 16, 0, w / 16 + 1, h); } g.fillStyle = "rgba(120,70,20,0.18)"; for (let i = 0; i < 40; i++) g.fillRect(hash(i) * w, hash(i * 3) * h, 2, 30 + 40 * hash(i * 7));
+    g.fillStyle = "#3a1a6a"; for (let i = 0; i < 7; i++) { const x = (w * (i + 1)) / 8, y = h * 0.78 - Math.abs(i - 3) * 14; g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x - 5, y + 6); g.lineTo(x + 5, y + 6); g.fill(); } });
+  const laneM = mat("#ffffff", { map: laneT, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.4 });
+  const gutM = mat("#3a3a44", { metalness: 0.6, roughness: 0.4 });
+  for (const lx of LANES) { const ln = bx(LW, 0.08, 22.4, lx, 0.0, -10.4, laneM); ln.position.y = 0.0;
+    for (const s of [-1, 1]) { const gx = lx + s * (LW / 2 + 0.22); const gu = mesh(new THREE.CylinderGeometry(0.22, 0.22, 22.4, 12, 1, true, PI / 2, PI), gutM); gu.rotation.x = PI / 2; gu.rotation.y = 0; gu.position.set(BX + gx, 0.04, -10.4); G.add(gu);
+      const ns = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 22.4), neon(s < 0 ? "#3ae8ff" : "#ff3ab8")); ns.position.set(BX + gx + s * 0.25, 0.08, -10.4); G.add(ns); NEON.push(ns); }
+    const fl = new THREE.Mesh(new THREE.BoxGeometry(LW, 0.012, 0.06), neon("#ff2a2a")); fl.position.set(BX + lx, 0.05, L0); G.add(fl); NEON.push(fl); }
+  for (const dx of [-1.7, 1.7]) bx(0.4, 0.3, 22.4, dx, 0.12, -10.4, mat("#2a1e3a", { roughness: 0.5 }));   // dividers (ball-return channels)
+  bx(0.4, 0.3, 22.4, -5.3, 0.12, -10.4, dark); bx(0.4, 0.3, 22.4, 5.3, 0.12, -10.4, dark);
+  // pit + masking unit with the neon face
+  bx(12.8, 0.4, 2.0, 0, -0.35, -22.5, mat("#050308", { roughness: 1 }));
+  const maskT = canvasTex(1024, 160, (g, w, h) => { g.fillStyle = "#0e0820"; g.fillRect(0, 0, w, h); for (let i = 0; i < 3; i++) { const cx = (w * (i + 0.5)) / 3; g.font = "italic 900 70px Inter"; g.textAlign = "center"; g.lineWidth = 6; g.strokeStyle = ["#ff3ab8", "#3ae8ff", "#ffe23a"][i]; g.strokeText("FRUIT BOWL", cx, 104); } });
+  const maskU = new THREE.Mesh(new THREE.BoxGeometry(12.8, 1.4, 0.4), [dark, dark, dark, dark, new THREE.MeshBasicMaterial({ map: maskT, toneMapped: false }), dark]); maskU.position.set(BX, 3.2, -19.0); G.add(maskU); NEON.push(maskU);
+  bx(12.8, 0.15, 3.6, 0, 3.9, -20.8, dark);
+  // pins
+  const pinG = new THREE.LatheGeometry([[0.001, 0], [0.11, 0.02], [0.16, 0.2], [0.17, 0.32], [0.12, 0.52], [0.07, 0.62], [0.08, 0.7], [0.095, 0.76], [0.06, 0.84], [0.001, 0.86]].map(([r, y]) => new THREE.Vector2(r, y)), 18);
+  const pinT = canvasTex(64, 128, (g, w, h) => { g.fillStyle = "#fbfbf6"; g.fillRect(0, 0, w, h); g.fillStyle = "#e82a3a"; g.fillRect(0, h * 0.2, w, 7); g.fillRect(0, h * 0.27, w, 7); });
+  const pinM = mat("#ffffff", { map: pinT, roughness: 0.25, clearcoat: 1 });
+  const ROWS_ = [[0, 0], [-0.5, -0.55], [0.5, -0.55], [-1, -1.1], [0, -1.1], [1, -1.1], [-1.5, -1.65], [-0.5, -1.65], [0.5, -1.65], [1.5, -1.65]];
+  const pins = LANES.map((lx) => ROWS_.map(([px, pz]) => { const p = mesh(pinG, pinM, true); p.home = V(BX + lx + px * 0.6, 0.04, PZ + pz); p.position.copy(p.home); G.add(p); return p; }));
+  function setPins(lane, t, hitT, power = 1) { pins[lane].forEach((p, j) => { p.position.copy(p.home); p.rotation.set(0, 0, 0); p.visible = true; if (t < hitT) return;
+    const [px, pz] = ROWS_[j], delay = (-pz) * 0.06, u = Math.max(0, t - hitT - delay); if (u <= 0) return;
+    const side = px === 0 ? (hash(j * 13 + lane) - 0.5) : px; const vx = side * (1.6 + 1.4 * hash(j + lane * 7)) * power, vz = -(2.5 + 2.5 * hash(j * 3 + lane)) * power, vy = (1.4 + 1.6 * hash(j * 5 + lane * 3)) * power;
+    const T = Math.min(u, 1.6); let y = vy * T - 4.9 * T * T; p.position.x = p.home.x + vx * Math.min(T, 1.0) * (1 - 0.3 * T); p.position.z = p.home.z + vz * T; p.position.x = THREE.MathUtils.clamp(p.position.x, BX - 6.2, BX + 6.2);
+    const floor = p.position.z < -21.6 ? -0.9 : 0.04; p.position.y = Math.max(floor + 0.1, p.home.y + y);
+    const sp = 7 + 6 * hash(j * 11 + lane); p.rotation.set(-sp * T * 0.6, 0, side * sp * T * 0.5); if (p.position.y <= floor + 0.11) p.rotation.x = -PI / 2 + 0.2 * side; }); }
+  // ball return hoods + balls
+  const balls = []; const ballCols = ["#ff3ab8", "#3ae8ff", "#7a3aff", "#ffe23a", "#3aff7a"];
+  for (const dx of [-1.7, 1.7]) { const hood = mesh(new THREE.CapsuleGeometry(0.5, 0.8, 6, 16), mat("#2a1e5a", { roughness: 0.3, clearcoat: 1 }), true); hood.rotation.x = PI / 2; hood.position.set(BX + dx, 0.6, 3.4); G.add(hood);
+    const rack = mesh(new THREE.BoxGeometry(0.7, 0.12, 1.6), steel); rack.position.set(BX + dx, 0.75, 4.4); G.add(rack);
+    for (let i = 0; i < 3; i++) { const b = mesh(new THREE.SphereGeometry(0.24, 24, 16), mat(ballCols[(i + (dx > 0 ? 2 : 0)) % 5], { roughness: 0.12, clearcoat: 1, metalness: 0.1 }), true); b.position.set(BX + dx, 1.05, 3.85 + i * 0.5); G.add(b); balls.push(b); } }
+  // scoring screens over the approach
+  const screens = [], scrT = [];
+  LANES.forEach((lx, i) => { const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false })); sc.position.set(BX + lx, 3.5, 1.2); sc.rotation.x = 0.25; sc.rotation.y = PI; G.add(sc);
+    const back = mesh(new THREE.BoxGeometry(2.6, 1.35, 0.12), dark); back.position.set(BX + lx, 3.5, 1.28); back.rotation.x = 0.25; G.add(back); screens.push({ cv, tx, sc }); });
+  function drawScreen(i, painter) { const s = screens[i], g = s.cv.getContext("2d"); g.clearRect(0, 0, 512, 256); g.fillStyle = "#0a0620"; g.fillRect(0, 0, 512, 256); painter(g, 512, 256); s.tx.needsUpdate = true; }
+  LANES.forEach((_, i) => drawScreen(i, (g, w, h) => { g.strokeStyle = "#3ae8ff"; g.lineWidth = 3; for (let f = 0; f < 5; f++) g.strokeRect(14 + f * 97, 60, 90, 110); g.fillStyle = "#ffe23a"; g.font = "900 40px Inter"; g.textAlign = "left"; g.fillText(`LANE ${i + 1}`, 18, 44); }));
+  // benches behind the approach
+  for (const lx of LANES) { const bn = mesh(new THREE.TorusGeometry(1.3, 0.28, 10, 24, PI), mat("#ff3ab8", { roughness: 0.35, clearcoat: 0.8 }), true); bn.rotation.x = -PI / 2; bn.position.set(BX + lx, 0.45, 5.75); bn.scale.z = 0.6; G.add(bn); }
+  // golden pin trophy
+  const trophy = new THREE.Group(); trophy.position.copy(K(5.4, 0, 5.2)); G.add(trophy);
+  { const ped = mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.2, 20), mat("#2a1e3a", { roughness: 0.4 }), true); ped.position.y = 0.6; trophy.add(ped);
+    const gp = mesh(pinG, mat("#ffcc2a", { metalness: 1, roughness: 0.18 }), true); gp.scale.setScalar(1.2); gp.position.y = 1.2; trophy.add(gp); }
+  // lights: a spot over each pin deck, soft fills over the approach, neon glow
+  const spots = LANES.map((lx) => { const s = new THREE.SpotLight("#fff4e8", 30, 14, 0.5, 0.6, 1.2); s.position.set(BX + lx, 4.4, -17.0); s.target.position.set(BX + lx, 0, -20.4); G.add(s, s.target); return s; });
+  const fills = [-3, 3].map((x) => { const p = new THREE.PointLight("#c8a8ff", 6, 16, 1.6); p.position.set(BX + x, 4.0, 2.0); G.add(p); return p; });
+  const glows = [["#ff3ab8", -5.6], ["#3ae8ff", 5.6]].map(([c, x]) => { const p = new THREE.PointLight(c, 5, 14, 1.5); p.position.set(BX + x, 1.5, -6); G.add(p); return p; });
+  function setNeon(k) { glows.forEach((p) => (p.intensity = 5 * k)); NEON.forEach((m) => { const mm = Array.isArray(m.material) ? m.material[4] : m.material; if (!mm.userData.c) mm.userData.c = mm.color.clone(); mm.color.copy(mm.userData.c).multiplyScalar(0.25 + 0.75 * k); }); }
+  return { group: G, K, LANES, PZ, pins, setPins, balls, drawScreen, screens, trophy, spots, fills, glows, setNeon, maskU };
+}

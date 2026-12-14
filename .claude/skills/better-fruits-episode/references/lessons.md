@@ -150,3 +150,7 @@
 - Glossy studio floors under strong spots bloom into haze: keep roughness 0.4+ and the bloom threshold near 3. A character who turns to a door must get a camera on the door side, never keep the old front camera.
 
 - Distance voices need a visual cue too (arrow + "far away" tag), otherwise viewers think the audio is broken. Keep the line hidden NPC out of every shot until the reveal.
+
+- God rays need a dark surrounding; on a bright set the shafts vanish, so drop ambient before relying on RAYS.
+
+- In a narrow kitchen set, put cameras along the aisle; a camera behind a character facing the counter hides its face.

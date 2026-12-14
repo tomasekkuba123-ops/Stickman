@@ -1,0 +1,88 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  },
+  "ch": {
+   "voice": "bm_george",
+   "pitch": 1.05,
+   "speed": 1.0
+  }
+ },
+ "prefix": "vo67",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.7,
+   "text": "The golden whisk. Top shelf. Go.",
+   "fx": "whisper"
+  },
+  {
+   "who": "ch",
+   "t0": 7.0,
+   "text": "Ah! The fruit delivery!"
+  },
+  {
+   "who": "ch",
+   "t0": 9.4,
+   "text": "Perfect for my fruit salad."
+  },
+  {
+   "who": "pa",
+   "t0": 11.7,
+   "text": "FRUIT SALAD?!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 13.0,
+   "text": "Ooh, I love fruit salad!"
+  },
+  {
+   "who": "sb",
+   "t0": 14.9,
+   "text": "Banana. WE are the fruit salad."
+  },
+  {
+   "who": "pa",
+   "t0": 19.2,
+   "text": "IT'S FREEZING!",
+   "fx": "shout",
+   "room": "small"
+  },
+  {
+   "who": "gd",
+   "t0": 20.9,
+   "text": "Do you mind? I'm chilling.",
+   "room": "small"
+  },
+  {
+   "who": "sb",
+   "t0": 23.2,
+   "text": "Why are you in the freezer?",
+   "room": "small"
+  },
+  {
+   "who": "gd",
+   "t0": 25.0,
+   "text": "I'm a popsicle. Also, you're under arrest.",
+   "room": "small"
+  }
+ ]
+}

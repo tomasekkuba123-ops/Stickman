@@ -91,3 +91,5 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP63 | visuals | fx.js GRADE xray (inverted luminance + glowing edges + scanlines, xcol tint, keepHue keeps gold) + twin (binocular two-lens wipe) |
 | EP64 | environment | env_kit makeStudio: game-show set (LED wall, podiums with buzzers and score screens, audience bleachers, prize door, studio lights with 3 modes) |
 | EP65 | voices | make_vo "dist" (distance: lowpass, quieter, room echo grows with metres) + "pan" (left/right in the mix), the caption shows an arrow and "(far away)" |
+| EP66 | visuals | RAYS god rays: volumetric light shafts in the grade |
+| EP67 | environment | makeKitchen: tiles, stoves, pans, freezer |
