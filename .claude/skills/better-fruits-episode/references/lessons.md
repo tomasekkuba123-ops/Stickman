@@ -178,3 +178,5 @@
 - Tilt-shift only reads as a miniature from high up, looking down at 35-50 degrees, with lots of small detail in the sharp band. A low shot just looks out of focus. Raise saturation and contrast with it.
 
 - A solid box behind a glass porthole hides whatever is inside the drum: a cabinet with a window needs a real hole in its front (shape with a hole + thin walls). A dark disc for the recess does the same, so use a ring.
+
+- Breath pants need gain ~0.6 or they vanish under music; TTS ellipses do not always make a pause, so the pant is placed on detected gaps (>=8 frames).

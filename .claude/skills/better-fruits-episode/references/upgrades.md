@@ -105,3 +105,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP77 | voices | make_vo "gramophone": 0..1 per line, a 1920s record: horn band-pass, tube saturation, wow + flutter, hiss with the once-per-turn thump, crackle clicks, needle noise lead-in |
 | EP78 | visuals | fx GRADE.tilt/tiltY/tiltW: tilt-shift miniature (sharp band, growing 24-tap disc blur with bright-tap bokeh) + drone HUD and SIGNAL LOST static |
 | EP79 | environment | env_kit makeLaundromat({x}): washers with spinning drums + opening portholes (holeBox cabinets), soap machine, MEGA DRY dryer that tumbles its load, folding table, chairs, night window, neon sign, floor foam |
+| EP80 | voices | make_vo "breath": band-limited pants in gaps, inhale/exhale, breathy noise + tremor |

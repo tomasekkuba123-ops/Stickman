@@ -1,0 +1,74 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo80",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.5,
+   "text": "Almost... there... Keep... climbing...",
+   "breath": 0.7
+  },
+  {
+   "who": "bn",
+   "t0": 8.0,
+   "text": "My legs... are... noodles...",
+   "breath": 0.5
+  },
+  {
+   "who": "pa",
+   "t0": 10.6,
+   "text": "I CAN'T... FEEL... MY LEAVES!",
+   "fx": "shout",
+   "breath": 1.0
+  },
+  {
+   "who": "sb",
+   "t0": 14.2,
+   "text": "We did it... The golden... flag...",
+   "breath": 0.8
+  },
+  {
+   "who": "gd",
+   "t0": 17.6,
+   "text": "Took you long enough."
+  },
+  {
+   "who": "pa",
+   "t0": 19.8,
+   "text": "HOW... ARE YOU... NOT TIRED?!",
+   "fx": "shout",
+   "breath": 0.8
+  },
+  {
+   "who": "gd",
+   "t0": 22.9,
+   "text": "Chair lift. Two dollars."
+  },
+  {
+   "who": "bn",
+   "t0": 25.2,
+   "text": "There's... a chair lift?",
+   "breath": 0.3
+  }
+ ]
+}

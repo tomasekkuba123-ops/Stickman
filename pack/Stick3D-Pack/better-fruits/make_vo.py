@@ -220,6 +220,37 @@ for L in lines:
         for _ in range(int((10 + 30 * ag) * n1 / sr2)):
             at = int(rg.integers(0, n1 - 200)); ln = int(rg.integers(8, 60)); y[at:at + ln] += pk * rg.uniform(0.15, 0.6) * ag * rg.choice([-1, 1]) * np.exp(-np.arange(ln) / (ln / 4))
         y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
+    if L.get("breath"):  # EP80 voices upgrade: OUT OF BREATH. "breath": 0..1 = how tired. Every pause inside the line (TTS pauses on "..." and
+        # commas, >= 0.1 s) gets a pant inserted (a sharp exhale + a quick rising inhale, band-limited noise), the line starts with an inhale and
+        # ends with a long exhale; the voice gets breathy (high-band noise that follows the voice envelope) and a slight 5.5 Hz tremor.
+        bb = float(L["breath"]); rg = np.random.default_rng(__import__("zlib").crc32(("br" + L["text"]).encode()))
+        def bpn(n, lo, hi):   # band-limited noise via FFT masking
+            X = np.fft.rfft(rg.normal(0, 1, n)); f = np.fft.rfftfreq(n, 1 / sr2); X *= np.clip((f - lo * 0.8) / (lo * 0.4), 0, 1) * np.clip((hi * 1.2 - f) / (hi * 0.4), 0, 1)
+            z = np.fft.irfft(X, n); return z / max(1e-9, np.abs(z).max())
+        pk = float(np.abs(y).max()) or 1.0
+        def pant(scale=1.0):
+            ne = int((0.16 + 0.06 * bb) * sr2 * scale); ni = int((0.13 + 0.05 * bb) * sr2 * scale); gp = int(0.04 * sr2)
+            ex = bpn(ne, 500, 2600) * np.exp(-np.linspace(0, 4.5, ne)) * np.clip(np.linspace(0, 12, ne), 0, 1)
+            inh = bpn(ni, 1400, 5200) * np.sin(np.linspace(0, np.pi, ni)) ** 1.5
+            return np.concatenate([ex * 0.65, np.zeros(gp), inh * 0.45, np.zeros(gp)]) * pk * (0.55 + 0.45 * bb)
+        fr = int(0.01 * sr2); nfr = len(y) // fr; rms = np.array([np.sqrt(np.mean(y[i * fr:(i + 1) * fr] ** 2)) for i in range(nfr)]); thr = 0.06 * rms.max()
+        loud = np.where(rms > thr)[0]; first, last = (loud[0], loud[-1]) if len(loud) else (0, nfr - 1)
+        cuts = []; i = first
+        while i < last:
+            if rms[i] <= thr:
+                j = i
+                while j < last and rms[j] <= thr: j += 1
+                if j - i >= 8: cuts.append(((i + j) // 2) * fr)
+                i = j
+            else: i += 1
+        parts = [pant(0.9), np.zeros(int(0.05 * sr2))]; prev = 0
+        for c in cuts: parts += [y[prev:c], pant(1.0 + 0.3 * rg.random())]; prev = c
+        parts += [y[prev:], pant(1.3)[: int(0.3 * sr2)] * 1.2]
+        y = np.concatenate(parts).astype(np.float64)
+        # breathiness + tremor
+        env_ = np.convolve(np.abs(y), np.ones(int(0.02 * sr2)) / int(0.02 * sr2), mode="same")
+        y = y * (1 + 0.12 * bb * np.sin(2 * np.pi * 5.5 * np.arange(len(y)) / sr2)) + bpn(len(y), 2000, 7000) * env_ * 0.9 * bb
+        y = (y / max(1e-6, np.abs(y).max()) * 0.9).astype(np.float32); sf.write(name, y, sr2)
     nd = len(y); echo_t = []; ny = None
     if L.get("canyon"):  # EP74 voices upgrade: CANYON ECHO. "canyon": {"n": 3, "gap": 0.6, "tail": 0.6, "decay": 0.55, "lp": 0.35}.
         # The last `tail` seconds (the last word) come back n times from across the canyon, `gap` s apart: each repeat is quieter (decay^i),
