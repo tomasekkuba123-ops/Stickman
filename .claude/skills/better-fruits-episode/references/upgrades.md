@@ -94,3 +94,5 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP66 | visuals | RAYS god rays: volumetric light shafts in the grade |
 | EP67 | environment | makeKitchen: tiles, stoves, pans, freezer |
 | EP69 | visuals | GRADE haze/mir: heat shimmer + inferior mirage mirroring the sky |
+| EP70 | environment | makeBowling: cosmic bowling alley, lanes, pins with setPins physics, neon, scoring screens |
+| EP71 | voices | make_vo doppler {v, d, at}: pass-by pitch/speed/loudness shift |

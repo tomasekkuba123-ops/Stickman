@@ -1395,7 +1395,7 @@ function makeBowling(o = {}) {
   bx(0.4, 0.3, 22.4, -5.3, 0.12, -10.4, dark); bx(0.4, 0.3, 22.4, 5.3, 0.12, -10.4, dark);
   // pit + masking unit with the neon face
   bx(12.8, 0.4, 2.0, 0, -0.35, -22.5, mat("#050308", { roughness: 1 }));
-  const maskT = canvasTex(1024, 160, (g, w, h) => { g.fillStyle = "#0e0820"; g.fillRect(0, 0, w, h); for (let i = 0; i < 3; i++) { const cx = (w * (i + 0.5)) / 3; g.font = "italic 900 70px Inter"; g.textAlign = "center"; g.lineWidth = 6; g.strokeStyle = ["#ff3ab8", "#3ae8ff", "#ffe23a"][i]; g.strokeText("FRUIT BOWL", cx, 104); } });
+  const maskT = canvasTex(1024, 160, (g, w, h) => { g.fillStyle = "#0e0820"; g.fillRect(0, 0, w, h); for (let i = 0; i < 3; i++) { const cx = (w * (i + 0.5)) / 3; let fs = 70; g.font = "italic 900 70px Inter"; const tw = g.measureText("FRUIT BOWL").width; if (tw > w / 3 * 0.88) fs = Math.floor(70 * (w / 3 * 0.88) / tw); g.font = "italic 900 " + fs + "px Inter"; g.textAlign = "center"; g.lineWidth = 6; g.strokeStyle = ["#ff3ab8", "#3ae8ff", "#ffe23a"][i]; g.strokeText("FRUIT BOWL", cx, 80 + fs * 0.34); } });
   const maskU = new THREE.Mesh(new THREE.BoxGeometry(12.8, 1.4, 0.4), [dark, dark, dark, dark, new THREE.MeshBasicMaterial({ map: maskT, toneMapped: false }), dark]); maskU.position.set(BX, 3.2, -19.0); G.add(maskU); NEON.push(maskU);
   bx(12.8, 0.15, 3.6, 0, 3.9, -20.8, dark);
   // pins
@@ -1434,4 +1434,102 @@ function makeBowling(o = {}) {
   const glows = [["#ff3ab8", -5.6], ["#3ae8ff", 5.6]].map(([c, x]) => { const p = new THREE.PointLight(c, 5, 14, 1.5); p.position.set(BX + x, 1.5, -6); G.add(p); return p; });
   function setNeon(k) { glows.forEach((p) => (p.intensity = 5 * k)); NEON.forEach((m) => { const mm = Array.isArray(m.material) ? m.material[4] : m.material; if (!mm.userData.c) mm.userData.c = mm.color.clone(); mm.color.copy(mm.userData.c).multiplyScalar(0.25 + 0.75 * k); }); }
   return { group: G, K, LANES, PZ, pins, setPins, balls, drawScreen, screens, trophy, spots, fills, glows, setNeon, maskU };
+}
+/* ---------- EP73 environment upgrade: makeCarWash({x}) — a night tunnel car wash ("SUPER SUDS") at fruit scale.
+   Tunnel x -3.2..3.2, z -8 (entrance) .. 8 (exit), roof 4.4; the car drives +z along a conveyor (guide rails at x ±1.0).
+   Stations: SOAK spray arch z -6, TRIPLE FOAM curtain z -3, wrap brushes (x ±2.3) at z 0 + a top brush at z 1.6 (topY(h) sets its
+   height), RINSE arch z 4, BLOWER hood z 6.5. update(t, on) animates them: on = {soak, foam, brush, rinse, blow} in 0..1 (missing = 0).
+   Entrance neon sign, exit traffic light (setLight("red"|"green")), wet floor, outside asphalt lot with lamp posts. ---------- */
+function makeCarWash(o = {}) {
+  const WX = o.x ?? -45000, K = (x, y, z) => V(WX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const bx = (w, h, d, x, y, z, m, sh = false) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m, sh); b.position.set(WX + x, y, z); b.receiveShadow = true; G.add(b); return b; };
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  // outside lot
+  const asT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#26262c"; g.fillRect(0, 0, w, w); for (let i = 0; i < 900; i++) { g.fillStyle = hash(i) > 0.5 ? "#2e2e36" : "#1e1e24"; g.fillRect(hash(i * 3) * w, hash(i * 7) * w, 2, 2); } });
+  asT.wrapS = asT.wrapT = THREE.RepeatWrapping; asT.repeat.set(10, 10);
+  bx(60, 0.1, 70, 0, -0.06, 0, mat("#ffffff", { map: asT, roughness: 0.55, clearcoat: 0.3 }));
+  for (const z of [-16, 16]) for (const s of [-1, 1]) { const st = mesh(new THREE.BoxGeometry(0.15, 0.012, 3.2), glow("#f4f4f4")); st.position.set(WX + s * 1.9, 0.01, z + (z < 0 ? -3 : 3)); G.add(st); }
+  // tunnel shell: tiles inside, painted outside
+  const tileT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#9ab8d0"; g.fillRect(0, 0, w, w); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 3 ? "#e8f2fa" : "#d4e6f4"; g.fillRect(i * 32 + 2, j * 32 + 2, 28, 28); } });
+  tileT.wrapS = tileT.wrapT = THREE.RepeatWrapping; tileT.repeat.set(6, 2);
+  const tileM = mat("#ffffff", { map: tileT, roughness: 0.3, clearcoat: 0.6 }), outM = mat("#2a6ad8", { roughness: 0.5 }), trimM = mat("#ffd23a", { roughness: 0.4 });
+  for (const s of [-1, 1]) { bx(0.12, 4.4, 16, s * 3.2, 2.2, 0, tileM); bx(0.1, 4.6, 16.2, s * 3.32, 2.3, 0, outM); bx(0.14, 0.3, 16.2, s * 3.38, 4.3, 0, trimM);
+    // window strip
+    const win = bx(0.05, 0.7, 13, s * 3.13, 3.3, 0, glow("#7af0ff")); win.material.color.multiplyScalar(0.6); }
+  bx(6.6, 0.16, 16.2, 0, 4.48, 0, outM); bx(6.4, 0.06, 16, 0, 4.4, 0, mat("#dfe8f0", { roughness: 0.6 }));
+  for (const z of [-8, 8]) { bx(6.9, 0.9, 0.4, 0, 4.7, z, outM); bx(0.4, 4.9, 0.4, -3.35, 2.45, z, trimM); bx(0.4, 4.9, 0.4, 3.35, 2.45, z, trimM); }
+  // wet floor + conveyor
+  const flT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#5a6068"; g.fillRect(0, 0, w, w); g.fillStyle = "#4a5058"; for (let i = 0; i < 4; i++) g.fillRect(0, i * 64, w, 3); for (let i = 0; i < 60; i++) { g.fillStyle = "rgba(150,200,255,0.12)"; g.beginPath(); g.ellipse(hash(i) * w, hash(i * 5) * w, 10 + 20 * hash(i * 3), 5 + 8 * hash(i * 9), 0, 0, 6.3); g.fill(); } });
+  flT.wrapS = flT.wrapT = THREE.RepeatWrapping; flT.repeat.set(2, 5);
+  bx(6.3, 0.06, 16, 0, -0.02, 0, mat("#ffffff", { map: flT, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }));
+  const railM = mat("#ffcc2a", { metalness: 0.6, roughness: 0.3 });
+  for (const s of [-1, 1]) bx(0.12, 0.16, 22, s * 1.0, 0.06, 0, railM);
+  const grate = bx(0.5, 0.02, 15, 0, 0.02, 0, mat("#202428", { metalness: 0.8, roughness: 0.5 }));
+  // entrance neon sign
+  const signT = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = "#0a1030"; g.fillRect(0, 0, w, h); g.font = "italic 900 120px Inter"; g.textAlign = "center"; g.lineWidth = 10; g.strokeStyle = "#ff3ab8"; g.strokeText("SUPER SUDS", w / 2, 150); g.fillStyle = "#ffffff"; g.fillText("SUPER SUDS", w / 2, 150);
+    g.font = "900 44px Inter"; g.fillStyle = "#7af0ff"; g.fillText("CAR WASH · OPEN 24/7", w / 2, 222); for (let i = 0; i < 14; i++) { g.fillStyle = ["#7af0ff", "#ff3ab8", "#ffe23a"][i % 3]; g.beginPath(); g.arc(30 + i * 74, 28, 12, 0, 6.3); g.fill(); } });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.4), new THREE.MeshBasicMaterial({ map: signT, toneMapped: false })); sign.position.copy(K(0, 5.7, -8.25)); sign.rotation.y = PI; G.add(sign);
+  const sback = bx(5.8, 1.6, 0.15, 0, 5.7, -8.1, outM);
+  const exT = canvasTex(512, 128, (g, w, h) => { g.fillStyle = "#0a1030"; g.fillRect(0, 0, w, h); g.font = "italic 900 84px Inter"; g.textAlign = "center"; g.fillStyle = "#7aff9a"; g.fillText("DRIVE OUT ▶", w / 2, 96); });
+  const exs = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: exT, toneMapped: false })); exs.position.copy(K(0, 4.7, 8.22)); G.add(exs);
+  // exit traffic light
+  const tl = new THREE.Group(); tl.position.copy(K(2.7, 3.2, 8.3)); G.add(tl);
+  const tlb = mesh(new THREE.BoxGeometry(0.5, 1.1, 0.3), mat("#111")); tl.add(tlb);
+  const lamps = { red: new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), glow("#ff2030")), green: new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), glow("#30ff60")) };
+  lamps.red.position.set(0, 0.25, 0.14); lamps.green.position.set(0, -0.25, 0.14); tl.add(lamps.red, lamps.green);
+  function setLight(c) { lamps.red.material.color.set(c === "red" ? "#ff2030" : "#3a0808"); lamps.green.material.color.set(c === "green" ? "#30ff60" : "#083a10"); }
+  setLight("red");
+  // arch helper
+  const pipeM = mat("#c8d0d8", { metalness: 0.85, roughness: 0.25 });
+  function arch(z, col, label) { const a = new THREE.Group(); a.position.copy(K(0, 0, z)); G.add(a);
+    for (const s of [-1, 1]) { const p = mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.6, 10), pipeM); p.position.set(s * 2.75, 1.8, 0); a.add(p); }
+    const top = mesh(new THREE.CylinderGeometry(0.09, 0.09, 5.6, 10), pipeM); top.rotation.z = PI / 2; top.position.y = 3.6; a.add(top);
+    const lb = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.42), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(400, 84, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); g.fillStyle = "#0a1030"; g.font = "italic 900 60px Inter"; g.textAlign = "center"; g.fillText(label, w / 2, 62); }) }));
+    lb.position.set(0, 3.95, -0.12); lb.rotation.y = PI; a.add(lb);
+    // spray cones from nozzles toward the middle
+    const sprM = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.0, depthWrite: false, toneMapped: false });
+    const sprays = []; const NZ = [[-2.7, 0.6], [-2.7, 1.5], [-2.7, 2.4], [2.7, 0.6], [2.7, 1.5], [2.7, 2.4], [-1.6, 3.55], [-0.5, 3.55], [0.5, 3.55], [1.6, 3.55]];
+    for (const [x, y] of NZ) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.6, 16, 1, true), sprM); const side = y > 3 ? 0 : Math.sign(x);
+      c.position.set(x - side * 0.8, y - (side ? 0 : 0.8), 0); c.rotation.z = side ? side * -PI / 2 : PI; c.rotation.z = side ? (side > 0 ? -PI / 2 : PI / 2) : 0; a.add(c); sprays.push(c); }
+    return { a, sprays, sprM }; }
+  const SOAK = arch(-6, "#ff7ad0", "PRE-SOAK"), RINSE = arch(4, "#7ad8ff", "RINSE");
+  // triple foam curtain: blobs falling from a bar
+  const FOAM = arch(-3, "#ffe23a", "TRIPLE FOAM"); FOAM.sprM.opacity = 0;
+  const foamCols = ["#ff8ad8", "#8ad8ff", "#fff08a", "#ffffff"];
+  const blobs = []; for (let i = 0; i < 70; i++) { const b = mesh(new THREE.SphereGeometry(0.16 + 0.12 * hash(i * 3), 10, 8), mat(foamCols[i % 4], { roughness: 0.9, sheen: 1 })); G.add(b); blobs.push(b); }
+  // wrap brushes + top brush (fringe strips around a core)
+  const fringeCols = ["#2a6aff", "#ff3a6a", "#ffd23a", "#2a6aff"];
+  function brush(len, r, n) { const g = new THREE.Group(); const core = mesh(new THREE.CylinderGeometry(0.12, 0.12, len + 0.4, 10), pipeM); g.add(core);
+    for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2, st = mesh(new THREE.BoxGeometry(0.05, len, r), mat(fringeCols[i % 4], { roughness: 0.8 })); st.position.set(Math.cos(a) * r * 0.5, 0, Math.sin(a) * r * 0.5); st.rotation.y = PI / 2 - a; g.add(st); }
+    G.add(g); return g; }
+  const wrapL = brush(3.0, 0.95, 28), wrapR = brush(3.0, 0.95, 28); wrapL.position.copy(K(-2.35, 1.7, 0)); wrapR.position.copy(K(2.35, 1.7, 0));
+  for (const s of [-1, 1]) { const hang = mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 8), pipeM); hang.position.copy(K(s * 2.35, 3.8, 0)); G.add(hang); }
+  const top = brush(4.6, 0.9, 30); top.rotation.order = "ZYX"; top.rotation.z = PI / 2; const topG = new THREE.Group(); topG.add(top); topG.position.copy(K(0, 3.3, 1.6)); G.add(topG); G.remove(top); topG.add(top);
+  for (const s of [-1, 1]) { const hang = mesh(new THREE.BoxGeometry(0.12, 1.0, 0.12), pipeM); hang.position.copy(K(s * 2.6, 3.9, 1.6)); G.add(hang); }
+  function topY(h) { topG.position.y = h; }
+  // blower hood
+  const blowG = new THREE.Group(); blowG.position.copy(K(0, 3.55, 6.5)); G.add(blowG);
+  { const hood = mesh(rbox(5.2, 0.6, 1.0, 0.2), mat("#ff3a6a", { roughness: 0.4, clearcoat: 0.8 }), true); blowG.add(hood);
+    for (const x of [-1.6, 0, 1.6]) { const nz = mesh(new THREE.CylinderGeometry(0.32, 0.22, 0.5, 16), mat("#20242a", { metalness: 0.5, roughness: 0.4 })); nz.position.set(x, -0.5, 0); blowG.add(nz); }
+    const bt = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.42), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(400, 84, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.fillStyle = "#ff3a6a"; g.font = "italic 900 60px Inter"; g.textAlign = "center"; g.fillText("TURBO DRY", w / 2, 62); }) }));
+    bt.position.set(0, 0, -0.51); bt.rotation.y = PI; blowG.add(bt); }
+  const airM = new THREE.MeshBasicMaterial({ color: "#e8f8ff", transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+  const air = []; for (let i = 0; i < 24; i++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.04, 0.9), airM); G.add(l); air.push(l); }
+  // lights: coloured tubes along the roof + point lights
+  const tubes = [["#ff3ab8", -2.4], ["#3ae8ff", 2.4]].map(([c, x]) => { const t_ = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 15, 8), glow(c)); t_.rotation.x = PI / 2; t_.position.copy(K(x, 4.3, 0)); G.add(t_); return t_; });
+  const lights = [[-5, "#ffffff", 7], [0, "#c8e8ff", 8], [5, "#ffffff", 7]].map(([z, c, i]) => { const p = new THREE.PointLight(c, i, 12, 1.4); p.position.copy(K(0, 4.0, z)); G.add(p); return p; });
+  const tint = [["#ff3ab8", -2.6], ["#3ae8ff", 2.6]].map(([c, x]) => { const p = new THREE.PointLight(c, 4, 9, 1.6); p.position.copy(K(x, 3.6, -1)); G.add(p); return p; });
+  const lamp = (x, z) => { const p = mesh(new THREE.CylinderGeometry(0.08, 0.1, 6, 8), mat("#30343a")); p.position.copy(K(x, 3, z)); G.add(p); const h = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.4), glow("#ffe8b8")); h.position.copy(K(x - 0.35, 6, z)); G.add(h); const l = new THREE.PointLight("#ffd8a0", 10, 16, 1.4); l.position.copy(K(x - 0.4, 5.6, z)); G.add(l); return l; };
+  const lotLights = [lamp(7, -15), lamp(-6.5, 14), lamp(7, 16)];
+  function update(t, on = {}) {
+    const so = on.soak || 0, fo = on.foam || 0, br = on.brush || 0, ri = on.rinse || 0, bl = on.blow || 0;
+    SOAK.sprM.opacity = 0.32 * so; SOAK.sprays.forEach((c, i) => { c.visible = so > 0.01; c.scale.set(1 + 0.1 * Math.sin(t * 40 + i), 1 + 0.08 * Math.sin(t * 33 + i * 2), 1); });
+    RINSE.sprM.opacity = 0.3 * ri; RINSE.sprays.forEach((c, i) => { c.visible = ri > 0.01; c.scale.set(1 + 0.1 * Math.sin(t * 38 + i), 1 + 0.08 * Math.sin(t * 29 + i * 2), 1); });
+    FOAM.sprays.forEach((c) => (c.visible = false));
+    blobs.forEach((b, i) => { const ph = hash(i * 7), x = -2.4 + 4.8 * hash(i * 13), u = (t * 0.9 + ph) % 1; b.visible = fo > 0.01; b.position.copy(K(x, 3.5 - u * 3.4, -3 + 0.3 * (hash(i * 5) - 0.5))); b.scale.setScalar(fo * (0.8 + 0.4 * Math.sin(t * 3 + i))); });
+    const sp = br * t * 9; wrapL.rotation.y = sp; wrapR.rotation.y = -sp; top.rotation.y = sp * 0.8;
+    airM.opacity = 0.35 * bl; air.forEach((l, i) => { const x = -2.2 + 4.4 * hash(i * 3), u = (t * 2.6 + hash(i * 11)) % 1; l.visible = bl > 0.01; l.position.copy(K(x, 3.0 - u * 2.6, 6.5 + 0.4 * (hash(i) - 0.5))); });
+  }
+  update(0);
+  return { group: G, K, update, topY, setLight, wrapL, wrapR, top: topG, blobs, lights, tint, lotLights, sign, lamps };
 }

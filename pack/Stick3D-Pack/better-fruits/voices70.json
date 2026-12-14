@@ -1,0 +1,73 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo70",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.7,
+   "text": "The golden pin. Knock it down and it's ours."
+  },
+  {
+   "who": "bn",
+   "t0": 7.3,
+   "text": "But I don't know how to bowl!"
+  },
+  {
+   "who": "pa",
+   "t0": 9.3,
+   "text": "THEN YOU'RE THE BALL!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 13.0,
+   "text": "Wheeeeee!"
+  },
+  {
+   "who": "pa",
+   "t0": 16.3,
+   "text": "STRIKE!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 20.2,
+   "text": "Nice strike. I'll take that."
+  },
+  {
+   "who": "sb",
+   "t0": 22.5,
+   "text": "Hey! That's our golden pin!"
+  },
+  {
+   "who": "gd",
+   "t0": 24.4,
+   "text": "Strike three. You're out."
+  },
+  {
+   "who": "bn",
+   "t0": 26.5,
+   "text": "Can I go again?"
+  }
+ ]
+}

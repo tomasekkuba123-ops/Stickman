@@ -175,6 +175,17 @@ for L in lines:
             elif r < 0.5 * gs: outz.append(np.repeat(ch[::2], 1)[: len(ch)])
             else: outz.append(ch)
         y = np.concatenate(outz).astype(np.float32); sf.write(name, y, sr2)
+    if L.get("doppler"):  # EP71 voices upgrade: DOPPLER pass-by. "doppler": {"v": speed m/s, "d": closest distance m, "at": 0..1 = when in
+        # the line the speaker passes the listener}. The line is re-read at a varying rate (pitch + speed together, like a tape): higher while
+        # coming closer, dropping as it flies away; loudness ~ (d/r)^0.9 and a lowpass on the far ends. Cartoon speed of sound (110 m/s) so the
+        # bend is obvious. The speaker's motion in the scene must pass the camera at t0 + at * length.
+        dp = L["doppler"]; vd = float(dp.get("v", 14)); dd = float(dp.get("d", 2.5)); at = float(dp.get("at", 0.5)); cs = 110.0
+        n = len(y); tp = at * n / sr2; pos, outd, gain = 0.0, [], []
+        while pos < n - 1:
+            tt = pos / sr2; x = vd * (tt - tp); r = (x * x + dd * dd) ** 0.5; vr = -vd * x / r   # radial speed toward the listener
+            outd.append(pos); gain.append(min(1.0, (dd / r) ** 0.9)); pos += 1.0 / (1.0 - vr / cs)
+        y = np.interp(np.array(outd), np.arange(n), y) * np.maximum(0.12, np.array(gain))
+        y = (y / max(1e-6, np.abs(y).max()) * 0.92).astype(np.float32); sf.write(name, y, sr2)
     if L.get("underwater"):  # EP68 voices upgrade: talking underwater (in a diving helmet / under the sea). "underwater": 0..1.
         # Muffled (lowpass falls to ~700 Hz), wobbling pitch (slow vibrato), a short tinny helmet echo, and BUBBLES: a burst of blub pops
         # (rising sine chirps 300-900 Hz, 25-60 ms) on loud syllables + a gurgle at the end; seeded by the text.

@@ -156,3 +156,7 @@
 - In a narrow kitchen set, put cameras along the aisle; a camera behind a character facing the counter hides its face.
 
 - A prop that must appear later (the juice stand) has to be hidden until its beat, or it spoils the reveal in wide shots.
+
+- Canvas text repeated in slots must be measured (measureText) and shrunk to fit, or the copies overlap; it showed in the hook frame.
+
+- When an effect is timed in the audio (doppler pass), drive the animation from the voice line timing, not the other way round.
