@@ -123,3 +123,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP95 | voices | make_vo "shiver": stuttered first syllable, jaw-chatter tremolo + pitch wobble, teeth clicks in pauses, lip-trill brrr |
 | EP96 | visuals | fx GRADE.glitch: torn rows, corrupted macroblocks, jumping RGB split, noise lines, channel-swap flashes; plus a live security monitor fed by a WebGLRenderTarget |
 | EP97 | environment | env_kit makeGarage: painted bays, striped pillars with bay plates, parked cars, flickering fluorescent tubes, EXIT signs, P3 roundels, exit barrier, pay booth with sliding window, lane(u) driving path |
+| EP98 | voices | make_vo "mouthful": chewing jaw crossfades a muffled and a closed-mouth voice at ~3.3 Hz, wet squelches in pauses, a gulp at the end |

@@ -1,0 +1,81 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo98",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "We steal the prize cake. Nobody eats anything."
+  },
+  {
+   "who": "bn",
+   "t0": 7.6,
+   "text": "Mm-hm. Nobody eats anything.",
+   "mouthful": 0.9
+  },
+  {
+   "who": "pa",
+   "t0": 10.2,
+   "text": "WHY IS THERE A BITE IN IT?!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 12.6,
+   "text": "Banana. Open your mouth."
+  },
+  {
+   "who": "bn",
+   "t0": 14.4,
+   "text": "I'm not eating. I'm guarding it.",
+   "mouthful": 1.0
+  },
+  {
+   "who": "gd",
+   "t0": 17.0,
+   "text": "Fruit PD. Nobody move."
+  },
+  {
+   "who": "gd",
+   "t0": 19.0,
+   "text": "Somebody bit the evidence."
+  },
+  {
+   "who": "bn",
+   "t0": 21.2,
+   "text": "Wasn't me.",
+   "mouthful": 1.0
+  },
+  {
+   "who": "gd",
+   "t0": 23.0,
+   "text": "Good. Because that cake is plaster."
+  },
+  {
+   "who": "bn",
+   "t0": 25.6,
+   "text": "Still good.",
+   "mouthful": 1.0
+  }
+ ]
+}

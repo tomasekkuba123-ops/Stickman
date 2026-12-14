@@ -214,3 +214,5 @@
 - A second camera rendered into a WebGLRenderTarget gives a live in-scene monitor; render it before the main pass with the grade switched off, and check new top-level const names against the shared head (SX was taken).
 
 - A driving loop is easiest as a waypoint polyline with lane(u) and the heading from lane(u±δ); check car width against pillars and booths. A 4-second static closing wide reads as dead air: cut to reactions before the freeze.
+
+- A muffle filter below ~1.5 kHz kills intelligibility; keep the open-mouth lowpass ~1.7-2.6 kHz and let captions carry the words. A camera aimed at a speaker across a big prop (the cake) shows only the prop: shoot from the side.
