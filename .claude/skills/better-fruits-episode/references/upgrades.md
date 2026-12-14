@@ -102,3 +102,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP74 | voices | make_vo "canyon": the last loud word comes back n times, gap/decay/lowpass per repeat, echo times exported for captions |
 | EP75 | visuals | fx GRADE.thermal (ironbow palette from blurred luminance + scan bands) and heatUp(objs,k,col,minL) emissive heat/frost tint |
 | EP76 | environment | env_kit makeCasino({x}): slot machines with canvas reels (setReels/pull/coinsAt), roulette with a spinning wheel, card table, cashier cage, chandeliers, neon sign, setJackpot |
+| EP77 | voices | make_vo "gramophone": 0..1 per line, a 1920s record: horn band-pass, tube saturation, wow + flutter, hiss with the once-per-turn thump, crackle clicks, needle noise lead-in |

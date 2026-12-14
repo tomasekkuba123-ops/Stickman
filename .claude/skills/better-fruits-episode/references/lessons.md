@@ -172,3 +172,5 @@
 - A camera placed for a set must be checked against the walls of that set: freezer shots from outside the wall showed only grey. Check the camera position in the room bounds before the stills.
 
 - A camera inside a character head shows a red screen with floating seed dots, and inside Banana it shows white pillars. Every time a character moves (BN to BN2), check the shots that come after against the new position.
+
+- A voice that has no mouth (a record, a radio) can still be a speaker: give it its own who ("rec") in the voices file, drive a prop (the horn) from talk(who), and colour its captions differently so viewers know who is talking.
