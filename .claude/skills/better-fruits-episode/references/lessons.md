@@ -160,3 +160,5 @@
 - Canvas text repeated in slots must be measured (measureText) and shrunk to fit, or the copies overlap; it showed in the hook frame.
 
 - When an effect is timed in the audio (doppler pass), drive the animation from the voice line timing, not the other way round.
+
+- In a narrow corridor, characters facing a door must be shot from cameras along the corridor axis; a camera behind them only sees backs and walls.
