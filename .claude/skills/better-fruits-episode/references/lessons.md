@@ -246,3 +246,5 @@
 - Kokoro reads short lines fast (1-2 s): plan more lines or longer ones instead of leaving long gaps, and check every line length in the voN.log before timing shots.
 
 - EP115: a strong point light that fills a whole hall washes out the frame (and bloom); keep big fills low (~25) and raise the bloom threshold with the lights. Room padding makes voice lines look longer than they are: check caption overlap on stills around each t0.
+
+- EP118: K() vs V() — a prop placed with V(-4,...) lands at world x -4 instead of the set offset; always build set-local positions with the set K(). Scale a held prop down (0.6) or it hides the holder face.

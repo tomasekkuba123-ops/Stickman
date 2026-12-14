@@ -2894,3 +2894,88 @@ function makeFarm(o = {}) {
         const pk = Math.max(0, S(t * 2.2 + u.ph * 3)); u.head.position.set(0, 0.36 - 0.18 * pk * pk, 0.15 + 0.08 * pk * pk); c.position.y = 0.06 * Math.max(0, S(t * 7 + u.ph)) * (pk < 0.2 ? 1 : 0); }); }
   };
 }
+
+/* ================= EP121 environment upgrade: makeHarbor — night docks. Wavy harbour water (displaced grid, glossy, foam crests),
+   wooden pier on posts, concrete quay with stacked corrugated shipping containers (instanced, 5 colours), a yellow gantry crane
+   with a hanging container, bollards, sodium lamps on poles, a city skyline across the bay, moon, fog, and a SPEEDBOAT (hull,
+   windscreen, seats, outboard motor with propeller) moored at the pier. Exports waveAt(x,z,t) so floating things bob on the same
+   swell, wake(list) for foam trails behind a boat, update(t), setLamps(k), bollard (world anchor for a mooring rope).
+   Pier: deck top y 1.0, x -2.5..2.5, z -14..10. Quay: x < -6, top y 1.0. Water y 0. Boat moored at x +4.6, z 0, bow toward -z. ===== */
+function makeHarbor(o = {}) {
+  const HX = o.x ?? -480000, K = (x, y, z) => V(HX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  /* water */
+  const waveAt = (x, z, t) => 0.12 * S(x * 0.45 + t * 1.1) + 0.08 * S(z * 0.38 - t * 0.9 + 1.3) + 0.04 * S((x - z) * 0.9 + t * 1.9);
+  const wG = new THREE.PlaneGeometry(220, 220, 110, 110); wG.rotateX(-PI / 2); const wBase = wG.attributes.position.array.slice();
+  const wM = new THREE.MeshPhysicalMaterial({ color: "#0c2a38", roughness: 0.12, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.08, vertexColors: true });
+  const wCol = new Float32Array(wBase.length); wG.setAttribute("color", new THREE.BufferAttribute(wCol, 3));
+  const water = new THREE.Mesh(wG, wM); water.position.copy(K(0, 0, 0)); water.receiveShadow = true; G.add(water);
+  /* pier */
+  const plankT = canvasTex(256, 512, (g, w, h) => { for (let i = 0; i < 16; i++) { const l = 30 + 14 * hash(i * 3.1); g.fillStyle = `hsl(28,${30 + 10 * hash(i)}%,${l}%)`; g.fillRect(0, i * 32, w, 30); g.fillStyle = "rgba(0,0,0,0.5)"; g.fillRect(0, i * 32 + 30, w, 2);
+    for (let k = 0; k < 6; k++) { g.strokeStyle = "rgba(40,20,10,0.25)"; g.beginPath(); g.moveTo(0, i * 32 + 4 + k * 4.5); g.bezierCurveTo(w * 0.3, i * 32 + 2 + k * 5, w * 0.6, i * 32 + 8 + k * 4, w, i * 32 + 4 + k * 4.5); g.stroke(); } } });
+  plankT.wrapS = plankT.wrapT = THREE.RepeatWrapping; plankT.repeat.set(1, 6);
+  const deck = mesh(new THREE.BoxGeometry(5, 0.25, 24), mat("#ffffff", { map: plankT, roughness: 0.85 }), true); deck.position.copy(K(0, 0.875, -2)); G.add(deck);
+  { const pm = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.18, 4.2, 10), mat("#4a3020", { roughness: 0.9 }), 26); const M = new THREE.Matrix4(); let i = 0;
+    for (let z = -14; z <= 10; z += 2) for (const x of [-2.35, 2.35]) { M.makeTranslation(HX + x, -1.2, z); pm.setMatrixAt(i++, M); } pm.castShadow = true; G.add(pm);
+    for (const x of [-2.45, 2.45]) { const r = mesh(new THREE.BoxGeometry(0.12, 0.3, 24), mat("#3a2418", { roughness: 0.9 })); r.position.copy(K(x, 0.7, -2)); G.add(r); } }
+  /* quay + containers */
+  const conc = mat("#5a5c62", { roughness: 0.95 }); const quay = mesh(new THREE.BoxGeometry(60, 4, 80), conc, false); quay.position.copy(K(-36, -1, -20)); quay.receiveShadow = true; G.add(quay);
+  const edge = mesh(new THREE.BoxGeometry(0.3, 0.12, 80), mat("#e8c020", { roughness: 0.6 })); edge.position.copy(K(-6.15, 1.06, -20)); G.add(edge);
+  const corrT = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); for (let i = 0; i < 32; i++) { g.fillStyle = i % 2 ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.15)"; g.fillRect(i * 8, 0, 4, h); } g.fillStyle = "rgba(0,0,0,0.35)"; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6);
+    g.fillStyle = "rgba(60,30,10,0.25)"; for (let i = 0; i < 40; i++) g.fillRect(hash(i) * w, hash(i * 2.3) * h, 3 + 8 * hash(i * 5), 2 + 5 * hash(i * 7)); });
+  const COLS = ["#b8322a", "#1e5aa8", "#e07a1e", "#2a8a4a", "#7a7f88", "#c8a020"];
+  const slots = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const hgt = 1 + Math.floor(hash(r * 7 + c * 3) * 3); for (let k = 0; k < hgt; k++) slots.push([-9.5 - r * 3.0, 1.0 + 1.3 + k * 2.6, -22 + c * 6.4, hash(r * 11 + c * 5 + k)]); }
+  const cI = new THREE.InstancedMesh(new THREE.BoxGeometry(2.44, 2.6, 6.06), mat("#ffffff", { map: corrT, roughness: 0.6, metalness: 0.3 }), slots.length); const M4 = new THREE.Matrix4();
+  slots.forEach(([x, y, z, h], i) => { M4.makeTranslation(HX + x, y, z); cI.setMatrixAt(i, M4); cI.setColorAt(i, new THREE.Color(COLS[Math.floor(h * COLS.length)])); }); cI.castShadow = cI.receiveShadow = true; G.add(cI);
+  /* gantry crane */
+  const yel = mat("#e8b818", { roughness: 0.5, metalness: 0.4 }); const crane = new THREE.Group(); crane.position.copy(K(-8, 1, -30)); G.add(crane);
+  for (const [x, z] of [[-6, -2], [-6, 2], [6, -2], [6, 2]]) { const l = mesh(new THREE.BoxGeometry(0.5, 14, 0.5), yel); l.position.set(x, 7, z); crane.add(l); }
+  for (const z of [-2, 2]) { const b = mesh(new THREE.BoxGeometry(22, 0.8, 0.6), yel); b.position.set(3, 14.2, z); crane.add(b); }
+  const cab = mesh(new THREE.BoxGeometry(2, 1.6, 4.4), mat("#d8d8d0", { roughness: 0.5 })); cab.position.set(1, 13, 0); crane.add(cab);
+  const hang = new THREE.Group(); hang.position.set(4, 13, 0); crane.add(hang);
+  for (const x of [-0.6, 0.6]) { const c = mesh(new THREE.CylinderGeometry(0.03, 0.03, 5, 6), mat("#222")); c.position.set(x, -2.5, 0); hang.add(c); }
+  const hc = mesh(new THREE.BoxGeometry(2.44, 2.6, 6.06), mat("#1e5aa8", { map: corrT, roughness: 0.6, metalness: 0.3 })); hc.position.y = -6.3; hc.rotation.y = PI / 2; hang.add(hc);
+  /* bollards + lamps */
+  const bolM = mat("#2a2a30", { roughness: 0.4, metalness: 0.6 }); const bollards = [];
+  for (const [x, z] of [[1.9, 1.2], [1.9, -4.0], [-1.9, 6], [-1.9, -10]]) { const b = mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.42, 14), bolM, true); b.position.copy(K(x, 1.21, z)); G.add(b); const c = mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 14), bolM); c.position.copy(K(x, 1.44, z)); G.add(c); bollards.push(K(x, 1.32, z)); }
+  const lamps = []; for (const [x, z] of [[-2.2, -12], [-2.2, -2], [-2.2, 8], [-8, -16], [-8, 4]]) { const pl = mesh(new THREE.CylinderGeometry(0.07, 0.09, 5.4, 8), mat("#333")); pl.position.copy(K(x, 1 + 2.7, z)); G.add(pl);
+    const arm = mesh(new THREE.BoxGeometry(0.9, 0.08, 0.12), mat("#333")); arm.position.copy(K(x + 0.4, 6.3, z)); G.add(arm); const bulb = mesh(new THREE.SphereGeometry(0.18, 12, 8), glow("#ffb050")); bulb.position.copy(K(x + 0.8, 6.15, z)); G.add(bulb);
+    const L = new THREE.PointLight("#ffa040", 0, 16, 1.4); L.position.copy(K(x + 0.8, 5.9, z)); scene.add(L); lamps.push({ L, bulb }); }
+  const setLamps = (k) => lamps.forEach((l, i) => { l.L.intensity = 18 * k; l.bulb.material.color.set(k > 0.5 ? "#ffb050" : "#5a3a20"); });
+  setLamps(1);
+  /* skyline across the bay + moon */
+  const winT = canvasTex(256, 512, (g, w, h) => { g.fillStyle = "#06080e"; g.fillRect(0, 0, w, h); for (let y = 0; y < 40; y++) for (let x = 0; x < 12; x++) if (hash(x * 13 + y * 7) > 0.55) { g.fillStyle = hash(x + y * 3) > 0.5 ? "#ffd890" : "#a8c8ff"; g.globalAlpha = 0.5 + 0.5 * hash(x * y); g.fillRect(8 + x * 20, 8 + y * 12.5, 10, 6); } });
+  for (let i = 0; i < 22; i++) { const w = 6 + 8 * hash(i * 2.2), hh = 12 + 40 * hash(i * 3.7); const b = new THREE.Mesh(new THREE.BoxGeometry(w, hh, 6), new THREE.MeshBasicMaterial({ map: winT, color: "#c8c8d8" })); b.position.copy(K(-90 + i * 9 + 3 * hash(i), hh / 2 - 1, -105 - 12 * hash(i * 5))); G.add(b); }
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(4, 32), glow("#fff4d8")); moon.position.copy(K(30, 38, -118)); G.add(moon);
+  /* speedboat (local: -z = bow) */
+  const boat = new THREE.Group(); G.add(boat);
+  { const sh = new THREE.Shape(); sh.moveTo(-1.1, 2.0); sh.lineTo(1.1, 2.0); sh.lineTo(1.2, -0.6); sh.quadraticCurveTo(0.9, -2.2, 0, -2.9); sh.quadraticCurveTo(-0.9, -2.2, -1.2, -0.6); sh.closePath();
+    const hg = new THREE.ExtrudeGeometry(sh, { depth: 0.75, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 3 }); hg.rotateX(PI / 2); hg.translate(0, 0.55, 0);
+    const hull = mesh(hg, mat("#c8ccd6", { roughness: 0.3, clearcoat: 1 }), true); boat.add(hull);
+    const stripe = mesh(new THREE.BoxGeometry(2.46, 0.14, 3.6), mat("#d8283a", { roughness: 0.3 })); stripe.position.set(0, 0.25, 0.25); boat.add(stripe);
+    const inner = mesh(new THREE.BoxGeometry(1.9, 0.1, 3.0), mat("#c8b090", { roughness: 0.8 })); inner.position.set(0, 0.5, 0.6); boat.add(inner);
+    const ws = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.5, 0.05), new THREE.MeshPhysicalMaterial({ color: "#a8d8ff", transparent: true, opacity: 0.35, roughness: 0.05 })); ws.position.set(0, 0.85, -0.85); ws.rotation.x = -0.4; boat.add(ws);
+    const seatM = mat("#1a1a22", { roughness: 0.6 }); for (const [x, z] of [[-0.5, -0.2], [0.5, -0.2], [0, 1.3]]) { const s = mesh(new THREE.BoxGeometry(0.75, 0.3, 0.7), seatM); s.position.set(x, 0.7, z); boat.add(s); }
+    const wheel = mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 20), mat("#222")); wheel.position.set(-0.5, 1.05, -0.65); wheel.rotation.x = -0.9; boat.add(wheel); boat.userData.wheel = wheel;
+    const motor = new THREE.Group(); motor.position.set(0, 0.5, 2.1); boat.add(motor); const mb = mesh(new THREE.BoxGeometry(0.45, 0.6, 0.5), mat("#1a1a22", { roughness: 0.3, clearcoat: 1 }), true); mb.position.y = 0.2; motor.add(mb);
+    const shaft = mesh(new THREE.BoxGeometry(0.12, 0.9, 0.15), mat("#222")); shaft.position.y = -0.45; motor.add(shaft); const prop = new THREE.Group(); prop.position.set(0, -0.85, 0.12); motor.add(prop);
+    for (let i = 0; i < 3; i++) { const b = mesh(new THREE.BoxGeometry(0.06, 0.3, 0.02), mat("#c8ccd8", { metalness: 0.8, roughness: 0.3 })); b.rotation.z = (i * 2 * PI) / 3; b.position.set(Math.sin((i * 2 * PI) / 3) * 0.12, Math.cos((i * 2 * PI) / 3) * 0.12, 0); prop.add(b); }
+    boat.userData.motor = motor; boat.userData.prop = prop;
+    const nameT = canvasTex(256, 64, (g, w, h) => { g.fillStyle = "#0b0912"; g.font = "italic 900 40px Inter"; g.textAlign = "center"; g.fillText("GETAWAY", w / 2, 46); });
+    for (const s of [-1, 1]) { const n = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.28), new THREE.MeshBasicMaterial({ map: nameT, transparent: true })); n.position.set(s * 1.24, 0.42, -0.4); n.rotation.y = s * PI / 2; boat.add(n); } }
+  boat.position.copy(K(4.6, 0, 0)); boat.userData.cleat = V(0, 0.75, -2.3);
+  /* wake foam (instanced flat discs) */
+  const NW = 160, wkI = new THREE.InstancedMesh(new THREE.CircleGeometry(0.5, 12), new THREE.MeshBasicMaterial({ color: "#e8f4ff", transparent: true, opacity: 0.3, depthWrite: false }), NW); wkI.frustumCulled = false; G.add(wkI);
+  function wake(list, t) {   // list [{p: V (world), k: 0..1 size, age}] -> foam discs lying on the water
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PI / 2, 0, 0));
+    for (let i = 0; i < NW; i++) { const w = list[i]; if (!w || w.k <= 0) { M.makeScale(0, 0, 0); wkI.setMatrixAt(i, M); continue; } const s = w.k; M.compose(V(w.p.x, waveAt(w.p.x - HX, w.p.z, t) + 0.03, w.p.z), Q, V(s, s, s)); wkI.setMatrixAt(i, M); }
+    wkI.instanceMatrix.needsUpdate = true; }
+  wake([], 0);
+  function update(t) {
+    const p = wG.attributes.position.array; for (let i = 0; i < p.length; i += 3) { const x = wBase[i], z = wBase[i + 2]; const y = waveAt(x, z, t); p[i + 1] = y; const c = Math.max(0, (y - 0.14) * 4); wCol[i] = 0.55 + c; wCol[i + 1] = 0.75 + c; wCol[i + 2] = 0.85 + c; }
+    wG.attributes.position.needsUpdate = true; wG.attributes.color.needsUpdate = true; wG.computeVertexNormals();
+    hang.rotation.z = 0.03 * S(t * 0.7); hang.position.x = 4 + 0.2 * S(t * 0.2);
+  }
+  update(0);
+  return { group: G, K, waveAt, update, boat, wake, setLamps, lamps, bollards, crane, water, moon };
+}

@@ -1,0 +1,88 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo118",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The Golden Pumpkin. First prize. Ours."
+  },
+  {
+   "who": "pa",
+   "t0": 7.4,
+   "text": "THAT SCARECROW IS LOOKING AT ME!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 9.9,
+   "text": "It's straw. Relax."
+  },
+  {
+   "who": "bn",
+   "t0": 11.4,
+   "text": "Hi mister scarecrow!"
+  },
+  {
+   "who": "pa",
+   "t0": 13.4,
+   "text": "IT WAVED!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 14.8,
+   "text": "Wind. Grab it. Go."
+  },
+  {
+   "who": "gd",
+   "t0": 20.8,
+   "text": "Lost something?"
+  },
+  {
+   "who": "bn",
+   "t0": 22.6,
+   "text": "The scarecrow talks!"
+  },
+  {
+   "who": "gd",
+   "t0": 24.4,
+   "text": "I'm not a scarecrow."
+  },
+  {
+   "who": "gd",
+   "t0": 26.2,
+   "text": "Boo."
+  },
+  {
+   "who": "sb",
+   "t0": 27.0,
+   "text": "AAAH!",
+   "fx": "shout",
+   "with": [
+    "bn",
+    "pa"
+   ]
+  }
+ ]
+}
