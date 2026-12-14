@@ -115,3 +115,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP87 | visuals | GRADE.nvg night vision: auto-gain phosphor, sensor noise, halo burn-out when the lights come on, tube mask |
 | EP88 | environment | env_kit makeGreenhouse: glass house, instanced beds, giant decoys, grow lights, sprinkler mist and drops |
 | EP89 | voices | make_vo "hiccup": n synthesized hiccups spliced into word gaps, times exported to the page |
+| EP90 | visuals | fx GRADE.sketch/sketchCol: pencil storyboard (outlines, hatching by darkness, paper, boiling lines, marker wash) |

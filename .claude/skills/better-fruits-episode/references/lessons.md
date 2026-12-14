@@ -198,3 +198,5 @@
 - EP88: an InstancedMesh (drops) needs frustumCulled = false or it vanishes when its bounding sphere leaves the view; thin light-coloured particles on a light greenhouse background are invisible, make them darker and bigger; big decoy props block cameras, so stand the trio in a clear aisle.
 
 - EP89: a new top-level const in an episode tail can clash with one in the shared head (alarm), node --check catches it; rename with a suffix.
+
+- EP90: a seated NPC needs its seat height + a small backward offset or it hovers in front of the cushion; props held at the chest (popcorn) are placed from the head position, not the arm, so they stay in frame.

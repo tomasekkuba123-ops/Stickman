@@ -49,13 +49,13 @@ function present() {
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 /* EP72 visuals upgrade: GRADE.fish (0..1) peephole / fisheye: barrel distortion (centre magnified, edges squeezed) inside a circle of
    radius fishR (in screen heights), a dark lens falloff, a glassy rim and black outside. Render with a wide camera fov (~110). */
-const GRADE = { on: false, sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeC: [0.5, 0.5], wipeR: 0, t: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0, haze: 0, hazeY: 0.5, hazeW: 0.08, mir: 0, fish: 0, fishR: 0.46, thermal: 0, tilt: 0, tiltY: 0.5, tiltW: 0.1, pixel: 0, pal: 0, drops: 0, dropSlide: 1, nvg: 0, nvgGain: 6, nvgR: 0, sketch: 0, sketchCol: 0,
-  set(o) { Object.assign(this, { sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeR: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0, haze: 0, hazeY: 0.5, hazeW: 0.08, mir: 0, fish: 0, fishR: 0.46, thermal: 0, tilt: 0, tiltY: 0.5, tiltW: 0.1, pixel: 0, pal: 0, drops: 0, dropSlide: 1, nvg: 0, nvgGain: 6, nvgR: 0, sketch: 0, sketchCol: 0 }, o); this.on = true; return this; } };
+const GRADE = { on: false, sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeC: [0.5, 0.5], wipeR: 0, t: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0, haze: 0, hazeY: 0.5, hazeW: 0.08, mir: 0, fish: 0, fishR: 0.46, thermal: 0, tilt: 0, tiltY: 0.5, tiltW: 0.1, pixel: 0, pal: 0, drops: 0, dropSlide: 1, nvg: 0, nvgGain: 6, nvgR: 0, sketch: 0, sketchCol: 0, paint: 0, paintR: 7, paintWarm: 0.5,
+  set(o) { Object.assign(this, { sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeR: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0, haze: 0, hazeY: 0.5, hazeW: 0.08, mir: 0, fish: 0, fishR: 0.46, thermal: 0, tilt: 0, tiltY: 0.5, tiltW: 0.1, pixel: 0, pal: 0, drops: 0, dropSlide: 1, nvg: 0, nvgGain: 6, nvgR: 0, sketch: 0, sketchCol: 0, paint: 0, paintR: 7, paintWarm: 0.5 }, o); this.on = true; return this; } };
 const gradePass = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, sat: { value: 1 }, keepHue: { value: -1 }, keepW: { value: 0.07 }, contrast: { value: 1 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) },
-    temp: { value: 0 }, sepia: { value: 0 }, grain: { value: 0 }, ca: { value: 0 }, vig: { value: 0 }, mixK: { value: 1 }, wipeC: { value: new THREE.Vector2(0.5, 0.5) }, wipeR: { value: 0 }, time: { value: 0 }, poster: { value: 0 }, ink: { value: 0 }, dots: { value: 0 }, wipeInv: { value: 0 }, xray: { value: 0 }, twin: { value: 0 }, haze: { value: 0 }, hazeY: { value: 0.5 }, hazeW: { value: 0.08 }, mir: { value: 0 }, fish: { value: 0 }, fishR: { value: 0.46 }, thermal: { value: 0 }, tilt: { value: 0 }, tiltY: { value: 0.5 }, tiltW: { value: 0.1 }, pixel: { value: 0 }, pal: { value: 0 }, drops: { value: 0 }, dropSlide: { value: 1 }, nvg: { value: 0 }, nvgGain: { value: 6 }, nvgR: { value: 0 }, sketch: { value: 0 }, sketchCol: { value: 0 }, xcol: { value: new THREE.Vector3(0.45, 0.95, 1.0) }, res: { value: new THREE.Vector2(W * SCALE, H * SCALE) } },
+    temp: { value: 0 }, sepia: { value: 0 }, grain: { value: 0 }, ca: { value: 0 }, vig: { value: 0 }, mixK: { value: 1 }, wipeC: { value: new THREE.Vector2(0.5, 0.5) }, wipeR: { value: 0 }, time: { value: 0 }, poster: { value: 0 }, ink: { value: 0 }, dots: { value: 0 }, wipeInv: { value: 0 }, xray: { value: 0 }, twin: { value: 0 }, haze: { value: 0 }, hazeY: { value: 0.5 }, hazeW: { value: 0.08 }, mir: { value: 0 }, fish: { value: 0 }, fishR: { value: 0.46 }, thermal: { value: 0 }, tilt: { value: 0 }, tiltY: { value: 0.5 }, tiltW: { value: 0.1 }, pixel: { value: 0 }, pal: { value: 0 }, drops: { value: 0 }, dropSlide: { value: 1 }, nvg: { value: 0 }, nvgGain: { value: 6 }, nvgR: { value: 0 }, sketch: { value: 0 }, sketchCol: { value: 0 }, paint: { value: 0 }, paintR: { value: 7 }, paintWarm: { value: 0.5 }, xcol: { value: new THREE.Vector3(0.45, 0.95, 1.0) }, res: { value: new THREE.Vector2(W * SCALE, H * SCALE) } },
   vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, keepHue, keepW, contrast, temp, sepia, grain, ca, vig, mixK, wipeR, time, poster, ink, dots, wipeInv, xray, twin, haze, hazeY, hazeW, mir, fish, fishR, thermal, tilt, tiltY, tiltW, pixel, pal, drops, dropSlide, nvg, nvgGain, nvgR, sketch, sketchCol; uniform vec3 lift, gain, xcol; uniform vec2 wipeC, res; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, keepHue, keepW, contrast, temp, sepia, grain, ca, vig, mixK, wipeR, time, poster, ink, dots, wipeInv, xray, twin, haze, hazeY, hazeW, mir, fish, fishR, thermal, tilt, tiltY, tiltW, pixel, pal, drops, dropSlide, nvg, nvgGain, nvgR, sketch, sketchCol, paint, paintR, paintWarm; uniform vec3 lift, gain, xcol; uniform vec2 wipeC, res; varying vec2 vUv;
     vec3 hsv(vec3 c){ vec4 K = vec4(0., -1./3., 2./3., -1.); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
       float d = q.x - min(q.w, q.y); return vec3(abs(q.z + (q.w - q.y) / (6. * d + 1e-10)), d / (q.x + 1e-10), q.x); }
     float lum(vec2 u){ return dot(texture2D(tDiffuse, u).rgb, vec3(0.2126, 0.7152, 0.0722)); }
@@ -118,6 +118,23 @@ const gradePass = new ShaderPass({
         nv *= 0.9 + 0.1 * sin(vUv.y * res.y * 1.2 + time * 25.0); nv *= 0.97 + 0.03 * sin(time * 47.0);
         if (nvgR > 0.0) { float r = length((vUv - 0.5) * vec2(res.x / res.y, 1.0)); nv *= 1.0 - smoothstep(nvgR * 0.8, nvgR, r); nv += vec3(0.05, 0.12, 0.05) * smoothstep(nvgR - 0.01, nvgR, r) * (1.0 - smoothstep(nvgR, nvgR + 0.01, r)); }
         g = mix(g, nv, nvg); }
+      if (paint > 0.0) { float scl = res.x / 1080.0; vec2 px = paintR * scl / (3.0 * res);   // EP93: oil paint (4-sector Kuwahara + strokes)
+        vec3 m0 = vec3(0.), m1 = vec3(0.), m2 = vec3(0.), m3 = vec3(0.), q0 = vec3(0.), q1 = vec3(0.), q2 = vec3(0.), q3 = vec3(0.);
+        for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) { vec2 o = vec2(float(i), float(j)) * px;
+          vec3 a = texture2D(tDiffuse, uv + o).rgb, b = texture2D(tDiffuse, uv + o * vec2(-1., 1.)).rgb, cc = texture2D(tDiffuse, uv - o).rgb, d = texture2D(tDiffuse, uv + o * vec2(1., -1.)).rgb;
+          m0 += a; q0 += a * a; m1 += b; q1 += b * b; m2 += cc; q2 += cc * cc; m3 += d; q3 += d * d; }
+        m0 /= 16.; m1 /= 16.; m2 /= 16.; m3 /= 16.;
+        float v0 = dot(q0 / 16. - m0 * m0, vec3(1.)), v1 = dot(q1 / 16. - m1 * m1, vec3(1.)), v2 = dot(q2 / 16. - m2 * m2, vec3(1.)), v3 = dot(q3 / 16. - m3 * m3, vec3(1.));
+        vec3 pc = m0; float vm = v0; if (v1 < vm) { vm = v1; pc = m1; } if (v2 < vm) { vm = v2; pc = m2; } if (v3 < vm) { vm = v3; pc = m3; }
+        vec2 e = 1.5 * scl / res; float gx = lum(uv + vec2(e.x, 0.)) - lum(uv - vec2(e.x, 0.)), gy = lum(uv + vec2(0., e.y)) - lum(uv - vec2(0., e.y));
+        float an = atan(gy, gx) + 1.5708; vec2 pp = vUv * res / scl; vec2 rp = vec2(cos(an) * pp.x + sin(an) * pp.y, -sin(an) * pp.x + cos(an) * pp.y);
+        float strk = h21(floor(rp / vec2(16.0, 3.5))) - 0.5;   // short brush strokes running along the edges
+        float weave = sin(pp.x * 1.7) * sin(pp.y * 1.7);   // canvas weave
+        float imp = clamp((gx - gy) * 3.0, -1.0, 1.0);   // impasto: thick paint catches the light from the top left
+        float pl = dot(pc, vec3(0.2126, 0.7152, 0.0722)); pc = mix(vec3(pl), pc, 1.18);
+        pc *= 1.0 + 0.09 * strk + 0.035 * weave; pc += 0.08 * imp;
+        pc = mix(pc, pc * vec3(1.06, 0.98, 0.84) + vec3(0.025, 0.012, 0.0), paintWarm);   // old varnish
+        g = mix(g, pc, paint); }
       if (sketch > 0.0) { float bo = floor(time * 8.0); vec2 jit = vec2(h21(vec2(bo, 1.7)), h21(vec2(bo, 9.1))) - 0.5;   // lines "boil" at 8 fps
         vec2 e = 1.8 / res; vec2 u2 = uv + jit * 1.5 / res;
         float l0 = (lum(u2) * 2.0 + lum(u2 + vec2(e.x, 0.)) + lum(u2 - vec2(e.x, 0.)) + lum(u2 + vec2(0., e.y)) + lum(u2 - vec2(0., e.y))) / 6.0;
@@ -159,6 +176,11 @@ function heatUp(objs, k, col = "#ffffff", minL = 0) { for (const o of objs) o.tr
    cells, big ones in front) sit on the glass; each drop is a tiny lens that refracts the frame upside-down inside it, gets a dark rim and a
    specular highlight; the front layer slides down per column (dropSlide = speed) and some columns leave a wet trail. Works on any shot:
    storm, car wash, sprinkler, sneezing pineapple. GRADE.set({drops: 0.6, t}) (t drives the sliding). ---------------------------------- */
+/* EP93 visuals upgrade: GRADE.paint (0..1) = OIL PAINTING. A 4-sector Kuwahara filter (16 taps per quadrant, radius paintR 1080p
+   pixels, default 7) flattens each area into the colour of its calmest neighbourhood while keeping edges hard, like dabs of paint; short
+   brush strokes (a hash grid stretched along the local edge direction) and a canvas weave modulate the brightness, a luminance emboss
+   adds impasto highlights from the top left, saturation goes up 18 % and paintWarm (0..1) adds an old yellow varnish. Use it for
+   "this is a painting" shots, a museum heist, or mixK/wipeR to let a scene dry into a canvas. --------------------------------------- */
 /* EP90 visuals upgrade: GRADE.sketch (0..1) = PENCIL STORYBOARD. Lightly blurred luminance picks up to three hatch layers (diagonal,
    cross-diagonal, horizontal) as it gets darker, Sobel edges become pencil outlines, everything sits on warm paper with grain and soft
    fibre bands, and the whole drawing "boils" (lines jitter + wobble to a new random offset 8 times a second) like hand-drawn frames.
@@ -176,6 +198,7 @@ function applyGrade() {
   gradePass.enabled = BLOOM && GRADE.on; if (!gradePass.enabled) return; const u = gradePass.uniforms, G = GRADE;
   u.sat.value = G.sat; u.keepHue.value = G.keepHue; u.keepW.value = G.keepW; u.contrast.value = G.contrast; u.lift.value.set(...G.lift); u.gain.value.set(...G.gain); u.temp.value = G.temp; u.sepia.value = G.sepia;
   u.drops.value = G.drops; u.dropSlide.value = G.dropSlide; u.grain.value = G.grain; u.ca.value = G.ca; u.vig.value = G.vig; u.mixK.value = G.mixK; u.wipeC.value.set(...G.wipeC); u.wipeR.value = G.wipeR; u.time.value = G.t; u.poster.value = G.poster; u.ink.value = G.ink; u.dots.value = G.dots; u.wipeInv.value = G.wipeInv; u.xray.value = G.xray; u.twin.value = G.twin; u.haze.value = G.haze; u.hazeY.value = G.hazeY; u.hazeW.value = G.hazeW; u.mir.value = G.mir; u.fish.value = G.fish; u.fishR.value = G.fishR; u.thermal.value = G.thermal; u.tilt.value = G.tilt; u.tiltY.value = G.tiltY; u.tiltW.value = G.tiltW; u.pixel.value = G.pixel * SCALE; u.pal.value = G.pal; u.nvg.value = G.nvg; u.nvgGain.value = G.nvgGain; u.nvgR.value = G.nvgR; u.sketch.value = G.sketch; u.sketchCol.value = G.sketchCol; u.xcol.value.set(...G.xcol);
+  u.paint.value = G.paint; u.paintR.value = G.paintR; u.paintWarm.value = G.paintWarm;
 }
 /* ---------- EP66 visuals upgrade: GOD RAYS (screen-space light shafts). RAYS.on = true and RAYS.at = a world point (the sun, a skylight,
    a lamp): every pixel marches 48 steps toward that point's screen position and gathers the bright pixels it crosses (above thr), with a

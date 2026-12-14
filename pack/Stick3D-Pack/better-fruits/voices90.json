@@ -1,0 +1,72 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo90",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.3,
+   "text": "Gentlemen. The perfect plan."
+  },
+  {
+   "who": "sb",
+   "t0": 6.4,
+   "text": "Step one. Banana switches off the lasers."
+  },
+  {
+   "who": "sb",
+   "t0": 9.9,
+   "text": "Step two. Pineapple carries the gold."
+  },
+  {
+   "who": "sb",
+   "t0": 13.2,
+   "text": "Step three. We walk out. Heroes."
+  },
+  {
+   "who": "bn",
+   "t0": 16.0,
+   "text": "Wow! You drew me so handsome!"
+  },
+  {
+   "who": "pa",
+   "t0": 18.4,
+   "text": "BUT WHERE IS THE COP?!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 20.5,
+   "text": "There is no cop. It's perfect."
+  },
+  {
+   "who": "gd",
+   "t0": 23.0,
+   "text": "Lovely drawings."
+  },
+  {
+   "who": "gd",
+   "t0": 25.1,
+   "text": "I'll take these. As evidence."
+  }
+ ]
+}
