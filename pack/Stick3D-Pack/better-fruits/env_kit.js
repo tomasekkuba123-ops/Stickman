@@ -2610,3 +2610,79 @@ function makeLighthouse(o = {}) {
   };
   return api;
 }
+/* EP112 environment: makeCampsite({x}) — a forest clearing at night: instanced pines in rings (darker further out), a fire ring with
+   stacked logs and animated flame cones + embers + a flickering warm point light (setFire(k): 0 out .. 1 roaring, with smoke when it
+   dies), three log benches around it, an A-frame tent with an opening flap (setFlap(k)), a lantern, a still lake with the moon's glint,
+   fireflies, stars and a moon. The fire is at K(0,0,0); benches at benchP[] {p, ry} facing the fire. update(t) animates it. */
+function makeCampsite(o = {}) {
+  const CX = o.x ?? -360000, K = (x, y, z) => V(CX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const glow = (c, op = 1) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false, transparent: op < 1, opacity: op, depthWrite: op >= 1 });
+  // ground
+  const grT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#2a3a22"; g.fillRect(0, 0, w, w); for (let i = 0; i < 2200; i++) { g.fillStyle = `hsla(${80 + 40 * hash(i)},${30 + 20 * hash(i * 3)}%,${12 + 18 * hash(i * 7)}%,0.7)`; g.fillRect(w * hash(i * 3.3), w * hash(i * 5.1), 2, 3); } });
+  grT.wrapS = grT.wrapT = THREE.RepeatWrapping; grT.repeat.set(14, 14);
+  const gr = mesh(new THREE.CircleGeometry(60, 48), mat("#ffffff", { map: grT, roughness: 1 })); gr.rotation.x = -PI / 2; gr.position.copy(K(0, 0, 0)); gr.receiveShadow = true; G.add(gr);
+  const dirt = mesh(new THREE.CircleGeometry(3.2, 32), mat("#4a3a2a", { roughness: 1 })); dirt.rotation.x = -PI / 2; dirt.position.copy(K(0, 0.01, 0)); dirt.receiveShadow = true; G.add(dirt);
+  // pines (instanced: trunk + 3 cones)
+  const NT = 140, trunkI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.18, 1.6, 6), mat("#3a2818", { roughness: 1 }), NT);
+  const coneI = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), mat("#1e3a26", { roughness: 0.9, flatShading: true }), NT * 3);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = V(), ps = V(); let ci = 0;
+  for (let i = 0; i < NT; i++) { const a = hash(i * 1.7) * PI * 2, r = 9 + 26 * Math.pow(hash(i * 3.9), 0.8); if (Math.abs(Math.atan2(Math.sin(a + 1.2), Math.cos(a + 1.2))) < 0.35 && r < 20) continue;
+    const h = 4 + 5 * hash(i * 5.3), x = Math.cos(a) * r, z = Math.sin(a) * r;
+    m4.compose(K(x, 0.8, z), q, sc.set(1, 1, 1)); trunkI.setMatrixAt(i, m4);
+    for (let k = 0; k < 3; k++) { const s_ = (1.9 - 0.5 * k) * h / 6; m4.compose(ps.copy(K(x, 1.2 + h * (0.22 + 0.24 * k), z)), q.setFromEuler(new THREE.Euler(0, hash(i + k), 0)), sc.set(s_, h * 0.42, s_)); coneI.setMatrixAt(ci, m4);
+      coneI.setColorAt(ci, new THREE.Color().setHSL(0.37, 0.4, 0.08 + 0.1 * (1 - Math.min(1, r / 35)) + 0.03 * k)); ci++; } }
+  coneI.count = ci; G.add(trunkI, coneI); trunkI.castShadow = coneI.castShadow = true;
+  // fire ring + logs
+  const stoneM = mat("#6a6660", { roughness: 0.9, flatShading: true });
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * PI * 2, s_ = mesh(new THREE.DodecahedronGeometry(0.16, 0), stoneM, true); s_.position.copy(K(Math.cos(a) * 0.62, 0.1, Math.sin(a) * 0.62)); s_.rotation.set(i, i * 2, 0); G.add(s_); }
+  const logM = mat("#4a3020", { roughness: 0.95 });
+  for (let i = 0; i < 4; i++) { const l = mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.9, 7), logM, true); l.position.copy(K(0, 0.25, 0)); l.rotation.set(0.9, (i / 4) * PI * 2, 0, "YXZ"); l.translateY(0.05); G.add(l); }
+  const flames = []; const flameCols = ["#ff5a10", "#ff9a20", "#ffd060"];
+  for (let i = 0; i < 9; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.18 - 0.012 * i, 0.9, 8, 1, true), glow(flameCols[i % 3], 0.85)); f.material.blending = THREE.AdditiveBlending; f.material.side = THREE.DoubleSide;
+    const a = hash(i * 2.1) * PI * 2, r = 0.05 + 0.15 * hash(i * 4.3); f.userData = { x: Math.cos(a) * r, z: Math.sin(a) * r, ph: hash(i) * 9, h: 0.6 + 0.6 * hash(i * 7) }; G.add(f); flames.push(f); }
+  const fireL = new THREE.PointLight("#ff8a3a", 0, 22, 1.4); fireL.position.copy(K(0, 0.9, 0)); fireL.castShadow = false; G.add(fireL);
+  const NE = 60, ep = new Float32Array(NE * 3), emb = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: "#ffb040", size: 0.022, transparent: true, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  emb.geometry.setAttribute("position", new THREE.BufferAttribute(ep, 3)); emb.frustumCulled = false; G.add(emb);
+  const smokes = []; for (let i = 0; i < 10; i++) { const s_ = mesh(new THREE.SphereGeometry(0.25, 10, 8), new THREE.MeshStandardMaterial({ color: "#8a8a90", transparent: true, opacity: 0, depthWrite: false, roughness: 1 })); G.add(s_); smokes.push(s_); }
+  // benches (logs) around the fire, open side toward +z (camera)
+  const benchP = []; for (const a of [-2.25, -PI / 2, -0.89]) { const p = K(Math.cos(a) * 2.35, 0, Math.sin(a) * 2.35); const b = mesh(new THREE.CylinderGeometry(0.26, 0.28, 1.6, 10), logM, true); b.rotation.set(0, -a - PI / 2, PI / 2, "YXZ"); b.position.copy(p).add(V(0, 0.26, 0)); G.add(b); benchP.push({ p, ry: Math.atan2(-Math.cos(a), -Math.sin(a)) }); }
+  // tent
+  const tentG = new THREE.Group(); tentG.position.copy(K(-4.6, 0, -3.4)); tentG.rotation.y = 0.5; G.add(tentG);
+  const tentM = mat("#d86a2a", { roughness: 0.8, side: THREE.DoubleSide });
+  { const sh = new THREE.Shape(); sh.moveTo(-1.5, 0); sh.lineTo(0, 2.1); sh.lineTo(1.5, 0); sh.lineTo(-1.5, 0); const back = mesh(new THREE.ShapeGeometry(sh), tentM); back.position.z = -1.6; tentG.add(back);
+    for (const s of [-1, 1]) { const pg = new THREE.PlaneGeometry(2.58, 3.2); pg.rotateX(-PI / 2); const pl = mesh(pg, tentM, true); pl.position.set(s * 0.75, 1.05, 0); pl.rotation.z = -s * 0.95; tentG.add(pl); }
+    const inner = mesh(new THREE.ShapeGeometry(sh), mat("#2a1408", { roughness: 1 })); inner.position.z = 1.55; inner.scale.setScalar(0.96); tentG.add(inner); }
+  const flapP = new THREE.Group(); flapP.position.set(0, 0, 1.6); tentG.add(flapP);
+  const flapSh = new THREE.Shape(); flapSh.moveTo(0, 0); flapSh.lineTo(0, 2.1); flapSh.lineTo(1.5, 0); flapSh.lineTo(0, 0);
+  const flap = mesh(new THREE.ShapeGeometry(flapSh), mat("#e07a3a", { roughness: 0.8, side: THREE.DoubleSide })); flapP.add(flap);
+  const flapL = mesh(new THREE.ShapeGeometry(flapSh), mat("#e07a3a", { roughness: 0.8, side: THREE.DoubleSide })); flapL.scale.x = -1; flapL.position.z = 0.01; flapP.add(flapL);
+  // lantern
+  const lan = new THREE.Group(); lan.position.copy(K(2.8, 0, -1.6)); G.add(lan);
+  { const b = mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.06, 10), mat("#2a2a2a")); b.position.y = 0.03; lan.add(b); const gl = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 10), glow("#ffd890")); gl.position.y = 0.18; lan.add(gl); const tp = mesh(new THREE.ConeGeometry(0.13, 0.1, 10), mat("#2a2a2a")); tp.position.y = 0.35; lan.add(tp); }
+  const lanL = new THREE.PointLight("#ffd890", 3, 6, 1.6); lanL.position.copy(K(2.8, 0.4, -1.6)); G.add(lanL);
+  // lake
+  const lake = mesh(new THREE.CircleGeometry(9, 40), mat("#0a1424", { roughness: 0.05, metalness: 0.6 })); lake.rotation.x = -PI / 2; lake.scale.set(1.6, 1, 1); lake.position.copy(K(4, 0.02, -16)); G.add(lake);
+  const glint = mesh(new THREE.PlaneGeometry(0.6, 6), glow("#d8e4ff", 0.5)); glint.rotation.x = -PI / 2; glint.position.copy(K(6, 0.04, -17)); G.add(glint);
+  // sky
+  const moon = mesh(new THREE.SphereGeometry(2.4, 18, 12), glow("#f2f0e0")); moon.position.copy(K(18, 34, -70)); G.add(moon);
+  const NS = 600, sp = new Float32Array(NS * 3); for (let i = 0; i < NS; i++) { const a = hash(i * 1.9) * PI * 2, e = 0.12 + 0.85 * hash(i * 2.7); sp.set([Math.sin(a) * Math.cos(e) * 120, Math.sin(e) * 120, Math.cos(a) * Math.cos(e) * 120], i * 3); }
+  const stG = new THREE.BufferGeometry(); stG.setAttribute("position", new THREE.BufferAttribute(sp, 3)); const starP = new THREE.Points(stG, new THREE.PointsMaterial({ color: "#ffffff", size: 0.5, toneMapped: false, depthWrite: false })); starP.position.copy(K(0, 0, 0)); G.add(starP);
+  // fireflies
+  const NF = 40, fp = new Float32Array(NF * 3), ff = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: "#d8ff6a", size: 0.07, transparent: true, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  ff.geometry.setAttribute("position", new THREE.BufferAttribute(fp, 3)); ff.frustumCulled = false; G.add(ff);
+  let fireK = 1, outT = -9;
+  return { group: G, K, benchP, tent: tentG, flapP, lantern: lan, lanL, fireL, moon, lake,
+    setFlap(k) { flapP.rotation.y = -1.3 * k; },
+    setFire(k, t = 0) { if (k < 0.05 && fireK >= 0.05) outT = t; if (k >= 0.05) outT = -9; fireK = k; },
+    update(t) { const k = fireK;
+      flames.forEach((f, i) => { const u = f.userData, fl = 0.75 + 0.25 * S(t * 11 + u.ph) + 0.15 * S(t * 23 + u.ph * 2); f.visible = k > 0.03; f.scale.set(0.8 + 0.4 * k, u.h * fl * (0.15 + 0.85 * k), 0.8 + 0.4 * k);
+        f.position.copy(K(u.x + 0.03 * S(t * 7 + u.ph), 0.3 + 0.45 * u.h * fl * (0.15 + 0.85 * k), u.z)); f.rotation.y = t * 0.6 + u.ph; });
+      fireL.intensity = k * (14 + 4 * S(t * 13) + 3 * S(t * 29 + 1)); fireL.position.copy(K(0.05 * S(t * 9), 0.9, 0.05 * C(t * 7)));
+      for (let i = 0; i < NE; i++) { const h = hash(i * 3.1), e = (t * (0.5 + 0.5 * h) + hash(i * 7.7)) % 1; const p = K(0.25 * (hash(i * 5.5) - 0.5) + 0.3 * e * S(t + i), 0.4 + 2.6 * e, 0.25 * (hash(i * 9.1) - 0.5) + 0.2 * e * C(t * 1.3 + i));
+        ep.set(k > 0.2 ? [p.x, p.y, p.z] : [0, -99, 0], i * 3); } emb.geometry.attributes.position.needsUpdate = true;
+      smokes.forEach((s_, i) => { const e = ((t - outT) * 0.4 + i / 10) % 1, age = t - outT; s_.visible = outT > 0 && age < 6; if (!s_.visible) return; s_.position.copy(K(0.2 * S(i * 3 + t), 0.4 + 2.5 * e, 0.2 * C(i * 2 + t))); s_.scale.setScalar(0.6 + 2 * e); s_.material.opacity = 0.35 * (1 - e) * Math.min(1, age * 2) * (1 - seg(age, 3, 6)); });
+      for (let i = 0; i < NF; i++) { const a = hash(i * 1.1) * PI * 2 + t * 0.2 * (hash(i) - 0.5), r = 4 + 7 * hash(i * 2.3); const bl = Math.max(0, S(t * (1 + hash(i * 4)) * 2 + i));
+        fp.set(bl > 0.3 ? [CX + Math.cos(a) * r, 0.6 + 1.8 * hash(i * 3.7) + 0.3 * S(t * 0.7 + i), Math.sin(a) * r] : [0, -99, 0], i * 3); } ff.geometry.attributes.position.needsUpdate = true;
+      glint.material.opacity = 0.35 + 0.15 * S(t * 2); }
+  };
+}

@@ -230,3 +230,5 @@
 - front() follows the character facing; when a character turns to face someone, the camera can end up in the wall. For "X faces Y" shots build the camera from the X->Y direction (3/4 between them), not from X rotation.
 
 - In a stylized grade an empty set reads as an empty frame: every blueprint shot needs a character or a big prop in it, not just floor lines and an arrow.
+
+- Prison bars in front of the faces for a whole episode tire the eye; shoot most dialogue from the corridor at an angle through the open door or inside the cell, and keep bars for the establishing shots.

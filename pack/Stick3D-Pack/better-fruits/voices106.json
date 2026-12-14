@@ -1,0 +1,73 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo106",
+ "room": "hall",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Fine. We dig out tonight."
+  },
+  {
+   "who": "pa",
+   "t0": 6.6,
+   "text": "WITH WHAT?!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 8.2,
+   "text": "I saved my spoon!"
+  },
+  {
+   "who": "sb",
+   "t0": 15.8,
+   "text": "Freedom!"
+  },
+  {
+   "who": "bn",
+   "t0": 17.3,
+   "text": "Boss... this place looks familiar."
+  },
+  {
+   "who": "pa",
+   "t0": 19.9,
+   "text": "IT'S OUR CELL!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 21.9,
+   "text": "Nice tunnel."
+  },
+  {
+   "who": "gd",
+   "t0": 23.5,
+   "text": "It goes in a circle."
+  },
+  {
+   "who": "bn",
+   "t0": 25.7,
+   "text": "Can we keep the spoon?"
+  }
+ ]
+}
