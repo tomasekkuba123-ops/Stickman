@@ -218,3 +218,5 @@
 - A muffle filter below ~1.5 kHz kills intelligibility; keep the open-mouth lowpass ~1.7-2.6 kHz and let captions carry the words. A camera aimed at a speaker across a big prop (the cake) shows only the prop: shoot from the side.
 
 - ASCII cells read dark: boost luminance (pow 0.6, x1.6) before picking glyphs, or faces vanish. A strong point light next to a bright screen blows out a close-up: keep prop lights tiny and screens tone-mapped.
+
+- front() follows the character rotation, so a speaker who turns mid-shot drags the camera with them (into a prop); anchor the camera to a fixed point for shots where the character turns.

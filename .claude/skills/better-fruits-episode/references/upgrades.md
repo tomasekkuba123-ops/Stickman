@@ -125,3 +125,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP97 | environment | env_kit makeGarage: painted bays, striped pillars with bay plates, parked cars, flickering fluorescent tubes, EXIT signs, P3 roundels, exit barrier, pay booth with sliding window, lane(u) driving path |
 | EP98 | voices | make_vo "mouthful": chewing jaw crossfades a muffled and a closed-mouth voice at ~3.3 Hz, wet squelches in pauses, a gulp at the end |
 | EP99 | visuals | fx GRADE.ascii: luminance-to-glyph cells from a canvas atlas, phosphor green or own colour, falling code rain, wipe/mix transitions |
+| EP100 | environment | env_kit makeCityHall: marble rotunda, columns, coffered dome with oculus light, chandelier, cheering instanced balcony audience, golden 100 trophy, podium, unrolling banner, confetti cannons, house lights |
