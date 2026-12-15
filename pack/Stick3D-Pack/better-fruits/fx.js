@@ -49,17 +49,19 @@ function present() {
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 /* EP72 visuals upgrade: GRADE.fish (0..1) peephole / fisheye: barrel distortion (centre magnified, edges squeezed) inside a circle of
    radius fishR (in screen heights), a dark lens falloff, a glassy rim and black outside. Render with a wide camera fov (~110). */
-const GRADE = { on: false, sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeC: [0.5, 0.5], wipeR: 0, t: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0, haze: 0, hazeY: 0.5, hazeW: 0.08, mir: 0, fish: 0, fishR: 0.46, thermal: 0, tilt: 0, tiltY: 0.5, tiltW: 0.1, pixel: 0, pal: 0, drops: 0, dropSlide: 1, nvg: 0, nvgGain: 6, nvgR: 0, sketch: 0, sketchCol: 0, paint: 0, paintR: 7, paintWarm: 0.5, glitch: 0, ascii: 0, asciiCell: 14, asciiCol: 0, asciiRain: 0, vhs: 0, vhsRew: 0, blueprint: 0, bpDraw: 1, dream: 0, dreamWob: 0.5, glass: 0, glassCell: 34, glassArch: 1, kaleido: 0, kaleN: 6, kaleRot: 0, neon: 0, neonHue: 0.15, neonGlow: 1, neonFill: 0.1, film: 0, filmSepia: 0.85, filmFps: 18, turbo: 0, turboC: [0.5, 0.5], turboLines: 1, crack: 0, crackC: [0.5, 0.5], crackSeed: 1, led: 0, ledCell: 10, photo: 0, photoDev: 1,
-  set(o) { Object.assign(this, { sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeR: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0, haze: 0, hazeY: 0.5, hazeW: 0.08, mir: 0, fish: 0, fishR: 0.46, thermal: 0, tilt: 0, tiltY: 0.5, tiltW: 0.1, pixel: 0, pal: 0, drops: 0, dropSlide: 1, nvg: 0, nvgGain: 6, nvgR: 0, sketch: 0, sketchCol: 0, paint: 0, paintR: 7, paintWarm: 0.5, glitch: 0, ascii: 0, asciiCell: 14, asciiCol: 0, asciiRain: 0, vhs: 0, vhsRew: 0, blueprint: 0, bpDraw: 1, dream: 0, dreamWob: 0.5, glass: 0, glassCell: 34, glassArch: 1, kaleido: 0, kaleN: 6, kaleRot: 0, neon: 0, neonHue: 0.15, neonGlow: 1, neonFill: 0.1, film: 0, filmSepia: 0.85, filmFps: 18, turbo: 0, turboC: [0.5, 0.5], turboLines: 1, crack: 0, crackC: [0.5, 0.5], crackSeed: 1, led: 0, ledCell: 10, photo: 0, photoDev: 1 }, o); this.on = true; return this; } };
+const GRADE = { on: false, sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeC: [0.5, 0.5], wipeR: 0, t: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0, haze: 0, hazeY: 0.5, hazeW: 0.08, mir: 0, fish: 0, fishR: 0.46, thermal: 0, tilt: 0, tiltY: 0.5, tiltW: 0.1, pixel: 0, pal: 0, drops: 0, dropSlide: 1, nvg: 0, nvgGain: 6, nvgR: 0, sketch: 0, sketchCol: 0, paint: 0, paintR: 7, paintWarm: 0.5, glitch: 0, ascii: 0, asciiCell: 14, asciiCol: 0, asciiRain: 0, vhs: 0, vhsRew: 0, blueprint: 0, bpDraw: 1, dream: 0, dreamWob: 0.5, glass: 0, glassCell: 34, glassArch: 1, kaleido: 0, kaleN: 6, kaleRot: 0, neon: 0, neonHue: 0.15, neonGlow: 1, neonFill: 0.1, film: 0, filmSepia: 0.85, filmFps: 18, turbo: 0, turboC: [0.5, 0.5], turboLines: 1, crack: 0, crackC: [0.5, 0.5], crackSeed: 1, led: 0, ledCell: 10, photo: 0, photoDev: 1, crt: 0, crtOff: 0, crtRoll: 0, frost: 0, frostC: [0.5, 0.5], frostR: 0, frostFog: 0, frostFC: [0.5, 0.45],
+  set(o) { Object.assign(this, { sat: 1, keepHue: -1, keepW: 0.07, contrast: 1, lift: [0, 0, 0], gain: [1, 1, 1], temp: 0, sepia: 0, grain: 0, ca: 0, vig: 0, mixK: 1, wipeR: 0, poster: 0, ink: 0, dots: 0, wipeInv: 0, xray: 0, xcol: [0.45, 0.95, 1.0], twin: 0, haze: 0, hazeY: 0.5, hazeW: 0.08, mir: 0, fish: 0, fishR: 0.46, thermal: 0, tilt: 0, tiltY: 0.5, tiltW: 0.1, pixel: 0, pal: 0, drops: 0, dropSlide: 1, nvg: 0, nvgGain: 6, nvgR: 0, sketch: 0, sketchCol: 0, paint: 0, paintR: 7, paintWarm: 0.5, glitch: 0, ascii: 0, asciiCell: 14, asciiCol: 0, asciiRain: 0, vhs: 0, vhsRew: 0, blueprint: 0, bpDraw: 1, dream: 0, dreamWob: 0.5, glass: 0, glassCell: 34, glassArch: 1, kaleido: 0, kaleN: 6, kaleRot: 0, neon: 0, neonHue: 0.15, neonGlow: 1, neonFill: 0.1, film: 0, filmSepia: 0.85, filmFps: 18, turbo: 0, turboC: [0.5, 0.5], turboLines: 1, crack: 0, crackC: [0.5, 0.5], crackSeed: 1, led: 0, ledCell: 10, photo: 0, photoDev: 1, crt: 0, crtOff: 0, crtRoll: 0, frost: 0, frostC: [0.5, 0.5], frostR: 0, frostFog: 0, frostFC: [0.5, 0.45] }, o); this.on = true; return this; } };
 const gradePass = new ShaderPass({
-  uniforms: { tAscii: { value: canvasTex(640, 64, (g, w, h) => { g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "900 58px monospace"; g.textAlign = "center"; " .:-=+*#%@".split("").forEach((c, i) => g.fillText(c, i * 64 + 32, 50)); }) }, ascii: { value: 0 }, asciiCell: { value: 14 }, asciiCol: { value: 0 }, asciiRain: { value: 0 }, vhs: { value: 0 }, vhsRew: { value: 0 }, blueprint: { value: 0 }, bpDraw: { value: 1 }, dream: { value: 0 }, dreamWob: { value: 0.5 }, glass: { value: 0 }, glassCell: { value: 34 }, glassArch: { value: 1 }, kaleido: { value: 0 }, kaleN: { value: 6 }, kaleRot: { value: 0 }, neon: { value: 0 }, neonHue: { value: 0.15 }, neonGlow: { value: 1 }, neonFill: { value: 0.1 }, film: { value: 0 }, filmSepia: { value: 0.85 }, filmFps: { value: 18 }, turbo: { value: 0 }, turboC: { value: new THREE.Vector2(0.5, 0.5) }, turboLines: { value: 1 }, crack: { value: 0 }, crackC: { value: new THREE.Vector2(0.5, 0.5) }, crackSeed: { value: 1 }, led: { value: 0 }, ledCell: { value: 10 }, photo: { value: 0 }, photoDev: { value: 1 }, tDiffuse: { value: null }, sat: { value: 1 }, keepHue: { value: -1 }, keepW: { value: 0.07 }, contrast: { value: 1 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) },
+  uniforms: { tAscii: { value: canvasTex(640, 64, (g, w, h) => { g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "900 58px monospace"; g.textAlign = "center"; " .:-=+*#%@".split("").forEach((c, i) => g.fillText(c, i * 64 + 32, 50)); }) }, ascii: { value: 0 }, asciiCell: { value: 14 }, asciiCol: { value: 0 }, asciiRain: { value: 0 }, vhs: { value: 0 }, vhsRew: { value: 0 }, blueprint: { value: 0 }, bpDraw: { value: 1 }, dream: { value: 0 }, dreamWob: { value: 0.5 }, glass: { value: 0 }, glassCell: { value: 34 }, glassArch: { value: 1 }, kaleido: { value: 0 }, kaleN: { value: 6 }, kaleRot: { value: 0 }, neon: { value: 0 }, neonHue: { value: 0.15 }, neonGlow: { value: 1 }, neonFill: { value: 0.1 }, film: { value: 0 }, filmSepia: { value: 0.85 }, filmFps: { value: 18 }, turbo: { value: 0 }, turboC: { value: new THREE.Vector2(0.5, 0.5) }, turboLines: { value: 1 }, crack: { value: 0 }, crackC: { value: new THREE.Vector2(0.5, 0.5) }, crackSeed: { value: 1 }, led: { value: 0 }, ledCell: { value: 10 }, photo: { value: 0 }, photoDev: { value: 1 }, crt: { value: 0 }, crtOff: { value: 0 }, crtRoll: { value: 0 }, frost: { value: 0 }, frostC: { value: new THREE.Vector2(0.5, 0.5) }, frostR: { value: 0 }, frostFog: { value: 0 }, frostFC: { value: new THREE.Vector2(0.5, 0.45) }, tDiffuse: { value: null }, sat: { value: 1 }, keepHue: { value: -1 }, keepW: { value: 0.07 }, contrast: { value: 1 }, lift: { value: new THREE.Vector3() }, gain: { value: new THREE.Vector3(1, 1, 1) },
     temp: { value: 0 }, sepia: { value: 0 }, grain: { value: 0 }, ca: { value: 0 }, vig: { value: 0 }, mixK: { value: 1 }, wipeC: { value: new THREE.Vector2(0.5, 0.5) }, wipeR: { value: 0 }, time: { value: 0 }, poster: { value: 0 }, ink: { value: 0 }, dots: { value: 0 }, wipeInv: { value: 0 }, xray: { value: 0 }, twin: { value: 0 }, haze: { value: 0 }, hazeY: { value: 0.5 }, hazeW: { value: 0.08 }, mir: { value: 0 }, fish: { value: 0 }, fishR: { value: 0.46 }, thermal: { value: 0 }, tilt: { value: 0 }, tiltY: { value: 0.5 }, tiltW: { value: 0.1 }, pixel: { value: 0 }, pal: { value: 0 }, drops: { value: 0 }, dropSlide: { value: 1 }, nvg: { value: 0 }, nvgGain: { value: 6 }, nvgR: { value: 0 }, sketch: { value: 0 }, sketchCol: { value: 0 }, paint: { value: 0 }, paintR: { value: 7 }, paintWarm: { value: 0.5 }, glitch: { value: 0 }, xcol: { value: new THREE.Vector3(0.45, 0.95, 1.0) }, res: { value: new THREE.Vector2(W * SCALE, H * SCALE) } },
   vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, keepHue, keepW, contrast, temp, sepia, grain, ca, vig, mixK, wipeR, time, poster, ink, dots, wipeInv, xray, twin, haze, hazeY, hazeW, mir, fish, fishR, thermal, tilt, tiltY, tiltW, pixel, pal, drops, dropSlide, nvg, nvgGain, nvgR, sketch, sketchCol, paint, paintR, paintWarm, glitch, ascii, asciiCell, asciiCol, asciiRain, vhs, vhsRew, blueprint, bpDraw, dream, dreamWob, glass, glassCell, glassArch, kaleido, kaleN, kaleRot, neon, neonHue, neonGlow, neonFill, film, filmSepia, filmFps, turbo, turboLines, crack, crackSeed, led, ledCell, photo, photoDev; uniform vec2 turboC, crackC; uniform sampler2D tAscii; uniform vec3 lift, gain, xcol; uniform vec2 wipeC, res; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, keepHue, keepW, contrast, temp, sepia, grain, ca, vig, mixK, wipeR, time, poster, ink, dots, wipeInv, xray, twin, haze, hazeY, hazeW, mir, fish, fishR, thermal, tilt, tiltY, tiltW, pixel, pal, drops, dropSlide, nvg, nvgGain, nvgR, sketch, sketchCol, paint, paintR, paintWarm, glitch, ascii, asciiCell, asciiCol, asciiRain, vhs, vhsRew, blueprint, bpDraw, dream, dreamWob, glass, glassCell, glassArch, kaleido, kaleN, kaleRot, neon, neonHue, neonGlow, neonFill, film, filmSepia, filmFps, turbo, turboLines, crack, crackSeed, led, ledCell, photo, photoDev, crt, crtOff, crtRoll, frost, frostR, frostFog; uniform vec2 turboC, crackC, frostC, frostFC; uniform sampler2D tAscii; uniform vec3 lift, gain, xcol; uniform vec2 wipeC, res; varying vec2 vUv;
     vec3 hsv(vec3 c){ vec4 K = vec4(0., -1./3., 2./3., -1.); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
       float d = q.x - min(q.w, q.y); return vec3(abs(q.z + (q.w - q.y) / (6. * d + 1e-10)), d / (q.x + 1e-10), q.x); }
     float lum(vec2 u){ return dot(texture2D(tDiffuse, u).rgb, vec3(0.2126, 0.7152, 0.0722)); }
     float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+    float fb(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * vn(p); p = p * 2.03 + 11.7; a *= 0.5; } return v; }
     void main(){
       vec2 dc = vUv - 0.5; vec2 off = dc * ca / res.y * 2.0; vec2 uv = vUv;
       float gBlk = 0.0, gSplit = 0.0;
@@ -277,6 +279,20 @@ const gradePass = new ShaderPass({
       if (pal > 0.5) { float bay = fract(dot(floor(vUv * res / max(pixel, 1.0)), vec2(0.5, 0.25))) - 0.375; g = floor(g * pal + 0.5 + bay * 0.6) / pal;
         if (pixel > 0.5) { vec2 f = fract(vUv * res / pixel); g *= 0.86 + 0.14 * step(0.12, f.x) * step(0.12, f.y); } }
       if (drops > 0.0) { g *= 1.0 - 0.22 * dRim; g += vec3(0.55, 0.6, 0.65) * dHi * 0.35; }
+      if (frost > 0.0 || frostFog > 0.0) {   // EP141: FROSTED WINDOW. Ice grows in from the frame edges (frost 0..1), a wiped clear circle (frostC, frostR), breath fog (frostFog at frostFC)
+        vec2 asp = vec2(res.x / res.y, 1.0), q = vUv * asp; float ed = min(min(vUv.x, 1.0 - vUv.x) * asp.x, min(vUv.y, 1.0 - vUv.y));
+        float n = fb(q * 6.0), n2 = fb(q * 22.0 + 7.3);
+        float grow = frost * 0.78 - ed + 0.24 * (n - 0.5) + 0.04;
+        float dcl = length((vUv - frostC) * asp); float wipe = frostR > 0.0 ? smoothstep(frostR, frostR * 0.78, dcl + 0.04 * (n2 - 0.5)) : 0.0;
+        float cov = smoothstep(0.0, 0.1, grow) * (1.0 - wipe) * step(0.001, frost);
+        vec3 bl = vec3(0.0); for (int i = 0; i < 8; i++) { float an = float(i) * 0.785 + n * 3.0; bl += texture2D(tDiffuse, vUv + vec2(cos(an), sin(an)) * (7.0 + 12.0 * cov) / res).rgb; } bl /= 8.0;
+        float rid = 1.0 - abs(fb(q * 13.0 + vec2(n * 2.5)) * 2.0 - 1.0); rid = pow(rid, 10.0) * 0.6;
+        float spark = step(0.988, h21(floor(vUv * res / 2.0))) * cov;
+        vec3 ice = mix(bl, vec3(0.84, 0.92, 1.0), 0.5 + 0.25 * n) + vec3(0.9, 0.95, 1.0) * rid * 0.55 + spark * 0.7;
+        float rim = frostR > 0.0 ? smoothstep(0.045, 0.0, abs(dcl - frostR * 0.86)) : 0.0;
+        g = mix(g * (1.0 - 0.12 * rim), ice, cov) + vec3(0.6, 0.7, 0.8) * rim * 0.1 * (1.0 - cov);
+        float fd = length((vUv - frostFC) * asp); float fogm = frostFog * smoothstep(0.34, 0.04, fd + 0.06 * (n - 0.5));
+        g = mix(g, bl * 0.55 + vec3(0.42, 0.47, 0.52), fogm * 0.88); }
       if (photo > 0.0) {   // EP132: INSTANT PHOTO. The frame becomes a polaroid: white paper, a square picture window, and the picture develops
         vec2 rp = vec2((vUv.x - 0.07) / 0.86, (vUv.y - 0.38) / 0.5); vec3 pc;
         vec3 paper = vec3(0.965, 0.955, 0.93) * (0.97 + 0.03 * h21(floor(vUv * res / 3.0)));
@@ -290,6 +306,31 @@ const gradePass = new ShaderPass({
           vec2 e = min(rp, 1.0 - rp); pc *= 0.75 + 0.25 * smoothstep(0.0, 0.03, min(e.x, e.y)); float vg = length(rp - 0.5); pc *= 1.0 - 0.25 * vg * vg;
         } else { float d = max(max(-rp.x, rp.x - 1.0) * 0.86, max(-rp.y, rp.y - 1.0) * 0.5); pc = paper * (1.0 - 0.12 * smoothstep(0.012, 0.0, d)); }
         g = mix(g, pc, photo); }
+      if (crt > 0.0) {   // EP135: OLD CRT TELEVISION. Curved glass, aperture grille, scanlines, bezel; crtRoll = channel change; crtOff = power-off collapse
+        vec2 q = vUv - 0.5; float r2 = dot(q * vec2(1.0, 1.25), q * vec2(1.0, 1.25)); vec2 cq = q * (1.0 + 0.16 * crt * r2) * (1.0 + 0.06 * crt);
+        float sy = max(0.004, 1.0 - smoothstep(0.0, 0.45, crtOff) * 0.996), sx = max(0.004, 1.0 - smoothstep(0.45, 0.85, crtOff) * 0.996);
+        vec2 sq = vec2(cq.x / sx, cq.y / sy); vec2 su = sq + 0.5;
+        su.y = fract(su.y + crtRoll * (time * 1.7 + 0.37 * sin(time * 9.0)));
+        su.x += crtRoll * 0.03 * sin(vUv.y * 90.0 + time * 40.0);
+        vec3 c = texture2D(tDiffuse, clamp(su, 0.0, 1.0)).rgb;
+        vec3 cb = (texture2D(tDiffuse, clamp(su + vec2(2.5, 0.0) / res, 0.0, 1.0)).rgb + texture2D(tDiffuse, clamp(su - vec2(2.5, 0.0) / res, 0.0, 1.0)).rgb) * 0.5;
+        c = mix(c, max(c, cb), 0.5);
+        float st = h21(floor(vUv * res / 3.0) + floor(time * 30.0) * 7.31); c = mix(c, vec3(st), crtRoll * 0.65);
+        float band = smoothstep(0.08, 0.0, abs(fract(su.y * 0.5 + time * 0.25) - 0.5)) * 0.06; c += band;
+        float px = gl_FragCoord.x * 1080.0 / res.x; float m = mod(floor(px / 2.0), 3.0);
+        vec3 grille = m < 0.5 ? vec3(1.0, 0.78, 0.78) : m < 1.5 ? vec3(0.78, 1.0, 0.78) : vec3(0.78, 0.78, 1.0);
+        float lines = 0.8 + 0.2 * sin(su.y * 3.14159 * 2.0 * 320.0); c = pow(c, vec3(1.25)) * grille * lines * 1.45;
+        c *= 1.0 + 2.5 * smoothstep(0.0, 0.5, crtOff);
+        vec2 e = 0.5 - abs(cq); float inside = smoothstep(0.0, 0.012, min(e.x, e.y * 0.85));
+        float rr = length(max(abs(cq) - vec2(0.44, 0.45), 0.0)); inside *= smoothstep(0.062, 0.05, rr);
+        float on = step(abs(cq.x), sx * 0.5) * step(abs(cq.y), sy * 0.5); if (crtOff > 0.0) c *= on;
+        if (crtOff > 0.84) { float dd = length(q * vec2(1.0, 1.8)); c = vec3(0.85, 0.95, 1.0) * smoothstep(0.03, 0.0, dd) * (1.0 - smoothstep(0.85, 1.0, crtOff)) * 3.0; }
+        c *= 1.0 - 0.55 * smoothstep(0.08, 0.32, r2);
+        float gl = smoothstep(0.35, 0.0, length(q - vec2(-0.22, 0.3))) * 0.07; vec3 glass = vec3(0.13, 0.15, 0.14) * (crtOff > 0.0 ? 1.0 : 0.25);
+        c = mix(glass, c, crtOff > 0.0 ? max(on, step(0.84, crtOff)) : 1.0) + gl;
+        float bz = length(q * vec2(1.0, 0.75)); vec3 bezel = vec3(0.09, 0.075, 0.065) * (0.8 + 0.5 * smoothstep(0.75, 0.2, bz)) + 0.03 * h21(floor(vUv * res / 2.0));
+        bezel *= 1.0 - 0.6 * smoothstep(0.03, 0.0, rr - 0.062) * step(0.0, rr - 0.062);
+        g = mix(g, mix(bezel, c, inside), crt); }
       if (led > 0.0) {   // EP129: LED JUMBOTRON. The frame is resampled on a grid of round diodes with R/G/B sub-diodes, a soft halo and a refresh band
         float cpx = ledCell * res.x / 1080.0; vec2 pc = uv * res / cpx; vec2 ci = floor(pc), cf = fract(pc) - 0.5; vec2 cuv = (ci + 0.5) * cpx / res;
         vec3 cc = (texture2D(tDiffuse, cuv).rgb * 2.0 + texture2D(tDiffuse, cuv + vec2(0.3, 0.0) * cpx / res).rgb + texture2D(tDiffuse, cuv - vec2(0.3, 0.0) * cpx / res).rgb) / 4.0;
@@ -369,6 +410,13 @@ function heatUp(objs, k, col = "#ffffff", minL = 0) { for (const o of objs) o.tr
    cells, big ones in front) sit on the glass; each drop is a tiny lens that refracts the frame upside-down inside it, gets a dark rim and a
    specular highlight; the front layer slides down per column (dropSlide = speed) and some columns leave a wet trail. Works on any shot:
    storm, car wash, sprinkler, sneezing pineapple. GRADE.set({drops: 0.6, t}) (t drives the sliding). ---------------------------------- */
+/* EP141 visuals upgrade: GRADE.frost (0..1) = FROSTED WINDOW. Ice grows in from the frame edges with a ragged fbm front: behind it the
+   scene is blurred and whitened, with feathery ridged crystals and glints. frostC [u,v] + frostR (screen heights) = a circle wiped clear
+   with a wet rim; frostFog (0..1) at frostFC = a breath fog patch. Animate frost for the freeze, frostR for the wipe. Uses GRADE.t. */
+/* EP135 visuals upgrade: GRADE.crt (0..1) + crtRoll (0..1) + crtOff (0..1) = OLD CRT TELEVISION. The frame is shown on a curved tube:
+   barrel bulge, rounded corners in a dark plastic bezel, an RGB aperture grille, 320 scanlines, a soft rolling hum band and a glass
+   reflection. crtRoll = channel change: the picture rolls vertically, tears sideways and drowns in static. crtOff = power-off: the
+   picture flares and squashes to a bright horizontal line (0..0.45), then to a dot (0.45..0.85) that fades out (to 1). Uses GRADE.t. */
 /* EP132 visuals upgrade: GRADE.photo (0..1) + photoDev (0..1) = INSTANT PHOTO. The whole frame becomes a polaroid print: off-white paper,
    a square picture window (x 7..93 %, y 12..62 % from the top, the middle square of the scene) and a thick bottom margin for a caption.
    photoDev 0 = blank blue-grey; the picture then develops in blotches: shadows first, low contrast and cold, then full colour with a
@@ -448,7 +496,7 @@ function applyGrade() {
   u.sat.value = G.sat; u.keepHue.value = G.keepHue; u.keepW.value = G.keepW; u.contrast.value = G.contrast; u.lift.value.set(...G.lift); u.gain.value.set(...G.gain); u.temp.value = G.temp; u.sepia.value = G.sepia;
   u.drops.value = G.drops; u.dropSlide.value = G.dropSlide; u.grain.value = G.grain; u.ca.value = G.ca; u.vig.value = G.vig; u.mixK.value = G.mixK; u.wipeC.value.set(...G.wipeC); u.wipeR.value = G.wipeR; u.time.value = G.t; u.poster.value = G.poster; u.ink.value = G.ink; u.dots.value = G.dots; u.wipeInv.value = G.wipeInv; u.xray.value = G.xray; u.twin.value = G.twin; u.haze.value = G.haze; u.hazeY.value = G.hazeY; u.hazeW.value = G.hazeW; u.mir.value = G.mir; u.fish.value = G.fish; u.fishR.value = G.fishR; u.thermal.value = G.thermal; u.tilt.value = G.tilt; u.tiltY.value = G.tiltY; u.tiltW.value = G.tiltW; u.pixel.value = G.pixel * SCALE; u.pal.value = G.pal; u.nvg.value = G.nvg; u.nvgGain.value = G.nvgGain; u.nvgR.value = G.nvgR; u.sketch.value = G.sketch; u.sketchCol.value = G.sketchCol; u.xcol.value.set(...G.xcol);
   u.paint.value = G.paint; u.paintR.value = G.paintR; u.paintWarm.value = G.paintWarm;
-  u.glitch.value = G.glitch; u.ascii.value = G.ascii; u.asciiCell.value = G.asciiCell; u.asciiCol.value = G.asciiCol; u.asciiRain.value = G.asciiRain; u.vhs.value = G.vhs; u.vhsRew.value = G.vhsRew; u.blueprint.value = G.blueprint; u.bpDraw.value = G.bpDraw; u.dream.value = G.dream; u.dreamWob.value = G.dreamWob; u.glass.value = G.glass; u.glassCell.value = G.glassCell; u.glassArch.value = G.glassArch; u.kaleido.value = G.kaleido; u.kaleN.value = G.kaleN; u.kaleRot.value = G.kaleRot; u.neon.value = G.neon; u.neonHue.value = G.neonHue; u.neonGlow.value = G.neonGlow; u.neonFill.value = G.neonFill; u.film.value = G.film; u.filmSepia.value = G.filmSepia; u.filmFps.value = G.filmFps; u.turbo.value = G.turbo; u.turboC.value.set(G.turboC[0], G.turboC[1]); u.turboLines.value = G.turboLines; u.crack.value = G.crack; u.crackC.value.set(G.crackC[0], G.crackC[1]); u.crackSeed.value = G.crackSeed; u.led.value = G.led; u.ledCell.value = G.ledCell; u.photo.value = G.photo; u.photoDev.value = G.photoDev;
+  u.glitch.value = G.glitch; u.ascii.value = G.ascii; u.asciiCell.value = G.asciiCell; u.asciiCol.value = G.asciiCol; u.asciiRain.value = G.asciiRain; u.vhs.value = G.vhs; u.vhsRew.value = G.vhsRew; u.blueprint.value = G.blueprint; u.bpDraw.value = G.bpDraw; u.dream.value = G.dream; u.dreamWob.value = G.dreamWob; u.glass.value = G.glass; u.glassCell.value = G.glassCell; u.glassArch.value = G.glassArch; u.kaleido.value = G.kaleido; u.kaleN.value = G.kaleN; u.kaleRot.value = G.kaleRot; u.neon.value = G.neon; u.neonHue.value = G.neonHue; u.neonGlow.value = G.neonGlow; u.neonFill.value = G.neonFill; u.film.value = G.film; u.filmSepia.value = G.filmSepia; u.filmFps.value = G.filmFps; u.turbo.value = G.turbo; u.turboC.value.set(G.turboC[0], G.turboC[1]); u.turboLines.value = G.turboLines; u.crack.value = G.crack; u.crackC.value.set(G.crackC[0], G.crackC[1]); u.crackSeed.value = G.crackSeed; u.led.value = G.led; u.ledCell.value = G.ledCell; u.photo.value = G.photo; u.photoDev.value = G.photoDev; u.crt.value = G.crt; u.crtOff.value = G.crtOff; u.crtRoll.value = G.crtRoll; u.frost.value = G.frost; u.frostC.value.set(G.frostC[0], G.frostC[1]); u.frostR.value = G.frostR; u.frostFog.value = G.frostFog; u.frostFC.value.set(G.frostFC[0], G.frostFC[1]);
 }
 /* ---------- EP66 visuals upgrade: GOD RAYS (screen-space light shafts). RAYS.on = true and RAYS.at = a world point (the sun, a skylight,
    a lamp): every pixel marches 48 steps toward that point's screen position and gathers the bright pixels it crosses (above thr), with a
@@ -471,4 +519,27 @@ function applyRays() {
   const ex = Math.max(0, Math.abs(_rv.x) - 1), ey = Math.max(0, Math.abs(_rv.y) - 1); const fade = behind ? 0 : Math.max(0, 1 - 1.2 * Math.max(ex, ey));
   u.c.value.set(_rv.x * 0.5 + 0.5, _rv.y * 0.5 + 0.5); u.strength.value = RAYS.strength * fade; u.decay.value = RAYS.decay; u.thr.value = RAYS.thr; u.col.value.set(...RAYS.col); u.len.value = RAYS.len;
   raysPass.enabled = fade > 0.01;
+}
+/* EP138 visuals upgrade: presentSplit(views, o) = SPLIT SCREEN. Each view {pos, look, fov, before?(), after?(info)} is rendered with the full
+   pipeline (present(), grade included) and shown in its own horizontal band, the bands separated by slanted comic-style dividers (o.angle,
+   default -0.1 rad; o.border px at 1080 wide, default 12; o.col divider colour). o.k = per-band 0..1: a band's height grows with ss(k) (the
+   others make room) while it slides in from the left/right (alternating), so adding a caller to the conversation pushes the stack. Each
+   band shows the CENTRE of its view's 9:16 frame, so frame the subject in the middle (tight fov for 3-4 bands). after(info) gets
+   {i, dx, cy, top, bot} in canvas px to draw a name tag. Draws straight into octx: call it instead of present() + drawImage. */
+function presentSplit(views, o = {}) {
+  const g = octx, w = out.width, h = out.height, n = views.length, tn = Math.tan(o.angle ?? -0.1), bw = (o.border ?? 12) * w / 1080;
+  const ks = views.map((v, i) => Math.max(0, Math.min(1, (o.k && o.k[i] !== undefined) ? o.k[i] : 1))), wt = ks.map((k) => k * k * (3 - 2 * k)), tot = wt.reduce((a, b) => a + b, 0) || 1;
+  const cum = [0]; wt.forEach((x) => cum.push(cum[cum.length - 1] + x / tot));
+  const yAt = (i, x) => (i <= 0 ? -h : i >= n ? 2 * h : h * cum[i] + (x - w / 2) * tn);
+  g.fillStyle = o.bg || "#0b0912"; g.fillRect(0, 0, w, h);
+  views.forEach((v, i) => { if (wt[i] <= 0.001) return;
+    if (v.before) v.before();
+    camera.fov = v.fov || 40; camera.updateProjectionMatrix(); camera.position.copy(v.pos); camera.lookAt(v.look);
+    present();
+    const dx = (1 - wt[i]) * w * (i % 2 ? 1 : -1), top = Math.max(0, yAt(i, w / 2)), bot = Math.min(h, yAt(i + 1, w / 2)), cy = (top + bot) / 2;
+    g.save(); g.translate(dx, 0); g.beginPath(); g.moveTo(-10, yAt(i, -10)); g.lineTo(w + 10, yAt(i, w + 10)); g.lineTo(w + 10, yAt(i + 1, w + 10)); g.lineTo(-10, yAt(i + 1, -10)); g.closePath(); g.clip();
+    g.drawImage(renderer.domElement, 0, cy - h / 2); g.restore();
+    if (v.after) v.after({ i, dx, cy, top, bot }); });
+  g.save(); for (let i = 1; i < n; i++) { if (wt[i - 1] <= 0.001 || wt[i] <= 0.001) continue; g.beginPath(); g.moveTo(-10, yAt(i, -10)); g.lineTo(w + 10, yAt(i, w + 10));
+    g.lineWidth = bw + 10 * w / 1080; g.strokeStyle = "#0b0912"; g.stroke(); g.lineWidth = bw; g.strokeStyle = o.col || "#ffffff"; g.stroke(); } g.restore();
 }

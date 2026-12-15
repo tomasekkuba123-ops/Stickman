@@ -284,3 +284,5 @@
 - EP131: a waiter that polls pgrep -f "resume.sh N" matches its own command line and waits forever; wait on a PID with kill -0 instead.
 
 - EP133: an instanced audience needs a seeded per-seat bob phase, otherwise the whole crowd moves in lockstep and reads as one block.
+
+- EP132: an instant-photo develop reads best as three stages (blank cream, ghostly cyan shapes, warm full colour); a single linear fade looks like a plain crossfade.
