@@ -798,6 +798,47 @@ for L in lines:
         if pw.get("loud"): yv = np.tanh(yv * 4.0) / np.tanh(4.0)
         phone_t = {"drops": [[round(a, 3), round(b, 3)] for a, b in sorted(drops)]}
         y = (yv / max(1e-6, np.abs(yv).max()) * 0.9 * min(1.0, pk_f / 0.9 + 0.1)).astype(np.float32); sf.write(name, y, sr2)
+    helmet_t = {}
+    if L.get("helmet"):  # EP131 voices upgrade: SPACE HELMET RADIO. "helmet": amt 0..1 or {"amt": 0..1, "beep": true (radio talk tones), "fog": 0..1
+        # (breath loudness), "seed"}. (1) Inside a glass bubble: a comb of 2.1/3.4/5.3 ms reflections (small-sphere ring) + lowpass 5.5 kHz.
+        # (2) Suit life support: a faint fan hiss and a 118 Hz pump hum. (3) Breathing: in-breaths in the word gaps longer than 0.22 s and
+        # an out-breath after the last word (band noise 400-2500 Hz, swelling envelope). (4) "beep": a 2525 Hz talk tone over the first
+        # 0.16 s and a 2475 Hz tone appended at the end, like an open space-to-ground loop. The breath spans go to the page as
+        # "helmet": {"fog": [[t0, t1, k], ...], "beeps": [t_start, t_end]} so the visor can fog up on each breath.
+        hw = L["helmet"] if isinstance(L["helmet"], dict) else {"amt": float(L["helmet"])}; amt_h = float(hw.get("amt", 1.0)); fogk = float(hw.get("fog", 0.8))
+        rg_h = np.random.default_rng(int(hw.get("seed", __import__("zlib").crc32(("helmet" + L["text"]).encode())))); yv = np.asarray(y, dtype=np.float64); nn = len(yv); pk_h = float(np.abs(yv).max()) or 1
+        out_h = yv.copy()
+        for dms, g_ in ((2.1, 0.5), (3.4, 0.35), (5.3, 0.25)):
+            d_ = int(dms / 1000 * sr2); out_h[d_:] += amt_h * g_ * yv[:-d_]
+        X = np.fft.rfft(out_h); fq = np.fft.rfftfreq(nn, 1 / sr2); X *= 1 / (1 + (fq / 5500) ** 4); out_h = np.fft.irfft(X, nn); out_h /= (np.abs(out_h).max() or 1)
+        def bp_h(n, lo, hi):
+            Z = np.fft.rfft(rg_h.standard_normal(n)); f = np.fft.rfftfreq(n, 1 / sr2); Z[(f < lo) | (f > hi)] = 0; z = np.fft.irfft(Z, n); return z / max(1e-9, np.abs(z).max())
+        fr = int(0.02 * sr2); en = np.array([np.sqrt(np.mean(out_h[i:i + fr] ** 2)) for i in range(0, nn, fr)]); thr = 0.12 * (en.max() or 1); act = en > thr
+        gaps = []; i = 0
+        while i < len(act):
+            if not act[i]:
+                j = i
+                while j < len(act) and not act[j]: j += 1
+                if i > 0 and j < len(act) and (j - i) * 0.02 > 0.22: gaps.append((i * 0.02, j * 0.02))
+                i = j
+            else: i += 1
+        last = (np.nonzero(act)[0].max() + 1) * 0.02 if act.any() else nn / sr2
+        tail = 0.7; beep = bool(hw.get("beep", True)); bl = 0.25 if beep else 0
+        tot = nn + int((tail + bl) * sr2); res = np.zeros(tot); res[:nn] = out_h * 0.9
+        fogs = []
+        for a, b in gaps:
+            dur = min(0.45, b - a - 0.05); i0 = int((b - dur - 0.02) * sr2); m_ = int(dur * sr2); e_ = np.sin(np.pi * np.linspace(0, 1, m_)) ** 1.5
+            res[i0:i0 + m_] += bp_h(m_, 500, 2600) * e_ * 0.10 * fogk; fogs.append([round(b - dur - 0.02, 3), round(b - 0.02, 3), 0.5])
+        i0 = int((last + 0.05) * sr2); m_ = int(0.6 * sr2); e_ = np.sin(np.pi * np.linspace(0, 1, m_) ** 0.6) ** 2
+        res[i0:i0 + m_] += bp_h(m_, 300, 1800) * e_ * 0.14 * fogk; fogs.append([round(last + 0.05, 3), round(last + 0.65, 3), 1.0])
+        tt_ = np.arange(tot) / sr2; res += 0.006 * amt_h * bp_h(tot, 2000, 8000) + 0.004 * amt_h * np.sin(2 * np.pi * 118 * tt_)
+        beeps = []
+        if beep:
+            m_ = int(0.16 * sr2); res[:m_] += 0.22 * np.sin(2 * np.pi * 2525 * np.arange(m_) / sr2) * np.minimum(1, np.minimum(np.arange(m_), m_ - np.arange(m_)) / 80)
+            j0 = int((last + 0.25) * sr2); m_ = int(0.22 * sr2); res[j0:j0 + m_] += 0.22 * np.sin(2 * np.pi * 2475 * np.arange(m_) / sr2) * np.minimum(1, np.minimum(np.arange(m_), m_ - np.arange(m_)) / 80)
+            beeps = [0.0, round(last + 0.25, 3)]
+        helmet_t = {"fog": fogs, "beeps": beeps}
+        y = (res / max(1e-6, np.abs(res).max()) * 0.9 * min(1.0, pk_h / 0.9 + 0.1)).astype(np.float32); sf.write(name, y, sr2)
     cry_t = []
     if L.get("cry"):  # EP110 voices upgrade: CRY (bawling). "cry": amt 0..1 or {"amt": 0..1, "sobs": n per gap, "wail": seconds}.
         # (1) Tearful wobble: an irregular 6-8 Hz pitch shake (modulated fractional delay) + amplitude tremble, growing along the line.
@@ -871,7 +912,7 @@ for L in lines:
         sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
         c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
     wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {}), **({"bumpy": bump_t} if bump_t else {}), **({"windy": wind_t} if wind_t else {}), **({"puff": puff_t} if puff_t else {}), **({"phone": phone_t} if phone_t else {})})
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {}), **({"bumpy": bump_t} if bump_t else {}), **({"windy": wind_t} if wind_t else {}), **({"puff": puff_t} if puff_t else {}), **({"phone": phone_t} if phone_t else {}), **({"helmet": helmet_t} if helmet_t else {})})
     for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])

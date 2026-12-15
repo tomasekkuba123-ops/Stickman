@@ -153,3 +153,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP125 | voices | make_vo puff: out-of-breath runner voice (stride jolts, breaths, gasps, wheeze) |
 | EP126 | visuals | fx.js GRADE.crack: cracked camera lens (radial + ring cracks, shifted shards) |
 | EP127 | environment | env_kit makeSkyCity: sky + city from above, FRUIT PD tower and plaza, hot air balloon with burner and deflate |
+| EP128 | voices | make_vo phone: bad phone line with dropouts that the captions turn into *KRZZT* |

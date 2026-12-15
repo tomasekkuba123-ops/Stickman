@@ -274,3 +274,5 @@
 - EP126: a CCTV point-of-view shot must hide the CCTV camera mesh itself, or its housing fills the frame.
 
 - EP127: three characters in one small basket need fixed seat offsets per character and cameras raised for Banana, or heads clip into each other.
+
+- EP128: when a voice effect deletes words (dropouts), send the spans to the page and swap those words in the captions, or the subtitles promise words nobody hears.
