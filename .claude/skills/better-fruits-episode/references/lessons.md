@@ -272,3 +272,5 @@
 - EP124: a character behind tank glass and water reads washed out; drop the water box opacity for shots through the glass or put the camera inside the tank.
 
 - EP126: a CCTV point-of-view shot must hide the CCTV camera mesh itself, or its housing fills the frame.
+
+- EP127: three characters in one small basket need fixed seat offsets per character and cameras raised for Banana, or heads clip into each other.
