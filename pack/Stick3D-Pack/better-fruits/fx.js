@@ -566,3 +566,105 @@ function presentAnaglyph(v, o = {}) {
   g.save(); g.globalCompositeOperation = "source-over"; g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "lighter"; g.drawImage(_anaA, 0, 0); g.drawImage(_anaB, 0, 0); g.restore();
   camera.position.copy(v.pos); camera.lookAt(look);
 }
+/* EP147 visuals upgrade: presentGrid(views, o) = CCTV MONITOR WALL. Each view {pos, look, fov, before?(), label?} is rendered with the full
+   pipeline and drawn, centre-cropped, into its cell of an o.cols x o.rows grid (default 2 x 2) with o.gap px bezels (at 1080 wide). With
+   o.cctv (default 1) every cell gets the security-camera look: desaturated + green/blue tint (o.tint, default "#7affb0"), raised contrast,
+   scanlines, rolling noise, a dim vignette, "CAM n" + label, a timestamp (o.clock string) and a blinking REC dot. o.static[i] 0..1 = snow
+   on that cell (signal lost). o.hi = index of a highlighted cell (pulsing red frame). o.focus + o.k 0..1 = that cell zooms out of the
+   grid to full screen (ss eased), the rest stay behind it. Draws straight into octx: call it instead of present() + drawImage. */
+const _gridC = document.createElement("canvas"), _noiseC = document.createElement("canvas");
+{ _noiseC.width = 256; _noiseC.height = 256; const g = _noiseC.getContext("2d"), d = g.createImageData(256, 256); for (let i = 0; i < 256 * 256; i++) { const v = Math.floor(hash(i * 1.37) * 255); d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; } g.putImageData(d, 0, 0); }
+function presentGrid(views, o = {}) {
+  const g = octx, w = out.width, h = out.height, s = w / 1080, cols = o.cols || 2, rows = o.rows || 2, gap = (o.gap ?? 14) * s, cctv = o.cctv ?? 1, tint = o.tint || "#7affb0", t = o.t ?? 0;
+  if (_gridC.width !== w || _gridC.height !== h) { _gridC.width = w; _gridC.height = h; }
+  const cw = (w - gap * (cols + 1)) / cols, ch = (h - gap * (rows + 1)) / rows;
+  const rectOf = (i) => { const c = i % cols, r = Math.floor(i / cols); return [gap + c * (cw + gap), gap + r * (ch + gap), cw, ch]; };
+  const fk = o.focus !== undefined ? Math.max(0, Math.min(1, o.k ?? 0)) : 0, fe = fk * fk * (3 - 2 * fk);
+  g.fillStyle = o.bg || "#0a0c0e"; g.fillRect(0, 0, w, h);
+  const order = views.map((_, i) => i).filter((i) => i !== o.focus); if (o.focus !== undefined) order.push(o.focus);
+  for (const i of order) { const v = views[i];
+    let [x, y, rw, rh] = rectOf(i); if (i === o.focus && fe > 0) { x = lerp(x, 0, fe); y = lerp(y, 0, fe); rw = lerp(rw, w, fe); rh = lerp(rh, h, fe); }
+    if (v.before) v.before();
+    camera.fov = v.fov || 40; camera.updateProjectionMatrix(); camera.position.copy(v.pos); camera.lookAt(v.look); present();
+    const sc = Math.max(rw / w, rh / h), dw = w * sc, dh = h * sc;
+    g.save(); g.beginPath(); g.rect(x, y, rw, rh); g.clip();
+    if (cctv > 0) g.filter = `grayscale(${0.85 * cctv}) contrast(${1 + 0.35 * cctv}) brightness(${1 + 0.12 * cctv})`;
+    g.drawImage(renderer.domElement, x + (rw - dw) / 2, y + (rh - dh) / 2, dw, dh); g.filter = "none";
+    if (cctv > 0) {
+      g.globalCompositeOperation = "multiply"; g.globalAlpha = 0.55 * cctv; g.fillStyle = tint; g.fillRect(x, y, rw, rh); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+      const st = (o.static && o.static[i]) || 0; const nz = 0.1 * cctv + 0.9 * st; if (nz > 0) { g.globalAlpha = nz; g.globalCompositeOperation = st > 0.5 ? "source-over" : "overlay";
+        const ox = Math.floor(hash(Math.floor(t * 30) + i * 7) * 256), oy = Math.floor(hash(Math.floor(t * 30) * 3 + i) * 256); const pat = g.createPattern(_noiseC, "repeat"); g.translate(-ox, -oy); g.fillStyle = pat; g.fillRect(x + ox, y + oy, rw, rh); g.translate(ox, oy);
+        g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+      g.fillStyle = "rgba(0,0,0,0.22)"; for (let yy = y; yy < y + rh; yy += 4 * s) g.fillRect(x, yy, rw, 1.5 * s);
+      const bandY = y + ((t * 0.35 + i * 0.27) % 1) * rh; const bg = g.createLinearGradient(0, bandY - 40 * s, 0, bandY + 40 * s); bg.addColorStop(0, "rgba(255,255,255,0)"); bg.addColorStop(0.5, "rgba(255,255,255,0.07)"); bg.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = bg; g.fillRect(x, bandY - 40 * s, rw, 80 * s);
+      const vg = g.createRadialGradient(x + rw / 2, y + rh / 2, Math.min(rw, rh) * 0.3, x + rw / 2, y + rh / 2, Math.max(rw, rh) * 0.75); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.55)"); g.fillStyle = vg; g.fillRect(x, y, rw, rh);
+      const fs = Math.max(18 * s, Math.min(rw, rh) * 0.055); g.font = `700 ${fs}px monospace`; g.textAlign = "left"; g.fillStyle = "#e8ffe8"; g.shadowColor = "#000"; g.shadowBlur = 4 * s;
+      g.fillText(`CAM ${i + 1}${v.label ? "  " + v.label : ""}`, x + fs * 0.7, y + fs * 1.5); if (o.clock) { g.textAlign = "right"; g.fillText(o.clock, x + rw - fs * 0.7, y + rh - fs * 0.8); }
+      if (Math.floor(t * 2) % 2 === 0) { g.fillStyle = "#ff2a2a"; g.beginPath(); g.arc(x + rw - fs * 1.4, y + fs * 1.15, fs * 0.38, 0, PI * 2); g.fill(); g.textAlign = "right"; g.fillStyle = "#ff8a8a"; g.fillText("REC", x + rw - fs * 2.0, y + fs * 1.5); }
+      g.shadowBlur = 0; }
+    g.restore();
+    if (o.hi === i && fe < 0.98) { g.save(); g.strokeStyle = `rgba(255,60,60,${0.6 + 0.4 * Math.abs(Math.sin(t * 8))})`; g.lineWidth = 8 * s; g.strokeRect(x - 2 * s, y - 2 * s, rw + 4 * s, rh + 4 * s); g.restore(); }
+  }
+}
+/* EP150 visuals upgrade: presentComic(views, o) = COMIC BOOK PAGE. The frame becomes a printed page: paper (o.paper, default warm
+   newsprint with a faint halftone) and slanted ink-bordered panels. o.layout = list of panels, each 4 normalized [x, y] corners
+   (clockwise from top-left); default = a 3-tier page with diagonal gutters. Each view {pos, look, fov, before?(), box?, bubble?, sfx?}
+   is rendered with the full pipeline (its fov is the panel's own vertical fov; o.panelFov false = frame fov) (o.grade = GRADE settings applied while rendering the panels, e.g. {poster: 6, ink: 1, dots: 7},
+   so the art looks printed) and drawn cover-scaled into its panel. Panel extras: box "MEANWHILE..." = yellow caption box in the panel's
+   top-left corner; bubble {text, x, y, tx, ty, w?} = speech balloon centred at (x, y) page-normalized with its tail pointing at (tx, ty)
+   (o.k-independent pop-in from bubble.a 0..1); sfx {text, x, y, rot, col, a} = sound-effect lettering on a starburst. o.reveal[i] 0..1 =
+   panel i pops onto the page (scale + alpha, eased) so a page can assemble beat by beat. o.focus + o.k = that panel grows to fill the
+   frame (the camera "dives into" it; corners lerp to the frame corners, border fades out). o.flip 0..1 = page turn: the page squeezes
+   to its spine with a shadow (0..0.5), then the views passed in unfold as the next page (0.5..1): swap views/layout at 0.5. o.page = page number in the corner, o.title = a masthead strip. Draws straight into
+   octx: call it instead of present() + drawImage. */
+const _comicC = document.createElement("canvas");
+function presentComic(views, o = {}) {
+  const g = octx, w = out.width, h = out.height, s = w / 1080, t = o.t ?? 0;
+  const M = 34 / 1080, L = o.layout || [[[M, M + 0.07], [1 - M, M + 0.07], [1 - M, 0.36], [M, 0.4]], [[M, 0.42], [1 - M, 0.38], [1 - M, 0.66], [M, 0.62]], [[M, 0.64], [1 - M, 0.68], [1 - M, 1 - M * 0.56], [M, 1 - M * 0.56]]];
+  const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+  const fk = o.focus !== undefined ? ease(o.k ?? 0) : 0;
+  const pg = _comicC; if (pg.width !== w || pg.height !== h) { pg.width = w; pg.height = h; } const c = pg.getContext("2d");
+  c.fillStyle = o.paper || "#f3ead2"; c.fillRect(0, 0, w, h);
+  c.fillStyle = "rgba(160,120,60,0.09)"; const ds = 9 * s; for (let y = 0; y < h; y += ds) for (let x = (Math.floor(y / ds) % 2) * ds / 2; x < w; x += ds) { c.beginPath(); c.arc(x, y, 1.6 * s, 0, PI * 2); c.fill(); }
+  if (o.title) { c.fillStyle = "#d8262e"; c.fillRect(M * w, M * w * 0.6, w - 2 * M * w, 0.055 * h); c.font = `italic 900 ${62 * s}px Inter`; c.textAlign = "center"; c.fillStyle = "#ffe14a"; c.strokeStyle = "#111"; c.lineWidth = 9 * s; c.lineJoin = "round"; const ty = M * w * 0.6 + 0.043 * h; c.strokeText(o.title, w / 2, ty); c.fillText(o.title, w / 2, ty); }
+  const order = views.map((_, i) => i).filter((i) => i !== o.focus); if (o.focus !== undefined && views[o.focus]) order.push(o.focus);
+  const sv = { ...GRADE }; const full = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  const bubble = (b, k) => { if (!b || k <= 0) return; const bw = (b.w || 0.5) * w, fs = (b.size || 46) * s; c.font = `italic 900 ${fs}px Inter`; const words = b.text.split(" "), lines = []; let cur = "";
+    for (const wd of words) { const tst = cur ? cur + " " + wd : wd; if (c.measureText(tst).width > bw * 0.78 && cur) { lines.push(cur); cur = wd; } else cur = tst; } lines.push(cur);
+    const bh = lines.length * fs * 1.12 + fs * 0.9, cx = b.x * w, cy = b.y * h, sc = 0.6 + 0.4 * ease(k) + 0.08 * Math.sin(Math.min(1, k) * PI);
+    c.save(); c.translate(cx, cy); c.scale(sc, sc); c.globalAlpha = Math.min(1, k * 2); c.fillStyle = "#fff"; c.strokeStyle = "#111"; c.lineWidth = 6 * s;
+    const tx = (b.tx ?? b.x) * w - cx, ty = (b.ty ?? b.y + 0.12) * h - cy; c.beginPath(); c.ellipse(0, 0, bw / 2, bh / 2 + fs * 0.25, 0, 0, PI * 2); c.fill(); c.stroke();
+    const ang = Math.atan2(ty, tx), r0 = Math.min(bw, bh) * 0.32; c.beginPath(); c.moveTo(Math.cos(ang - 0.25) * r0, Math.sin(ang - 0.25) * r0); c.lineTo(tx, ty); c.lineTo(Math.cos(ang + 0.25) * r0, Math.sin(ang + 0.25) * r0); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(0, 0, bw / 2 - 3 * s, bh / 2 + fs * 0.25 - 3 * s, 0, 0, PI * 2); c.fill();
+    c.fillStyle = "#111"; c.textAlign = "center"; c.textBaseline = "middle"; lines.forEach((ln, i) => c.fillText(ln, 0, (i - (lines.length - 1) / 2) * fs * 1.12)); c.restore(); };
+  const burst = (f) => { if (!f || (f.a ?? 1) <= 0) return; const fs = (f.size || 110) * s, k = f.a ?? 1; c.save(); c.translate(f.x * w, f.y * h); c.rotate(f.rot || -0.12); c.scale(0.7 + 0.3 * ease(k), 0.7 + 0.3 * ease(k)); c.globalAlpha = Math.min(1, k * 2);
+    c.font = `italic 900 ${fs}px Inter`; const tw = c.measureText(f.text).width; c.beginPath(); const n = 18; for (let i = 0; i <= n * 2; i++) { const a = (i / (n * 2)) * PI * 2, r = (i % 2 ? 0.62 : 0.95) * (0.5 + 0.08 * hash(i * 3.1)); c.lineTo(Math.cos(a) * r * (tw + fs), Math.sin(a) * r * fs * 1.9); }
+    c.closePath(); c.fillStyle = f.bg || "#ffe14a"; c.fill(); c.lineWidth = 6 * s; c.strokeStyle = "#111"; c.stroke();
+    c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round"; c.lineWidth = fs * 0.16; c.strokeText(f.text, 0, 0); c.fillStyle = f.col || "#e8262e"; c.fillText(f.text, 0, 0); c.restore(); };
+  for (const i of order) { const v = views[i]; if (!v || !L[i]) continue; const rv = o.reveal ? ease(o.reveal[i] ?? 1) : 1; if (rv <= 0) continue;
+    const kk = i === o.focus ? fk : 0; let P = L[i].map((p, j) => [lerp(p[0], full[j][0], kk) * w, lerp(p[1], full[j][1], kk) * h]);
+    const cx = P.reduce((a, p) => a + p[0], 0) / 4, cy = P.reduce((a, p) => a + p[1], 0) / 4, ps = 0.82 + 0.18 * rv + 0.05 * Math.sin(rv * PI); P = P.map((p) => [cx + (p[0] - cx) * ps, cy + (p[1] - cy) * ps]);
+    const x0 = Math.min(...P.map((p) => p[0])), x1 = Math.max(...P.map((p) => p[0])), y0 = Math.min(...P.map((p) => p[1])), y1 = Math.max(...P.map((p) => p[1])), rw = x1 - x0, rh = y1 - y0;
+    if (v.before) v.before();
+    const sc = Math.max(rw / w, rh / h), dw = w * sc, dh = h * sc;   // v.fov = the PANEL's vertical fov: widen the render so the crop shows it
+    const pf = o.panelFov === false ? (v.fov || 40) : (2 * Math.atan(Math.tan(((v.fov || 40) * PI) / 360) * (dh / rh)) * 180) / PI;
+    if (o.grade) { GRADE.set(o.grade); GRADE.t = t; } camera.fov = Math.min(150, pf); camera.updateProjectionMatrix(); camera.position.copy(v.pos); camera.lookAt(v.look); present();
+    c.save(); c.globalAlpha = Math.min(1, rv * 1.5); c.beginPath(); P.forEach((p, j) => (j ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); c.save(); c.clip();
+    c.drawImage(renderer.domElement, x0 + (rw - dw) / 2, y0 + (rh - dh) / 2, dw, dh); c.restore();
+    c.lineWidth = 9 * s * (1 - kk); c.strokeStyle = "#111"; c.lineJoin = "miter"; if (kk < 0.99) c.stroke();
+    if (v.box) { const fs = 34 * s; c.font = `italic 900 ${fs}px Inter`; const tw = c.measureText(v.box).width; const bx0 = P[0][0] + 10 * s, by0 = P[0][1] + 10 * s; c.fillStyle = "#ffe14a"; c.fillRect(bx0, by0, tw + fs, fs * 1.6); c.lineWidth = 5 * s; c.strokeRect(bx0, by0, tw + fs, fs * 1.6); c.fillStyle = "#111"; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(v.box, bx0 + fs * 0.5, by0 + fs * 0.82); }
+    c.restore();
+    if (kk < 0.5) { bubble(v.bubble, (v.bubble && v.bubble.a) ?? 1); burst(v.sfx); }
+  }
+  if (o.focus !== undefined && fk >= 0.5 && views[o.focus]) { const v = views[o.focus]; bubble(v.bubble, (v.bubble && v.bubble.a) ?? 1); burst(v.sfx); }
+  Object.assign(GRADE, sv);
+  if (o.page) { c.font = `900 ${30 * s}px Inter`; c.fillStyle = "#3a3020"; c.textAlign = "right"; c.textBaseline = "alphabetic"; c.fillText(String(o.page), w - M * w, h - 8 * s); }
+  const fl = ease(o.flip || 0);
+  g.save(); g.fillStyle = "#0b0912"; g.fillRect(0, 0, w, h);
+  if (fl <= 0) g.drawImage(pg, 0, 0);
+  else { const half = fl < 0.5, sx = half ? 1 - fl * 2 : (fl - 0.5) * 2; const pw = w * sx;
+    if (half) { g.drawImage(pg, 0, 0, pw, h); const sh = g.createLinearGradient(0, 0, pw, 0); sh.addColorStop(0, "rgba(0,0,0,0)"); sh.addColorStop(1, `rgba(0,0,0,${0.5 * fl * 2})`); g.fillStyle = sh; g.fillRect(0, 0, pw, h); }
+    else { g.drawImage(pg, 0, 0, pw, h); g.fillStyle = `rgba(0,0,0,${0.4 * (1 - sx)})`; g.fillRect(0, 0, pw, h); }
+    g.fillStyle = "rgba(0,0,0,0.35)"; g.fillRect(pw, 0, 14 * s, h); }
+  g.restore();
+}

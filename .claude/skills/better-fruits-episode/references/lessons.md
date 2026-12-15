@@ -296,3 +296,5 @@
 - - EP136: a camera behind a glass dome sees the scene through the transmissive glass; put the hero cam outside the dome or the faces go soft.
 
 - - EP139: instanced shelves of boxed toys keep a busy set cheap; give every instance a random colour from a small palette instead of one texture per box.
+
+- - EP138: in split screens every band is a crop of a 9:16 render, so frame faces in the vertical centre of each band camera or they get cut.

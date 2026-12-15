@@ -1,0 +1,85 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo138",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.5,
+   "text": "Inside man, report.",
+   "fx": "radio"
+  },
+  {
+   "who": "bn",
+   "t0": 6.6,
+   "text": "I'm inside! I'm the man!",
+   "fx": "radio"
+  },
+  {
+   "who": "pa",
+   "t0": 9.3,
+   "text": "I'M IN THE VAULT! IT'S SO SHINY!",
+   "fx": "radio"
+  },
+  {
+   "who": "sb",
+   "t0": 12.0,
+   "text": "Quiet! Who else is on this channel?",
+   "fx": "radio"
+  },
+  {
+   "who": "gd",
+   "t0": 14.9,
+   "text": "Officer Pop. Copy that.",
+   "fx": "radio"
+  },
+  {
+   "who": "bn",
+   "t0": 17.6,
+   "text": "Hi, Officer Pop!"
+  },
+  {
+   "who": "sb",
+   "t0": 19.8,
+   "text": "Abort! ABORT!",
+   "fx": "radio"
+  },
+  {
+   "who": "pa",
+   "t0": 21.8,
+   "text": "WHICH BUTTON IS ABORT?!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 24.0,
+   "text": "All units. Three fruits in the bank.",
+   "fx": "radio"
+  },
+  {
+   "who": "bn",
+   "t0": 26.9,
+   "text": "That's us! Over!",
+   "fx": "radio"
+  }
+ ]
+}
