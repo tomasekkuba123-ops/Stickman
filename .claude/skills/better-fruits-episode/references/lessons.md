@@ -276,3 +276,5 @@
 - EP127: three characters in one small basket need fixed seat offsets per character and cameras raised for Banana, or heads clip into each other.
 
 - EP128: when a voice effect deletes words (dropouts), send the spans to the page and swap those words in the captions, or the subtitles promise words nobody hears.
+
+- EP129: a dark LED grade on the freeze frame made the loop start unreadable; keep the loop shot a normal camera and use the effect only mid-episode.
