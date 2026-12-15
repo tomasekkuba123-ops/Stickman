@@ -292,3 +292,5 @@
 - EP134: a truck body built as one solid box hides its own interior from every camera; build cargo spaces from separate panels with the rear left open.
 
 - EP137: never name a loop variable k in make_vo.py: it overwrote the Kokoro pipeline object k and crashed every later line with "int has no attribute create".
+
+- - EP136: a camera behind a glass dome sees the scene through the transmissive glass; put the hero cam outside the dome or the faces go soft.

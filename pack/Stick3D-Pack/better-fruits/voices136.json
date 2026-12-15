@@ -1,0 +1,74 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo136",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The Golden Pie. Under that dome. Nobody move."
+  },
+  {
+   "who": "bn",
+   "t0": 7.4,
+   "text": "Can I get a milkshake too?"
+  },
+  {
+   "who": "pa",
+   "t0": 9.6,
+   "text": "WE'RE NOT HERE TO ORDER!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 12.9,
+   "text": "Order up."
+  },
+  {
+   "who": "sb",
+   "t0": 14.6,
+   "text": "Officer Pop?! You work here?!"
+  },
+  {
+   "who": "gd",
+   "t0": 17.4,
+   "text": "Night shift. That pie is evidence."
+  },
+  {
+   "who": "pa",
+   "t0": 20.3,
+   "text": "THEN WE EAT THE EVIDENCE!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 23.3,
+   "text": "What pie?",
+   "mouthful": 0.7
+  },
+  {
+   "who": "gd",
+   "t0": 25.3,
+   "text": "You're under arrest. And you pay the bill."
+  }
+ ]
+}
