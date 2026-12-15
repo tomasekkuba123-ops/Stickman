@@ -1,0 +1,73 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo139",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The limited edition Golden Robot. Grab it."
+  },
+  {
+   "who": "bn",
+   "t0": 7.2,
+   "text": "Ball pit! BALL PIT!"
+  },
+  {
+   "who": "pa",
+   "t0": 9.4,
+   "text": "WHY IS THAT TOY STARING AT ME?!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 12.0,
+   "text": "It's a toy. Toys don't stare."
+  },
+  {
+   "who": "bn",
+   "t0": 15.4,
+   "text": "Officer Pop action figure. With real handcuffs!"
+  },
+  {
+   "who": "gd",
+   "t0": 19.2,
+   "text": "Batteries included."
+  },
+  {
+   "who": "pa",
+   "t0": 21.4,
+   "text": "IT'S ALIVE!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 23.2,
+   "text": "You're under arrest. Some assembly required."
+  },
+  {
+   "who": "bn",
+   "t0": 26.6,
+   "text": "Can I keep him?"
+  }
+ ]
+}

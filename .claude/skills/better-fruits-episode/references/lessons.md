@@ -294,3 +294,5 @@
 - EP137: never name a loop variable k in make_vo.py: it overwrote the Kokoro pipeline object k and crashed every later line with "int has no attribute create".
 
 - - EP136: a camera behind a glass dome sees the scene through the transmissive glass; put the hero cam outside the dome or the faces go soft.
+
+- - EP139: instanced shelves of boxed toys keep a busy set cheap; give every instance a random colour from a small palette instead of one texture per box.
