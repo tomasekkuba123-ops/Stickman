@@ -1,0 +1,68 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo130",
+ "room": "hall",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The bank vault is right above us."
+  },
+  {
+   "who": "bn",
+   "t0": 7.0,
+   "text": "Smells like adventure!"
+  },
+  {
+   "who": "pa",
+   "t0": 9.6,
+   "text": "WHO PUT A RAT IN MY HAIR?!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 12.3,
+   "text": "Third manhole is the bank. Count."
+  },
+  {
+   "who": "bn",
+   "t0": 14.9,
+   "text": "One... two... three!"
+  },
+  {
+   "who": "gd",
+   "t0": 22.4,
+   "text": "Wrong manhole.",
+   "room": "small"
+  },
+  {
+   "who": "sb",
+   "t0": 24.5,
+   "text": "Who was holding the map?"
+  },
+  {
+   "who": "bn",
+   "t0": 26.4,
+   "text": "Oh. This way up."
+  }
+ ]
+}

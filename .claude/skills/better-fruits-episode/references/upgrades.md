@@ -155,3 +155,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP127 | environment | env_kit makeSkyCity: sky + city from above, FRUIT PD tower and plaza, hot air balloon with burner and deflate |
 | EP128 | voices | make_vo phone: bad phone line with dropouts that the captions turn into *KRZZT* |
 | EP129 | visuals | GRADE.led jumbotron LED screen grade: RGB pixel grid, scanlines, colored frame |
+| EP130 | environment | makeSewer: brick vault tunnel, water channel, walkways, manholes with shafts and ladders, rats, a lobby room above the last manhole |

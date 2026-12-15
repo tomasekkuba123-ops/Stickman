@@ -278,3 +278,5 @@
 - EP128: when a voice effect deletes words (dropouts), send the spans to the page and swap those words in the captions, or the subtitles promise words nobody hears.
 
 - EP129: a dark LED grade on the freeze frame made the loop start unreadable; keep the loop shot a normal camera and use the effect only mid-episode.
+
+- EP130: a room built above a manhole was overexposed by its own point light plus the sewer lamps; give each space its own light level and lower exposure when cutting between them.

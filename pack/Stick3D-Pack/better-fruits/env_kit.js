@@ -3259,3 +3259,172 @@ function makeSewer(o = {}) {
   update(0);
   return { group: G, K, R, CY, WY, MH, lid, setLid, roomY, mkRat, lamps, rats, room, roomL, update };
 }
+
+/* ---------- EP133: makeOpera — an opera house. Raised stage (top y = SY 1.2, z -6..0) with a painted moonlit backdrop, a two-part red
+   velvet curtain that gathers to the sides (setCurtain(k), 0 closed .. 1 open), gold proscenium arch, footlights, orchestra pit with music
+   stands, 12 rows of instanced audience in red seats (z 3..16), side balcony boxes, a crystal chandelier (chand, with swing(t, amt)), a
+   follow spot (setSpot(target, on)) and a crown on a velvet pillow stand (crown, stand). update(t, cheer 0..1) bobs the audience. ---------- */
+function makeOpera(o = {}) {
+  const OX = o.x ?? -900000, K = (x, y, z) => V(OX + x, y, z), G = new THREE.Group(); scene.add(G); const SY = 1.2;
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const gold = mat("#e0b040", { metalness: 0.9, roughness: 0.3 }), velvet = mat("#8a0e1e", { roughness: 0.85, sheen: 1, sheenColor: new THREE.Color("#ff6a7a") }), wood = mat("#4a2a18", { roughness: 0.55, clearcoat: 0.4 });
+  const add = (m_, x, y, z) => { m_.position.copy(K(x, y, z)); G.add(m_); return m_; };
+  /* house */
+  const carpetT = canvasTex(128, 128, (g, w) => { g.fillStyle = "#6a0a18"; g.fillRect(0, 0, w, w); g.strokeStyle = "#a8782a"; g.lineWidth = 3; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(i % 2 * 64 + 32, Math.floor(i / 2) * 64 + 32, 20, 0, PI * 2); g.stroke(); } });
+  carpetT.wrapS = carpetT.wrapT = THREE.RepeatWrapping; carpetT.repeat.set(12, 10);
+  const fl = mesh(new THREE.PlaneGeometry(26, 24), mat("#ffffff", { map: carpetT, roughness: 0.95 }), false); fl.rotation.x = -PI / 2; add(fl, 0, 0, 9);
+  const wallT = canvasTex(128, 256, (g, w, h) => { g.fillStyle = "#5a1420"; g.fillRect(0, 0, w, h); g.fillStyle = "#6a1a28"; for (let i = 0; i < 8; i++) g.fillRect(i * 16 + 2, 0, 6, h); g.fillStyle = "#c8a050"; g.fillRect(0, h * 0.42, w, 4); });
+  wallT.wrapS = THREE.RepeatWrapping; wallT.repeat.set(8, 1); const wallM = mat("#ffffff", { map: wallT, roughness: 0.85 });
+  for (const s of [-1, 1]) { const wl = mesh(new THREE.PlaneGeometry(24, 15), wallM, false); wl.rotation.y = -s * PI / 2; add(wl, s * 12.5, 7.5, 9); }
+  const backW = mesh(new THREE.PlaneGeometry(26, 15), wallM, false); backW.rotation.y = PI; add(backW, 0, 7.5, 20.5);
+  const ceilT = canvasTex(256, 256, (g, w) => { g.fillStyle = "#2a1a30"; g.fillRect(0, 0, w, w); g.strokeStyle = "#c8a050"; g.lineWidth = 4; g.beginPath(); g.arc(w / 2, w / 2, 90, 0, PI * 2); g.arc(w / 2, w / 2, 60, 0, PI * 2); g.stroke(); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; g.beginPath(); g.moveTo(w / 2 + C(a) * 60, w / 2 + S(a) * 60); g.lineTo(w / 2 + C(a) * 125, w / 2 + S(a) * 125); g.stroke(); } });
+  const ceil = mesh(new THREE.PlaneGeometry(26, 24), mat("#ffffff", { map: ceilT, roughness: 0.9 }), false); ceil.rotation.x = PI / 2; add(ceil, 0, 15, 9);
+  /* stage */
+  const boardT = canvasTex(256, 256, (g, w) => { for (let i = 0; i < 16; i++) { g.fillStyle = ["#6a4428", "#5e3c22", "#72482a"][i % 3]; g.fillRect(0, i * 16, w, 15); } });
+  boardT.wrapS = boardT.wrapT = THREE.RepeatWrapping; boardT.repeat.set(4, 3);
+  const stage = mesh(new THREE.BoxGeometry(18, SY, 7.5), mat("#ffffff", { map: boardT, roughness: 0.5, clearcoat: 0.3 }), false); stage.receiveShadow = true; add(stage, 0, SY / 2, -3.0);
+  const lip = mesh(new THREE.BoxGeometry(18, 0.12, 0.15), gold); add(lip, 0, SY - 0.05, 0.77);
+  const backT = canvasTex(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#0a1440"); gr.addColorStop(1, "#3a2a6a"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#fff4c0"; g.beginPath(); g.arc(760, 120, 60, 0, PI * 2); g.fill(); for (let i = 0; i < 80; i++) { g.fillStyle = "rgba(255,255,255,0.7)"; g.fillRect(hash(i) * w, hash(i * 3) * h * 0.5, 2, 2); }
+    g.fillStyle = "#1a1030"; g.beginPath(); g.moveTo(0, h); g.lineTo(0, 380); g.lineTo(200, 330); g.lineTo(420, 400); g.lineTo(640, 340); g.lineTo(1024, 390); g.lineTo(1024, h); g.fill();
+    g.fillStyle = "#24183a"; g.fillRect(300, 180, 220, 200); for (const [x, y_] of [[290, 120], [380, 90], [500, 130]]) { g.fillRect(x, y_, 50, 120); g.beginPath(); g.moveTo(x - 10, y_); g.lineTo(x + 25, y_ - 50); g.lineTo(x + 60, y_); g.fill(); }
+    g.fillStyle = "#ffd860"; for (const [x, y_] of [[340, 230], [420, 240], [470, 220], [310, 160], [520, 170]]) g.fillRect(x, y_, 14, 22); });
+  const bd = new THREE.Mesh(new THREE.PlaneGeometry(18, 9), new THREE.MeshStandardMaterial({ map: backT, roughness: 0.9, emissive: "#ffffff", emissiveMap: backT, emissiveIntensity: 0.25 })); add(bd, 0, SY + 4.5, -6.6);
+  /* proscenium */
+  for (const s of [-1, 1]) { const p = mesh(new THREE.BoxGeometry(1.6, 11, 0.8), wood); add(p, s * 8.8, 5.5, 0.3); const tr = mesh(new THREE.BoxGeometry(0.2, 11, 0.85), gold); add(tr, s * 8.0, 5.5, 0.3); }
+  const top = mesh(new THREE.BoxGeometry(19.2, 2.2, 0.8), wood); add(top, 0, 11.1, 0.3); const ttr = mesh(new THREE.BoxGeometry(16.2, 0.2, 0.85), gold); add(ttr, 0, 10.0, 0.3);
+  const crest = mesh(new THREE.TorusGeometry(0.8, 0.12, 10, 30), gold); add(crest, 0, 11.2, 0.75);
+  const valT = canvasTex(64, 64, (g, w) => { g.fillStyle = "#8a0e1e"; g.fillRect(0, 0, w, w); g.fillStyle = "#e0b040"; g.fillRect(0, w - 8, w, 8); });
+  const val = new THREE.Mesh(new THREE.PlaneGeometry(16, 1.2, 64, 1), mat("#ffffff", { map: valT, roughness: 0.85, side: THREE.DoubleSide })); { const p = val.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.08 * S(p.getX(i) * 6)); val.geometry.computeVertexNormals(); } add(val, 0, 9.4, 0.05);
+  /* curtain: two pleated halves that gather to the sides */
+  const cg = new THREE.PlaneGeometry(8.3, 8.4, 80, 4), cB = cg.attributes.position.array.slice(); const halves = [];
+  for (const s of [-1, 1]) { const h = new THREE.Mesh(cg.clone(), velvet); h.castShadow = true; G.add(h); h.userData.s = s; halves.push(h); }
+  const setCurtain = (k) => { halves.forEach((h) => { const s = h.userData.s, p = h.geometry.attributes.position, sq = 1 - 0.78 * k;
+    for (let i = 0; i < p.count; i++) { const x0 = cB[i * 3], y0 = cB[i * 3 + 1]; const u = (x0 + 4.15) / 8.3; const xs = s < 0 ? (x0 + 4.15) * sq - 4.15 : (x0 - 4.15) * sq + 4.15;
+      const sw = k > 0 && k < 1 ? 0.25 * S(PI * k) * S(y0 * 0.6 + u * 3) : 0; p.setXYZ(i, xs, y0, (0.18 + 0.25 * k) * S(x0 * 5.5 * (1 + 2 * k)) + sw); }
+    p.needsUpdate = true; h.geometry.computeVertexNormals(); h.position.copy(K(s * (4.15 - 0 * k), SY + 4.2, -0.15)); h.position.x += s * 0 ; }); };
+  setCurtain(0);
+  /* footlights */
+  for (let i = 0; i < 24; i++) { const b = mesh(new THREE.SphereGeometry(0.06, 8, 6), glow("#ffd890")); add(b, -7.5 + i * 0.65, SY + 0.05, 0.55); }
+  const foot = new THREE.PointLight("#ffc880", 0, 9, 1.4); foot.position.copy(K(0, SY + 0.4, 1.2)); scene.add(foot);
+  const stageL = new THREE.PointLight("#ffe8c8", 0, 14, 1.2); stageL.position.copy(K(0, 8, -2)); scene.add(stageL);
+  /* pit */
+  const pit = mesh(new THREE.BoxGeometry(16, 0.1, 2.2), mat("#1a1012", { roughness: 0.9 }), false); add(pit, 0, 0.02, 1.9);
+  const pitW = mesh(new THREE.BoxGeometry(16, 1.0, 0.12), wood); add(pitW, 0, 0.5, 3.0);
+  for (let i = 0; i < 9; i++) { const st = new THREE.Group(); add(st, -6.4 + i * 1.6, 0, 1.9); const pole = mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 6), mat("#2a2a2a")); pole.position.y = 0.45; st.add(pole); const sh_ = mesh(new THREE.BoxGeometry(0.45, 0.3, 0.02), mat("#2a2a2a")); sh_.position.set(0, 0.95, 0); sh_.rotation.x = -0.4; st.add(sh_); const lmp = mesh(new THREE.SphereGeometry(0.04, 6, 4), glow("#ffe0a0")); lmp.position.set(0, 1.15, -0.05); st.add(lmp); }
+  /* seats + audience */
+  const ROWS = 12, COLS = 18, N = ROWS * COLS, seatI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.55, 0.9, 0.12), velvet, N), cushI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.55, 0.12, 0.5), velvet, N);
+  const bodyI = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.2, 0.35, 4, 10), mat("#ffffff", { roughness: 0.7 }), N), headI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 14, 10), mat("#ffffff", { roughness: 0.5 }), N);
+  [seatI, cushI, bodyI, headI].forEach((m_) => { m_.frustumCulled = false; G.add(m_); });
+  const seats = [], dm = new THREE.Object3D(); const BC = ["#2a2a3a", "#3a1a2a", "#1a2a4a", "#4a3a2a", "#2a4a3a", "#5a1a1a"], HC = ["#ffb020", "#ff5a5a", "#7ad84a", "#ffd23a", "#c87aff", "#ff8a3a", "#5ab8ff"];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const i = r * COLS + c, gap = c >= 9 ? 1.0 : 0; const x = -5.6 + c * 0.62 + gap - 0.5 + 0.0 * r, z = 4.0 + r * 1.0, y = r * 0.12; seats.push([x, y, z, hash(i * 3.3)]);
+    dm.position.copy(K(x, y + 0.45, z + 0.25)); dm.rotation.set(0, 0, 0); dm.scale.set(1, 1, 1); dm.updateMatrix(); seatI.setMatrixAt(i, dm.matrix); dm.position.copy(K(x, y + 0.42, z)); dm.updateMatrix(); cushI.setMatrixAt(i, dm.matrix);
+    bodyI.setColorAt(i, new THREE.Color(BC[i % 6])); headI.setColorAt(i, new THREE.Color(HC[Math.floor(hash(i * 7.1) * 7)])); }
+  const crowdOn = o.crowd ?? 1;
+  /* balcony boxes */
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const z = 5 + i * 4.5; const bxm = mesh(new THREE.BoxGeometry(2.2, 0.9, 3.2), wood); add(bxm, s * 11.3, 4.4, z); const rl = mesh(new THREE.BoxGeometry(0.12, 0.14, 3.2), gold); add(rl, s * 10.2, 4.9, z);
+    const dr = mesh(new THREE.PlaneGeometry(3.2, 2.6), mat("#7a0a1a", { roughness: 0.9, side: THREE.DoubleSide })); dr.rotation.y = -s * PI / 2; add(dr, s * 12.3, 6.2, z); const lp = mesh(new THREE.SphereGeometry(0.12, 10, 8), glow("#ffd890")); add(lp, s * 12.2, 6.0, z); }
+  /* chandelier */
+  const chand = new THREE.Group(); chand.position.copy(K(0, 11.0, 9)); G.add(chand); const cr = new THREE.Group(); chand.add(cr);
+  const chain = mesh(new THREE.CylinderGeometry(0.04, 0.04, 4, 6), gold); chain.position.y = 2; chand.add(chain);
+  const NC = 120, crysI = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.09, 0), new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.02, metalness: 0.1, clearcoat: 1, emissive: "#fff0d0", emissiveIntensity: 0.5 }), NC); crysI.frustumCulled = false; cr.add(crysI);
+  for (const [r, y] of [[1.6, 0], [1.1, -0.6], [0.6, -1.1]]) { const ring = mesh(new THREE.TorusGeometry(r, 0.04, 6, 40), gold); ring.rotation.x = PI / 2; ring.position.y = y; cr.add(ring); }
+  for (let i = 0; i < NC; i++) { const tier = i % 3, r = [1.6, 1.1, 0.6][tier], y = [0, -0.6, -1.1][tier], a = i / NC * PI * 2 * 3; dm.position.set(C(a) * r, y - 0.2 - 0.15 * hash(i), S(a) * r); dm.rotation.set(0, a, 0); dm.scale.set(1, 1.8, 1); dm.updateMatrix(); crysI.setMatrixAt(i, dm.matrix); }
+  for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; const b = mesh(new THREE.SphereGeometry(0.08, 8, 6), glow("#ffe8b0")); b.position.set(C(a) * 1.6, 0.15, S(a) * 1.6); cr.add(b); }
+  const chandL = new THREE.PointLight("#ffe0b0", 0, 18, 1.2); chandL.position.copy(K(0, 10.2, 9)); scene.add(chandL);
+  const swing = (t, amt) => { cr.rotation.z = amt * 0.25 * S(t * 7); cr.rotation.x = amt * 0.2 * S(t * 5.3 + 1); cr.position.y = 0; };
+  /* follow spot */
+  const spot = new THREE.SpotLight("#fff4e0", 0, 40, 0.13, 0.4, 1.0); spot.position.copy(K(0, 9, 20)); scene.add(spot, spot.target);
+  const setSpot = (p, on) => { spot.target.position.copy(p); spot.target.updateMatrixWorld(); spot.intensity = on * 55; };
+  /* crown on a pillow stand */
+  const stand = new THREE.Group(); stand.position.copy(K(0, SY, -2.5)); G.add(stand);
+  const col = mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.0, 16), gold); col.position.y = 0.5; stand.add(col);
+  const pil = mesh(new THREE.BoxGeometry(0.6, 0.16, 0.6), velvet); pil.position.y = 1.08; stand.add(pil);
+  const crown = new THREE.Group(); { const cm = mat("#ffd040", { metalness: 1, roughness: 0.2, emissive: "#5a3a00", emissiveIntensity: 0.3 }); const band = mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.14, 20, 1, true), new THREE.MeshPhysicalMaterial({ color: "#ffd040", metalness: 1, roughness: 0.2, side: THREE.DoubleSide })); crown.add(band);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; const sp_ = mesh(new THREE.ConeGeometry(0.05, 0.16, 6), cm); sp_.position.set(C(a) * 0.19, 0.14, S(a) * 0.19); crown.add(sp_); const gm = mesh(new THREE.SphereGeometry(0.03, 8, 6), glow(i % 2 ? "#ff3a5a" : "#3ad8ff")); gm.position.set(C(a) * 0.2, 0.0, S(a) * 0.2); crown.add(gm); } }
+  crown.position.copy(K(0, SY + 1.26, -2.5)); G.add(crown);
+  const update = (t, cheer = 0) => { seats.forEach(([x, y, z, h], i) => { const up = cheer * Math.max(0, S(t * (7 + 3 * h) + h * 20)) * 0.12; const ok = crowdOn && hash(i * 1.37) < 0.88;
+      dm.rotation.set(0, 0, 0); dm.scale.setScalar(ok ? 1 : 0); dm.position.copy(K(x, y + 0.78 + up, z)); dm.updateMatrix(); bodyI.setMatrixAt(i, dm.matrix); dm.position.copy(K(x + 0.03 * S(t * 0.7 + h * 9), y + 1.22 + up, z - 0.02)); dm.updateMatrix(); headI.setMatrixAt(i, dm.matrix); });
+    bodyI.instanceMatrix.needsUpdate = true; headI.instanceMatrix.needsUpdate = true; };
+  update(0);
+  const lights = (house, stageK) => { chandL.intensity = 30 * house; foot.intensity = 6 * stageK; stageL.intensity = 18 * stageK; };
+  lights(1, 1);
+  return { group: G, K, SY, setCurtain, setSpot, spot, chand, swing, crown, stand, update, lights };
+}
+
+/* ---------- EP136: makeDiner — a 1950s all-night diner. Black and white checker floor (x -8..8, z -6..8), mint walls with chrome trim,
+   night windows on the left wall, a long red counter along z -3.2 (x -6..1) with 7 chrome stools, three red vinyl booths on the left,
+   a rotating pie carousel on the counter, the hero pie on a cake stand under a glass dome (pie, dome, setDome(k) lifts the dome), a
+   kitchen hatch in the back wall (x 2..5, sill y 1.3) with an order bell and a lit kitchen behind it (KIT = kitchen floor point), a
+   jukebox (glowing arch cycles colour), pink "FRUIT DINER" neon. update(t) animates jukebox/carousel/neon; lights(k) dims the room. ---------- */
+function makeDiner(o = {}) {
+  const OX = o.x ?? -960000, K = (x, y, z) => V(OX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const add = (m_, x, y, z) => { m_.position.copy(K(x, y, z)); G.add(m_); return m_; };
+  const box = (w, h, d, m_, x, y, z) => add(mesh(new THREE.BoxGeometry(w, h, d), m_), x, y, z);
+  const chrome = mat("#e8eef4", { metalness: 1, roughness: 0.15 }), red = mat("#d81e2e", { roughness: 0.35, clearcoat: 0.8 }), white = mat("#f4f0e8", { roughness: 0.3 });
+  const chk = canvasTex(128, 128, (g, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? "#f2f0ea" : "#18181c"; g.fillRect(i * 32, j * 32, 32, 32); } });
+  chk.wrapS = chk.wrapT = THREE.RepeatWrapping; chk.repeat.set(8, 7);
+  const fl = mesh(new THREE.PlaneGeometry(16, 14), mat("#ffffff", { map: chk, roughness: 0.25, metalness: 0.05 }), false); fl.rotation.x = -PI / 2; fl.receiveShadow = true; add(fl, 0, 0, 1);
+  const wallM = mat("#9ad8c0", { roughness: 0.7 }), H = 4.2;
+  for (const [w, h, x, y] of [[10, H, -3, H / 2], [3, H, 6.5, H / 2], [3, 1.3, 3.5, 0.65], [3, H - 2.3, 3.5, (H + 2.3) / 2]]) add(mesh(new THREE.PlaneGeometry(w, h), wallM, false), x, y, -6);
+  for (const s of [-1, 1]) { const w = mesh(new THREE.PlaneGeometry(14, H), wallM, false); w.rotation.y = -s * PI / 2; add(w, s * 8, H / 2, 1); }
+  const ceil = mesh(new THREE.PlaneGeometry(16, 14), mat("#f4f0e0", { roughness: 0.9 }), false); ceil.rotation.x = PI / 2; add(ceil, 0, H, 1);
+  box(16, 0.08, 0.06, chrome, 0, 1.0, -5.95); for (const s of [-1, 1]) { const tr = box(0.06, 0.08, 14, chrome, s * 7.95, 1.0, 1); }
+  box(16, 1.0, 0.04, mat("#d81e2e", { roughness: 0.5 }), 0, 0.5, -5.97);
+  /* kitchen hatch: the back wall gets a window into a lit kitchen */
+    box(3.2, 0.08, 0.5, chrome, 3.5, 1.3, -5.85); box(3.2, 0.08, 0.2, chrome, 3.5, 2.32, -5.95);
+  const kit = new THREE.Group(); G.add(kit);
+  const kb = mesh(new THREE.BoxGeometry(6, H, 4), mat("#e8e4d8", { roughness: 0.8, side: THREE.BackSide }), false); kb.position.copy(K(3.5, H / 2, -8.02)); kit.add(kb);
+  const tiles = canvasTex(128, 128, (g, w) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, w); g.strokeStyle = "#b8c8d0"; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, w); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); } });
+  tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; tiles.repeat.set(5, 3); const kw = mesh(new THREE.PlaneGeometry(6, H), mat("#ffffff", { map: tiles, roughness: 0.4 }), false); kw.position.copy(K(3.5, H / 2, -9.98)); kit.add(kw);
+  const stove = mesh(new THREE.BoxGeometry(2.4, 0.95, 0.8), mat("#3a3a40", { metalness: 0.6, roughness: 0.4 })); stove.position.copy(K(3.5, 0.475, -9.4)); kit.add(stove);
+  const hood = mesh(new THREE.BoxGeometry(2.6, 0.6, 0.9), chrome); hood.position.copy(K(3.5, 3.0, -9.4)); kit.add(hood);
+  const kitL = new THREE.PointLight("#fff4d8", 7, 7, 1.3); kitL.position.copy(K(3.5, 3.4, -7.6)); scene.add(kitL);
+  const bell = new THREE.Group(); bell.position.copy(K(4.6, 1.34, -5.75)); G.add(bell); { const b = mesh(new THREE.SphereGeometry(0.1, 16, 8, 0, PI * 2, 0, PI / 2), mat("#d8b040", { metalness: 1, roughness: 0.2 })); bell.add(b); const bb = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 16), mat("#222")); bell.add(bb); const nb = mesh(new THREE.SphereGeometry(0.025, 8, 6), mat("#d8b040", { metalness: 1 })); nb.position.y = 0.11; bell.add(nb); }
+  /* counter + stools */
+  box(7.0, 1.0, 0.8, red, -2.5, 0.5, -3.2); box(7.1, 0.06, 0.95, white, -2.5, 1.03, -3.2); box(7.02, 0.06, 0.82, chrome, -2.5, 0.12, -3.2); box(7.02, 0.04, 0.82, chrome, -2.5, 0.75, -3.2);
+  box(7.0, 1.0, 0.5, mat("#e8e0d0", { roughness: 0.5 }), -2.5, 0.5, -5.6); box(7.0, 1.6, 0.06, mat("#c8eee0", { roughness: 0.3, metalness: 0.4 }), -2.5, 2.3, -5.9);
+  const stools = []; for (let i = 0; i < 7; i++) { const x = -5.6 + i * 0.95; const p = box(0.08, 0.7, 0.08, chrome, x, 0.35, -2.4); box(0.4, 0.04, 0.4, chrome, x, 0.02, -2.4);
+    const c = mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.12, 20), red); add(c, x, 0.76, -2.4); stools.push(K(x, 0.82, -2.4)); }
+  /* booths */
+  const booths = []; for (const z of [0.2, 2.9, 5.6]) { for (const s of [-1, 1]) { box(1.4, 0.45, 0.7, red, -6.9, 0.25, z + s * 1.0); box(1.4, 0.9, 0.2, red, -6.9, 0.9, z + s * 1.3); box(1.42, 0.06, 0.72, chrome, -6.9, 0.48, z + s * 1.0); }
+    box(1.2, 0.05, 1.1, white, -6.9, 0.78, z); box(0.1, 0.75, 0.1, chrome, -6.9, 0.39, z); booths.push(K(-6.9, 0.8, z));
+    const win = mesh(new THREE.PlaneGeometry(2.0, 1.4), glow("#1a2a5a"), false); win.rotation.y = PI / 2; add(win, -7.97, 2.0, z); box(0.06, 1.5, 0.08, chrome, -7.95, 2.0, z); }
+  /* pie carousel + hero pie */
+  const pieMat = (c) => mat(c, { roughness: 0.7 }); const crust = pieMat("#d8a050");
+  function mkPie(fill, r = 0.22) { const g = new THREE.Group(); const b = mesh(new THREE.CylinderGeometry(r, r * 0.85, 0.09, 24), crust); g.add(b); const f = mesh(new THREE.CylinderGeometry(r * 0.88, r * 0.88, 0.02, 24), pieMat(fill)); f.position.y = 0.045; g.add(f);
+    for (let i = 0; i < 4; i++) { const l = mesh(new THREE.BoxGeometry(r * 1.8, 0.015, 0.03), crust); l.position.y = 0.06; l.rotation.y = i * PI / 4; g.add(l); } return g; }
+  const car = new THREE.Group(); car.position.copy(K(-4.8, 1.06, -3.2)); G.add(car);
+  const cg = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.9, 24, 1, true), new THREE.MeshPhysicalMaterial({ color: "#ffffff", transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide }), false); cg.position.y = 0.45; car.add(cg);
+  const spin = new THREE.Group(); car.add(spin); ["#c8243a", "#f0c040", "#7a3a8a"].forEach((c, k) => { const sh = mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.02, 24), mat("#e8eef4", { metalness: 0.8 })); sh.position.y = 0.08 + k * 0.28; spin.add(sh); const p = mkPie(c, 0.2); p.position.set(0.1, 0.13 + k * 0.28, 0); spin.add(p); });
+  const stand = new THREE.Group(); stand.position.copy(K(-0.6, 1.06, -3.2)); G.add(stand);
+  { const st = mesh(new THREE.CylinderGeometry(0.05, 0.14, 0.22, 16), chrome); st.position.y = 0.11; stand.add(st); const pl = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.025, 28), chrome); pl.position.y = 0.23; stand.add(pl); }
+  const pie = mkPie("#ff3a6a", 0.25); pie.position.copy(K(-0.6, 1.33, -3.2)); G.add(pie);
+  const gl = new THREE.Mesh(new THREE.SphereGeometry(0.33, 24, 14, 0, PI * 2, 0, PI / 2), new THREE.MeshPhysicalMaterial({ color: "#ffffff", transparent: true, opacity: 0.22, roughness: 0.02, metalness: 0.1, clearcoat: 1 }));
+  const dome = new THREE.Group(); dome.add(gl); gl.scale.y = 1.3; const kn = mesh(new THREE.SphereGeometry(0.04, 10, 8), chrome); kn.position.y = 0.44; dome.add(kn); dome.position.copy(K(-0.6, 1.29, -3.2)); G.add(dome);
+  const setDome = (k) => { dome.position.copy(K(-0.6, 1.29 + 0.6 * k, -3.2)); };
+  /* jukebox */
+  const jb = new THREE.Group(); jb.position.copy(K(6.9, 0, -4.6)); jb.rotation.y = -0.6; G.add(jb);
+  { const b = mesh(new THREE.BoxGeometry(1.0, 1.2, 0.6), mat("#7a3a1e", { roughness: 0.4, clearcoat: 0.8 })); b.position.y = 0.6; jb.add(b); const top = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.6, 24, 1, false, 0, PI), mat("#7a3a1e", { roughness: 0.4, clearcoat: 0.8 })); top.rotation.set(PI / 2, PI / 2, 0); top.rotation.set(0, 0, 0); top.rotation.z = PI / 2; top.rotation.y = PI / 2; top.position.y = 1.2; jb.add(top);
+    const gr = mesh(new THREE.PlaneGeometry(0.6, 0.4), mat("#e8d8a0", { metalness: 0.6, roughness: 0.3 })); gr.position.set(0, 0.45, 0.31); jb.add(gr); }
+  const arcM = glow("#ff4a8a"); const arc = mesh(new THREE.TorusGeometry(0.42, 0.05, 8, 30, PI), arcM, false); arc.position.set(0, 1.2, 0.31); jb.add(arc);
+  const sideM = glow("#4ad8ff"); for (const s of [-1, 1]) { const sp = mesh(new THREE.BoxGeometry(0.06, 1.1, 0.06), sideM, false); sp.position.set(s * 0.47, 0.62, 0.31); jb.add(sp); }
+  const jbL = new THREE.PointLight("#ff6aa8", 3, 5, 1.4); jbL.position.copy(K(6.4, 1.3, -3.9)); scene.add(jbL);
+  /* neon sign */
+  const neonT = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.shadowColor = "#ff4ab8"; g.shadowBlur = 30; g.strokeStyle = "#ff8ad8"; g.lineWidth = 10; g.font = "italic 900 150px Inter"; g.textAlign = "center"; g.strokeText("FRUIT DINER", w / 2, 160);
+    g.shadowColor = "#4ad8ff"; g.font = "900 46px Inter"; g.fillStyle = "#9af0ff"; g.fillText("• OPEN 24 HOURS •", w / 2, 230); });
+  const neonM = new THREE.MeshBasicMaterial({ map: neonT, toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const neon = mesh(new THREE.PlaneGeometry(4.4, 1.1), neonM, false); add(neon, -2.5, 3.4, -5.9);
+  const neonL = new THREE.PointLight("#ff6ac8", 4, 6, 1.5); neonL.position.copy(K(-2.5, 3.3, -5.2)); scene.add(neonL);
+  /* pendant lights */
+  const pend = []; for (const x of [-5.5, -2.5, 0.5, 3.5]) { const sh = mesh(new THREE.ConeGeometry(0.3, 0.3, 20, 1, true), mat("#d81e2e", { roughness: 0.4, side: THREE.DoubleSide }), false); add(sh, x, 3.3, -2.2); box(0.02, 0.9, 0.02, chrome, x, 3.75, -2.2);
+    const bl = mesh(new THREE.SphereGeometry(0.1, 12, 8), glow("#fff0c8"), false); add(bl, x, 3.18, -2.2); const l = new THREE.PointLight("#ffe0b0", 9, 8, 1.3); l.position.copy(K(x, 3.0, -2.0)); scene.add(l); pend.push(l); }
+  const fillL = new THREE.PointLight("#c8e8ff", 8, 16, 1.0); fillL.position.copy(K(0, 3.6, 4)); scene.add(fillL);
+  const KIT = K(3.5, 0, -8.0);
+  const update = (t) => { spin.rotation.y = t * 0.6; const h = (t * 0.15) % 1; arcM.color.setHSL(h, 1, 0.55); sideM.color.setHSL((h + 0.5) % 1, 1, 0.55); jbL.color.setHSL(h, 1, 0.6);
+    const fk = noise1(t * 7) > 0.85 ? 0.35 : 1; neonM.opacity = fk; neonL.intensity = 4 * fk; };
+  const lights = (k) => { pend.forEach((l) => (l.intensity = 9 * k)); fillL.intensity = 8 * k; kitL.intensity = 7 * Math.max(k, 0.3); };
+  update(0);
+  return { group: G, K, pie, dome, setDome, bell, stools, booths, KIT, kitL, update, lights, jukebox: jb, carousel: car, neon };
+}
