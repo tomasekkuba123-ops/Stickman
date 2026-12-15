@@ -1,0 +1,109 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo131",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Radio check. Keep the channel quiet.",
+   "helmet": {
+    "amt": 1.0,
+    "beep": true
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 7.1,
+   "text": "Banana here! I can see my house!",
+   "helmet": {
+    "amt": 1.0,
+    "beep": true
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 9.7,
+   "text": "WHY IS SPACE SO BIG?!",
+   "fx": "shout",
+   "helmet": {
+    "amt": 1.0,
+    "beep": true,
+    "fog": 1.6
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 12.6,
+   "text": "Stop breathing on the glass.",
+   "helmet": {
+    "amt": 1.0,
+    "beep": true
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 15.0,
+   "text": "The diamond is right there!",
+   "helmet": {
+    "amt": 1.0,
+    "beep": true
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 19.2,
+   "text": "This is Fruit PD. You're on our channel.",
+   "helmet": {
+    "amt": 1.0,
+    "beep": true
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 22.8,
+   "text": "Who bought police radios?!",
+   "fx": "shout",
+   "helmet": {
+    "amt": 1.0,
+    "beep": true
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 25.2,
+   "text": "They were on sale!",
+   "helmet": {
+    "amt": 1.0,
+    "beep": true
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 27.1,
+   "text": "Hold still.",
+   "helmet": {
+    "amt": 1.0,
+    "beep": true
+   }
+  }
+ ]
+}

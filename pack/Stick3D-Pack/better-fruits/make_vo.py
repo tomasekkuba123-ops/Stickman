@@ -839,6 +839,64 @@ for L in lines:
             beeps = [0.0, round(last + 0.25, 3)]
         helmet_t = {"fog": fogs, "beeps": beeps}
         y = (res / max(1e-6, np.abs(res).max()) * 0.9 * min(1.0, pk_h / 0.9 + 0.1)).astype(np.float32); sf.write(name, y, sr2)
+    fan_t = {}
+    if L.get("fan"):  # EP134 voices upgrade: TALKING INTO A FAN. "fan": amt 0..1 or {"amt": 0..1, "rate": blade passes per second (default 22),
+        # "spin": seconds for the blades to spin up from still (0 = already running), "off": line second where the fan stops (spins down), "seed"}.
+        # (1) Blade chop: every blade pass cuts the voice (gain dips to 1-amt with a soft edge), giving the robot "we-e-e are" warble.
+        # (2) Each pass also sweeps a short comb delay (0.6-2.4 ms) for the phasey metallic ring. (3) A motor hum (rate x 2 harmonics) and a
+        # band-noise air whoosh pulsing at the blade rate under the line. The blade rate over time goes to the page as "fan": {"rate":, "spin":,
+        # "off":} so the on-screen blades turn in step with the chop.
+        fw = L["fan"] if isinstance(L["fan"], dict) else {"amt": float(L["fan"])}; amt_n = float(fw.get("amt", 0.85)); rate = float(fw.get("rate", 22.0)); spin = float(fw.get("spin", 0.0)); off = fw.get("off")
+        rg_n = np.random.default_rng(int(fw.get("seed", __import__("zlib").crc32(("fan" + L["text"]).encode())))); yv = np.asarray(y, dtype=np.float64); nn = len(yv); pk_n = float(np.abs(yv).max()) or 1
+        tt_n = np.arange(nn) / sr2
+        rr = rate * (np.clip(tt_n / spin, 0, 1) ** 1.5 if spin > 0 else np.ones(nn))
+        if off is not None: rr = rr * np.clip(1 - (tt_n - float(off)) / 0.8, 0, 1) ** 1.5
+        ph = np.cumsum(rr) / sr2; blade = 0.5 + 0.5 * np.cos(2 * np.pi * ph); chop = 1 - amt_n * blade ** 2.5
+        dly = (0.6 + 1.8 * blade) / 1000 * sr2; idx = np.clip(np.arange(nn) - dly, 0, nn - 1); i0 = idx.astype(int); fr_ = idx - i0; i1 = np.minimum(i0 + 1, nn - 1)
+        comb = yv[i0] * (1 - fr_) + yv[i1] * fr_; out_n = (yv + 0.55 * amt_n * comb) * chop
+        Z = np.fft.rfft(rg_n.standard_normal(nn)); f = np.fft.rfftfreq(nn, 1 / sr2); Z[(f < 300) | (f > 3000)] = 0; air = np.fft.irfft(Z, nn); air /= max(1e-9, np.abs(air).max())
+        spd = rr / max(rate, 1e-6); hum = np.sin(2 * np.pi * np.cumsum(rr * 2) / sr2) + 0.4 * np.sin(2 * np.pi * np.cumsum(rr * 4) / sr2)
+        out_n = out_n / max(1e-9, np.abs(out_n).max()) + spd * (0.05 * air * (0.4 + 0.6 * blade) + 0.025 * hum) * amt_n
+        fan_t = {"rate": rate, "spin": spin, **({"off": float(off)} if off is not None else {})}
+        y = (out_n / max(1e-6, np.abs(out_n).max()) * 0.9 * min(1.0, pk_n / 0.9 + 0.1)).astype(np.float32); sf.write(name, y, sr2)
+    vent_t = {}
+    if L.get("vent"):  # EP137 voices upgrade: INSIDE AN AIR VENT (crawling through a sheet-metal duct). "vent": amt 0..1 or {"amt": 0..1,
+        # "w": duct width m (default 0.6), "len": duct length m (default 5), "crawl": knee/hand knocks per second (default 2.2, 0 = still),
+        # "far": 0..1 (heard from OUTSIDE the duct, through the grille: duller and quieter), "seed"}.
+        # (1) Cross-modes of the square duct: peaks at c/2w and its harmonics (286/572/858 Hz at 0.6 m) give the boxy "tin can" colour.
+        # (2) A short metallic comb (w/c ~1.75 ms, feedback 0.5) rings like the thin walls; (3) a long feedback comb at the round trip of
+        # the duct (2*len/c) gives a fluttery tube echo. (4) Crawling: sheet-metal knocks (inharmonic decaying partials + a noise click)
+        # on a slightly irregular beat, ducked under the voice, continuing 0.35 s past the line; the knock times go to the page as
+        # "vent": {"knocks": [...]} so the camera/duct can shake in step. far > 0: 900 Hz low-pass, -8 dB, extra muffled ring.
+        vw = L["vent"] if isinstance(L["vent"], dict) else {"amt": float(L["vent"])}; amt_v = float(vw.get("amt", 0.85)); dw = float(vw.get("w", 0.6)); dl = float(vw.get("len", 5.0))
+        crawl = float(vw.get("crawl", 2.2)); far = float(vw.get("far", 0.0))
+        rg_v = np.random.default_rng(int(vw.get("seed", __import__("zlib").crc32(("vent" + L["text"]).encode()))))
+        yv = np.concatenate([np.asarray(y, dtype=np.float64), np.zeros(int(0.4 * sr2))]); nn = len(yv); pk_v = float(np.abs(y).max()) or 1
+        Y = np.fft.rfft(yv); f = np.fft.rfftfreq(nn, 1 / sr2); f0 = 343.0 / (2 * dw); gain = np.ones_like(f)
+        for kq in range(1, 6): gain += amt_v * (2.2 / kq) * np.exp(-0.5 * ((f - kq * f0) / (0.06 * kq * f0 + 25)) ** 2)
+        gain *= 1 / (1 + (f / (5200 - 4300 * far)) ** 4); gain *= 1 / (1 + (140 / np.maximum(f, 1)) ** 2)
+        wet = np.fft.irfft(Y * gain, nn)
+        def fbcomb(x, d, g):
+            d = max(1, int(d)); o = x.copy()
+            for i0 in range(d, len(o), d): o[i0:i0 + d] += g * o[i0 - d:i0][:len(o[i0:i0 + d])]
+            return o
+        wet = fbcomb(wet, dw / 343.0 * sr2, 0.5 * amt_v); wet = wet + 0.35 * amt_v * (fbcomb(wet, 2 * dl / 343.0 * sr2, 0.45) - wet)
+        wet = wet / max(1e-9, np.abs(wet).max())
+        env_v = np.convolve(np.abs(np.concatenate([np.asarray(y, dtype=np.float64), np.zeros(nn - len(y))])), np.ones(int(0.03 * sr2)) / int(0.03 * sr2), "same"); env_v /= max(1e-9, env_v.max())
+        knocks = []; kn = np.zeros(nn)
+        if crawl > 0:
+            tk = float(rg_v.uniform(0.05, 0.3)); 
+            while tk < nn / sr2 - 0.12:
+                knocks.append(round(tk, 3)); i0 = int(tk * sr2); L_ = min(nn - i0, int(0.35 * sr2)); tt = np.arange(L_) / sr2; a = float(rg_v.uniform(0.6, 1.0))
+                part = sum(np.sin(2 * np.pi * fr * (1 + rg_v.uniform(-0.04, 0.04)) * tt + rg_v.uniform(0, 6)) * np.exp(-tt * dc) * w_ for fr, dc, w_ in [(170, 18, 1.0), (395, 26, 0.6), (683, 34, 0.45), (1127, 45, 0.3), (1810, 60, 0.18)])
+                part += rg_v.standard_normal(L_) * np.exp(-tt * 300) * 0.8
+                kn[i0:i0 + L_] += a * part
+                tk += (1.0 / crawl) * float(rg_v.uniform(0.8, 1.2)) * (0.55 if len(knocks) % 2 else 1.45)   # knee, hand, knee, hand
+            kn /= max(1e-9, np.abs(kn).max())
+        out_v = wet * (1 - 0.25 * far) + kn * 0.22 * (1 - 0.65 * env_v) * (0.5 if far > 0 else 1.0)
+        if far > 0: Z = np.fft.rfft(out_v); Z *= 1 / (1 + (f / 900) ** 4); out_v = np.fft.irfft(Z, nn) * (10 ** (-8 * far / 20))
+        vent_t = {"knocks": knocks}
+        y = (out_v / max(1e-6, np.abs(out_v).max()) * 0.9 * min(1.0, pk_v / 0.9 + 0.1) * (10 ** (-8 * far / 20) if far > 0 else 1)).astype(np.float32); sf.write(name, y, sr2)
     cry_t = []
     if L.get("cry"):  # EP110 voices upgrade: CRY (bawling). "cry": amt 0..1 or {"amt": 0..1, "sobs": n per gap, "wail": seconds}.
         # (1) Tearful wobble: an irregular 6-8 Hz pitch shake (modulated fractional delay) + amplitude tremble, growing along the line.
@@ -912,7 +970,7 @@ for L in lines:
         sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
         c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
     wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {}), **({"bumpy": bump_t} if bump_t else {}), **({"windy": wind_t} if wind_t else {}), **({"puff": puff_t} if puff_t else {}), **({"phone": phone_t} if phone_t else {}), **({"helmet": helmet_t} if helmet_t else {})})
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {}), **({"bumpy": bump_t} if bump_t else {}), **({"windy": wind_t} if wind_t else {}), **({"puff": puff_t} if puff_t else {}), **({"phone": phone_t} if phone_t else {}), **({"helmet": helmet_t} if helmet_t else {}), **({"fan": fan_t} if fan_t else {}), **({"vent": vent_t} if vent_t else {})})
     for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])

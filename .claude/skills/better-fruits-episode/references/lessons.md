@@ -280,3 +280,5 @@
 - EP129: a dark LED grade on the freeze frame made the loop start unreadable; keep the loop shot a normal camera and use the effect only mid-episode.
 
 - EP130: a room built above a manhole was overexposed by its own point light plus the sewer lamps; give each space its own light level and lower exposure when cutting between them.
+
+- EP131: a waiter that polls pgrep -f "resume.sh N" matches its own command line and waits forever; wait on a PID with kill -0 instead.
