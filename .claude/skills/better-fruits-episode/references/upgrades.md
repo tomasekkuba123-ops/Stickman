@@ -157,3 +157,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP129 | visuals | GRADE.led jumbotron LED screen grade: RGB pixel grid, scanlines, colored frame |
 | EP130 | environment | makeSewer: brick vault tunnel, water channel, walkways, manholes with shafts and ladders, rats, a lobby room above the last manhole |
 | EP131 | voices | make_vo helmet: helmet comb reflections, low-pass, hiss and hum, in/out breaths, radio talk beeps; fog times to the page |
+| EP133 | env | makeOpera: reusable opera house set (stage, curtain, chandelier, instanced audience) |

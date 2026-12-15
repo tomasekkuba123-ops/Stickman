@@ -1,0 +1,138 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo133",
+ "room": "hall",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The crown is behind the curtain. Quiet.",
+   "fx": "whisper"
+  },
+  {
+   "who": "bn",
+   "t0": 7.0,
+   "text": "What's this rope for?"
+  },
+  {
+   "who": "pa",
+   "t0": 10.0,
+   "text": "THEY CAN SEE US!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 12.2,
+   "text": "Act natural. Sing.",
+   "fx": "whisper"
+  },
+  {
+   "who": "bn",
+   "t0": 14.1,
+   "text": "la la la song",
+   "bpm": 120,
+   "notes": [
+    [
+     "La",
+     67,
+     0.5
+    ],
+    [
+     "la",
+     69,
+     0.5
+    ],
+    [
+     "laaa",
+     72,
+     2
+    ]
+   ]
+  },
+  {
+   "who": "pa",
+   "t0": 16.4,
+   "text": "high note",
+   "bpm": 90,
+   "notes": [
+    [
+     "LAAAAAAA",
+     79,
+     4
+    ]
+   ]
+  },
+  {
+   "who": "sb",
+   "t0": 20.0,
+   "text": "Thank you! Goodnight!"
+  },
+  {
+   "who": "gd",
+   "t0": 22.4,
+   "text": "bravo song",
+   "bpm": 100,
+   "notes": [
+    [
+     "Bra",
+     60,
+     0.5
+    ],
+    [
+     "vo",
+     64,
+     1
+    ],
+    [
+     "you're",
+     62,
+     0.5
+    ],
+    [
+     "un",
+     60,
+     0.5
+    ],
+    [
+     "der",
+     62,
+     0.5
+    ],
+    [
+     "a",
+     64,
+     0.5
+    ],
+    [
+     "rrest",
+     60,
+     2
+    ]
+   ]
+  },
+  {
+   "who": "bn",
+   "t0": 26.7,
+   "text": "Encore?"
+  }
+ ]
+}

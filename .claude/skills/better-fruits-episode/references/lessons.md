@@ -282,3 +282,5 @@
 - EP130: a room built above a manhole was overexposed by its own point light plus the sewer lamps; give each space its own light level and lower exposure when cutting between them.
 
 - EP131: a waiter that polls pgrep -f "resume.sh N" matches its own command line and waits forever; wait on a PID with kill -0 instead.
+
+- EP133: an instanced audience needs a seeded per-seat bob phase, otherwise the whole crowd moves in lockstep and reads as one block.

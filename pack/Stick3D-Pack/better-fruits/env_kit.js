@@ -3428,3 +3428,82 @@ function makeDiner(o = {}) {
   update(0);
   return { group: G, K, pie, dome, setDome, bell, stools, booths, KIT, kitL, update, lights, jukebox: jb, carousel: car, neon };
 }
+
+/* ---------- EP139: makeToyStore — a big bright toy shop. Candy-tile floor (x -9..9, z -8..8), striped walls, "TOY TOWN" sign, four
+   tall shelf units of boxed toys (instanced, random colours), a giant teddy bear, a rubber-duck pyramid, a ball pit (x 5..8.5, z 1..5,
+   instanced balls; ballPit.dive(t0) not needed: use ballY(x,z,t) for a splash), the prize — a golden robot on a lit podium (prize,
+   podium at K(0, 0, -4)), and a life-size action-figure box with a clear window (figBox at figPos, setFlap(k) opens the front panel).
+   update(t) bobs the balls/duck and spins the podium light; lights(k) dims. ---------- */
+function makeToyStore(o = {}) {
+  const OX = o.x ?? -1100000, K = (x, y, z) => V(OX + x, y, z), G = new THREE.Group(); scene.add(G);
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const add = (m_, x, y, z) => { m_.position.copy(K(x, y, z)); G.add(m_); return m_; };
+  const box = (w, h, d, m_, x, y, z) => add(mesh(new THREE.BoxGeometry(w, h, d), m_), x, y, z);
+  const ft = canvasTex(128, 128, (g, w) => { const cs = ["#ffe0ec", "#e0f4ff", "#fff4cc", "#e4ffe0"]; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = cs[(i + 2 * j) % 4]; g.fillRect(i * 32, j * 32, 32, 32); } });
+  ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(9, 8);
+  const fl = mesh(new THREE.PlaneGeometry(18, 16), mat("#ffffff", { map: ft, roughness: 0.3 }), false); fl.rotation.x = -PI / 2; fl.receiveShadow = true; add(fl, 0, 0, 0);
+  const wt = canvasTex(256, 64, (g, w, h) => { const cs = ["#ff7aa8", "#ffd23a", "#5ac8ff", "#7ae87a", "#b88aff"]; for (let i = 0; i < 10; i++) { g.fillStyle = cs[i % 5]; g.fillRect(i * 26, 0, 26, h); } });
+  wt.wrapS = THREE.RepeatWrapping; wt.repeat.set(4, 1); const wm = mat("#ffffff", { map: wt, roughness: 0.8 }), H = 5;
+  add(mesh(new THREE.PlaneGeometry(18, H), wm, false), 0, H / 2, -8);
+  for (const s of [-1, 1]) { const w = mesh(new THREE.PlaneGeometry(16, H), wm, false); w.rotation.y = -s * PI / 2; add(w, s * 9, H / 2, 0); }
+  const ceil = mesh(new THREE.PlaneGeometry(18, 16), mat("#fff8f0", { roughness: 0.9 }), false); ceil.rotation.x = PI / 2; add(ceil, 0, H, 0);
+  const signT = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); const cs = ["#ff3a6a", "#ffb000", "#2aa8ff", "#3ac85a", "#9a5aff", "#ff3a6a", "#ffb000", "#2aa8ff"]; g.font = "italic 900 170px Inter"; g.textAlign = "left"; let x = 70;
+    "TOY TOWN".split("").forEach((ch, i) => { g.fillStyle = cs[i]; g.fillText(ch, x, 190); x += g.measureText(ch).width + 6; }); });
+  add(new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshStandardMaterial({ map: signT, emissive: "#ffffff", emissiveMap: signT, emissiveIntensity: 0.3 })), 0, 4.0, -7.95);
+  /* shelves of boxed toys (instanced) */
+  const shelfM = mat("#f4f0ea", { roughness: 0.5 }), cols = ["#ff5a7a", "#ffc83a", "#4ab8ff", "#5ad86a", "#a87aff", "#ff8a3a", "#ffffff"];
+  const toyG = new THREE.BoxGeometry(1, 1, 1), toyM = new THREE.MeshStandardMaterial({ roughness: 0.5 }); const toys = []; const SH = [[-6.5, -6.8, 0], [-2.2, -6.8, 0], [-8.3, -2, PI / 2], [-8.3, 2.5, PI / 2]];
+  for (const [x, z, ry] of SH) { const g = new THREE.Group(); g.position.copy(K(x, 0, z)); g.rotation.y = ry; G.add(g);
+    for (const [w, h, d, yy] of [[3.6, 0.06, 0.8, 0.02], [3.6, 0.05, 0.8, 0.9], [3.6, 0.05, 0.8, 1.8], [3.6, 0.05, 0.8, 2.7], [3.6, 0.05, 0.8, 3.6]]) { const b = mesh(new THREE.BoxGeometry(w, h, d), shelfM); b.position.y = yy; g.add(b); }
+    for (const sx of [-1.8, 1.8]) { const b = mesh(new THREE.BoxGeometry(0.06, 3.65, 0.8), shelfM); b.position.set(sx, 1.82, 0); g.add(b); }
+    const bk = mesh(new THREE.BoxGeometry(3.6, 3.65, 0.04), mat("#ffd8e8", { roughness: 0.8 })); bk.position.set(0, 1.82, -0.38); g.add(bk);
+    for (let row = 0; row < 4; row++) { let xx = -1.7; let i = 0; while (xx < 1.6) { const w = 0.3 + 0.35 * hash(x * 3 + z + row * 7 + i), h = 0.35 + 0.4 * hash(i * 5.3 + row + x), d = 0.3 + 0.3 * hash(i + row * 2.1); if (xx + w > 1.75) break; toys.push({ g, p: [xx + w / 2, 0.93 + row * 0.9 - 0.9 + h / 2 + (row === 0 ? 0 : 0), 0.05], s: [w, h, d], c: cols[Math.floor(hash(i * 1.9 + row * 3.7 + x) * cols.length)] }); xx += w + 0.04; i++; } } }
+  const inst = new THREE.InstancedMesh(toyG, toyM, toys.length); inst.castShadow = true; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), vv = V(), sv = V(), col = new THREE.Color();
+  toys.forEach((t, i) => { t.g.updateMatrixWorld(true); vv.set(...t.p); t.g.localToWorld(vv); q.setFromAxisAngle(V(0, 1, 0), t.g.rotation.y); sv.set(...t.s); m4.compose(vv, q, sv); inst.setMatrixAt(i, m4); inst.setColorAt(i, col.set(t.c)); }); G.add(inst);
+  /* giant teddy */
+  const ted = new THREE.Group(); ted.position.copy(K(6.6, 0, -6.2)); ted.rotation.y = -0.5; G.add(ted); { const fur = mat("#c88a4a", { roughness: 1 }), lt = mat("#f0d0a0", { roughness: 1 }), blk = mat("#1a1210", { roughness: 0.3 });
+    const sp = (r, x, y, z, m_ = fur) => { const s = mesh(new THREE.SphereGeometry(r, 20, 16), m_); s.position.set(x, y, z); ted.add(s); return s; };
+    sp(1.0, 0, 1.0, 0); sp(0.62, 0, 1.0, 0.5, lt); sp(0.75, 0, 2.35, 0); sp(0.28, 0, 2.2, 0.62, lt); sp(0.08, 0, 2.3, 0.88, blk); sp(0.07, -0.25, 2.55, 0.66, blk); sp(0.07, 0.25, 2.55, 0.66, blk);
+    for (const s of [-1, 1]) { sp(0.25, s * 0.55, 2.95, 0); sp(0.38, s * 0.95, 1.4, 0.2); sp(0.4, s * 0.5, 0.25, 0.55); } }
+  /* duck pyramid */
+  const duckM = mat("#ffd21a", { roughness: 0.35, clearcoat: 0.6 }), beakM = mat("#ff8a1a", { roughness: 0.4 }); const ducks = [];
+  for (let r = 0; r < 4; r++) for (let i = 0; i <= 3 - r; i++) { const d = new THREE.Group(); const b = mesh(new THREE.SphereGeometry(0.2, 14, 10), duckM); b.scale.set(1.2, 0.85, 1); d.add(b); const h = mesh(new THREE.SphereGeometry(0.13, 12, 10), duckM); h.position.set(0.12, 0.2, 0); d.add(h); const bk = mesh(new THREE.ConeGeometry(0.05, 0.12, 8), beakM); bk.rotation.z = -PI / 2; bk.position.set(0.27, 0.19, 0); d.add(bk);
+    d.position.copy(K(3.2 + (i - (3 - r) / 2) * 0.48, 0.82 + r * 0.38, -6.6)); d.rotation.y = -PI / 2; G.add(d); ducks.push(d); }
+  box(2.2, 0.8, 0.8, mat("#5ac8ff", { roughness: 0.4 }), 3.2, 0.4, -6.6);
+  /* ball pit */
+  box(3.6, 0.7, 0.15, mat("#ff5a7a", { roughness: 0.4 }), 6.75, 0.35, 1); box(3.6, 0.7, 0.15, mat("#ff5a7a", { roughness: 0.4 }), 6.75, 0.35, 5);
+  box(0.15, 0.7, 4.0, mat("#ffc83a", { roughness: 0.4 }), 5.0, 0.35, 3); box(0.15, 0.7, 4.0, mat("#ffc83a", { roughness: 0.4 }), 8.5, 0.35, 3);
+  const NB = 520, balls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 10, 8), new THREE.MeshStandardMaterial({ roughness: 0.3, clearcoat: 0.5 }), NB); const bp = [];
+  for (let i = 0; i < NB; i++) { const x = 5.2 + hash(i * 1.3) * 3.1, z = 1.2 + hash(i * 2.7 + 1) * 3.6, y = 0.12 + hash(i * 4.1 + 2) * 0.42; bp.push([x, y, z]); balls.setColorAt(i, col.set(["#ff3a5a", "#ffd21a", "#2a9aff", "#3ac85a", "#ff8a1a", "#b85aff"][i % 6])); } G.add(balls);
+  let splash = null; const setSplash = (x, z, t0) => { splash = { x, z, t0 }; };
+  /* prize podium */
+  const podium = new THREE.Group(); podium.position.copy(K(0, 0, -3.6)); G.add(podium);
+  { const p = mesh(new THREE.CylinderGeometry(0.75, 0.85, 1.0, 32), mat("#ffffff", { roughness: 0.3, clearcoat: 1 })); p.position.y = 0.5; podium.add(p); const r = mesh(new THREE.TorusGeometry(0.76, 0.04, 8, 40), glow("#ff4a9a")); r.rotation.x = PI / 2; r.position.y = 1.0; podium.add(r); }
+  const prize = new THREE.Group(); prize.position.copy(K(0, 1.02, -3.6)); G.add(prize);
+  { const gm = mat("#ffcf3a", { metalness: 1, roughness: 0.2, emissive: "#5a3a00", emissiveIntensity: 0.3 }); const b = mesh(new THREE.BoxGeometry(0.34, 0.4, 0.24), gm); b.position.y = 0.42; prize.add(b); const hd = mesh(new THREE.BoxGeometry(0.26, 0.22, 0.22), gm); hd.position.y = 0.76; prize.add(hd);
+    for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.035, 10, 8), glow("#3af0ff")); e.position.set(s * 0.06, 0.78, 0.115); prize.add(e); const l = mesh(new THREE.BoxGeometry(0.1, 0.24, 0.1), gm); l.position.set(s * 0.09, 0.12, 0); prize.add(l); const a = mesh(new THREE.BoxGeometry(0.08, 0.3, 0.08), gm); a.position.set(s * 0.23, 0.45, 0); prize.add(a); }
+    const an = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.15, 6), gm); an.position.y = 0.94; prize.add(an); const ab = mesh(new THREE.SphereGeometry(0.03, 8, 6), glow("#ff3a3a")); ab.position.y = 1.02; prize.add(ab); }
+  const spotL = new THREE.SpotLight("#fff4e0", 30, 10, 0.35, 0.5, 1.2); spotL.position.copy(K(0, 4.8, -2.0)); spotL.target.position.copy(K(0, 1, -3.6)); scene.add(spotL, spotL.target);
+  /* the life-size action figure box */
+  const figPos = K(-4.0, 0, -1.4); const figBox = new THREE.Group(); figBox.position.copy(figPos); figBox.rotation.y = 0.35; G.add(figBox);
+  const bxT = canvasTex(256, 512, (g, w, h) => { g.fillStyle = "#1a3a9a"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd23a"; g.fillRect(0, 0, w, 70); g.fillStyle = "#1a2a5a"; g.font = "italic 900 46px Inter"; g.textAlign = "center"; g.fillText("OFFICER POP", w / 2, 50);
+    g.fillStyle = "#ffffff"; g.font = "900 24px Inter"; g.fillText("ACTION FIGURE • AGES 3+", w / 2, h - 50); g.fillStyle = "#ff3a5a"; g.fillText("NOW WITH REAL HANDCUFFS!", w / 2, h - 18); });
+  const bxM = new THREE.MeshStandardMaterial({ map: bxT, roughness: 0.6 }), card = mat("#1a3a9a", { roughness: 0.6 });
+  const bw = 1.4, bh = 3.5, bd = 0.9;
+  const backP = mesh(new THREE.BoxGeometry(bw, bh, 0.05), bxM); backP.position.set(0, bh / 2, -bd / 2); figBox.add(backP);
+  for (const s of [-1, 1]) { const sp = mesh(new THREE.BoxGeometry(0.05, bh, bd), card); sp.position.set(s * bw / 2, bh / 2, 0); figBox.add(sp); }
+  const topP = mesh(new THREE.BoxGeometry(bw, 0.05, bd), card); topP.position.set(0, bh, 0); figBox.add(topP); const botP = mesh(new THREE.BoxGeometry(bw, 0.1, bd), card); botP.position.set(0, 0.05, 0); figBox.add(botP);
+  const flap = new THREE.Group(); flap.position.set(-bw / 2, 0, bd / 2); figBox.add(flap);
+  const fr = (w, h, x, y) => { const p = mesh(new THREE.BoxGeometry(w, h, 0.04), bxM); p.position.set(x, y, 0); flap.add(p); };
+  fr(bw, 0.55, bw / 2, 0.275); fr(bw, 0.35, bw / 2, bh - 0.175); fr(0.15, bh, 0.075, bh / 2); fr(0.15, bh, bw - 0.075, bh / 2);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(bw - 0.3, bh - 0.9), new THREE.MeshPhysicalMaterial({ color: "#ffffff", transparent: true, opacity: 0.12, roughness: 0.02, clearcoat: 1 })); win.position.set(bw / 2, 0.55 + (bh - 0.9) / 2, 0.01); flap.add(win);
+  const setFlap = (k) => { flap.rotation.y = -1.9 * k; };
+  /* lights */
+  const pl = []; for (const [x, z] of [[-5, -4], [0, -4], [5, -4], [-5, 3], [0, 3], [5, 3]]) { const l = new THREE.PointLight("#fff8f0", 10, 12, 1.2); l.position.copy(K(x, 4.6, z)); scene.add(l); pl.push(l); add(mesh(new THREE.BoxGeometry(1.4, 0.06, 0.4), glow("#ffffff"), false), x, 4.97, z); }
+  const ballY = (i, t) => { let y = bp[i][1] + 0.015 * Math.sin(t * 2 + i); if (splash && t > splash.t0) { const d = Math.hypot(bp[i][0] - splash.x, bp[i][2] - splash.z), a = t - splash.t0; const w = Math.exp(-a * 2.2) * Math.max(0, 1 - d / 1.6) * 1.4; y += w * Math.abs(Math.sin(a * 6 + d * 3)); } return y; };
+  const update = (t) => { for (let i = 0; i < NB; i++) { vv.copy(K(bp[i][0], ballY(i, t), bp[i][2])); m4.makeTranslation(vv.x, vv.y, vv.z); balls.setMatrixAt(i, m4); } balls.instanceMatrix.needsUpdate = true;
+    prize.rotation.y = t * 0.8; ducks.forEach((d, i) => (d.rotation.z = 0.04 * Math.sin(t * 3 + i))); };
+  const lights = (k) => { pl.forEach((l) => (l.intensity = 10 * k)); };
+  update(0);
+  return { group: G, K, prize, podium, spotL, figBox, figPos, setFlap, teddy: ted, ducks, setSplash, update, lights };
+}
