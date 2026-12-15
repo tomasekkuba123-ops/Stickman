@@ -1,0 +1,79 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo134",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "It's so hot. We hit the ice cream truck."
+  },
+  {
+   "who": "bn",
+   "t0": 7.1,
+   "text": "We are... the Heist Club.",
+   "fan": {
+    "amt": 0.85,
+    "spin": 0.5
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 9.7,
+   "text": "WHY DO I SOUND LIKE A ROBOT?!",
+   "fx": "shout",
+   "fan": {
+    "amt": 0.9
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 12.4,
+   "text": "Stop playing with the fan. Go!"
+  },
+  {
+   "who": "gd",
+   "t0": 19.8,
+   "text": "Close the door. You're letting the cold out.",
+   "room": "small"
+  },
+  {
+   "who": "sb",
+   "t0": 22.6,
+   "text": "Officer Pop?! In the freezer?!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 24.9,
+   "text": "You. Are. Under. Arrest.",
+   "fan": {
+    "amt": 0.9
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 27.2,
+   "text": "Cool."
+  }
+ ]
+}
