@@ -1,0 +1,72 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo126",
+ "room": "hall",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "Golden Pineapple. One glass case. Easy."
+  },
+  {
+   "who": "pa",
+   "t0": 7.9,
+   "text": "UNBREAKABLE? CHALLENGE ACCEPTED!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 11.5,
+   "text": "My turn!"
+  },
+  {
+   "who": "sb",
+   "t0": 14.2,
+   "text": "Did we just break the camera?"
+  },
+  {
+   "who": "pa",
+   "t0": 16.3,
+   "text": "Nobody saw that."
+  },
+  {
+   "who": "gd",
+   "t0": 18.9,
+   "text": "It was never locked."
+  },
+  {
+   "who": "bn",
+   "t0": 21.6,
+   "text": "So can we have it?"
+  },
+  {
+   "who": "gd",
+   "t0": 23.3,
+   "text": "No. And you owe me a camera."
+  },
+  {
+   "who": "sb",
+   "t0": 26.3,
+   "text": "Put it on Banana's tab."
+  }
+ ]
+}

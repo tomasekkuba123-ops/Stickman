@@ -270,3 +270,5 @@
 - EP125: when the trophy sits in the hand nearest the camera it covers the face; raise that arm sideways (armR z 2.4) or move the prop to the other hand.
 
 - EP124: a character behind tank glass and water reads washed out; drop the water box opacity for shots through the glass or put the camera inside the tank.
+
+- EP126: a CCTV point-of-view shot must hide the CCTV camera mesh itself, or its housing fills the frame.

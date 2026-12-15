@@ -151,3 +151,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP123 | visuals | GRADE.turbo: warp-speed zoom blur + speed lines |
 | EP124 | environment | env_kit makeAquarium: walk-in aquarium hall, caustic light, fish schools, shark, pearl clam, catwalk |
 | EP125 | voices | make_vo puff: out-of-breath runner voice (stride jolts, breaths, gasps, wheeze) |
+| EP126 | visuals | fx.js GRADE.crack: cracked camera lens (radial + ring cracks, shifted shards) |
