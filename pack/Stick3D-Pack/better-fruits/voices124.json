@@ -1,0 +1,74 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo124",
+ "room": "hall",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The golden pearl. Bottom of the tank."
+  },
+  {
+   "who": "pa",
+   "t0": 6.9,
+   "text": "THERE IS A SHARK IN THERE!",
+   "fx": "shout"
+  },
+  {
+   "who": "bn",
+   "t0": 9.0,
+   "text": "Relax. I brought a fishing rod!"
+  },
+  {
+   "who": "sb",
+   "t0": 12.2,
+   "text": "Easy... easy..."
+  },
+  {
+   "who": "pa",
+   "t0": 14.5,
+   "text": "IT'S BITING!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 18.4,
+   "text": "Nice cast."
+  },
+  {
+   "who": "gd",
+   "t0": 20.4,
+   "text": "Feeding time is over."
+  },
+  {
+   "who": "bn",
+   "t0": 22.9,
+   "text": "Biggest fish I ever caught!"
+  },
+  {
+   "who": "sb",
+   "t0": 25.2,
+   "text": "Throw it back! THROW IT BACK!",
+   "fx": "shout"
+  }
+ ]
+}

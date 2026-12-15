@@ -268,3 +268,5 @@
 - EP123: a turbo/zoom blur on a shot looking through a windshield turns the glass into haze: hide the windshield mesh for turbo shots and put turboC on the projected look point.
 
 - EP125: when the trophy sits in the hand nearest the camera it covers the face; raise that arm sideways (armR z 2.4) or move the prop to the other hand.
+
+- EP124: a character behind tank glass and water reads washed out; drop the water box opacity for shots through the glass or put the camera inside the tank.
