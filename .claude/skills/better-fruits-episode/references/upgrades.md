@@ -161,3 +161,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP133 | env | makeOpera: reusable opera house set (stage, curtain, chandelier, instanced audience) |
 | EP134 | voices | make_vo fan: talking into a spinning fan (blade chop, warble, wind) |
 | EP135 | visuals | GRADE.crt: CRT television look with channel roll and power-off |
+| EP137 | voices | make_vo vent: voices inside a metal air duct (duct modes, ring, knocks) |

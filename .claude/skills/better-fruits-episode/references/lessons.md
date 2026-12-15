@@ -290,3 +290,5 @@
 - EP135: a CRT aperture grille multiplied at full strength halves the brightness; keep it around 0.78 and lift the result (pow 1.25, x1.45) or the picture looks washed out and grey.
 
 - EP134: a truck body built as one solid box hides its own interior from every camera; build cargo spaces from separate panels with the rear left open.
+
+- EP137: never name a loop variable k in make_vo.py: it overwrote the Kokoro pipeline object k and crashed every later line with "int has no attribute create".

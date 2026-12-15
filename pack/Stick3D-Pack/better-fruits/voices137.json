@@ -1,0 +1,105 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo137",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "This vent goes straight to the vault. Stay quiet.",
+   "vent": {
+    "amt": 0.85,
+    "w": 1.2,
+    "len": 6
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 7.2,
+   "text": "It's like a giant metal slide!",
+   "vent": {
+    "amt": 0.85,
+    "w": 1.2,
+    "len": 6
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 9.6,
+   "text": "WHO KEEPS KICKING ME?!",
+   "fx": "shout",
+   "vent": {
+    "amt": 0.85,
+    "w": 1.2,
+    "len": 6
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 12.5,
+   "text": "The ceiling is talking."
+  },
+  {
+   "who": "sb",
+   "t0": 14.6,
+   "text": "Shh! Grate ahead.",
+   "vent": {
+    "amt": 0.85,
+    "w": 1.2,
+    "len": 6,
+    "crawl": 1.2
+   }
+  },
+  {
+   "who": "bn",
+   "t0": 17.1,
+   "text": "Is that the vault?",
+   "vent": {
+    "amt": 0.85,
+    "w": 1.2,
+    "len": 6,
+    "crawl": 0
+   }
+  },
+  {
+   "who": "gd",
+   "t0": 19.5,
+   "text": "Nope."
+  },
+  {
+   "who": "pa",
+   "t0": 22.7,
+   "text": "WHO PICKED THIS VENT?!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 24.8,
+   "text": "Welcome to the station. Mind the ceiling."
+  },
+  {
+   "who": "bn",
+   "t0": 27.5,
+   "text": "Again!"
+  }
+ ]
+}
