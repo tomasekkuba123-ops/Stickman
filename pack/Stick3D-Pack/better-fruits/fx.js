@@ -543,3 +543,26 @@ function presentSplit(views, o = {}) {
   g.save(); for (let i = 1; i < n; i++) { if (wt[i - 1] <= 0.001 || wt[i] <= 0.001) continue; g.beginPath(); g.moveTo(-10, yAt(i, -10)); g.lineTo(w + 10, yAt(i, w + 10));
     g.lineWidth = bw + 10 * w / 1080; g.strokeStyle = "#0b0912"; g.stroke(); g.lineWidth = bw; g.strokeStyle = o.col || "#ffffff"; g.stroke(); } g.restore();
 }
+/* EP144 visuals upgrade: presentAnaglyph(v, o) = RED/CYAN 3D. The view {pos, look, fov} is rendered twice with the full pipeline, from two
+   eyes o.sep metres apart (default 0.22, a cartoon-wide base) along the camera's right vector, both toed in on o.conv metres ahead (default:
+   the look point = zero parallax there; nearer things float out of the screen, farther ones sink in). The left eye keeps only red, the right
+   only green+blue, and they are added: a real stereo pair for red/cyan glasses, and without glasses the classic doubled red/cyan fringes
+   that grow with distance from the convergence plane. o.k 0..1 scales the separation (animate it for "taking the glasses off"; 0 = a normal
+   mono frame). o.gray 0..1 (default 0.3) desaturates first (half-colour anaglyph, less red/cyan rivalry). v.before(eye) runs before each eye
+   (eye -1 left, +1 right). Draws straight into octx: call it instead of present() + drawImage. */
+const _anaA = document.createElement("canvas"), _anaB = document.createElement("canvas");
+function presentAnaglyph(v, o = {}) {
+  const g = octx, w = out.width, h = out.height, k = Math.max(0, Math.min(1, o.k ?? 1)), sep = (o.sep ?? 0.22) * k, gray = o.gray ?? 0.3;
+  camera.fov = v.fov || 40; camera.updateProjectionMatrix();
+  const look = v.look.clone(), fwd = look.clone().sub(v.pos).normalize(), right = fwd.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
+  const conv = o.conv ? v.pos.clone().add(fwd.clone().multiplyScalar(o.conv)) : look;
+  if (sep < 0.002) { camera.position.copy(v.pos); camera.lookAt(look); if (v.before) v.before(0); present(); g.drawImage(renderer.domElement, 0, 0); return; }
+  for (const [cv, s] of [[_anaA, -1], [_anaB, 1]]) {
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    camera.position.copy(v.pos).addScaledVector(right, s * sep / 2); camera.lookAt(conv); if (v.before) v.before(s); present();
+    const c = cv.getContext("2d"); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.drawImage(renderer.domElement, 0, 0);
+    if (gray > 0) { c.globalCompositeOperation = "saturation"; c.globalAlpha = gray; c.fillStyle = "#808080"; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
+    c.globalCompositeOperation = "multiply"; c.fillStyle = s < 0 ? "#ff0000" : "#00ffff"; c.fillRect(0, 0, w, h); c.globalCompositeOperation = "source-over"; }
+  g.save(); g.globalCompositeOperation = "source-over"; g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "lighter"; g.drawImage(_anaA, 0, 0); g.drawImage(_anaB, 0, 0); g.restore();
+  camera.position.copy(v.pos); camera.lookAt(look);
+}

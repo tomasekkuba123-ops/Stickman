@@ -1,0 +1,76 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo135",
+ "room": "room",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "We're live on every TV in Fruit City.",
+   "phone": 0.25
+  },
+  {
+   "who": "bn",
+   "t0": 7.1,
+   "text": "Hi everyone! I'm on TV!",
+   "phone": 0.25
+  },
+  {
+   "who": "pa",
+   "t0": 9.5,
+   "text": "GIVE US ALL YOUR SNACKS!",
+   "fx": "shout",
+   "phone": 0.25
+  },
+  {
+   "who": "gd",
+   "t0": 12.4,
+   "text": "Hmm. Reruns."
+  },
+  {
+   "who": "gd",
+   "t0": 16.6,
+   "text": "Every channel?"
+  },
+  {
+   "who": "sb",
+   "t0": 20.0,
+   "text": "Did he just... turn us off?!"
+  },
+  {
+   "who": "pa",
+   "t0": 22.5,
+   "text": "WE GOT CANCELLED!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 24.8,
+   "text": "Next on Fruit City: your arrest."
+  },
+  {
+   "who": "bn",
+   "t0": 27.3,
+   "text": "A sequel!"
+  }
+ ]
+}

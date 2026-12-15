@@ -286,3 +286,5 @@
 - EP133: an instanced audience needs a seeded per-seat bob phase, otherwise the whole crowd moves in lockstep and reads as one block.
 
 - EP132: an instant-photo develop reads best as three stages (blank cream, ghostly cyan shapes, warm full colour); a single linear fade looks like a plain crossfade.
+
+- EP135: a CRT aperture grille multiplied at full strength halves the brightness; keep it around 0.78 and lift the result (pow 1.25, x1.45) or the picture looks washed out and grey.
