@@ -177,3 +177,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP149 | voices | make_vo strain: lifting voice with grunt, word-split huffs, rising pitch, tremble, pressed tone, relief exhale |
 | EP150 | visuals | presentComic — live 3D comic-book pages (panels, bubbles, sfx bursts, page turn) |
 | EP151 | env | makeCircus — big top, ring, stands with balloon audience, trapezes, cannon, podium + Golden Ring, follow-spots |
+| EP152 | voices | tincan — tin-can telephone: band-limited voice, can resonances + comb, string rattle, flutter, string twang |

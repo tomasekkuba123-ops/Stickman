@@ -322,3 +322,5 @@
 - - EP150: a comic grade must be gated to the comic shots only; give each panel its own fov (2·atan(tan(fov/2)·dh/rh)) or wide panels look zoomed.
 
 - - EP151: never rename globals with a blind sed — it also rewrites caption strings (CAR → CCAR); grep the overlay text after a rename. Long freeze captions: keep ≤ 58 px for 28+ characters.
+
+- - EP152: a TubeGeometry string rebuilt per frame is cheap enough (3 strings, 32 points); string sag + a branch point sells the "tap".

@@ -1049,6 +1049,80 @@ for L in lines:
         Zk = np.fft.rfft(yk); f_ = np.fft.rfftfreq(len(yk), 1 / sr2); Zk *= 1 + 0.5 * amt_k * np.exp(-((f_ - 2000) / 900) ** 2); yk = np.fft.irfft(Zk, len(yk))
         strain_t = {"grunt": gr_k, "huffs": huffs_k, "words": words_k, "dur": round(len(yk) / sr2, 3)}
         y = (yk / max(1e-6, np.abs(yk).max()) * 0.9 * min(1.0, pk_k / 0.9 + 0.1)).astype(np.float32); sf.write(name, y, sr2)
+    tin_t = {}
+    if L.get("tincan"):  # EP152 voices upgrade: TIN CAN PHONE (two cans and a string). "tincan": amt 0..1 or {"amt": 0..1, "tension":
+        # 0..1 (default 0.7; tighter string = brighter, less rattle), "twang": true = a string pluck before the line (default true), "seed"}.
+        # (1) The voice is band-passed hard (cn_lo 350 .. cn_hi 2400-3200 Hz by tension) and runs through the CAN: three sharp metal
+        # resonances (~1.05, 2.1, 3.3 kHz, high Q) plus a 1.3 ms comb from the can's bottom. (2) The STRING: a buzzy rattle (noise
+        # chopped at 90-140 Hz) that follows the speech envelope, stronger on a slack string. (3) Small flutter as the string sways.
+        # (4) A twang: a plucked-string tone (Karplus-Strong at ~180 Hz) with a can thud. The page gets "tincan": {"twang": s} = the
+        # line's own start after the pluck.
+        tc = L["tincan"] if isinstance(L["tincan"], dict) else {"amt": float(L["tincan"])}; amt_c = float(tc.get("amt", 1.0)); ten = float(tc.get("tension", 0.7)); tw_on = bool(tc.get("twang", True))
+        rg_c = np.random.default_rng(int(tc.get("seed", __import__("zlib").crc32(("tincan" + L["text"]).encode()))))
+        yc = np.asarray(y, dtype=np.float64); pk_c = float(np.abs(yc).max()) or 1; nc_ = len(yc); tcn = np.arange(nc_) / sr2
+        Zc = np.fft.rfft(yc); fc_ = np.fft.rfftfreq(nc_, 1 / sr2); hi_c = 2400 + 800 * ten
+        band = 1 / (1 + (350 / np.maximum(fc_, 1)) ** 4) / (1 + (fc_ / hi_c) ** 6)
+        res = sum(g_ / (1 + ((fc_ - f0_) / (f0_ / 18)) ** 2) for f0_, g_ in ((1050, 2.2), (2100, 1.5), (3300, 1.0)))
+        Zc = Zc * band * (0.35 + res); yw = np.fft.irfft(Zc, nc_)
+        dcm = int(0.0013 * sr2); yw[dcm:] += 0.45 * yw[:-dcm]
+        envc = np.convolve(np.abs(yc), np.ones(int(0.02 * sr2)) / int(0.02 * sr2), "same"); envc /= max(1e-9, envc.max())
+        chop = (np.sin(2 * np.pi * np.cumsum(90 + 50 * rg_c.random() + 0 * tcn) / sr2) > 0.3).astype(float)
+        Zn = np.fft.rfft(rg_c.standard_normal(nc_)); Zn[(fc_ < 900) | (fc_ > 4000)] = 0; buzz = np.fft.irfft(Zn, nc_); buzz /= max(1e-9, np.abs(buzz).max())
+        rat = buzz * chop * envc * (0.08 + 0.25 * (1 - ten)) * amt_c
+        yw = yw / max(1e-9, np.abs(yw).max()); yw = yw * (1 + 0.12 * amt_c * np.sin(2 * np.pi * 3.3 * tcn)) + rat
+        yw = amt_c * yw + (1 - amt_c) * yc / pk_c
+        pre_c = 0.0
+        if tw_on:
+            ntw = int(0.42 * sr2); per = int(sr2 / (170 + 30 * ten)); buf = rg_c.uniform(-1, 1, per); outt = np.zeros(ntw)
+            for i in range(ntw): outt[i] = buf[i % per]; buf[i % per] = 0.5 * (buf[i % per] + buf[(i + 1) % per]) * 0.996
+            th = np.sin(2 * np.pi * 140 * np.arange(ntw) / sr2) * np.exp(-np.arange(ntw) / (0.03 * sr2)); outt = 0.6 * outt / max(1e-9, np.abs(outt).max()) + 0.4 * th
+            yw = np.concatenate([outt * 0.55, np.zeros(int(0.06 * sr2)), yw]); pre_c = round((ntw + int(0.06 * sr2)) / sr2, 3)
+        tin_t = {"twang": pre_c}
+        y = (yw / max(1e-6, np.abs(yw).max()) * 0.85 * min(1.0, pk_c / 0.9 + 0.1)).astype(np.float32); sf.write(name, y, sr2)
+    kz_t = {}
+    if L.get("kazoo"):  # EP155 voices upgrade: KAZOO. "kazoo": amt 0..1 or {"amt": 0..1, "up": semitones the hum sits above the voice
+        # (default 3), "buzz": 0..1 membrane rasp (default 0.7), "mix": 0..1 how much of the natural voice stays under it (default 0.2)}.
+        # The line is HUMMED through a kazoo: f0 is tracked every 10 ms (autocorrelation, as autotune), a buzzy membrane carrier follows it
+        # (a hard-clipped pulse with even + odd harmonics, a little nasal noise rasp locked to each cycle, 5.5 Hz vibrato), and the carrier
+        # is shaped frame by frame with the voice's cepstrally smoothed spectral envelope (so the words are still half-readable), then
+        # pushed through the kazoo tube: a nasal 1.2-3.4 kHz band, three resonances and a 0.9 ms comb. Unvoiced bits (s, t) pass as a
+        # thin buzz. The page gets "kazoo": {"voiced": share of voiced frames}.
+        kz = L["kazoo"] if isinstance(L["kazoo"], dict) else {"amt": float(L["kazoo"])}; amt_k = float(kz.get("amt", 1.0)); up_k = float(kz.get("up", 3)); bz_k = float(kz.get("buzz", 0.7)); mix_k = float(kz.get("mix", 0.2))
+        yk_ = np.asarray(y, dtype=np.float64); pk_k = float(np.abs(yk_).max()) or 1; nk_ = len(yk_)
+        Xk = np.fft.rfft(yk_); fk_ = np.fft.rfftfreq(nk_, 1 / sr2); Xk[fk_ > 900] = 0; lpk = np.fft.irfft(Xk, nk_)
+        hopk = int(0.01 * sr2); wink = int(0.04 * sr2); lok, hik = int(sr2 / 520), int(sr2 / 70); f0k = []; rmk = []
+        for ik in range(0, nk_ - wink, hopk):
+            frk = lpk[ik:ik + wink] * np.hanning(wink); rmk.append(np.sqrt(np.mean(yk_[ik:ik + wink] ** 2))); ack = np.correlate(frk, frk, "full")[wink - 1:]
+            if ack[0] <= 1e-9: f0k.append(0); continue
+            sgk = ack[lok:hik] / ack[0]; jk = int(np.argmax(sgk)); f0k.append(sr2 / (lok + jk) if sgk[jk] > 0.4 else 0)
+        rmk = np.array(rmk); f0k = np.array(f0k); f0k[rmk < 0.05 * (rmk.max() or 1)] = 0
+        f0km = f0k.copy()
+        for ik in range(1, len(f0k) - 1):
+            w3k = [v_ for v_ in f0k[max(0, ik - 2):ik + 3] if v_ > 0]; f0km[ik] = float(np.median(w3k)) if len(w3k) >= 2 else 0
+        vmk = (f0km > 0).astype(float); lastk = np.median(f0km[f0km > 0]) if (f0km > 0).any() else 160.0
+        tfk = np.arange(len(f0km)) * hopk / sr2; fill = f0km.copy()
+        for ik in range(len(fill)):
+            if fill[ik] <= 0: fill[ik] = lastk
+            else: lastk = fill[ik]
+        fsk = np.interp(np.arange(nk_) / sr2, tfk, np.convolve(fill, np.ones(5) / 5, "same")) * 2 ** (up_k / 12) * (1 + 0.012 * np.sin(2 * np.pi * 5.5 * np.arange(nk_) / sr2))
+        phk = np.cumsum(2 * np.pi * fsk / sr2); car = np.tanh(6 * (np.sin(phk) + 0.35 * np.sin(2 * phk + 0.6))) 
+        rngk = np.random.default_rng(155); car += bz_k * 0.5 * rngk.standard_normal(nk_) * (0.5 + 0.5 * np.sin(phk)) ** 6
+        # cross-synthesis: carrier shaped with the voice's smoothed envelope
+        Nk = 1024; Hk = Nk // 4; wnk = np.hanning(Nk); outk = np.zeros(nk_ + Nk); nrm = np.zeros(nk_ + Nk)
+        for st in range(0, nk_ - Nk, Hk):
+            V_ = np.fft.rfft(yk_[st:st + Nk] * wnk); C_ = np.fft.rfft(car[st:st + Nk] * wnk)
+            lv = np.log(np.abs(V_) + 1e-6); cep = np.fft.irfft(lv); cep[30:-30] = 0; envv = np.exp(np.fft.rfft(cep).real[:len(lv)])
+            lc = np.log(np.abs(C_) + 1e-6); cepc = np.fft.irfft(lc); cepc[30:-30] = 0; envc_ = np.exp(np.fft.rfft(cepc).real[:len(lc)])
+            Y_ = C_ / (envc_ + 1e-6) * envv; outk[st:st + Nk] += np.fft.irfft(Y_, Nk) * wnk; nrm[st:st + Nk] += wnk ** 2
+        kzv = outk[:nk_] / np.maximum(nrm[:nk_], 1e-3)
+        Zk = np.fft.rfft(kzv); fq = np.fft.rfftfreq(nk_, 1 / sr2)
+        tube = 1 / (1 + (1200 / np.maximum(fq, 1)) ** 3) / (1 + (fq / 3400) ** 4) * (0.4 + sum(g_ / (1 + ((fq - f_) / (f_ / 10)) ** 2) for f_, g_ in ((1300, 1.6), (2200, 1.2), (3100, 0.8))))
+        kzv = np.fft.irfft(Zk * tube, nk_); cmb = int(0.0009 * sr2); kzv[cmb:] += 0.5 * kzv[:-cmb]
+        vmS = np.interp(np.arange(nk_) / sr2, tfk, np.convolve(vmk, np.ones(5) / 5, "same"))
+        kzv = kzv / max(1e-9, np.abs(kzv).max()) * (0.25 + 0.75 * vmS); yn_ = yk_ / pk_k
+        ykz = amt_k * (kzv + mix_k * yn_) + (1 - amt_k) * yn_
+        kz_t = {"voiced": round(float(vmk.mean()), 3)}
+        y = (ykz / max(1e-6, np.abs(ykz).max()) * 0.85 * min(1.0, pk_k / 0.9 + 0.1)).astype(np.float32); sf.write(name, y, sr2)
     cry_t = []
     if L.get("cry"):  # EP110 voices upgrade: CRY (bawling). "cry": amt 0..1 or {"amt": 0..1, "sobs": n per gap, "wail": seconds}.
         # (1) Tearful wobble: an irregular 6-8 Hz pitch shake (modulated fractional delay) + amplitude tremble, growing along the line.
@@ -1122,7 +1196,7 @@ for L in lines:
         sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
         c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
     wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {}), **({"bumpy": bump_t} if bump_t else {}), **({"windy": wind_t} if wind_t else {}), **({"puff": puff_t} if puff_t else {}), **({"phone": phone_t} if phone_t else {}), **({"helmet": helmet_t} if helmet_t else {}), **({"fan": fan_t} if fan_t else {}), **({"vent": vent_t} if vent_t else {}), **({"ghost": ghost_t} if ghost_t else {}), **({"robot": robot_t} if robot_t else {}), **({"rewind": rew_t} if rew_t else {}), **({"strain": strain_t} if strain_t else {})})
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {}), **({"bumpy": bump_t} if bump_t else {}), **({"windy": wind_t} if wind_t else {}), **({"puff": puff_t} if puff_t else {}), **({"phone": phone_t} if phone_t else {}), **({"helmet": helmet_t} if helmet_t else {}), **({"fan": fan_t} if fan_t else {}), **({"vent": vent_t} if vent_t else {}), **({"ghost": ghost_t} if ghost_t else {}), **({"robot": robot_t} if robot_t else {}), **({"rewind": rew_t} if rew_t else {}), **({"strain": strain_t} if strain_t else {}), **({"tincan": tin_t} if tin_t else {}), **({"kazoo": kz_t} if kz_t else {})})
     for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])
