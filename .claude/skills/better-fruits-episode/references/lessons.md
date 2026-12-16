@@ -310,3 +310,5 @@
 - - EP145: shooting into a cage through bars works only from close to the bars with a wide fov; from further away the bars hide the faces.
 
 - - EP141: a frost overlay that covers most of the frame needs a big readable caption; low-contrast white on ice disappears, so stroke captions dark.
+
+- - EP146: during a rewind captions run backwards too (reverse the karaoke string) so the viewer reads it as a rewind, not a glitch.

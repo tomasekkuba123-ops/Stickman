@@ -171,3 +171,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP143 | voices | make_vo robot: channel vocoder (log bands, saw+fifth+octave carrier), ring mod, bitcrush, chirp prefix |
 | EP144 | visuals | fx.js presentAnaglyph: real stereo red/cyan anaglyph from two eye renders with convergence |
 | EP145 | env | env_kit makeZoo: zoo with monkey cage (door, sign), animated monkeys, penguin pool, giraffe, kiosk |
+| EP146 | voices | make_vo rewind: tape rewind gibberish with motor speed ramp, wow & flutter, hiss, whirr, stop clunk |
