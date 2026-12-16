@@ -314,3 +314,5 @@
 - - EP146: during a rewind captions run backwards too (reverse the karaoke string) so the viewer reads it as a rewind, not a glitch.
 
 - - EP147: a grid cell is a centre crop of a 9:16 render; for 2x2 cells frame each camera like a square shot or the subject falls out of the cell.
+
+- - EP148: a guard standing in a sentry box hides behind its pillars; shoot him from the front of the box (z in front of the opening), never from the side.

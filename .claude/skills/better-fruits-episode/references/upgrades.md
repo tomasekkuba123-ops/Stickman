@@ -173,3 +173,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP145 | env | env_kit makeZoo: zoo with monkey cage (door, sign), animated monkeys, penguin pool, giraffe, kiosk |
 | EP146 | voices | make_vo rewind: tape rewind gibberish with motor speed ramp, wow & flutter, hiss, whirr, stop clunk |
 | EP147 | visuals | fx.js presentGrid: CCTV monitor wall of live cameras with tint, scanlines, noise, REC, static and focus zoom |
+| EP148 | env | env_kit makeCastle: throne room with dais, throne, crown pedestal, sentry boxes, torches, armour and a settable wall clock |
