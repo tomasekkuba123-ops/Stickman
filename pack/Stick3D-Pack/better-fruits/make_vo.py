@@ -995,6 +995,60 @@ for L in lines:
             outw = np.concatenate([outw, clunk])
         rew_t = {"dur": round(len(outw) / sr2, 3), "fwd": fwd}
         y = (outw / max(1e-6, np.abs(outw).max()) * 0.9 * min(1.0, pk_w / 0.9 + 0.1)).astype(np.float32); sf.write(name, y, sr2)
+    strain_t = {}
+    if L.get("strain"):  # EP149 voices upgrade: STRAIN (talking while lifting something far too heavy). "strain": amt 0..1 or {"amt": 0..1,
+        # "grunt": true = a pressed "nnngh" before the line (default true), "huff": chance 0..1 of an effort breath between words (default
+        # 0.8), "rise": extra pitch over the line in semitones (default 3), "relief": true = a "haaah" exhale after it, "seed"}.
+        # (1) Words are found on a 10 ms energy envelope; between them a sharp exhale "huff" (band noise) and a held-breath gap are inserted
+        # ("It's... so... HEAVY"). (2) Each word is pressed: resampled up by a pitch that climbs along the line (2-4 semitones) with a fast
+        # 7.5 Hz effort tremble (amplitude + micro-delay). (3) Pressed phonation: soft tanh saturation + a 1-3 kHz presence lift. (4) The
+        # grunt: glottal pulses (128 -> 150 Hz) through a 1.1 kHz low-pass with a swelling envelope and a throat-noise layer.
+        # The page gets "strain": {"grunt": [t0, t1] | null, "huffs": [t...], "words": [[t0, t1]...], "dur"} to squeeze the face on effort.
+        so = L["strain"] if isinstance(L["strain"], dict) else {"amt": float(L["strain"])}; amt_k = float(so.get("amt", 1.0))
+        grunt_k = bool(so.get("grunt", True)); huff_p = float(so.get("huff", 0.8)); rise_k = float(so.get("rise", 3.0)); relief_k = bool(so.get("relief", False))
+        rg_k = np.random.default_rng(int(so.get("seed", __import__("zlib").crc32(("strain" + L["text"]).encode()))))
+        yk = np.asarray(y, dtype=np.float64); pk_k = float(np.abs(yk).max()) or 1; hk = int(0.01 * sr2)
+        envk = np.array([np.sqrt(np.mean(yk[i:i + hk] ** 2)) for i in range(0, len(yk) - hk, hk)]); thk = 0.1 * (envk.max() or 1)
+        # cut points: the (words-1) deepest envelope dips (Kokoro leaves almost no silence between words, so a gap detector finds one word)
+        nw_k = max(1, len(L["text"].split())); es = np.convolve(envk, np.ones(3) / 3, "same"); cand = []
+        act = np.where(es >= 0.25 * es.max())[0]; a_k, b_k = (int(act[0]), int(act[-1])) if len(act) else (0, len(es))
+        for i in range(a_k + 8, b_k - 8):
+            if es[i] == es[max(0, i - 6):i + 7].min() and es[i] < 0.55 * es.max(): cand.append(i)
+        cand.sort(key=lambda i: es[i]); cuts = []
+        for i in cand:
+            if len(cuts) >= nw_k - 1: break
+            if all(abs(i - c) >= 12 for c in cuts): cuts.append(i)
+        cuts = sorted(cuts); bnd = [0] + [c * hk for c in cuts] + [len(yk)]; segs_k = [(bnd[i], bnd[i + 1]) for i in range(len(bnd) - 1)]
+        if not segs_k: segs_k = [(0, len(yk))]
+        def bp_k(n, lo, hi):
+            Z = np.fft.rfft(rg_k.standard_normal(n)); f_ = np.fft.rfftfreq(n, 1 / sr2); Z[(f_ < lo) | (f_ > hi)] = 0; x = np.fft.irfft(Z, n); return x / max(1e-9, np.abs(x).max())
+        def huff_k(d=0.16):
+            n = int(d * sr2); tt = np.arange(n) / sr2; return bp_k(n, 350, 2200) * np.exp(-tt / (d * 0.35)) * np.minimum(1, tt / 0.012)
+        out_k, words_k, huffs_k, gr_k, cur = [], [], [], None, 0
+        if grunt_k:
+            n = int(0.42 * sr2); tt = np.arange(n) / sr2; f0g = 128 + 22 * tt / tt[-1]; ph = np.cumsum(f0g) / sr2
+            pul = (ph % 1.0) ** 3 * 2 - 0.5; Z = np.fft.rfft(pul); f_ = np.fft.rfftfreq(n, 1 / sr2); Z *= 1 / (1 + (f_ / 1100) ** 4); pul = np.fft.irfft(Z, n)
+            g = (pul / max(1e-9, np.abs(pul).max()) + 0.25 * bp_k(n, 300, 1800)) * np.sin(np.pi * np.clip(tt / tt[-1], 0, 1)) ** 0.7 * (0.5 + 0.5 * tt / tt[-1])
+            out_k += [g * 0.55 * pk_k, np.zeros(int(0.08 * sr2))]; gr_k = [0.0, round(n / sr2, 3)]; cur = n + int(0.08 * sr2)
+        nseg = len(segs_k)
+        for j, (a, b) in enumerate(segs_k):
+            w = yk[a:b]; prog = j / max(1, nseg - 1); r = 2 ** ((1.5 * amt_k + rise_k * amt_k * prog) / 12)
+            w = np.interp(np.arange(0, len(w) - 1, r), np.arange(len(w)), w); tw = np.arange(len(w)) / sr2
+            trem = 1 - 0.22 * amt_k * (0.5 + 0.5 * np.sin(2 * np.pi * 7.5 * tw + rg_k.random() * 6))
+            dl = 0.0006 * amt_k * sr2 * (1 + np.sin(2 * np.pi * 7.5 * tw + 1.1)); w = np.interp(np.arange(len(w)) - dl, np.arange(len(w)), w) * trem
+            words_k.append([round(cur / sr2, 3), round((cur + len(w)) / sr2, 3)]); out_k.append(w); cur += len(w)
+            if j < nseg - 1:
+                if rg_k.random() < huff_p:
+                    hf = huff_k(0.13 + 0.06 * rg_k.random()) * 0.35 * pk_k * amt_k; gap = np.zeros(int((0.05 + 0.08 * rg_k.random()) * sr2))
+                    huffs_k.append(round((cur + len(gap)) / sr2, 3)); out_k += [gap, hf]; cur += len(gap) + len(hf)
+                gap2 = np.zeros(int((0.06 + 0.1 * amt_k * rg_k.random()) * sr2)); out_k.append(gap2); cur += len(gap2)
+        if relief_k:
+            n = int(0.7 * sr2); tt = np.arange(n) / sr2; rel = bp_k(n, 300, 1700) * np.exp(-tt / 0.3) * np.minimum(1, tt / 0.04)
+            gap = np.zeros(int(0.12 * sr2)); out_k += [gap, rel * 0.4 * pk_k]; huffs_k.append(round((cur + len(gap)) / sr2, 3)); cur += len(gap) + n
+        yk = np.concatenate(out_k); dr = 1 + 2.5 * amt_k; yk = 0.6 * yk + 0.4 * np.tanh(yk / pk_k * dr) / np.tanh(dr) * pk_k
+        Zk = np.fft.rfft(yk); f_ = np.fft.rfftfreq(len(yk), 1 / sr2); Zk *= 1 + 0.5 * amt_k * np.exp(-((f_ - 2000) / 900) ** 2); yk = np.fft.irfft(Zk, len(yk))
+        strain_t = {"grunt": gr_k, "huffs": huffs_k, "words": words_k, "dur": round(len(yk) / sr2, 3)}
+        y = (yk / max(1e-6, np.abs(yk).max()) * 0.9 * min(1.0, pk_k / 0.9 + 0.1)).astype(np.float32); sf.write(name, y, sr2)
     cry_t = []
     if L.get("cry"):  # EP110 voices upgrade: CRY (bawling). "cry": amt 0..1 or {"amt": 0..1, "sobs": n per gap, "wail": seconds}.
         # (1) Tearful wobble: an irregular 6-8 Hz pitch shake (modulated fractional delay) + amplitude tremble, growing along the line.
@@ -1068,7 +1122,7 @@ for L in lines:
         sp = np.abs(np.fft.rfft(fr * np.hanning(len(fr)))); fq = np.fft.rfftfreq(len(fr), 1 / sr2); band = (fq > 150) & (fq < 6000)
         c = float((sp[band] * fq[band]).sum() / max(1e-9, sp[band].sum())); wid.append(round(max(-1, min(1, (c - 1700) / 1300)), 2))
     wid = [round((wid[max(0, i - 1)] + 2 * wid[i] + wid[min(len(wid) - 1, i + 1)]) / 4, 2) for i in range(len(wid))]
-    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {}), **({"bumpy": bump_t} if bump_t else {}), **({"windy": wind_t} if wind_t else {}), **({"puff": puff_t} if puff_t else {}), **({"phone": phone_t} if phone_t else {}), **({"helmet": helmet_t} if helmet_t else {}), **({"fan": fan_t} if fan_t else {}), **({"vent": vent_t} if vent_t else {}), **({"ghost": ghost_t} if ghost_t else {}), **({"robot": robot_t} if robot_t else {}), **({"rewind": rew_t} if rew_t else {})})
+    out.setdefault(who, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name, **({"echo": echo_t} if echo_t else {}), **({"hic": hic_t} if hic_t else {}), **({"yawn": yawn_t} if yawn_t else {}), **({"laugh": laugh_t} if laugh_t else {}), **({"sneeze": sneeze_t} if sneeze_t else {}), **({"cry": cry_t} if cry_t else {}), **({"slowmo": slow_t} if slow_t else {}), **({"helium": helium_t} if helium_t else {}), **({"bumpy": bump_t} if bump_t else {}), **({"windy": wind_t} if wind_t else {}), **({"puff": puff_t} if puff_t else {}), **({"phone": phone_t} if phone_t else {}), **({"helmet": helmet_t} if helmet_t else {}), **({"fan": fan_t} if fan_t else {}), **({"vent": vent_t} if vent_t else {}), **({"ghost": ghost_t} if ghost_t else {}), **({"robot": robot_t} if robot_t else {}), **({"rewind": rew_t} if rew_t else {}), **({"strain": strain_t} if strain_t else {})})
     for w in L.get("with", []): out.setdefault(w, []).append({"t0": L["t0"], "env": env, "wid": wid, "wav": name})  # mouths of the whole group move
     print(name, v["voice"], f"{len(y)/sr2:.2f}s at {L['t0']}", L.get("fx", ""))
 for who in out: out[who].sort(key=lambda x: x["t0"])

@@ -165,4 +165,5 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP137 | voices | make_vo vent: voices inside a metal air duct (duct modes, ring, knocks) |
 | EP138 | visuals | fx.js presentSplit: split-screen bands, each a live camera, slanted dividers, bands slide in |
 | EP139 | env | env_kit makeToyStore: toy shop with instanced toy shelves, ball pit, giant teddy, podium, life-size figure box |
+| EP140 | voices | make_vo ghost: reverse-reverb swell, octave-down double, wobble, breath and a long dark tail |
 | EP142 | env | env_kit makeHotel: hotel lobby with a working elevator (doors, floor display, buttons), stairs door, desk, cart |

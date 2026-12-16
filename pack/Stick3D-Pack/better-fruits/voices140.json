@@ -1,0 +1,87 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo140",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The Ghost Gold is in that crypt. In and out.",
+   "fx": "whisper"
+  },
+  {
+   "who": "bn",
+   "t0": 7.1,
+   "text": "Do ghosts like hugs?"
+  },
+  {
+   "who": "gd",
+   "t0": 9.2,
+   "text": "Leeave... this plaaace...",
+   "ghost": {
+    "amt": 0.9,
+    "pre": 0.5
+   }
+  },
+  {
+   "who": "pa",
+   "t0": 12.6,
+   "text": "GHOST! GHOST! GHOST!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 14.6,
+   "text": "Ghosts aren't real. It's a guy in a sheet."
+  },
+  {
+   "who": "gd",
+   "t0": 17.4,
+   "text": "Boooo... you're under arrest.",
+   "ghost": {
+    "amt": 0.9,
+    "pre": 0.4
+   }
+  },
+  {
+   "who": "sb",
+   "t0": 20.6,
+   "text": "Ghosts don't arrest people."
+  },
+  {
+   "who": "bn",
+   "t0": 22.8,
+   "text": "Ghost Pop!"
+  },
+  {
+   "who": "gd",
+   "t0": 24.2,
+   "text": "Fine. Regular arrest."
+  },
+  {
+   "who": "pa",
+   "t0": 26.4,
+   "text": "THAT'S EVEN SCARIER!",
+   "fx": "shout"
+  }
+ ]
+}
