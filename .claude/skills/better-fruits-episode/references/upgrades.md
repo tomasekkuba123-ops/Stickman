@@ -178,3 +178,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP150 | visuals | presentComic — live 3D comic-book pages (panels, bubbles, sfx bursts, page turn) |
 | EP151 | env | makeCircus — big top, ring, stands with balloon audience, trapezes, cannon, podium + Golden Ring, follow-spots |
 | EP152 | voices | tincan — tin-can telephone: band-limited voice, can resonances + comb, string rattle, flutter, string twang |
+| EP153 | visuals | presentLivestream phone live stream UI |

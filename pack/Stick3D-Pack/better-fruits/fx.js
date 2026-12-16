@@ -668,3 +668,209 @@ function presentComic(views, o = {}) {
     g.fillStyle = "rgba(0,0,0,0.35)"; g.fillRect(pw, 0, 14 * s, h); }
   g.restore();
 }
+/* EP153 visuals upgrade: presentLivestream(v, o) = the frame is a PHONE LIVESTREAM. Renders view v {pos, look, fov, before?} full-screen with
+   the full pipeline, then draws a vertical live-video UI on top (all sizes in 1080-wide units, own wording, no real app branding):
+   top-left the streamer pill (round avatar o.avatar colour + o.name + a "Follow" chip), a pulsing red LIVE badge, an eye + viewer count
+   (o.viewers, shown 1.2K style) and an X; on the right a column of action buttons (heart / bubble / arrow) with counts (o.likes);
+   FLOATING HEARTS rising from the heart button (o.rate per second, plus o.bursts [{t, n}] for sudden floods, deterministic from t);
+   the CHAT at the bottom-left: o.chat [{t, user, text, col?}] — every message whose t has passed slides up into a stack of the newest
+   o.rows (default 6), older ones fade out at the top, the newest pops in with a light flash; o.gifts [{t, user, gift, col?}] slide a gift
+   banner in from the left for 2.4 s; a comment input bar at the very bottom. o.k 0..1 fades the whole UI (0 = plain frame). o.ended 0..1
+   draws the "LIVE ENDED" card over a blurred dimmed frame. o.time (seconds since going live) shows a running clock beside LIVE.
+   Draws straight into octx: call it instead of present() + drawImage. Returns the chat stack's top y (to keep captions clear of it). */
+function presentLivestream(v, o = {}) {
+  const g = octx, w = out.width, h = out.height, s = w / 1080, t = o.t ?? 0, k = Math.max(0, Math.min(1, o.k ?? 1));
+  if (v.before) v.before(); camera.fov = v.fov || 40; camera.updateProjectionMatrix(); camera.position.copy(v.pos); camera.lookAt(v.look); present();
+  g.drawImage(renderer.domElement, 0, 0);
+  const rr = (x, y, ww, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); };
+  const heart = (x, y, sz) => { g.beginPath(); g.moveTo(x, y + sz * 0.35); g.bezierCurveTo(x - sz * 1.1, y - sz * 0.35, x - sz * 0.45, y - sz * 1.05, x, y - sz * 0.45); g.bezierCurveTo(x + sz * 0.45, y - sz * 1.05, x + sz * 1.1, y - sz * 0.35, x, y + sz * 0.35); g.closePath(); };
+  const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(Math.round(n));
+  const H_ = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  if (o.ended > 0) { g.save(); g.filter = `blur(${14 * s * o.ended}px)`; g.drawImage(renderer.domElement, 0, 0); g.restore(); }
+  if (k <= 0 && !(o.ended > 0)) return h;
+  g.save(); g.globalAlpha = k;
+  // top + bottom shade for legibility
+  let gr = g.createLinearGradient(0, 0, 0, 260 * s); gr.addColorStop(0, "rgba(0,0,0,0.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, 260 * s);
+  gr = g.createLinearGradient(0, h - 760 * s, 0, h); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,0.6)"); g.fillStyle = gr; g.fillRect(0, h - 760 * s, w, 760 * s);
+  g.font = `700 ${30 * s}px Inter`; g.textBaseline = "middle";
+  // streamer pill
+  const nm = o.name || "streamer"; const nw = g.measureText(nm).width; rr(28 * s, 60 * s, nw + 250 * s, 84 * s, 42 * s); g.fillStyle = "rgba(0,0,0,0.42)"; g.fill();
+  g.fillStyle = o.avatar || "#ffd23a"; g.beginPath(); g.arc(70 * s, 102 * s, 34 * s, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#ff2a5a"; g.lineWidth = 4 * s; g.stroke();
+  if (o.avatarText) { g.fillStyle = "#1a1220"; g.font = `900 ${30 * s}px Inter`; g.textAlign = "center"; g.fillText(o.avatarText, 70 * s, 103 * s); g.textAlign = "left"; }
+  g.fillStyle = "#ffffff"; g.font = `800 ${30 * s}px Inter`; g.fillText(nm, 116 * s, 90 * s); g.font = `500 ${22 * s}px Inter`; g.fillStyle = "rgba(255,255,255,0.75)"; g.fillText(fmt(o.likes ?? 0) + " likes", 116 * s, 120 * s);
+  rr(nw + 140 * s, 78 * s, 124 * s, 48 * s, 24 * s); g.fillStyle = "#ff2a5a"; g.fill(); g.fillStyle = "#fff"; g.font = `800 ${24 * s}px Inter`; g.textAlign = "center"; g.fillText("Follow", nw + 202 * s, 103 * s);
+  // LIVE badge + clock, viewers, close
+  const lx = w - 420 * s, pulse = 0.75 + 0.25 * Math.sin(t * 6);
+  rr(lx, 74 * s, 104 * s, 52 * s, 10 * s); g.fillStyle = `rgba(255,${30 + 20 * pulse},${70 + 20 * pulse},1)`; g.fill(); g.fillStyle = "#fff"; g.font = `900 ${28 * s}px Inter`; g.fillText("LIVE", lx + 52 * s, 101 * s);
+  if (o.time !== undefined) { const mm = Math.floor(o.time / 60), ss_ = Math.floor(o.time % 60); g.font = `700 ${22 * s}px Inter`; g.fillStyle = "rgba(255,255,255,0.85)"; g.fillText(`${mm}:${String(ss_).padStart(2, "0")}`, lx + 52 * s, 146 * s); }
+  rr(lx + 118 * s, 74 * s, 170 * s, 52 * s, 26 * s); g.fillStyle = "rgba(0,0,0,0.42)"; g.fill();
+  g.strokeStyle = "#fff"; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(lx + 152 * s, 100 * s, 17 * s, 10 * s, 0, 0, Math.PI * 2); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(lx + 152 * s, 100 * s, 5 * s, 0, Math.PI * 2); g.fill();
+  g.font = `800 ${26 * s}px Inter`; g.textAlign = "left"; g.fillText(fmt(o.viewers ?? 0), lx + 178 * s, 101 * s);
+  g.strokeStyle = "#fff"; g.lineWidth = 5 * s; const cx = w - 72 * s, cy = 100 * s; g.beginPath(); g.moveTo(cx - 16 * s, cy - 16 * s); g.lineTo(cx + 16 * s, cy + 16 * s); g.moveTo(cx + 16 * s, cy - 16 * s); g.lineTo(cx - 16 * s, cy + 16 * s); g.stroke();
+  // right action column
+  const ax = w - 82 * s, ay = h - 700 * s;
+  [["heart", fmt(o.likes ?? 0)], ["chat", fmt((o.chat || []).filter((m) => m.t <= t).length * 37 + 120)], ["share", "Share"]].forEach(([ic, lab], i) => { const y = ay + i * 150 * s;
+    g.fillStyle = "rgba(0,0,0,0.35)"; g.beginPath(); g.arc(ax, y, 46 * s, 0, Math.PI * 2); g.fill(); g.fillStyle = "#fff"; g.strokeStyle = "#fff"; g.lineWidth = 5 * s;
+    if (ic === "heart") { g.fillStyle = "#ff2a5a"; heart(ax, y + 6 * s, 30 * s); g.fill(); }
+    if (ic === "chat") { rr(ax - 24 * s, y - 20 * s, 48 * s, 34 * s, 10 * s); g.fill(); g.beginPath(); g.moveTo(ax - 10 * s, y + 12 * s); g.lineTo(ax - 18 * s, y + 26 * s); g.lineTo(ax + 2 * s, y + 13 * s); g.fill(); }
+    if (ic === "share") { g.beginPath(); g.moveTo(ax - 20 * s, y + 18 * s); g.quadraticCurveTo(ax - 16 * s, y - 8 * s, ax + 8 * s, y - 8 * s); g.stroke(); g.beginPath(); g.moveTo(ax + 4 * s, y - 22 * s); g.lineTo(ax + 24 * s, y - 8 * s); g.lineTo(ax + 4 * s, y + 6 * s); g.closePath(); g.fill(); }
+    g.font = `800 ${24 * s}px Inter`; g.textAlign = "center"; g.fillStyle = "#fff"; g.fillText(lab, ax, y + 66 * s); });
+  // floating hearts
+  const cols = ["#ff2a5a", "#ff8ad8", "#ffd23a", "#8ad8ff", "#ff6a2a", "#b48aff"], LIFE = 2.6;
+  const drawH = (i, t0) => { const a = (t - t0) / LIFE; if (a < 0 || a > 1) return; const x = ax + (Math.sin(a * 5 + i) * 40 - 30 * a) * s - (H_(i) * 60) * s, y = ay - (40 + a * 560) * s, sz = (18 + 10 * H_(i * 3)) * s * (a < 0.1 ? a / 0.1 : 1);
+    g.globalAlpha = k * (1 - a) * 0.95; g.fillStyle = cols[i % cols.length]; heart(x, y, sz); g.fill(); g.globalAlpha = k; };
+  const rate = o.rate ?? 3; if (rate > 0) for (let i = Math.floor((t - LIFE) * rate) - 1; i <= Math.floor(t * rate); i++) drawH(i, i / rate + H_(i) * 0.4 / rate);
+  (o.bursts || []).forEach((b, bi) => { for (let j = 0; j < (b.n || 20); j++) drawH(1000 + bi * 97 + j, b.t + j * 0.05 + H_(j + bi) * 0.1); });
+  // gift banners
+  (o.gifts || []).forEach((gf) => { const a = t - gf.t; if (a < 0 || a > 2.4) return; const sl = Math.min(1, a / 0.25), out_ = a > 2.1 ? (a - 2.1) / 0.3 : 0, x = 28 * s - (1 - sl) * 600 * s - out_ * 600 * s, y = h - 1010 * s;
+    gr = g.createLinearGradient(x, 0, x + 560 * s, 0); gr.addColorStop(0, gf.col || "#ff2a5a"); gr.addColorStop(1, "rgba(255,42,90,0)"); rr(x, y, 560 * s, 92 * s, 46 * s); g.fillStyle = gr; g.fill();
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(x + 46 * s, y + 46 * s, 34 * s, 0, Math.PI * 2); g.fill(); g.textAlign = "left"; g.fillStyle = "#fff"; g.font = `800 ${28 * s}px Inter`; g.fillText(gf.user, x + 92 * s, y + 32 * s);
+    g.font = `600 ${24 * s}px Inter`; g.fillText("sent " + gf.gift, x + 92 * s, y + 64 * s); g.font = `900 ${50 * s}px Inter`; g.fillStyle = "#ffd23a"; g.fillText("x1", x + 420 * s, y + 48 * s); });
+  // chat
+  const rows = o.rows ?? 6, msgs = (o.chat || []).filter((m) => m.t <= t).slice(-rows - 1), lh = 58 * s, base = h - 150 * s; let topY = h;
+  g.textAlign = "left";
+  msgs.forEach((m, i) => { const idx = msgs.length - 1 - i, age = t - m.t, slide = Math.min(1, age / 0.2), y = base - (idx - 1 + slide) * lh;
+    const fade = idx >= rows ? 1 - slide : 1; if (fade <= 0) return; topY = Math.min(topY, y - lh / 2);
+    g.globalAlpha = k * fade * (idx > rows - 2 ? 0.6 : 1); g.font = `800 ${28 * s}px Inter`; const uw = g.measureText(m.user).width; g.font = `600 ${28 * s}px Inter`; const tw = g.measureText(m.text).width;
+    rr(28 * s, y - 25 * s, Math.min(w * 0.72, uw + tw + 50 * s), 50 * s, 25 * s); g.fillStyle = age < 0.35 ? `rgba(255,255,255,${0.35 * (1 - age / 0.35)})` : "rgba(0,0,0,0.3)"; g.fill();
+    g.fillStyle = m.col || "#9ad8ff"; g.font = `800 ${28 * s}px Inter`; g.fillText(m.user, 46 * s, y + 1 * s); g.fillStyle = "#fff"; g.font = `600 ${28 * s}px Inter`; g.fillText(m.text, 56 * s + uw, y + 1 * s); });
+  g.globalAlpha = k;
+  rr(28 * s, h - 104 * s, w * 0.62, 70 * s, 35 * s); g.fillStyle = "rgba(255,255,255,0.18)"; g.fill(); g.fillStyle = "rgba(255,255,255,0.7)"; g.font = `600 ${28 * s}px Inter`; g.fillText("Add comment...", 60 * s, h - 68 * s);
+  g.restore();
+  if (o.ended > 0) { const e = o.ended; g.save(); g.globalAlpha = e; g.fillStyle = "rgba(8,6,14,0.62)"; g.fillRect(0, 0, w, h);
+    rr(w / 2 - 330 * s, h / 2 - 220 * s, 660 * s, 440 * s, 40 * s); g.fillStyle = "rgba(20,16,30,0.92)"; g.fill(); g.textAlign = "center"; g.fillStyle = "#fff"; g.font = `900 ${64 * s}px Inter`; g.fillText("LIVE ENDED", w / 2, h / 2 - 120 * s);
+    g.font = `600 ${32 * s}px Inter`; g.fillStyle = "rgba(255,255,255,0.8)"; g.fillText(`${fmt(o.viewers ?? 0)} viewers  ·  ${fmt(o.likes ?? 0)} likes`, w / 2, h / 2 - 40 * s);
+    if (o.endText) { g.font = `800 ${36 * s}px Inter`; g.fillStyle = "#ffd23a"; g.fillText(o.endText, w / 2, h / 2 + 60 * s); } g.restore(); }
+  return topY;
+}
+/* EP156 visuals upgrade: presentJigsaw(v, o) = the frame is a JIGSAW PUZZLE lying on a wooden table. View v {pos, look, fov, before?} is
+   rendered with the full pipeline, then cut into o.cols x o.rows (default 6 x 10) real jigsaw pieces (Bezier tabs/blanks, seeded by o.seed)
+   with a thin cut line and a bevel highlight. o.k 0..1 assembles the puzzle: every piece flies in from its own scattered spot on the table
+   (staggered, spinning, with a drop shadow, k = 1 lies flat and flush). o.missing [piece index] keeps holes open (table shows through) until
+   o.fill 0..1 slides those pieces in from o.fillFrom [dx, dy] (output px at 1080 wide) with a little wobble and a "click" settle.
+   o.explode 0..1 does the reverse (pieces lift and scatter outwards). o.pieceAt(x, y) style helper: window.jigsawIndex(col, row).
+   Draws straight into octx: call it instead of present() + drawImage. ---------- */
+const _jg = { key: "", paths: null, table: null };
+window.jigsawIndex = (c, r, cols = 6) => r * cols + c;
+function presentJigsaw(v, o = {}) {
+  const g = octx, w = out.width, h = out.height, s = w / 1080, cols = o.cols ?? 6, rows = o.rows ?? 10, pw = w / cols, ph = h / rows, seed = o.seed ?? 7;
+  if (v.before) v.before(); camera.fov = v.fov || 40; camera.updateProjectionMatrix(); camera.position.copy(v.pos); camera.lookAt(v.look); present();
+  const src = renderer.domElement, H_ = (i) => { const x = Math.sin(i * 127.1 + seed * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const key = [w, h, cols, rows, seed].join(",");
+  if (_jg.key !== key) { _jg.key = key;
+    const hE = [], vE = []; for (let r = 0; r <= rows; r++) { hE.push([]); for (let c = 0; c < cols; c++) hE[r].push(r === 0 || r === rows ? 0 : (H_(r * 31 + c * 7 + 1) > 0.5 ? 1 : -1)); }
+    for (let r = 0; r < rows; r++) { vE.push([]); for (let c = 0; c <= cols; c++) vE[r].push(c === 0 || c === cols ? 0 : (H_(r * 13 + c * 29 + 2) > 0.5 ? 1 : -1)); }
+    const edge = (p, ax, ay, bx, by, sg, j) => { if (!sg) { p.lineTo(bx, by); return; } const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = uy * sg, ny = -ux * sg;
+      const P = (u, n) => [ax + ux * u * L + nx * n * L, ay + uy * u * L + ny * n * L], jj = (H_(j) - 0.5) * 0.06;
+      p.lineTo(...P(0.36 + jj, 0)); p.bezierCurveTo(...P(0.42 + jj, 0.02), ...P(0.34 + jj, 0.12), ...P(0.38 + jj, 0.2));
+      p.bezierCurveTo(...P(0.42 + jj, 0.3), ...P(0.58 + jj, 0.3), ...P(0.62 + jj, 0.2)); p.bezierCurveTo(...P(0.66 + jj, 0.12), ...P(0.58 + jj, 0.02), ...P(0.64 + jj, 0)); p.lineTo(bx, by); };
+    _jg.paths = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const p = new Path2D(); p.moveTo(0, 0);
+      edge(p, 0, 0, pw, 0, -hE[r][c], r * 100 + c); edge(p, pw, 0, pw, ph, vE[r][c + 1], r * 100 + c + 1 + 5000); edge(p, pw, ph, 0, ph, hE[r + 1][c], (r + 1) * 100 + c); edge(p, 0, ph, 0, 0, -vE[r][c], r * 100 + c + 5000); p.closePath(); _jg.paths.push(p); }
+    const tc = document.createElement("canvas"); tc.width = w; tc.height = h; const tg = tc.getContext("2d"); tg.fillStyle = "#5a3418"; tg.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) { tg.strokeStyle = `rgba(${H_(i) > 0.5 ? "30,14,6" : "140,90,50"},${0.08 + 0.12 * H_(i * 3)})`; tg.lineWidth = (1 + 4 * H_(i * 5)) * s; tg.beginPath(); const y0 = H_(i * 7) * h; tg.moveTo(0, y0);
+      for (let x = 0; x <= w; x += 40 * s) tg.lineTo(x, y0 + Math.sin(x / (120 * s) + i) * 10 * s * H_(i * 9)); tg.stroke(); }
+    const vg = tg.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, h * 0.75); vg.addColorStop(0, "rgba(255,220,160,0.08)"); vg.addColorStop(1, "rgba(0,0,0,0.5)"); tg.fillStyle = vg; tg.fillRect(0, 0, w, h); _jg.table = tc; }
+  const k = Math.max(0, Math.min(1, o.k ?? 1)), ex = Math.max(0, Math.min(1, o.explode ?? 0)), miss = new Set(o.missing || []), fill = Math.max(0, Math.min(1, o.fill ?? 0));
+  g.drawImage(_jg.table, 0, 0);
+  const N = cols * rows, mar = Math.max(pw, ph) * 0.32, flat = [], loose = [];
+  for (let i = 0; i < N; i++) { const c = i % cols, r = Math.floor(i / cols), x0 = c * pw, y0 = r * ph;
+    let tx = x0, ty = y0, rot = 0, lift = 0;
+    const order = H_(i * 3.3) * 0.55, ki = Math.max(0, Math.min(1, (k - order) / 0.45)), e = ki * ki * (3 - 2 * ki);
+    if (e < 1) { const a = H_(i * 1.7) * Math.PI * 2, d = (0.55 + 0.6 * H_(i * 2.9)) * h; tx = x0 + (Math.cos(a) * d) * (1 - e); ty = y0 + (Math.sin(a) * d * 0.7) * (1 - e); rot = (H_(i * 4.1) - 0.5) * 2.4 * (1 - e); lift = 1 - e; }
+    if (ex > 0) { const oi = H_(i * 5.7) * 0.4, ki2 = Math.max(0, Math.min(1, (ex - oi) / 0.6)), e2 = ki2 * ki2; const dx = x0 + pw / 2 - w / 2, dy = y0 + ph / 2 - h / 2, L = Math.hypot(dx, dy) || 1;
+      tx += dx / L * e2 * h * (0.6 + 0.5 * H_(i)); ty += dy / L * e2 * h * (0.6 + 0.5 * H_(i * 2)) + e2 * 200 * s; rot += (H_(i * 6.1) - 0.5) * 3 * e2; lift = Math.max(lift, e2); }
+    if (miss.has(i)) { if (fill <= 0) continue; const f = fill, fe = 1 - Math.pow(1 - f, 3), ff = o.fillFrom || [300, 700]; tx = x0 + ff[0] * s * (1 - fe); ty = y0 + ff[1] * s * (1 - fe) - Math.sin(Math.PI * Math.min(1, f * 1.2)) * 60 * s * (1 - fe);
+      rot = 0.5 * (1 - fe) + (f > 0.85 ? 0.03 * Math.sin((f - 0.85) * 80) * (1 - f) * 6 : 0); lift = 1 - fe; }
+    (lift > 0.001 || rot !== 0 ? loose : flat).push({ i, x0, y0, tx, ty, rot, lift });
+  }
+  const drawPiece = (p) => { const path = _jg.paths[p.i]; g.save(); g.translate(p.tx + pw / 2, p.ty + ph / 2); g.rotate(p.rot); g.translate(-pw / 2, -ph / 2);
+    if (p.lift > 0.001) { g.save(); g.translate((6 + 18 * p.lift) * s, (8 + 26 * p.lift) * s); g.fillStyle = `rgba(0,0,0,${0.35 + 0.15 * p.lift})`; g.fill(path); g.restore(); }
+    g.save(); g.clip(path); g.drawImage(src, p.x0 - mar, p.y0 - mar, pw + 2 * mar, ph + 2 * mar, -mar, -mar, pw + 2 * mar, ph + 2 * mar); g.restore();
+    g.lineWidth = 2.2 * s; g.strokeStyle = "rgba(255,255,255,0.18)"; g.save(); g.translate(-1 * s, -1 * s); g.stroke(path); g.restore(); g.strokeStyle = "rgba(0,0,0,0.42)"; g.lineWidth = 1.6 * s; g.stroke(path); g.restore(); };
+  if (flat.length === N - loose.length && loose.length === 0 && miss.size === 0) { g.drawImage(src, 0, 0); flat.forEach((p) => { g.save(); g.translate(p.x0, p.y0); g.lineWidth = 2.2 * s; g.strokeStyle = "rgba(255,255,255,0.16)"; g.save(); g.translate(-1 * s, -1 * s); g.stroke(_jg.paths[p.i]); g.restore(); g.strokeStyle = "rgba(0,0,0,0.4)"; g.lineWidth = 1.6 * s; g.stroke(_jg.paths[p.i]); g.restore(); }); }
+  else { const all = new Path2D(); flat.forEach((p) => { const m = new DOMMatrix().translate(p.x0, p.y0); all.addPath(_jg.paths[p.i], m); });
+    g.save(); g.clip(all); g.drawImage(src, 0, 0); g.restore();
+    flat.forEach((p) => { g.save(); g.translate(p.x0, p.y0); g.lineWidth = 2.2 * s; g.strokeStyle = "rgba(255,255,255,0.16)"; g.save(); g.translate(-1 * s, -1 * s); g.stroke(_jg.paths[p.i]); g.restore(); g.strokeStyle = "rgba(0,0,0,0.4)"; g.lineWidth = 1.6 * s; g.stroke(_jg.paths[p.i]); g.restore(); });
+    // hole shading for missing pieces
+    for (const i of miss) { if (fill >= 1) break; const c = i % cols, r = Math.floor(i / cols); g.save(); g.translate(c * pw, r * ph); g.fillStyle = "rgba(0,0,0,0.25)"; g.fill(_jg.paths[i]); g.lineWidth = 4 * s; g.strokeStyle = "rgba(0,0,0,0.45)"; g.stroke(_jg.paths[i]); g.restore(); }
+    loose.sort((a, b) => a.lift - b.lift).forEach(drawPiece); }
+}
+/* ---------- EP159 visuals upgrade: presentNewspaper(v, o) — the frame becomes a newspaper front page. The live 3D view (v) is printed
+   as the front-page photo (grayscale / sepia + halftone dots), with masthead, dateline, headline, kicker, sub-headline, photo caption,
+   three columns of body text, a fold crease and paper grain. Options: t, k (0 = plain full-frame 3D .. 1 = the page: the page zooms out of
+   the photo), spin (0..1: the classic spinning-newspaper entrance, 1 = still), masthead, date, price, kicker, headline, sub, caption, body,
+   mono (0..1 grayscale), halftone (0..1), sepia, cropY (0..1 vertical centre of the crop in the 3D frame), zoom {u, v, z} = "enhance" inside
+   the photo (u, v in photo space 0..1), circle {u, v, r, k} = red marker ring drawn on the photo, stamp {text, k, col, rot}, extra (0..1
+   "EXTRA!" burst). Returns the photo rectangle in screen px. ---------- */
+const _np = { key: "", paper: null, dots: null, tmp: document.createElement("canvas") };
+function presentNewspaper(v, o = {}) {
+  const g = octx, w = out.width, h = out.height, s = w / 1080, t = o.t ?? 0;
+  const cl = (x) => Math.max(0, Math.min(1, x)), ez = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
+  const k = ez(o.k ?? 1), spin = ez(o.spin ?? 1);
+  if (v) { if (v.before) v.before(); camera.fov = v.fov || 40; camera.updateProjectionMatrix(); camera.position.copy(v.pos); camera.lookAt(v.look); present(); }
+  const src = renderer.domElement;
+  if (k <= 0.001 && spin >= 0.999) { g.drawImage(src, 0, 0); return null; }
+  const key = w + "x" + h;
+  if (_np.key !== key) { _np.key = key;
+    const pc = document.createElement("canvas"); pc.width = w; pc.height = h; const pg = pc.getContext("2d");
+    pg.fillStyle = "#eee6d2"; pg.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9000; i++) { const x = Math.random() * w, y = Math.random() * h; pg.fillStyle = Math.random() < 0.5 ? "rgba(120,100,70,0.07)" : "rgba(255,255,255,0.12)"; pg.fillRect(x, y, (1 + Math.random() * 5) * s, 1 * s); }
+    const vg = pg.createRadialGradient(w / 2, h / 2, w * 0.4, w / 2, h / 2, h * 0.75); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(150,110,50,0.28)"); pg.fillStyle = vg; pg.fillRect(0, 0, w, h);
+    const cr = pg.createLinearGradient(0, h * 0.5 - 22 * s, 0, h * 0.5 + 22 * s); cr.addColorStop(0, "rgba(0,0,0,0)"); cr.addColorStop(0.48, "rgba(90,70,40,0.16)"); cr.addColorStop(0.52, "rgba(255,255,255,0.22)"); cr.addColorStop(1, "rgba(0,0,0,0)"); pg.fillStyle = cr; pg.fillRect(0, h * 0.5 - 22 * s, w, 44 * s);
+    _np.paper = pc;
+    const dc = document.createElement("canvas"), ds = Math.round(7 * s); dc.width = dc.height = ds; const dg = dc.getContext("2d"); dg.fillStyle = "#fff"; dg.fillRect(0, 0, ds, ds);
+    const rg = dg.createRadialGradient(ds / 2, ds / 2, 0, ds / 2, ds / 2, ds * 0.62); rg.addColorStop(0, "rgba(40,30,20,0.55)"); rg.addColorStop(1, "rgba(40,30,20,0)"); dg.fillStyle = rg; dg.fillRect(0, 0, ds, ds); _np.dots = dc; }
+  // layout (page space = screen space at k = 1)
+  const M = 44 * s, PX = M, PW = w - 2 * M, PY = 560 * s, PH = 690 * s;
+  const sc = 1 + (1 - k) * 1.85, cx = w / 2, cy = PY + PH / 2;   // page zoom: at k = 0 the photo fills the frame
+  // printed photo
+  const tc = _np.tmp; if (tc.width !== Math.round(PW) || tc.height !== Math.round(PH)) { tc.width = Math.round(PW); tc.height = Math.round(PH); } const tg = tc.getContext("2d");
+  const z = o.zoom || { u: 0.5, v: 0.5, z: 1 }, zz = Math.max(1, z.z || 1);
+  const sw = w / zz, sh = (w * PH / PW) / zz; const cyS = (o.cropY ?? 0.5) * h; const sx0 = w / 2 - w / 2 + (z.u - 0.5) * w * (1 - 1 / zz) + (w - sw) / 2 - (z.u - 0.5) * 0; 
+  let sxx = (w - sw) / 2 + (z.u - 0.5) * (w - sw), syy = cyS - (w * PH / PW) / 2 + (z.v - 0.5) * ((w * PH / PW) - sh) + ((w * PH / PW) - sh) / 2; syy = Math.max(0, Math.min(h - sh, syy)); sxx = Math.max(0, Math.min(w - sw, sxx));
+  const mono = o.mono ?? 1, sep = o.sepia ?? 0.25, ht = o.halftone ?? 0.8, ink = k;   // print look fades in with the page
+  tg.save(); tg.filter = `grayscale(${mono * ink}) contrast(${1 + 0.25 * ink}) sepia(${sep * ink}) brightness(${1 + 0.05 * ink})`; tg.drawImage(src, sxx, syy, sw, sh, 0, 0, tc.width, tc.height); tg.restore();
+  if (ht > 0 && ink > 0) { tg.save(); tg.globalCompositeOperation = "multiply"; tg.globalAlpha = ht * ink; tg.fillStyle = tg.createPattern(_np.dots, "repeat"); tg.rotate(0.0); tg.fillRect(0, 0, tc.width, tc.height); tg.restore(); }
+  if (o.circle && o.circle.k > 0) { const c_ = o.circle, ck = cl(c_.k); tg.save(); tg.strokeStyle = "rgba(220,30,30,0.9)"; tg.lineWidth = 9 * s; tg.lineCap = "round"; tg.beginPath();
+    for (let i = 0; i <= 60 * ck; i++) { const a = -1.2 + (i / 60) * PI * 2.15, rr = c_.r * tc.width * (1 + 0.06 * Math.sin(i * 0.7)); const x = c_.u * tc.width + Math.cos(a) * rr * 1.1, y = c_.v * tc.height + Math.sin(a) * rr; i ? tg.lineTo(x, y) : tg.moveTo(x, y); } tg.stroke(); tg.restore(); }
+  // background behind a spinning page
+  if (spin < 0.999) { g.fillStyle = "#0c0a10"; g.fillRect(0, 0, w, h); g.save(); g.translate(w / 2, h / 2); g.rotate(t * 0.6); for (let i = 0; i < 16; i++) { g.rotate(PI / 8); g.fillStyle = i % 2 ? "rgba(255,210,58,0.10)" : "rgba(255,255,255,0.04)"; g.beginPath(); g.moveTo(0, 0); g.lineTo(h, -h * 0.2); g.lineTo(h, h * 0.2); g.fill(); } g.restore(); }
+  g.save();
+  if (spin < 0.999) { const ss_ = 0.04 + 0.96 * spin; g.translate(w / 2, h / 2); g.rotate((1 - spin) * PI * 4.2); g.scale(ss_, ss_); g.translate(-w / 2, -h / 2); g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 40 * s; g.fillStyle = "#000"; g.fillRect(0, 0, w, h); g.shadowBlur = 0; }
+  g.translate(cx, cy); g.scale(sc, sc); g.translate(-cx, -cy);
+  g.drawImage(_np.paper, 0, 0);
+  // masthead
+  g.fillStyle = "#14110c"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  g.fillRect(M, 70 * s, PW, 5 * s); g.font = `900 ${96 * s}px Georgia, "Times New Roman", serif`; g.fillText(o.masthead || "The Fruit City Times", w / 2, 172 * s);
+  g.fillRect(M, 196 * s, PW, 3 * s); g.fillRect(M, 244 * s, PW, 2 * s);
+  g.font = `italic 600 ${24 * s}px Georgia, serif`; g.textAlign = "left"; g.fillText(o.date || "TUESDAY, MIDNIGHT", M + 6 * s, 230 * s); g.textAlign = "right"; g.fillText(o.price || "25 SEEDS", w - M - 6 * s, 230 * s);
+  g.textAlign = "center"; g.fillText(o.edition || "LATE EDITION", w / 2, 230 * s);
+  // kicker + headline (auto-fit, up to 2 lines)
+  if (o.kicker) { g.font = `800 ${30 * s}px Inter`; const kw = g.measureText(o.kicker).width + 34 * s; g.fillStyle = "#c81e24"; g.fillRect(w / 2 - kw / 2, 266 * s, kw, 44 * s); g.fillStyle = "#fff"; g.fillText(o.kicker, w / 2, 299 * s); }
+  const head = (o.headline || "").toUpperCase(), hk = cl(o.headK ?? 1), shown = head.slice(0, Math.ceil(head.length * hk));
+  const lines = head.split("\n"); let hsz = 120; g.font = `900 ${hsz * s}px Georgia, serif`; const maxW = Math.max(...lines.map((l) => g.measureText(l).width)); if (maxW > PW) hsz *= PW / maxW; hsz = Math.min(hsz, lines.length > 1 ? 104 : 140);
+  g.font = `900 ${hsz * s}px Georgia, serif`; g.fillStyle = "#14110c"; let left = shown.length; const y0 = (lines.length > 1 ? 400 : 440) * s;
+  lines.forEach((l, i) => { const part = l.slice(0, Math.max(0, left)); left -= l.length + 1; g.fillText(part, w / 2, y0 + i * hsz * 0.98 * s); });
+  if (o.sub) { g.font = `italic 500 ${34 * s}px Georgia, serif`; g.fillStyle = "#3a332a"; g.fillText(o.sub, w / 2, 532 * s); }
+  // photo + frame
+  g.drawImage(tc, PX, PY, PW, PH); g.strokeStyle = "#14110c"; g.lineWidth = 3 * s; g.strokeRect(PX, PY, PW, PH);
+  if (o.caption) { g.font = `italic 500 ${25 * s}px Georgia, serif`; g.fillStyle = "#3a332a"; g.textAlign = "left"; g.fillText(o.caption, PX, PY + PH + 36 * s); }
+  // body columns
+  const body = o.body || "Witnesses describe a strawberry, a banana and a pineapple in matching hoodies. Police say the trio is not very good at this. The suspects left behind a phone, a selfie stick and several very loud voice notes. Officer Pop declined to comment but was seen smiling. Residents are advised to keep their fruit bowls locked. More on page 7. ";
+  const colW = (PW - 2 * 30 * s) / 3, by0 = PY + PH + 72 * s, lh = 30 * s; g.font = `500 ${21 * s}px Georgia, serif`; g.fillStyle = "#2a241c"; g.textAlign = "left";
+  let wi = 0; const words = (body + body + body + body).split(" ");
+  for (let c_ = 0; c_ < 3; c_++) { const x0 = PX + c_ * (colW + 30 * s); if (c_) { g.fillStyle = "rgba(20,17,12,0.5)"; g.fillRect(x0 - 15 * s, by0 - 22 * s, 1.5 * s, h - by0 - 60 * s); g.fillStyle = "#2a241c"; }
+    for (let y = by0; y < h - 70 * s; y += lh) { let line = ""; while (wi < words.length) { const tst = line ? line + " " + words[wi] : words[wi]; if (g.measureText(tst).width > colW && line) break; line = tst; wi++; } g.fillText(line, x0, y); } }
+  g.fillStyle = "#14110c"; g.fillRect(M, h - 54 * s, PW, 2 * s);
+  // stamp
+  if (o.stamp && o.stamp.k > 0) { const st = o.stamp, sk = cl(st.k), pz = 1 + 1.6 * Math.pow(1 - sk, 2); g.save(); g.globalAlpha = Math.min(1, sk * 3) * 0.92; g.translate(st.x ?? w * 0.72, st.y ?? PY + PH * 0.8); g.rotate(st.rot ?? -0.22); g.scale(pz, pz);
+    g.font = `900 ${84 * s}px Inter`; const tw_ = g.measureText(st.text).width + 50 * s; g.strokeStyle = st.col || "#d02028"; g.lineWidth = 9 * s; g.strokeRect(-tw_ / 2, -64 * s, tw_, 92 * s); g.fillStyle = st.col || "#d02028"; g.textAlign = "center"; g.fillText(st.text, 0, 6 * s); g.restore(); }
+  if (o.extra > 0) { const ek = cl(o.extra), pz = 0.6 + 0.4 * ez(ek * 1.6) + 0.04 * Math.sin(t * 9); g.save(); g.translate(w * 0.2, 330 * s); g.rotate(-0.25); g.scale(pz, pz); g.fillStyle = "#ffd23a"; g.beginPath();
+    for (let i = 0; i < 24; i++) { const a = (i / 24) * PI * 2, r = (i % 2 ? 70 : 112) * s; g.lineTo(Math.cos(a) * r * 1.25, Math.sin(a) * r); } g.closePath(); g.fill(); g.strokeStyle = "#14110c"; g.lineWidth = 4 * s; g.stroke();
+    g.fillStyle = "#c81e24"; g.font = `italic 900 ${50 * s}px Inter`; g.textAlign = "center"; g.fillText("EXTRA!", 0, 17 * s); g.restore(); }
+  g.restore();
+  // crossfade out of the full-frame 3D at the start of the zoom-out
+  if (k < 0.5 && spin >= 0.999) { g.save(); g.globalAlpha = 1 - k / 0.5; g.drawImage(src, 0, 0); g.restore(); }
+  return { x: (PX - cx) * sc + cx, y: (PY - cy) * sc + cy, w: PW * sc, h: PH * sc };
+}
+window.presentNewspaper = presentNewspaper;
