@@ -320,3 +320,5 @@
 - - EP149: Kokoro leaves almost no silence between words, so a gap detector finds one word; split at the (words-1) deepest envelope dips inside the speech region instead. Also check make_vo for an existing fx name before writing one (shiver already existed from EP95).
 
 - - EP150: a comic grade must be gated to the comic shots only; give each panel its own fov (2·atan(tan(fov/2)·dh/rh)) or wide panels look zoomed.
+
+- - EP151: never rename globals with a blind sed — it also rewrites caption strings (CAR → CCAR); grep the overlay text after a rename. Long freeze captions: keep ≤ 58 px for 28+ characters.
