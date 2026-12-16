@@ -304,3 +304,5 @@
 - - EP140: a reverse-reverb swell makes a line start before its t0; set the karaoke start from the dry onset or the caption leads the voice.
 
 - - EP143: name every helper variable of a new make_vo block with its own prefix (rb_, ri_...) so it never shadows names used by later blocks.
+
+- - EP144: in a seated cinema row every front cam lands inside the row in front; put antagonists one row behind the crew and shoot from the aisle.

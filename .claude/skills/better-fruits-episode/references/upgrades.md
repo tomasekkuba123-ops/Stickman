@@ -168,3 +168,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP140 | voices | make_vo ghost: reverse-reverb swell, octave-down double, wobble, breath and a long dark tail |
 | EP142 | env | env_kit makeHotel: hotel lobby with a working elevator (doors, floor display, buttons), stairs door, desk, cart |
 | EP143 | voices | make_vo robot: channel vocoder (log bands, saw+fifth+octave carrier), ring mod, bitcrush, chirp prefix |
+| EP144 | visuals | fx.js presentAnaglyph: real stereo red/cyan anaglyph from two eye renders with convergence |
