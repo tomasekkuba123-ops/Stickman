@@ -308,3 +308,5 @@
 - - EP144: in a seated cinema row every front cam lands inside the row in front; put antagonists one row behind the crew and shoot from the aisle.
 
 - - EP145: shooting into a cage through bars works only from close to the bars with a wide fov; from further away the bars hide the faces.
+
+- - EP141: a frost overlay that covers most of the frame needs a big readable caption; low-contrast white on ice disappears, so stroke captions dark.

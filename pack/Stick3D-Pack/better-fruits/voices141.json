@@ -1,0 +1,78 @@
+{
+ "voices": {
+  "sb": {
+   "voice": "am_fenrir",
+   "pitch": 1.12
+  },
+  "bn": {
+   "voice": "am_puck",
+   "pitch": 1.18
+  },
+  "pa": {
+   "voice": "am_eric",
+   "pitch": 1.1,
+   "speed": 1.1
+  },
+  "gd": {
+   "voice": "am_onyx",
+   "pitch": 0.82,
+   "speed": 0.85
+  }
+ },
+ "prefix": "vo141",
+ "room": "small",
+ "lines": [
+  {
+   "who": "sb",
+   "t0": 4.4,
+   "text": "The gold truck parks right there. We wait.",
+   "fx": "whisper"
+  },
+  {
+   "who": "bn",
+   "t0": 7.2,
+   "text": "It's s-so cold in here!",
+   "shiver": 0.7
+  },
+  {
+   "who": "pa",
+   "t0": 9.5,
+   "text": "I CAN'T SEE ANYTHING!",
+   "fx": "shout"
+  },
+  {
+   "who": "sb",
+   "t0": 12.0,
+   "text": "Stop breathing on the window!"
+  },
+  {
+   "who": "pa",
+   "t0": 16.6,
+   "text": "WHERE'S THE GUARD?!",
+   "fx": "shout"
+  },
+  {
+   "who": "gd",
+   "t0": 20.6,
+   "text": "Knock knock.",
+   "fx": "muffled"
+  },
+  {
+   "who": "bn",
+   "t0": 22.0,
+   "text": "Who's there?"
+  },
+  {
+   "who": "gd",
+   "t0": 23.4,
+   "text": "Fruit PD. Open up. It's cold out here.",
+   "fx": "muffled"
+  },
+  {
+   "who": "pa",
+   "t0": 26.6,
+   "text": "DON'T OPEN IT!",
+   "fx": "shout"
+  }
+ ]
+}
