@@ -318,3 +318,5 @@
 - - EP148: a guard standing in a sentry box hides behind its pillars; shoot him from the front of the box (z in front of the opening), never from the side.
 
 - - EP149: Kokoro leaves almost no silence between words, so a gap detector finds one word; split at the (words-1) deepest envelope dips inside the speech region instead. Also check make_vo for an existing fx name before writing one (shiver already existed from EP95).
+
+- - EP150: a comic grade must be gated to the comic shots only; give each panel its own fov (2·atan(tan(fov/2)·dh/rh)) or wide panels look zoomed.

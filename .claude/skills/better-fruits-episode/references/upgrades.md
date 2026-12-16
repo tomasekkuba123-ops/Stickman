@@ -175,3 +175,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP147 | visuals | fx.js presentGrid: CCTV monitor wall of live cameras with tint, scanlines, noise, REC, static and focus zoom |
 | EP148 | env | env_kit makeCastle: throne room with dais, throne, crown pedestal, sentry boxes, torches, armour and a settable wall clock |
 | EP149 | voices | make_vo strain: lifting voice with grunt, word-split huffs, rising pitch, tremble, pressed tone, relief exhale |
+| EP150 | visuals | presentComic — live 3D comic-book pages (panels, bubbles, sfx bursts, page turn) |
