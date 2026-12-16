@@ -302,3 +302,5 @@
 - - EP142: the elevator doors must sit in front of the floor display; put the display above the door frame (z behind the wall face) or the doors hide it.
 
 - - EP140: a reverse-reverb swell makes a line start before its t0; set the karaoke start from the dry onset or the caption leads the voice.
+
+- - EP143: name every helper variable of a new make_vo block with its own prefix (rb_, ri_...) so it never shadows names used by later blocks.
