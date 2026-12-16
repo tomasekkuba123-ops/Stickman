@@ -312,3 +312,5 @@
 - - EP141: a frost overlay that covers most of the frame needs a big readable caption; low-contrast white on ice disappears, so stroke captions dark.
 
 - - EP146: during a rewind captions run backwards too (reverse the karaoke string) so the viewer reads it as a rewind, not a glitch.
+
+- - EP147: a grid cell is a centre crop of a 9:16 render; for 2x2 cells frame each camera like a square shot or the subject falls out of the cell.
