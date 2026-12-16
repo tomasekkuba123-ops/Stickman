@@ -174,3 +174,4 @@ One upgrade per episode (≤ 45 min), rotate categories. When done, move the lin
 | EP146 | voices | make_vo rewind: tape rewind gibberish with motor speed ramp, wow & flutter, hiss, whirr, stop clunk |
 | EP147 | visuals | fx.js presentGrid: CCTV monitor wall of live cameras with tint, scanlines, noise, REC, static and focus zoom |
 | EP148 | env | env_kit makeCastle: throne room with dais, throne, crown pedestal, sentry boxes, torches, armour and a settable wall clock |
+| EP149 | voices | make_vo strain: lifting voice with grunt, word-split huffs, rising pitch, tremble, pressed tone, relief exhale |

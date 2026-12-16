@@ -316,3 +316,5 @@
 - - EP147: a grid cell is a centre crop of a 9:16 render; for 2x2 cells frame each camera like a square shot or the subject falls out of the cell.
 
 - - EP148: a guard standing in a sentry box hides behind its pillars; shoot him from the front of the box (z in front of the opening), never from the side.
+
+- - EP149: Kokoro leaves almost no silence between words, so a gap detector finds one word; split at the (words-1) deepest envelope dips inside the speech region instead. Also check make_vo for an existing fx name before writing one (shiver already existed from EP95).
