@@ -306,3 +306,5 @@
 - - EP143: name every helper variable of a new make_vo block with its own prefix (rb_, ri_...) so it never shadows names used by later blocks.
 
 - - EP144: in a seated cinema row every front cam lands inside the row in front; put antagonists one row behind the crew and shoot from the aisle.
+
+- - EP145: shooting into a cage through bars works only from close to the bars with a wide fov; from further away the bars hide the faces.
