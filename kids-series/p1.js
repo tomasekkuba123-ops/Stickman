@@ -397,7 +397,7 @@ const SHOTS = [
   [9.4, (u) => C(V(1.25, 1.0, 7.7 - u * 0.05), V(0.75, 0.52, 5.3), 31)],
   [11.5, (u) => C(V(0.75, 1.25, 8.2), V(0.4, 0.72, 5.35), 33)],
   [14.1, () => C(V(-0.25, 1.05, 7.4), V(0.25, 0.72, 5.45), 32)],
-  [16.3, (u) => C(V(1.75, 1.05, 7.2), V(0.45, 0.75, 5.45), 32)],
+  [16.3, (u) => C(V(0.5, 1.0, 7.7), V(0.5, 0.72, 5.45), 32)],
   [18.2, (u) => C(V(0.2, 1.55, 10.4), V(-0.1, 0.75, 5.5), 32)],
   [20.2, (u) => C(V(0.45, 0.62, 8.2 - u * 0.15), V(0.1, 0.95, 6.3), 32)],
   [22.3, (u) => { const k = ss(clamp(u / 4.4)); return C(lerpV(V(1.3, 1.3, 8.9), V(0.8, 2.0, 10.4), k), lerpV(V(0.0, 1.0, 5.0), V(-0.5, 5.0, -36), ss(clamp(u / 1.8))), lerp(34, 30, k)); }],
@@ -504,11 +504,10 @@ function renderAt(t) {
   const sh = shot(t); camera.fov = sh.fov; camera.aspect = W / H; camera.updateProjectionMatrix(); camera.position.copy(sh.pos); camera.lookAt(sh.look); camera.updateMatrixWorld();
   setWagon(t); animBob(t); animLili(t); animKlik(t); setProps(t); WV.update(t); setParticles(t);
   const far = sh.pos.distanceTo(sh.look) > 25; WV.focus(far ? sh.look.clone().lerp(sh.pos, 0.0) : sh.look); WV.sun.shadow.camera.left = WV.sun.shadow.camera.bottom = far ? -40 : -9; WV.sun.shadow.camera.right = WV.sun.shadow.camera.top = far ? 40 : 9; WV.sun.shadow.camera.updateProjectionMatrix();
-  renderer.render(scene, camera); g2.drawImage(renderer.domElement, 0, 0);
+  renderer.render(scene, camera); g2.filter = "saturate(1.12) contrast(1.05)"; g2.drawImage(renderer.domElement, 0, 0); g2.filter = "none";
   const vg = g2.createRadialGradient(W / 2, H / 2, H * 0.55, W / 2, H / 2, H * 1.05); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(20,10,40,0.25)"); g2.fillStyle = vg; g2.fillRect(0, 0, W, H);
   overlay(t);
 }
 window.renderAt = renderAt; window.DUR = DUR;
 window.frameData = () => out.toDataURL("image/jpeg", 0.93);
 if (params.get("play")) { const t0 = performance.now(); const loop = () => { renderAt(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); }
-window.__dbg = { TB, TL, TK, bobPos, klikPos };
