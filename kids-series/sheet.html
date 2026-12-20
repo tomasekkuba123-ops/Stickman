@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#e9eef2}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from "three"; import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { makeLili, makeKlik, makeBob } from "./chars.js";
+const W = 1600, H = 1200; const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color("#e9eef2"); const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
+const key = new THREE.DirectionalLight("#fff6ea", 2.2); key.position.set(2, 4, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 }); scene.add(key);
+scene.add(new THREE.HemisphereLight("#ffffff", "#b8c0c8", 0.6));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.18 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const chars = [makeKlik(), makeLili(), makeBob()]; chars.forEach((c) => { scene.add(c); c.visible = false; });
+const views = [0, Math.PI / 2, -Math.PI / 2, Math.PI]; const cam = new THREE.PerspectiveCamera(22, (W / 4) / (H / 3), 0.1, 50);
+r.setScissorTest(true);
+chars.forEach((c, row) => { c.visible = true; const bb = new THREE.Box3().setFromObject(c); const h = Math.max(bb.max.y, (bb.max.x - bb.min.x) * 0.75); views.forEach((ry, col) => { c.rotation.y = ry; const vx = col * W / 4, vy = (2 - row) * H / 3;
+  r.setViewport(vx, vy, W / 4, H / 3); r.setScissor(vx, vy, W / 4, H / 3); const d = h * 2.9 + 0.6; cam.position.set(0, h * 0.55, d); cam.lookAt(0, h * 0.47, 0); r.render(scene, cam); }); c.visible = false; c.rotation.y = 0; });
+window.done = true;
+</script></body></html>
