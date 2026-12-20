@@ -20,10 +20,10 @@ const canvasTex = (w, h, draw, srgb = true) => { const c = document.createElemen
 function makeEye(parent, name, x, y, z, r, o) {
   const e = grp(parent, name, x, y, z); e.add(mesh(sph(r), o.sclera));
   const aim = grp(e, "Aim"); const ir = o.iris ? mesh(sph(r * 0.6, 24, 16), o.iris, 0, 0, r * 0.83) : null; if (ir) { ir.scale.z = 0.3; aim.add(ir); }
-  const pu = mesh(sph(r * (o.pupilK || 0.38), 20, 14), o.pupil, 0, 0, r * 0.93); pu.scale.z = 0.4; aim.add(pu);
-  aim.add(mesh(sph(r * 0.12, 10, 8), o.shine, r * 0.2, r * 0.22, r * 0.97)); aim.add(mesh(sph(r * 0.06, 8, 6), o.shine, -r * 0.13, -r * 0.15, r * 1.0));
-  const lidU = mesh(new THREE.SphereGeometry(r * 1.07, 32, 12, 0, PI * 2, 0, PI / 2), o.lid); lidU.castShadow = false; e.add(lidU);
-  const lidL = mesh(new THREE.SphereGeometry(r * 1.06, 32, 12, 0, PI * 2, PI / 2, PI / 2), o.lid); lidL.castShadow = false; e.add(lidL);
+  const pu = mesh(sph(r * (o.pupilK || 0.38), 20, 14), o.pupil, 0, 0, r * 0.93); pu.scale.z = 0.28; aim.add(pu);
+  aim.add(mesh(sph(r * 0.12, 10, 8), o.shine, r * 0.2, r * 0.22, r * 0.88)); aim.add(mesh(sph(r * 0.06, 8, 6), o.shine, -r * 0.13, -r * 0.15, r * 0.95));
+  const lidU = mesh(new THREE.SphereGeometry(r * 1.12, 32, 12, 0, PI * 2, 0, PI / 2), o.lid); lidU.castShadow = false; e.add(lidU);
+  const lidL = mesh(new THREE.SphereGeometry(r * 1.11, 32, 12, 0, PI * 2, PI / 2, PI / 2), o.lid); lidL.castShadow = false; e.add(lidL);
   e.userData = { aim, lidU, lidL, r }; return e;
 }
 function setEye(e, f) { const u = e.userData; const open = clamp(f.open ?? 1), happy = clamp(f.happy ?? 0);
@@ -31,7 +31,8 @@ function setEye(e, f) { const u = e.userData; const open = clamp(f.open ?? 1), h
   u.lidL.rotation.x = lerp(1.0, -0.55, happy) - (1 - open) * 0.5; const lk = f.look || [0, 0]; u.aim.rotation.set(-lk[1] * 0.45, lk[0] * 0.6, 0); }
 // brow: a bent capsule over the eye; up (-1 sad .. +1 surprised), angry (inner end down)
 function makeBrow(parent, x, y, z, len, th, m, side) { const b = grp(parent, "Brow", x, y, z); const c = mesh(cap(th, len), m); c.rotation.z = PI / 2; b.add(c); b.userData = { y0: y, side }; return b; }
-function setBrow(b, f, amp = 0.03) { const u = b.userData; b.position.y = u.y0 + amp * (f.brow || 0) - amp * 0.6 * (f.angry || 0); b.rotation.z = u.side * (0.42 * (f.angry || 0) - 0.3 * Math.max(0, -(f.brow || 0))); }
+function setBrow(b, f, amp = 0.03) { const u = b.userData; const tl = f.browTilt || 0; b.position.y = u.y0 + amp * (f.brow || 0) - amp * 0.6 * (f.angry || 0) + amp * tl * (u.side > 0 ? 0.9 : -0.35) + amp * 0.35 * (f.worry || 0);
+  b.rotation.z = u.side * (0.42 * (f.angry || 0) - 0.3 * Math.max(0, -(f.brow || 0)) - 0.38 * (f.worry || 0)) + (u.side > 0 ? 0.18 * tl : 0); }
 // mouth: dark cavity (lower half-sphere) + teeth + tongue; scale x = width, scale y = open, frown flips it
 function makeMouth(parent, x, y, z, w, h, o) { const m = grp(parent, "Mouth", x, y, z); const inner = grp(m, "Inner");
   const cav = mesh(new THREE.SphereGeometry(w, 32, 16, 0, PI * 2, PI / 2, PI / 2), o.cavity); cav.scale.set(1, h / w, 0.38); cav.castShadow = false; inner.add(cav);
@@ -40,6 +41,28 @@ function makeMouth(parent, x, y, z, w, h, o) { const m = grp(parent, "Mouth", x,
   m.userData = { inner, h }; return m; }
 function setMouth(m, f) { const sm = f.smile ?? 1, op = clamp(f.mouthOpen ?? 0), wd = f.mouthWid ?? 0; const base = Math.abs(sm) * 0.55 + 0.12;
   m.userData.inner.scale.set((1 + 0.22 * wd - 0.25 * (f.oo || 0)) * (sm < 0 ? 0.6 : 1), (base + 0.85 * op + 0.35 * (f.oo || 0)) * (sm < 0 ? -1 : 1), 1); m.userData.inner.position.y = sm < 0 ? -m.userData.h * 0.9 : 0; }
+/* ---------- expression library: 15 named faces for every character (blend with rig.expr(name, k, base)) ---------- */
+export const EXPR = {
+  joy: { smile: 1, happy: 0.35, brow: 0.3, mouthOpen: 0.25, mouthWid: 0.3 },
+  laugh: { smile: 1, happy: 0.8, open: 0.45, brow: 0.6, mouthOpen: 0.75, mouthWid: 0.6 },
+  surprise: { wide: 1, brow: 1, smile: 0.25, oo: 0.9, mouthOpen: 0.55, mouthWid: -0.2 },
+  curious: { brow: 0.35, browTilt: 1, smile: 0.45, lidTilt: 0.08, oo: 0.35, mouthOpen: 0.08, look: [0.25, 0.1] },
+  fear: { wide: 1, brow: 0.8, worry: 1, smile: -0.6, mouthOpen: 0.4, mouthWid: 0.7 },
+  sad: { brow: -0.6, worry: 0.9, smile: -0.8, open: 0.7, look: [0, -0.5] },
+  think: { brow: 0.3, browTilt: 1, smile: 0.25, oo: 0.5, open: 0.85, lidTilt: 0.12, look: [0.55, 0.6] },
+  excited: { wide: 0.8, brow: 0.9, smile: 1, happy: 0.35, mouthOpen: 0.65, mouthWid: 0.7 },
+  disappointed: { brow: -0.5, worry: 0.5, smile: -0.45, open: 0.55, mouthWid: -0.3, look: [0, -0.6] },
+  determined: { angry: 0.55, brow: -0.1, smile: 0.55, open: 0.85, mouthWid: 0.35 },
+  confused: { browTilt: 1, brow: 0.2, worry: 0.3, smile: -0.25, mouthWid: -0.4, oo: 0.3, lidTilt: 0.2, look: [-0.35, 0.3] },
+  relief: { happy: 0.5, open: 0.6, smile: 0.85, brow: -0.25, worry: 0.4, oo: 0.35, mouthOpen: 0.2 },
+  embarrassed: { blush: 1, happy: 0.55, smile: 0.55, brow: -0.2, worry: 0.6, mouthWid: 0.5, look: [0.35, -0.45] },
+  tired: { open: 0.42, brow: -0.45, worry: 0.3, smile: 0.1, oo: 0.3, mouthOpen: 0.12, look: [0, -0.25] },
+  awe: { wide: 0.9, brow: 0.85, smile: 0.65, happy: 0.1, mouthOpen: 0.45, oo: 0.45, look: [0, 0.45] },
+};
+const FACE0 = { open: 1, happy: 0, wide: 0, angry: 0, brow: 0, smile: 1, mouthOpen: 0, mouthWid: 0, oo: 0, lidTilt: 0, browTilt: 0, worry: 0, blush: 0 };
+export function exprFace(name, k = 1, base = {}) { const e = EXPR[name] || {}; const out = { ...base }; k = clamp(k);
+  for (const key of Object.keys(FACE0)) { const a = base[key] ?? FACE0[key], b = e[key] ?? (key === "open" ? 1 : key === "smile" ? a : FACE0[key]); out[key] = lerp(a, b, k); }
+  if (e.look) { const a = base.look || [0, 0]; out.look = [lerp(a[0], e.look[0], k), lerp(a[1], e.look[1], k)]; } return out; }
 /* ---------- spring secondary motion (deterministic: integrated over the last 1.2 s of a pose function) ---------- */
 export function spring(fn, t, k = 70, c = 7, span = 1.2) { const dt = 1 / 120; let x = fn(t - span), v = 0; for (let s = t - span; s < t; s += dt) { const a = k * (fn(s) - x) - c * v; v += a * dt; x += v * dt; } return x; }
 /* ---------- natural blink: every ~2.4-4.6 s, 0.16 s long, sometimes a double blink ---------- */
@@ -83,6 +106,7 @@ export function makeLili() {
   for (const s of [-1, 1]) { gg.add(mesh(new THREE.TorusGeometry(0.108, 0.02, 14, 44), M.frame, s * 0.12, 0, 0)); const ln = mesh(new THREE.CircleGeometry(0.1, 36), M.lens, s * 0.12, 0, 0.004); ln.castShadow = false; gg.add(ln);
     const tp = mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.29, 8), M.frame, s * 0.222, 0.01, -0.14); tp.rotation.x = PI / 2; tp.rotation.y = s * 0.15; gg.add(tp); gg.add(mesh(sph(0.016), M.frame, s * 0.225, 0.0, 0.0)); }
   const br = mesh(new THREE.TorusGeometry(0.03, 0.013, 8, 16, PI), M.frame, 0, 0.005, 0.0); gg.add(br);
+  for (const s of [-1, 1]) { const bl = mesh(sph(0.03), mat("#ff8f9a", 0.7, 0, { transparent: true, opacity: 0, depthWrite: false }), s * 0.2, 0.075, 0.125); bl.scale.set(1.3, 0.7, 0.3); bl.rotation.y = s * 0.75; bl.castShadow = false; head.add(bl); (P.blush = P.blush || []).push(bl); bl.userData.base = 0; }
   P.mouth = makeMouth(head, 0, 0.035, 0.155, 0.16, 0.085, { cavity: M.cavity, tongue: M.tongue, lip: M.skin, lipT: 0.012,
     teeth: Array.from({ length: 9 }, (_, j) => { const i = j - 4; return mesh(new RoundedBoxGeometry(0.026, 0.028, 0.014, 2, 0.006), M.teeth, i * 0.031, -0.014 - 0.0011 * i * i, 0.03 - 0.0011 * i * i); }) });
   // arms (3-finger hands)
@@ -114,6 +138,7 @@ export function makeKlik() {
   const rim = mesh(new THREE.TorusGeometry(0.205, 0.03, 6, 22), M.shell, 0, -0.04, 0); rim.rotation.x = PI / 2; rim.scale.set(1.13, 0.86, 1); body.add(rim);
   const ub = mesh(new THREE.IcosahedronGeometry(0.16, 1), M.tan, 0, -0.06, 0.06); ub.scale.set(1.2, 0.52, 0.86); body.add(ub);
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const sp = mesh(new THREE.ConeGeometry(0.018, 0.05, 5), M.shell, s * (0.19 + i * 0.02), 0.03, 0.1 - i * 0.06); sp.rotation.z = -s * 1.2; body.add(sp); }
+  for (const s of [-1, 1]) { const bl = mesh(sph(0.03), mat("#ff8f9a", 0.7, 0, { transparent: true, opacity: 0, depthWrite: false }), s * 0.125, 0.02, 0.152); bl.scale.set(1.3, 0.7, 0.3); bl.rotation.y = s * 0.6; bl.castShadow = false; body.add(bl); (P.blush = P.blush || []).push(bl); bl.userData.base = 0; }
   P.mouth = makeMouth(body, 0, -0.005, 0.165, 0.085, 0.06, { cavity: M.cavity, tongue: M.tongue, lip: M.tan, lipT: 0.012,
     teeth: [-1, 1].map((s) => mesh(new RoundedBoxGeometry(0.032, 0.036, 0.014, 2, 0.007), M.teeth, s * 0.019, -0.019, 0.022)) });
   const stalk = (name, s) => { const g = grp(body, name, s * 0.085, 0.09, 0.08); const st = mesh(new THREE.CylinderGeometry(0.018, 0.026, 0.17, 8), M.shell, 0, 0.085, 0); g.add(st);
@@ -176,7 +201,7 @@ export function makeBob() {
     body.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 96, 0.016, 6, true), M.beltP)); body.add(mesh(new RoundedBoxGeometry(0.05, 0.04, 0.02, 2, 0.006), M.buckle, 0.08, 0.06, 0.262)); }
   const head = P.head = grp(body, "Head", 0, 0.22, 0);
   const hd = mesh(sph(0.21, 40, 30), M.fur); hd.scale.set(1.1, 0.96, 1.0); head.add(hd);
-  for (const s of [-1, 1]) { const ch = mesh(sph(0.115), M.fur2, s * 0.115, -0.065, 0.115); ch.scale.set(1.08, 0.88, 0.85); head.add(ch); const blush = mesh(sph(0.03), mat("#f4a0a0", 0.7, 0, { transparent: true, opacity: 0.6 }), s * 0.14, -0.04, 0.2); blush.scale.set(1.3, 0.7, 0.3); head.add(blush); }
+  for (const s of [-1, 1]) { const ch = mesh(sph(0.115), M.fur2, s * 0.115, -0.065, 0.115); ch.scale.set(1.08, 0.88, 0.85); head.add(ch); const blush = mesh(sph(0.03), mat("#f4a0a0", 0.7, 0, { transparent: true, opacity: 0.6 }), s * 0.14, -0.04, 0.2); blush.scale.set(1.3, 0.7, 0.3); blush.castShadow = false; head.add(blush); (P.blush = P.blush || []).push(blush); blush.userData.base = 0.45; }
   const muz = mesh(sph(0.09), M.fur2, 0, -0.05, 0.15); muz.scale.set(1.2, 0.8, 0.8); head.add(muz);
   for (const s of [-1, 1]) { const ear = mesh(sph(0.055), M.fur, s * 0.17, 0.1, -0.02); ear.scale.set(1, 1, 0.45); ear.rotation.z = -s * 0.5; head.add(ear); const ei = mesh(sph(0.035), M.pink, s * 0.172, 0.1, 0.0); ei.scale.set(1, 1, 0.3); ei.rotation.z = -s * 0.5; head.add(ei); }
   const EO = { sclera: M.white, iris: M.iris, pupil: M.pupil, shine: M.shine, lid: M.fur, pupilK: 0.3 };
@@ -210,7 +235,8 @@ function finishRig(root, P, info) {
   const rig = { root, P, info };
   const armRest = (a, k = 1) => { const u = a.userData; a.rotation.set(0, 0, u.s * 0.22 * k); if (u.up && u.fo && u.up !== u.fo) { u.up.rotation.set(0, 0, 0); u.fo.rotation.set(-0.25, 0, 0); } else if (u.up) u.up.rotation.set(0, 0, 0); };
   rig.armRest = armRest;
-  rig.face = (f = {}) => { for (const e of [P.eyeL, P.eyeR]) if (e) setEye(e, f); for (const b of [P.browL, P.browR]) if (b) setBrow(b, f, info.crab ? 0.02 : 0.025); if (P.mouth) setMouth(P.mouth, f); };
+  rig.face = (f = {}) => { for (const e of [P.eyeL, P.eyeR]) if (e) setEye(e, f); for (const b of [P.browL, P.browR]) if (b) setBrow(b, f, info.crab ? 0.02 : 0.025); if (P.mouth) setMouth(P.mouth, f); if (P.blush) for (const m of P.blush) { const k = clamp(f.blush || 0); m.material.opacity = lerp(m.userData.base, 0.85, k); m.visible = m.material.opacity > 0.01; m.scale.setScalar(1); m.scale.set(1.3 * (1 + 0.35 * k), 0.7 * (1 + 0.25 * k), 0.3); } };
+  rig.expr = (name, k = 1, base = {}) => exprFace(name, k, base);
   rig.pose = (o = {}) => { const t = o.t || 0, amp = o.walk || 0, run = o.run || 0, ph = o.phase || 0;
     P.hips.position.y = info.hipY; P.hips.rotation.set(0, 0, 0); P.body.rotation.set(0, 0, 0); P.body.position.x = 0;
     const bob = Math.abs(Math.sin(ph * PI * 2)) * (0.025 + 0.04 * run) * amp; P.hips.position.y += bob; P.body.rotation.x = (0.08 * amp + 0.22 * run) * (info.crab ? 0 : 1); P.body.rotation.z = Math.sin(ph * PI * 2) * 0.05 * amp * (info.crab ? 0 : 1);

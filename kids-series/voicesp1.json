@@ -1,1 +1,248 @@
-{"voices": {"bob": {"voice": "am_puck", "pitch": 1.22, "speed": 0.92}, "lili": {"voice": "af_bella", "pitch": 1.16, "speed": 0.92}, "klik": {"voice": "am_echo", "pitch": 1.3, "speed": 0.88}}, "prefix": "vop1", "room": "outdoor", "lines": [{"who": "bob", "t0": 4.0, "text": "Good morning, friends! I'm Bob!"}, {"who": "lili", "t0": 7.0, "text": "Hi! I'm Lili!"}, {"who": "klik", "t0": 9.6, "text": "And I'm Klik! Hello!"}, {"who": "klik", "t0": 12.2, "text": "Oopsie!"}, {"who": "bob", "t0": 14.2, "text": "Hey! My helmet!"}, {"who": "bob", "t0": 20.5, "text": "Follow me! I have a plan!"}, {"who": "bob", "t0": 23.4, "text": "Today we have the biggest picnic ever... on top of Sunny Hill!"}, {"who": "lili", "t0": 29.0, "text": "Sunny Hill is very high, Bob."}, {"who": "lili", "t0": 31.8, "text": "And this basket is very heavy."}, {"who": "klik", "t0": 34.6, "text": "I'm strong! I can carry it!"}, {"who": "klik", "t0": 37.8, "text": "Oopsie..."}, {"who": "lili", "t0": 41.0, "text": "I've got an idea!"}, {"who": "lili", "t0": 44.0, "text": "Wheels... a handle... and an umbrella!"}, {"who": "klik", "t0": 48.5, "text": "I can help!"}, {"who": "klik", "t0": 51.2, "text": "Oopsie!"}, {"who": "lili", "t0": 53.0, "text": "No problem. I can fix it."}, {"who": "lili", "t0": 58.2, "text": "Ta-da! The Picnic Wagon!"}, {"who": "bob", "t0": 61.0, "text": "Wow! Let's go!"}, {"who": "bob", "t0": 67.0, "text": "Left, right! Up, up, up!"}, {"who": "klik", "t0": 72.0, "text": "Push, push, push!"}, {"who": "lili", "t0": 78.5, "text": "Almost there!"}, {"who": "bob", "t0": 84.0, "text": "We made it!"}, {"who": "lili", "t0": 86.5, "text": "Look! You can see the whole valley!"}, {"who": "klik", "t0": 91.0, "text": "I will park the wagon!"}, {"who": "klik", "t0": 94.2, "text": "Oopsie!"}, {"who": "bob", "t0": 95.6, "text": "The picnic!"}, {"who": "lili", "t0": 97.4, "text": "Catch it!"}, {"who": "bob", "t0": 112.0, "text": "Oh no, the pond!"}, {"who": "bob", "t0": 120.0, "text": "Follow me! I have a plan!"}, {"who": "bob", "t0": 123.2, "text": "Um... I don't have a plan."}, {"who": "lili", "t0": 126.4, "text": "I've got an idea!"}, {"who": "lili", "t0": 129.0, "text": "I can hop on the lily pads with the rope!"}, {"who": "lili", "t0": 140.5, "text": "Klik, pull! But gently!"}, {"who": "klik", "t0": 143.4, "text": "Gentle... gentle..."}, {"who": "bob", "t0": 147.0, "text": "One, two, three... pull!"}, {"who": "lili", "t0": 155.0, "text": "The cake is okay!"}, {"who": "bob", "t0": 157.8, "text": "Hooray!"}, {"who": "lili", "t0": 162.0, "text": "You know what? This is a perfect picnic spot."}, {"who": "bob", "t0": 167.0, "text": "That was my plan all along!"}, {"who": "klik", "t0": 170.4, "text": "Ha ha! Oopsie... I mean... yummy!"}, {"who": "bob", "t0": 175.0, "text": "Bye, friends! See you next time!"}]}
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  }
+ },
+ "prefix": "vop1",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "bob",
+   "t0": 4.0,
+   "text": "Good morning, friends! I'm Bob!"
+  },
+  {
+   "who": "lili",
+   "t0": 7.0,
+   "text": "Hi! I'm Lili!"
+  },
+  {
+   "who": "klik",
+   "t0": 9.6,
+   "text": "And I'm Klik! Hello!"
+  },
+  {
+   "who": "klik",
+   "t0": 12.2,
+   "text": "Oopsie!"
+  },
+  {
+   "who": "bob",
+   "t0": 14.2,
+   "text": "Hey! My helmet!"
+  },
+  {
+   "who": "bob",
+   "t0": 20.5,
+   "text": "Follow me! I have a plan!"
+  },
+  {
+   "who": "bob",
+   "t0": 23.4,
+   "text": "Today we have the biggest picnic ever... on top of Sunny Hill!"
+  },
+  {
+   "who": "lili",
+   "t0": 29.0,
+   "text": "Sunny Hill is very high, Bob."
+  },
+  {
+   "who": "lili",
+   "t0": 31.8,
+   "text": "And this basket is very heavy."
+  },
+  {
+   "who": "klik",
+   "t0": 34.6,
+   "text": "I'm strong! I can carry it!"
+  },
+  {
+   "who": "klik",
+   "t0": 37.8,
+   "text": "Oopsie..."
+  },
+  {
+   "who": "lili",
+   "t0": 41.0,
+   "text": "I've got an idea!"
+  },
+  {
+   "who": "lili",
+   "t0": 44.0,
+   "text": "Wheels... a handle... and an umbrella!"
+  },
+  {
+   "who": "bob",
+   "t0": 47.4,
+   "text": "And I do the wheels!"
+  },
+  {
+   "who": "klik",
+   "t0": 49.6,
+   "text": "This wheel is wobbly! I can help!"
+  },
+  {
+   "who": "klik",
+   "t0": 52.0,
+   "text": "Oopsie!"
+  },
+  {
+   "who": "bob",
+   "t0": 53.3,
+   "text": "Oh! I put it on backwards!"
+  },
+  {
+   "who": "lili",
+   "t0": 55.2,
+   "text": "No problem. Let's fix it together!"
+  },
+  {
+   "who": "lili",
+   "t0": 58.2,
+   "text": "Ta-da! The Picnic Wagon!"
+  },
+  {
+   "who": "bob",
+   "t0": 61.0,
+   "text": "Wow! Let's go!"
+  },
+  {
+   "who": "bob",
+   "t0": 67.0,
+   "text": "Left, right! Up, up, up!"
+  },
+  {
+   "who": "klik",
+   "t0": 72.0,
+   "text": "Push, push, push!"
+  },
+  {
+   "who": "lili",
+   "t0": 78.5,
+   "text": "Almost there!"
+  },
+  {
+   "who": "bob",
+   "t0": 84.0,
+   "text": "We made it!"
+  },
+  {
+   "who": "lili",
+   "t0": 86.5,
+   "text": "Look! You can see the whole valley!"
+  },
+  {
+   "who": "klik",
+   "t0": 91.0,
+   "text": "I will park the wagon!"
+  },
+  {
+   "who": "klik",
+   "t0": 94.2,
+   "text": "Oopsie!"
+  },
+  {
+   "who": "bob",
+   "t0": 95.6,
+   "text": "The picnic!"
+  },
+  {
+   "who": "lili",
+   "t0": 97.4,
+   "text": "Catch it!"
+  },
+  {
+   "who": "bob",
+   "t0": 112.0,
+   "text": "Oh no, the pond!"
+  },
+  {
+   "who": "bob",
+   "t0": 113.6,
+   "text": "Where is our wagon? Can you see it?"
+  },
+  {
+   "who": "klik",
+   "t0": 117.6,
+   "text": "There! On the lily pad!"
+  },
+  {
+   "who": "bob",
+   "t0": 120.0,
+   "text": "Follow me! I have a plan!"
+  },
+  {
+   "who": "bob",
+   "t0": 123.2,
+   "text": "Um... I don't have a plan."
+  },
+  {
+   "who": "lili",
+   "t0": 126.4,
+   "text": "I've got an idea!"
+  },
+  {
+   "who": "lili",
+   "t0": 129.0,
+   "text": "I can hop on the lily pads with the rope!"
+  },
+  {
+   "who": "lili",
+   "t0": 140.5,
+   "text": "Klik, pull! But gently!"
+  },
+  {
+   "who": "klik",
+   "t0": 143.4,
+   "text": "Gentle... gentle..."
+  },
+  {
+   "who": "bob",
+   "t0": 147.0,
+   "text": "One, two, three... pull!"
+  },
+  {
+   "who": "lili",
+   "t0": 155.0,
+   "text": "The cake is okay!"
+  },
+  {
+   "who": "bob",
+   "t0": 157.8,
+   "text": "Hooray!"
+  },
+  {
+   "who": "lili",
+   "t0": 162.0,
+   "text": "You know what? This is a perfect picnic spot."
+  },
+  {
+   "who": "bob",
+   "t0": 167.0,
+   "text": "Next time... we make the plan together!"
+  },
+  {
+   "who": "klik",
+   "t0": 170.4,
+   "text": "Ha ha! Oopsie... I mean... yummy!"
+  },
+  {
+   "who": "bob",
+   "t0": 175.0,
+   "text": "Bye, friends! See you next time!"
+  }
+ ]
+}

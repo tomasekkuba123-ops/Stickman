@@ -23,8 +23,8 @@ export function groundH(x, z) { let y = groundRaw(x, z); const ds = distToStream
 export function groundRaw(x, z) {
   const dh = Math.hypot(x - HILL.x, (z - HILL.z) * 0.9); let y = 10.5 * Math.exp(-(dh * dh) / (2 * 9.5 * 9.5));
   y += 0.35 * (vnoise(x * 0.12, z * 0.12) - 0.5) + 0.12 * (vnoise(x * 0.5 + 9, z * 0.5) - 0.5);
-  for (const [cx, cz, r, hh] of [[-34, -62, 14, 6], [32, -12, 12, 3.5], [-28, 8, 12, 2.5], [34, -70, 13, 5], [-42, -30, 12, 4]]) { const d = Math.hypot(x - cx, z - cz); y += hh * Math.exp(-(d * d) / (2 * r * r)); }
-  const dp = Math.hypot(x - POND.x, z - POND.z); if (dp < POND_R + 3) { const k = Math.max(0, 1 - dp / (POND_R + 3)); y -= 1.3 * k * k * (3 - 2 * k); }
+  for (const [cx, cz, r, hh] of [[-34, -62, 14, 6], [32, -12, 12, 3.5], [-28, 8, 12, 2.5], [40, -84, 12, 5], [-42, -30, 12, 4]]) { const d = Math.hypot(x - cx, z - cz); y += hh * Math.exp(-(d * d) / (2 * r * r)); }
+  const dp = Math.hypot(x - POND.x, z - POND.z); if (dp < POND_R + 12) { const q = dp / POND_R; const bowl = WATER_Y - 0.85 + 0.85 * q * q + 0.04 * Math.sin(x * 1.3) * Math.sin(z * 1.1); const kk = 0.5; const h = Math.max(0, Math.min(1, 0.5 + 0.5 * (bowl - y) / kk)); y = bowl * (1 - h) + y * h - kk * h * (1 - h); }
   const di = Math.hypot(x - ISLE.x, z - ISLE.z), R = isleR(x, z); if (di > R - 9) { const k = Math.min(1, (di - (R - 9)) / 13); const kk = k * k * (3 - 2 * k); y = y * (1 - kk) + SEA_Y - 2.4 * kk; }
   return y; }
 export const ISLE = V(2, 0, -36), SEA_Y = -0.7;
@@ -34,7 +34,7 @@ export const WATER_Y = -0.25;
 export const groundN = (x, z) => { const e = 0.05; return V(groundH(x - e, z) - groundH(x + e, z), 2 * e, groundH(x, z - e) - groundH(x, z + e)).normalize(); };
 // path: clubhouse -> up the front of the hill -> top; far side: top -> pond
 export const PATH_UP = [V(-1, 0, 3), V(0.5, 0, -6), V(-1.5, 0, -14), V(1.5, 0, -22), V(-0.5, 0, -30), V(0.2, 0, -36.5)];
-export const PATH_DOWN = [V(0.6, 0, -41.5), V(3.5, 0, -46), V(6.5, 0, -50.5), V(9.5, 0, -54.5), V(11.6, 0, -57.4)];
+export const PATH_DOWN = [V(0.6, 0, -41.5), V(3.5, 0, -46), V(6.2, 0, -50), V(8.6, 0, -53.4), V(10.3, 0, -55.6)];
 const pathCurve = (pts) => new THREE.CatmullRomCurve3(pts.map((p) => p.clone()));
 export const PATH_WEST = [V(-3.6, 0, 0.2), V(-8.5, 0, -3.2), V(-13, 0, -5), V(-18, 0, -6.5), V(-23, 0, -10.5)];
 export const curveUp = pathCurve(PATH_UP), curveDown = pathCurve(PATH_DOWN), curveWest = pathCurve(PATH_WEST);
@@ -54,14 +54,14 @@ export function makeValley(scene) {
     { const ds = distToStream(x, z); if (ds < 2.2) cc.lerp(new THREE.Color().setHSL(0.1, 0.25, 0.55 + 0.1 * n2), Math.min(1, (2.2 - ds) / 0.9) * 0.9); }
     const pd = pathGrid.get(pk(x, z)); if (pd !== undefined && pd < 1.25 && Math.hypot(x, z + 40) < 60) { const k = Math.min(1, (1.25 - pd) / 0.5); cc.lerp(new THREE.Color().setHSL(0.09, 0.42, 0.62 + 0.06 * n2), k); }
     const dI = Math.hypot(x - ISLE.x, z - ISLE.z) - isleR(x, z); if (dI > -11) cc.lerp(new THREE.Color().setHSL(0.12, 0.55, 0.74 + 0.05 * n2), Math.min(1, (dI + 11) / 2.5)); if (y < SEA_Y - 0.4) cc.lerp(new THREE.Color("#c8b080"), 1);
-    const dp = Math.hypot(x - POND.x, z - POND.z); if (dp < POND_R + 1.6) cc.lerp(new THREE.Color("#d8c08a"), Math.min(1, (POND_R + 1.6 - dp) / 1.2) * 0.85); if (dp < POND_R - 0.4) cc.set("#8a9a6a");
+    const dp = Math.hypot(x - POND.x, z - POND.z); if (dp < POND_R + 6) { const above = y - WATER_Y; if (above < 0.45) cc.lerp(new THREE.Color().setHSL(0.11, 0.5, 0.72 + 0.05 * n2), Math.min(1, (0.45 - above) / 0.25) * 0.9); if (above < -0.08) cc.lerp(new THREE.Color("#b8a070"), Math.min(1, (-0.08 - above) / 0.3)); }
     cols.set([cc.r, cc.g, cc.b], i * 3); }
   tg.setAttribute("color", new THREE.BufferAttribute(cols, 3)); tg.computeVertexNormals();
   const grassT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#808080"; g.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { g.strokeStyle = hash(i) > 0.5 ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.22)"; const x = hash(i * 3.1) * w, y = hash(i * 7.3) * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (hash(i * 9) - 0.5) * 3, y - 5); g.stroke(); } }); grassT.repeat.set(80, 80);
   const terrain = mesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, map: grassT }), 0, 0, 0, false); terrain.material.map.colorSpace = THREE.NoColorSpace; scene.add(terrain); W.terrain = terrain;
   /* water */
   const waterN = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#8080ff"; g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { const x = hash(i) * w, y = hash(i * 5) * h, r = 6 + 20 * hash(i * 9); const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(150,150,255,0.5)"); gr.addColorStop(1, "rgba(128,128,255,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); } }, false); waterN.repeat.set(4, 4);
-  const water = mesh(new THREE.CircleGeometry(POND_R + 1.2, 64), mat("#4ac0e0", 0.08, 0, { clearcoat: 1, clearcoatRoughness: 0.05, normalMap: waterN, normalScale: new THREE.Vector2(0.25, 0.25), transparent: true, opacity: 0.88, envMapIntensity: 1.2 }), POND.x, WATER_Y, POND.z, false); water.rotation.x = -PI / 2; scene.add(water); W.water = water; W.waterN = waterN;
+  const water = mesh(new THREE.CircleGeometry(POND_R + 0.8, 64), mat("#4ac0e0", 0.08, 0, { clearcoat: 1, clearcoatRoughness: 0.05, normalMap: waterN, normalScale: new THREE.Vector2(0.25, 0.25), transparent: true, opacity: 0.88, envMapIntensity: 1.2 }), POND.x, WATER_Y, POND.z, false); water.rotation.x = -PI / 2; scene.add(water); W.water = water; W.waterN = waterN;
   const seaT = canvasTex(512, 512, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, w * 0.13, w / 2, h / 2, w * 0.5); gr.addColorStop(0, "#7fe6e0"); gr.addColorStop(0.2, "#38c0d8"); gr.addColorStop(0.5, "#1a8ec8"); gr.addColorStop(1, "#1670b0"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }); seaT.wrapS = seaT.wrapT = THREE.ClampToEdgeWrapping;
   const seaN = waterN.clone(); seaN.repeat.set(40, 40); seaN.needsUpdate = true;
   const sea = mesh(new THREE.CircleGeometry(520, 96), mat("#ffffff", 0.12, 0, { map: seaT, clearcoat: 1, clearcoatRoughness: 0.08, normalMap: seaN, normalScale: new THREE.Vector2(0.3, 0.3) }), ISLE.x, SEA_Y, ISLE.z, false); sea.rotation.x = -PI / 2; scene.add(sea); W.sea = sea; W.seaN = seaN;
@@ -77,7 +77,7 @@ export function makeValley(scene) {
   [[-3.2, 1.0, 0.75], [-1.2, 2.6, 0.85], [1.2, 1.8, 1.25], [3.0, 3.2, 0.7], [-4.6, -0.4, 0.65], [0.4, -2.4, 0.8]].forEach(([dx, dz, r], i) => { const p = new THREE.Group(); const lp = mesh(new THREE.CircleGeometry(r, 28, 0.25, PI * 2 - 0.5), padM, 0, 0, 0, false); lp.rotation.x = -PI / 2; p.add(lp);
     if (i % 2 === 0) { const fl = new THREE.Group(); for (let k = 0; k < 6; k++) { const pe = mesh(new THREE.SphereGeometry(0.09, 10, 8), mat("#ffb8d8", 0.5)); pe.scale.set(0.5, 0.35, 1); pe.position.set(Math.cos(k) * 0.08, 0.06, Math.sin(k) * 0.08); pe.rotation.y = -k; fl.add(pe); } fl.add(mesh(new THREE.SphereGeometry(0.05, 10, 8), mat("#ffd23a", 0.5), 0, 0.08, 0)); fl.position.set(r * 0.3, 0, -r * 0.2); p.add(fl); }
     p.position.set(POND.x + dx, WATER_Y + 0.02, POND.z + dz); p.rotation.y = hash(i) * 6; scene.add(p); W.pads.push(p); });
-  for (let i = 0; i < 14; i++) { const a = hash(i * 3) * PI * 2, r = POND_R + 0.6 + hash(i) * 0.8; const x = POND.x + Math.cos(a) * r, z = POND.z + Math.sin(a) * r; if (Math.abs(a - 2.4) < 0.5) continue; for (let k = 0; k < 3; k++) { const reed = mesh(new THREE.CylinderGeometry(0.02, 0.03, 1.2 + hash(i * 7 + k) * 0.6, 5), mat("#5a8a3a", 0.7), x + k * 0.12, groundH(x, z) + 0.6, z + (hash(k + i) - 0.5) * 0.2); reed.rotation.z = (hash(i + k * 3) - 0.5) * 0.3; scene.add(reed);
+  for (let i = 0; i < 14; i++) { const a = hash(i * 3) * PI * 2, r = POND_R + 0.6 + hash(i) * 0.8; const x = POND.x + Math.cos(a) * r, z = POND.z + Math.sin(a) * r; if (Math.abs(a - 2.12) < 0.95) continue; for (let k = 0; k < 3; k++) { const reed = mesh(new THREE.CylinderGeometry(0.02, 0.03, 1.2 + hash(i * 7 + k) * 0.6, 5), mat("#5a8a3a", 0.7), x + k * 0.12, groundH(x, z) + 0.6, z + (hash(k + i) - 0.5) * 0.2); reed.rotation.z = (hash(i + k * 3) - 0.5) * 0.3; scene.add(reed);
     if (k === 1) { const top = mesh(new THREE.CapsuleGeometry(0.05, 0.2, 4, 8), mat("#7a4a2a", 0.8), x + 0.12, groundH(x, z) + 1.35, z); scene.add(top); } } }
 
   /* ---------- pass 2+3: fairy-tale trees, the clubhouse treehouse, rocks, fences ---------- */
@@ -112,7 +112,7 @@ export function makeValley(scene) {
   const tree = (x, z, s = 1, seed = 0, kind = "round", fruit = null) => { const t = kind === "pine" ? pineTree(s, seed) : kind === "birch" ? birchTree(s, seed) : roundTree(s, seed, kind === "blossom" ? BLOSSOM : LEAF[seed % LEAF.length], fruit);
     t.position.set(x, groundH(x, z) - 0.05, z); t.rotation.y = hash(seed * 11) * 6; t.userData = { s, kind }; scene.add(t); return t; };
   W.trees = []; let seed = 1;
-  const okSpot = (x, z) => isLand(x, z) && distToPath(x, z) > 3.2 && distToStream(x, z) > 2.6 && Math.hypot(x - POND.x, z - POND.z) > POND_R + 2.5 && Math.hypot(x - CLUB.x, z - CLUB.z) > 4 && Math.hypot(x - 1, z - 2) > 5 && Math.hypot(x - HILL.x, z - HILL.z) > 6.5;
+  const okSpot = (x, z) => isLand(x, z) && ZONES.every(([cx, cz, r]) => Math.hypot(x - cx, z - cz) > r + 1.5) && distToPath(x, z) > 3.2 && distToStream(x, z) > 2.6 && Math.hypot(x - POND.x, z - POND.z) > POND_R + 2.5 && Math.hypot(x - CLUB.x, z - CLUB.z) > 4 && Math.hypot(x - 1, z - 2) > 5 && Math.hypot(x - HILL.x, z - HILL.z) > 6.5;
   W.okSpot = okSpot;
   // groves: trees grow where a low-frequency noise is high (open meadows stay free for future buildings)
   for (let i = 0; i < 2400 && W.trees.length < 150; i++) { const x = ISLE.x + (hash(i * 3.7) - 0.5) * 120, z = ISLE.z + (hash(i * 5.3) - 0.5) * 120; if (!okSpot(x, z)) continue; const dens = vnoise(x * 0.07 + 11, z * 0.07 - 3); if (dens < 0.52 && hash(i * 17) > 0.06) continue;
@@ -208,7 +208,7 @@ export function makeValley(scene) {
     if (W.swing) W.swing.rotation.x = 0.12 * Math.sin(t * 1.4); };
   return W;
 }
-export const ZONES = [[0.5, 6.2, 6.5], [0.3, -38.5, 4.5], [11.0, -56.2, 5.5]];
+export const ZONES = [[0.5, 6.2, 6.5], [0.3, -38.5, 4.5], [10.0, -54.8, 7.5]];
 const zoneK = (x, z) => { let k = 1; for (const [cx, cz, r] of ZONES) { const d = Math.hypot(x - cx, z - cz); k = Math.min(k, clampK((d - r * 0.6) / (r * 0.4))); } return k; };
 function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 function clampK(v) { return Math.max(0, Math.min(1, v)); }

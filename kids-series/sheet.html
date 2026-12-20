@@ -2,16 +2,21 @@
 <script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script></head><body>
 <script type="module">
 import * as THREE from "three"; import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { makeLili, makeKlik, makeBob } from "./chars.js";
-const W = 1600, H = 1200; const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; document.body.appendChild(r.domElement);
+import { makeLili, makeKlik, makeBob, EXPR } from "./chars.js";
+const W = 1600, H = 1200; const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; document.body.appendChild(r.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color("#e9eef2"); const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
 const key = new THREE.DirectionalLight("#fff6ea", 2.2); key.position.set(2, 4, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 }); scene.add(key);
 scene.add(new THREE.HemisphereLight("#ffffff", "#b8c0c8", 0.6));
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.18 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 const chars = [makeKlik(), makeLili(), makeBob()]; chars.forEach((c) => { scene.add(c); c.visible = false; });
-const views = [0, Math.PI / 2, -Math.PI / 2, Math.PI]; const cam = new THREE.PerspectiveCamera(22, (W / 4) / (H / 3), 0.1, 50);
+const Q = new URLSearchParams(location.search); const EX = Q.get("expr"); const ALL = Q.get("all"); const NAMES = Object.keys(EXPR);
+const FACES = [{ smile: 1, mouthOpen: 0.25, happy: 0.3 }, { wide: 1, brow: 1, smile: 0.3, oo: 1, mouthOpen: 0.5, look: [0.6, 0.3] }, { brow: -1, smile: -0.8, open: 0.75, look: [0, -0.6] }, { angry: 1, smile: -0.4, open: 0.8, mouthOpen: 0.2 }];
+const views = EX ? [0.35, 0.35, 0.35, 0.35] : [0, Math.PI / 2, -Math.PI / 2, Math.PI]; const cam = new THREE.PerspectiveCamera(22, (W / 4) / (H / 3), 0.1, 50);
 r.setScissorTest(true);
-chars.forEach((c, row) => { c.visible = true; const bb = new THREE.Box3().setFromObject(c); const h = Math.max(bb.max.y, (bb.max.x - bb.min.x) * 0.75); views.forEach((ry, col) => { c.rotation.y = ry; const vx = col * W / 4, vy = (2 - row) * H / 3;
-  r.setViewport(vx, vy, W / 4, H / 3); r.setScissor(vx, vy, W / 4, H / 3); const d = h * 2.9 + 0.6; cam.position.set(0, h * 0.55, d); cam.lookAt(0, h * 0.47, 0); r.render(scene, cam); }); c.visible = false; c.rotation.y = 0; });
+chars.forEach((c, row) => { c.visible = true; const bb = new THREE.Box3().setFromObject(c); const h = Math.max(bb.max.y, (bb.max.x - bb.min.x) * 0.75); views.forEach((ry, col) => { c.rotation.y = ry; const rg = c.userData.rig; if (rg) rg.face(EX ? FACES[col] : { smile: 1, mouthOpen: 0.3, happy: 0.2 }); const vx = col * W / 4, vy = (2 - row) * H / 3;
+  r.setViewport(vx, vy, W / 4, H / 3); r.setScissor(vx, vy, W / 4, H / 3); const d = EX ? h * 1.6 + 0.3 : h * 2.9 + 0.6; const ly = EX ? h * 0.7 : h * 0.47; cam.position.set(0, ly + 0.05, d); cam.lookAt(0, ly, 0); r.render(scene, cam); }); c.visible = false; c.rotation.y = 0; });
+if (ALL) { r.setSize(W, H); r.setScissorTest(true); const c = chars[+ALL]; c.visible = true; const bb = new THREE.Box3().setFromObject(c); const h = Math.max(bb.max.y, (bb.max.x - bb.min.x) * 0.75); const cam2 = new THREE.PerspectiveCamera(18, (W / 5) / (H / 3), 0.1, 50); const rg = c.userData.rig;
+  NAMES.forEach((n, i) => { const col = i % 5, row = Math.floor(i / 5); c.rotation.y = 0.25; rg.face(rg.expr(n, 1)); const vx = col * W / 5, vy = (2 - row) * H / 3; r.setViewport(vx, vy, W / 5, H / 3); r.setScissor(vx, vy, W / 5, H / 3); const ly = h * 0.72; cam2.position.set(0, ly + 0.05, h * 2.3 + 0.5); cam2.lookAt(0, ly, 0); r.render(scene, cam2); });
+  const lab = document.createElement("div"); lab.style.cssText = "position:absolute;left:0;top:0;width:1600px;height:1200px;display:grid;grid-template-columns:repeat(5,1fr);font:bold 22px sans-serif;color:#234"; NAMES.forEach((n) => { const d = document.createElement("div"); d.textContent = n; d.style.padding = "8px"; lab.appendChild(d); }); document.body.appendChild(lab); }
 window.done = true;
 </script></body></html>
