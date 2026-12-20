@@ -1,0 +1,203 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  }
+ },
+ "prefix": "vop4",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "klik",
+   "t0": 0.6,
+   "text": "Ahh... sunshine. A perfect day for a crab."
+  },
+  {
+   "who": "klik",
+   "t0": 3.6,
+   "text": "Hey! Who did that?"
+  },
+  {
+   "who": "bob",
+   "t0": 9.2,
+   "text": "Rain! Quick, everybody to the workshop!"
+  },
+  {
+   "who": "lili",
+   "t0": 11.8,
+   "text": "Wait! My gadgets are still outside!"
+  },
+  {
+   "who": "bob",
+   "t0": 14.6,
+   "text": "I'll save your papers!"
+  },
+  {
+   "who": "bob",
+   "t0": 17.6,
+   "text": "Brrr! The roof made a waterfall!"
+  },
+  {
+   "who": "klik",
+   "t0": 20.4,
+   "text": "Puddles! I love puddles!"
+  },
+  {
+   "who": "lili",
+   "t0": 22.6,
+   "text": "The rain runs off the roof... right onto my workbench."
+  },
+  {
+   "who": "lili",
+   "t0": 26.4,
+   "text": "How can we catch the rain from the roof?"
+  },
+  {
+   "who": "bob",
+   "t0": 32.0,
+   "text": "I know! A bucket on my head!"
+  },
+  {
+   "who": "klik",
+   "t0": 36.4,
+   "text": "Ha! Now you're a fountain!"
+  },
+  {
+   "who": "lili",
+   "t0": 38.8,
+   "text": "Bob, that's it! We catch it... but up high!"
+  },
+  {
+   "who": "lili",
+   "t0": 42.6,
+   "text": "A gutter! It runs under the roof and carries the water down into a barrel."
+  },
+  {
+   "who": "bob",
+   "t0": 47.6,
+   "text": "And we can use the rain water later!"
+  },
+  {
+   "who": "klik",
+   "t0": 50.2,
+   "text": "Let's build it! Clack clack!"
+  },
+  {
+   "who": "klik",
+   "t0": 55.6,
+   "text": "Whoa! Careful with that thing!"
+  },
+  {
+   "who": "bob",
+   "t0": 57.8,
+   "text": "Sorry, Klik!"
+  },
+  {
+   "who": "lili",
+   "t0": 62.4,
+   "text": "Three hooks, ready!"
+  },
+  {
+   "who": "lili",
+   "t0": 69.0,
+   "text": "A little slope, so the water runs to the front."
+  },
+  {
+   "who": "bob",
+   "t0": 77.0,
+   "text": "And now... the barrel!"
+  },
+  {
+   "who": "bob",
+   "t0": 83.6,
+   "text": "Oh no! Come back, barrel!"
+  },
+  {
+   "who": "klik",
+   "t0": 89.4,
+   "text": "Gotcha!"
+  },
+  {
+   "who": "lili",
+   "t0": 96.8,
+   "text": "Everything is ready. Let's see if it works..."
+  },
+  {
+   "who": "bob",
+   "t0": 102.4,
+   "text": "It works! No more waterfall!"
+  },
+  {
+   "who": "lili",
+   "t0": 105.0,
+   "text": "Every drop goes into the barrel."
+  },
+  {
+   "who": "klik",
+   "t0": 108.2,
+   "text": "Hello, water! Hello, me!"
+  },
+  {
+   "who": "klik",
+   "t0": 112.8,
+   "text": "It's... very wet in there."
+  },
+  {
+   "who": "lili",
+   "t0": 118.6,
+   "text": "Listen! The rain stopped!"
+  },
+  {
+   "who": "bob",
+   "t0": 125.4,
+   "text": "Look! A rainbow!"
+  },
+  {
+   "who": "lili",
+   "t0": 131.6,
+   "text": "Bob!"
+  },
+  {
+   "who": "bob",
+   "t0": 132.6,
+   "text": "Puddles are the best part!"
+  },
+  {
+   "who": "lili",
+   "t0": 139.8,
+   "text": "Rain water from our barrel... for the flowers!"
+  },
+  {
+   "who": "bob",
+   "t0": 147.0,
+   "text": "Look, they're smiling!"
+  },
+  {
+   "who": "klik",
+   "t0": 149.6,
+   "text": "Rain is a gift!"
+  },
+  {
+   "who": "lili",
+   "t0": 152.2,
+   "text": "And our workbench stays dry."
+  },
+  {
+   "who": "bob",
+   "t0": 155.4,
+   "text": "Next time it rains, I'm bringing a bigger bucket!"
+  }
+ ]
+}
