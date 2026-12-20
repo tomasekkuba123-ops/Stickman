@@ -1,0 +1,233 @@
+{
+"voices": {
+"bob": {
+"voice": "am_puck",
+"pitch": 1.22,
+"speed": 0.98
+},
+"lili": {
+"voice": "af_bella",
+"pitch": 1.16,
+"speed": 0.92
+},
+"klik": {
+"voice": "am_echo",
+"pitch": 1.06,
+"speed": 0.9
+}
+},
+"prefix": "vop2",
+"room": "outdoor",
+"lines": [
+{
+"who": "bob",
+"t0": 1.0,
+"text": "Whoa... whoa... whoooa!"
+},
+{
+"who": "bob",
+"t0": 9.2,
+"text": "I'm okay! I'm okay!"
+},
+{
+"who": "lili",
+"t0": 11.8,
+"text": "That old log is too wobbly, Bob."
+},
+{
+"who": "klik",
+"t0": 14.6,
+"text": "Look! Blueberries! Over there!"
+},
+{
+"who": "bob",
+"t0": 17.6,
+"text": "Yummy! We have to get across!"
+},
+{
+"who": "lili",
+"t0": 20.4,
+"text": "We need a bridge."
+},
+{
+"who": "bob",
+"t0": 24.0,
+"text": "I have a plan!"
+},
+{
+"who": "bob",
+"t0": 26.2,
+"text": "One big jump with a long stick!"
+},
+{
+"who": "bob",
+"t0": 31.0,
+"text": "Here I gooo!"
+},
+{
+"who": "klik",
+"t0": 38.4,
+"text": "Wow! Again! Again!"
+},
+{
+"who": "bob",
+"t0": 40.8,
+"text": "Um... maybe not."
+},
+{
+"who": "lili",
+"t0": 43.6,
+"text": "I've got an idea!"
+},
+{
+"who": "lili",
+"t0": 46.0,
+"text": "Planks, a hammer... and lots of nails!"
+},
+{
+"who": "lili",
+"t0": 49.6,
+"text": "Klik, you are strong. Can you carry the wood?"
+},
+{
+"who": "klik",
+"t0": 53.2,
+"text": "Yes! I am super strong!"
+},
+{
+"who": "bob",
+"t0": 58.6,
+"text": "Careful, Klik!"
+},
+{
+"who": "klik",
+"t0": 61.4,
+"text": "Gentle... gentle..."
+},
+{
+"who": "lili",
+"t0": 67.0,
+"text": "Bob, one more plank, please!"
+},
+{
+"who": "bob",
+"t0": 69.6,
+"text": "Here you go!"
+},
+{
+"who": "lili",
+"t0": 75.0,
+"text": "Tap, tap, tap!"
+},
+{
+"who": "lili",
+"t0": 84.0,
+"text": "Ta-da! Our new bridge!"
+},
+{
+"who": "bob",
+"t0": 86.6,
+"text": "Hooray! Let's go!"
+},
+{
+"who": "klik",
+"t0": 89.0,
+"text": "Wait! I will test it first!"
+},
+{
+"who": "klik",
+"t0": 95.6,
+"text": "Oopsie!"
+},
+{
+"who": "bob",
+"t0": 97.4,
+"text": "Hmm... where did the plank go?"
+},
+{
+"who": "klik",
+"t0": 100.0,
+"text": "Don't worry! I'll help!"
+},
+{
+"who": "bob",
+"t0": 102.6,
+"text": "Whoaaa!"
+},
+{
+"who": "bob",
+"t0": 106.4,
+"text": "I'm okay! I'm okay!"
+},
+{
+"who": "lili",
+"t0": 109.0,
+"text": "Bob! You made it across!"
+},
+{
+"who": "lili",
+"t0": 112.2,
+"text": "Oh no! Our plank is floating away!"
+},
+{
+"who": "lili",
+"t0": 115.4,
+"text": "Can you see the plank? Where is it?"
+},
+{
+"who": "klik",
+"t0": 121.0,
+"text": "There! It's stuck on the rocks!"
+},
+{
+"who": "bob",
+"t0": 124.0,
+"text": "Let's make a plan... together!"
+},
+{
+"who": "bob",
+"t0": 131.6,
+"text": "Got it! Catch, Klik!"
+},
+{
+"who": "klik",
+"t0": 135.6,
+"text": "Got it! Now... gently."
+},
+{
+"who": "lili",
+"t0": 142.6,
+"text": "Bob! Catch the rope!"
+},
+{
+"who": "lili",
+"t0": 149.4,
+"text": "Now it is safe!"
+},
+{
+"who": "klik",
+"t0": 156.0,
+"text": "Strong is good... but gentle is better!"
+},
+{
+"who": "bob",
+"t0": 162.6,
+"text": "Mmm! Blueberry pie!"
+},
+{
+"who": "lili",
+"t0": 165.6,
+"text": "We did it together!"
+},
+{
+"who": "bob",
+"t0": 168.6,
+"text": "Next plan... together!"
+},
+{
+"who": "bob",
+"t0": 183.6,
+"text": "My helmet! Not again!"
+}
+]
+}

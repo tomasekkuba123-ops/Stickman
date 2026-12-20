@@ -80,4 +80,24 @@ save('roll',x*np.minimum(t/0.2,1))
 t=T(0.5); m=lp(noise(0.5),0.25)*(np.sin(2*np.pi*7*t)>0)*np.exp(-t*2); save('munch',m)
 # pop (small)
 t=T(0.15); save('pop2',np.sin(2*np.pi*np.cumsum(900*np.exp(-t*30)+300)/SR)*adsr(t,0.001,0.03))
+
+# ---- EP2 additions ----
+# hammer tap on wood
+t=T(0.18); save('tap',(np.sin(2*np.pi*1150*t)*np.exp(-t/0.012)+0.7*np.sin(2*np.pi*430*t)*np.exp(-t/0.035)+0.4*noise(0.18)*np.exp(-t/0.006)))
+# plank clack (wood drop)
+t=T(0.4); save('clack',(np.sin(2*np.pi*260*t)+0.8*np.sin(2*np.pi*610*t)*np.exp(-t/0.03)+0.5*lp(noise(0.4),0.4))*adsr(t,0.001,0.07))
+# mud splat
+t=T(0.6); x=lp(noise(0.6),0.12)*adsr(t,0.004,0.12)*3+0.6*np.sin(2*np.pi*np.cumsum(160*np.exp(-t*8)+40)/SR)*adsr(t,0.003,0.1)
+for k in range(6): tt=T(0.05); i=int(rng.uniform(0.08,0.4)*SR); x[i:i+len(tt)]+=0.35*lp(noise(0.05),0.3)*np.exp(-tt/0.01)
+save('splat',x)
+# bush rustle 1.2 s
+t=T(1.2); x=noise(1.2)-lp(noise(1.2),0.05); env=np.abs(np.sin(2*np.pi*5*t))**2*np.exp(-t*1.6); save('rustle',lp(x,0.5)*env)
+# goose honk
+t=T(0.38); f0=330+40*np.sin(np.pi*t/0.38); ph=np.cumsum(f0)/SR; x=np.sign(np.sin(2*np.pi*ph))*0.5+np.sin(2*np.pi*2*ph)*0.4; save('honk',lp(x,0.25)*adsr(t,0.02,0.15)*(1+0.3*np.sin(2*np.pi*30*t)))
+# gosling peep
+t=T(0.16); save('peep',np.sin(2*np.pi*np.cumsum(2600+900*np.sin(np.pi*t/0.16))/SR)*np.sin(np.pi*t/0.16)**2)
+# bridge creak/wobble
+t=T(0.9); fr=np.sin(2*np.pi*np.cumsum(110+50*np.sin(t*9))/SR); save('creak',lp(np.sign(fr)*0.6+noise(0.9)*0.2,0.2)*np.sin(np.pi*t/0.9)**2)
+# kid-question pause "ding" (soft)
+S2=np.zeros((int(1.0*SR),2)); place(S2,mallet(84,0.9,0.4,0.3),0,0.5); place(S2,mallet(91,0.9,0.4,0.3),0.12,0.4); save('ding',S2)
 print('ok', sorted(os.listdir(O)))
