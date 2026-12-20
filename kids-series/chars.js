@@ -15,13 +15,27 @@ const cap = (r, len, rs = 16) => new THREE.CapsuleGeometry(r, len, 8, rs);
 const seg = (parent, name, r0, r1, len, m, x = 0, y = 0, z = 0) => { const g = grp(parent, name, x, y, z); g.add(mesh(new THREE.CylinderGeometry(r0, r1, len, 18), m, 0, -len / 2, 0)); g.add(mesh(sph(r0, 16, 12), m)); return g; };
 const canvasTex = (w, h, draw, srgb = true) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
 
+/* ---------- v3 detail helpers: iris texture, fur shells, leather with stitching, fine skin bumps ---------- */
+const irisTex = (base, dark, light) => canvasTex(256, 256, (g, w, h) => { const c = w / 2; const gr = g.createRadialGradient(c, c, 10, c, c, c); gr.addColorStop(0, dark); gr.addColorStop(0.35, base); gr.addColorStop(0.78, light); gr.addColorStop(0.9, base); gr.addColorStop(1, dark); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++) { const a = hash(i * 3.3) * PI * 2, r0 = c * (0.3 + 0.2 * hash(i)), r1 = c * (0.75 + 0.2 * hash(i * 7)); g.strokeStyle = hash(i * 5) > 0.5 ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.16)"; g.lineWidth = 1 + 2 * hash(i * 9); g.beginPath(); g.moveTo(c + Math.cos(a) * r0, c + Math.sin(a) * r0); g.lineTo(c + Math.cos(a + 0.05) * r1, c + Math.sin(a + 0.05) * r1); g.stroke(); }
+  g.strokeStyle = "rgba(0,0,0,0.55)"; g.lineWidth = 10; g.beginPath(); g.arc(c, c, c - 6, 0, PI * 2); g.stroke(); }, true);
+const planarUV = (geo, r) => { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (2 * r) + 0.5, p.getY(i) / (2 * r) + 0.5); uv.needsUpdate = true; return geo; };
+const strandT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#000"; g.fillRect(0, 0, w, h); for (let i = 0; i < 5200; i++) { const v = Math.floor(120 + 135 * hash(i * 4.7)); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.arc(hash(i * 1.7) * w, hash(i * 3.9) * h, 0.9 + 0.9 * hash(i), 0, PI * 2); g.fill(); } }, false);
+function furShells(m, map, n = 4, len = 0.014, tint = "#ffffff", gap = 0.9) { // short soft fur: n alpha-tested shells over a sphere, open at the front (face / belly)
+  const r = m.geometry.parameters.radius || 0.2; strandT.repeat.set(7, 7); const geo = new THREE.SphereGeometry(r, 40, 30, PI / 2 + gap, PI * 2 - 2 * gap);
+  for (let k = 1; k <= n; k++) { const sm = new THREE.MeshStandardMaterial({ map, color: new THREE.Color(tint).multiplyScalar(0.9 + 0.1 * k / n), alphaMap: strandT, alphaTest: 0.25 + 0.6 * k / n, roughness: 0.95 });
+    const sh = new THREE.Mesh(geo, sm); sh.scale.setScalar(1 + (len * k) / (n * r)); sh.castShadow = false; sh.receiveShadow = true; m.add(sh); } }
+const leatherT = (base, stitch, rep = 1) => { const t = canvasTex(256, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { g.fillStyle = hash(i) > 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.07)"; g.beginPath(); g.arc(hash(i * 2.3) * w, hash(i * 5.1) * h, 1 + 3 * hash(i * 7), 0, PI * 2); g.fill(); }
+  if (stitch) { g.strokeStyle = stitch; g.lineWidth = 4; g.setLineDash([10, 8]); g.strokeRect(16, 16, w - 32, h - 32); } }); t.repeat.set(rep, rep); return t; };
+const bumpT = (n, sz) => canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#808080"; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const x = hash(i * 1.1) * w, y = hash(i * 2.9) * h, r = sz * (0.5 + hash(i * 4.3)); const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, hash(i) > 0.3 ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.4)"); gr.addColorStop(1, "rgba(128,128,128,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); } }, false);
+
 /* ---------- shared face parts ---------- */
 // eye: ball + iris on an aim group (look) + upper / lower lids in skin colour
 function makeEye(parent, name, x, y, z, r, o) {
   const e = grp(parent, name, x, y, z); e.add(mesh(sph(r), o.sclera));
-  const aim = grp(e, "Aim"); const ir = o.iris ? mesh(sph(r * 0.6, 24, 16), o.iris, 0, 0, r * 0.83) : null; if (ir) { ir.scale.z = 0.3; aim.add(ir); }
+  const aim = grp(e, "Aim"); const ir = o.iris ? mesh(planarUV(sph(r * 0.6, 32, 20), r * 0.6), o.iris, 0, 0, r * 0.83) : null; if (ir) { ir.scale.z = 0.3; aim.add(ir); }
   const pu = mesh(sph(r * (o.pupilK || 0.38), 20, 14), o.pupil, 0, 0, r * 0.93); pu.scale.z = 0.28; aim.add(pu);
-  aim.add(mesh(sph(r * 0.12, 10, 8), o.shine, r * 0.2, r * 0.22, r * 0.88)); aim.add(mesh(sph(r * 0.06, 8, 6), o.shine, -r * 0.13, -r * 0.15, r * 0.95));
+  aim.add(mesh(sph(r * 0.14, 12, 10), o.shine, r * 0.22, r * 0.24, r * 0.88)); { const soft = mesh(sph(r * 0.3, 16, 12), o.glow || o.shine, -r * 0.05, -r * 0.3, r * 0.82); soft.scale.z = 0.2; soft.castShadow = false; if (o.glow) aim.add(soft); } aim.add(mesh(sph(r * 0.06, 8, 6), o.shine, -r * 0.13, -r * 0.15, r * 0.95));
   const lidU = mesh(new THREE.SphereGeometry(r * 1.12, 32, 12, 0, PI * 2, 0, PI / 2), o.lid); lidU.castShadow = false; e.add(lidU);
   const lidL = mesh(new THREE.SphereGeometry(r * 1.11, 32, 12, 0, PI * 2, PI / 2, PI / 2), o.lid); lidL.castShadow = false; e.add(lidL);
   e.userData = { aim, lidU, lidL, r }; return e;
@@ -75,9 +89,10 @@ function gaitLeg(phase, side, amp, run) { const p = phase * PI * 2 + (side > 0 ?
 export function makeLili() {
   const spotT = canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#6AB03A"; g.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(70,140,40,${0.25 + 0.2 * hash(i)})`; g.beginPath(); g.arc(hash(i * 3) * w, hash(i * 7) * h, 6 + 16 * hash(i * 11), 0, PI * 2); g.fill(); }
     for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(255,255,255,${0.04 * hash(i * 5)})`; g.fillRect(hash(i * 13) * w, hash(i * 17) * h, 2, 2); } });
-  const M = { skin: mat("#ffffff", 0.38, 0, { map: spotT, clearcoat: 0.55, clearcoatRoughness: 0.35, sheen: 0.3, sheenColor: new THREE.Color("#c8f0a0") }), belly: mat("#D7E69C", 0.5, 0, { sheen: 0.4, sheenColor: new THREE.Color("#ffffe0") }),
+  const skinB = bumpT(900, 7); skinB.repeat.set(3, 3);
+  const M = { skin: mat("#ffffff", 0.42, 0, { map: spotT, bumpMap: skinB, bumpScale: 0.6, clearcoat: 0.7, clearcoatRoughness: 0.28, sheen: 0.45, sheenRoughness: 0.4, sheenColor: new THREE.Color("#d8ffb0") }), belly: mat("#D7E69C", 0.5, 0, { sheen: 0.4, sheenColor: new THREE.Color("#ffffe0") }),
     frame: mat("#6B4226", 0.4, 0.05, { clearcoat: 0.6 }), lens: mat("#E0F7FA", 0.03, 0, { transparent: true, opacity: 0.12, depthWrite: false, clearcoat: 1 }),
-    pack: mat("#8D5524", 0.72, 0, { sheen: 0.5, sheenColor: new THREE.Color("#c89060") }), pack2: mat("#6e3f18", 0.75), buckle: mat("#B0BEC5", 0.28, 0.85), sclera: mat("#FFFFFF", 0.1, 0, { clearcoat: 1 }), iris: mat("#4E8A2E", 0.15, 0, { clearcoat: 1 }),
+    pack: mat("#ffffff", 0.7, 0, { map: leatherT("#8D5524", "rgba(240,210,160,0.8)"), sheen: 0.5, sheenColor: new THREE.Color("#c89060") }), pack2: mat("#ffffff", 0.72, 0, { map: leatherT("#6e3f18", "rgba(230,190,140,0.7)") }), buckle: mat("#B0BEC5", 0.28, 0.85), sclera: mat("#FFFFFF", 0.1, 0, { clearcoat: 1 }), iris: mat("#ffffff", 0.15, 0, { map: irisTex("#3f8a1e", "#163208", "#86cc3c"), clearcoat: 1, clearcoatRoughness: 0.02 }), glow: new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.1, depthWrite: false }),
     pupil: mat("#111111", 0.05, 0, { clearcoat: 1 }), shine: new THREE.MeshBasicMaterial({ color: "#ffffff" }), cavity: mat("#5C1B22", 0.75, 0, { side: THREE.DoubleSide }), teeth: mat("#FAF9F6", 0.3, 0, { clearcoat: 0.6 }), tongue: mat("#E86A7A", 0.55), brow: mat("#3f7a22", 0.6) };
   const root = grp(null, "Root"), P = {};
   const hips = P.hips = grp(root, "Hips", 0, 0.32, 0);
@@ -99,11 +114,12 @@ export function makeLili() {
   const hd = mesh(sph(0.22), M.skin, 0, 0.09, 0.02); hd.scale.set(1.08, 0.74, 0.86); head.add(hd);
   const jaw = mesh(sph(0.2), M.belly, 0, 0.02, 0.05); jaw.scale.set(1.04, 0.45, 0.82); head.add(jaw);
   for (const s of [-1, 1]) head.add(mesh(sph(0.105), M.skin, s * 0.12, 0.215, 0.03));
-  const EO = { sclera: M.sclera, iris: M.iris, pupil: M.pupil, shine: M.shine, lid: M.skin, pupilK: 0.34 };
+  const EO = { sclera: M.sclera, iris: M.iris, pupil: M.pupil, shine: M.shine, glow: M.glow, lid: M.skin, pupilK: 0.34 };
   P.eyeL = makeEye(head, "LeftEye", 0.12, 0.225, 0.085, 0.09, EO); P.eyeR = makeEye(head, "RightEye", -0.12, 0.225, 0.085, 0.09, EO);
   P.browL = makeBrow(head, 0.12, 0.335, 0.1, 0.07, 0.013, M.brow, 1); P.browR = makeBrow(head, -0.12, 0.335, 0.1, 0.07, 0.013, M.brow, -1);
   const gog = P.goggles = grp(head, "Goggles", 0, 0.225, 0.19); const gg = grp(gog, "Frame"); P.gogFrame = gg;
   for (const s of [-1, 1]) { gg.add(mesh(new THREE.TorusGeometry(0.108, 0.02, 14, 44), M.frame, s * 0.12, 0, 0)); const ln = mesh(new THREE.CircleGeometry(0.1, 36), M.lens, s * 0.12, 0, 0.004); ln.castShadow = false; gg.add(ln);
+    { const hl = mesh(new THREE.RingGeometry(0.068, 0.082, 24, 1, 0.5, 1.1), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }), s * 0.12, 0, 0.006); hl.castShadow = false; gg.add(hl); }
     const tp = mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.29, 8), M.frame, s * 0.222, 0.01, -0.14); tp.rotation.x = PI / 2; tp.rotation.y = s * 0.15; gg.add(tp); gg.add(mesh(sph(0.016), M.frame, s * 0.225, 0.0, 0.0)); }
   const br = mesh(new THREE.TorusGeometry(0.03, 0.013, 8, 16, PI), M.frame, 0, 0.005, 0.0); gg.add(br);
   for (const s of [-1, 1]) { const bl = mesh(sph(0.03), mat("#ff8f9a", 0.7, 0, { transparent: true, opacity: 0, depthWrite: false }), s * 0.2, 0.075, 0.125); bl.scale.set(1.3, 0.7, 0.3); bl.rotation.y = s * 0.75; bl.castShadow = false; head.add(bl); (P.blush = P.blush || []).push(bl); bl.userData.base = 0; }
@@ -129,8 +145,9 @@ export function makeKlik() {
   const hexT = canvasTex(512, 256, (g, w, h) => { g.fillStyle = "#E34227"; g.fillRect(0, 0, w, h); const R = 30; g.lineWidth = 5; for (let row = -1; row < 7; row++) for (let col = -1; col < 12; col++) { const cx = col * R * 1.73 + (row % 2) * R * 0.866, cy = row * R * 1.5;
       g.beginPath(); for (let k = 0; k < 6; k++) { const a = PI / 6 + k * PI / 3; g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); } g.closePath(); g.fillStyle = `hsl(${8 + 4 * hash(row * 9 + col)},${72 + 8 * hash(col)}%,${50 + 6 * hash(row + col * 3)}%)`; g.fill(); g.strokeStyle = "#a82a14"; g.stroke(); } });
   const hexB = canvasTex(512, 256, (g, w, h) => { g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); const R = 30; g.lineWidth = 7; g.strokeStyle = "#000"; for (let row = -1; row < 7; row++) for (let col = -1; col < 12; col++) { const cx = col * R * 1.73 + (row % 2) * R * 0.866, cy = row * R * 1.5; g.beginPath(); for (let k = 0; k < 6; k++) { const a = PI / 6 + k * PI / 3; g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); } g.closePath(); g.stroke(); } }, false);
-  const M = { shell: mat("#E34227", 0.32, 0.03, { flatShading: true, clearcoat: 0.7, clearcoatRoughness: 0.25 }), hex: mat("#ffffff", 0.3, 0.03, { map: hexT, bumpMap: hexB, bumpScale: 2.2, flatShading: true, clearcoat: 0.8, clearcoatRoughness: 0.2 }),
-    tan: mat("#DDA874", 0.6, 0, { flatShading: true }), glove: mat("#F4C430", 0.28, 0.05, { clearcoat: 0.9, clearcoatRoughness: 0.2 }), cuff: mat("#fff8e8", 0.5), white: mat("#FFFFFF", 0.1, 0, { clearcoat: 1 }), pupil: mat("#111111", 0.05),
+  const gloveB = bumpT(700, 5); gloveB.repeat.set(2, 2);
+  const M = { shell: mat("#E34227", 0.24, 0.03, { flatShading: true, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.35 }), hex: mat("#ffffff", 0.22, 0.03, { map: hexT, bumpMap: hexB, bumpScale: 2.2, flatShading: true, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.35 }),
+    tan: mat("#DDA874", 0.6, 0, { flatShading: true }), glove: mat("#F4C430", 0.3, 0.05, { bumpMap: gloveB, bumpScale: 0.35, clearcoat: 0.9, clearcoatRoughness: 0.15 }), cuff: mat("#fff8e8", 0.5), white: mat("#FFFFFF", 0.1, 0, { clearcoat: 1 }), pupil: mat("#111111", 0.05),
     shine: new THREE.MeshBasicMaterial({ color: "#ffffff" }), cavity: mat("#4a1418", 0.8, 0, { side: THREE.DoubleSide }), teeth: mat("#FAF9F6", 0.3), tongue: mat("#E86A7A", 0.55), brow: mat("#a82a14", 0.5) };
   const root = grp(null, "Root"), P = {};
   const hips = P.hips = grp(root, "Hips", 0, 0.28, 0); const body = P.body = grp(hips, "ShellBody");
@@ -159,7 +176,9 @@ export function makeKlik() {
   { const { a, fo } = armBase("LeftClawArm", 1); P.clawL = a; const gl = P.glove = grp(fo, "BoxingGlove", 0, 0.08, 0); gl.rotation.z = -0.12;
     gl.add(mesh(new THREE.CylinderGeometry(0.062, 0.058, 0.075, 24), M.cuff, 0, 0.025, 0)); for (const y of [0.0, 0.05]) { const r_ = mesh(new THREE.TorusGeometry(0.061, 0.006, 6, 24), M.glove, 0, y, 0); r_.rotation.x = PI / 2; gl.add(r_); }
     const fist = mesh(new RoundedBoxGeometry(0.17, 0.19, 0.16, 6, 0.078), M.glove, 0, 0.15, 0.0); gl.add(fist); const knk = mesh(sph(0.085), M.glove, 0, 0.21, 0.02); knk.scale.set(1.0, 0.7, 0.95); gl.add(knk);
-    const th = mesh(cap(0.034, 0.06), M.glove, -0.078, 0.12, 0.045); th.rotation.z = 0.5; gl.add(th); gl.add(mesh(new THREE.TorusGeometry(0.05, 0.007, 6, 18, PI), mat("#d8a418", 0.4), 0, 0.2, 0.08)); }
+    const th = mesh(cap(0.034, 0.06), M.glove, -0.078, 0.12, 0.045); th.rotation.z = 0.5; gl.add(th); gl.add(mesh(new THREE.TorusGeometry(0.05, 0.007, 6, 18, PI), mat("#d8a418", 0.4), 0, 0.2, 0.08));
+    { const seam = mesh(new THREE.TorusGeometry(0.083, 0.004, 6, 40), mat("#c8961a", 0.5), 0, 0.15, 0); seam.rotation.y = PI / 2; seam.scale.set(1, 1.12, 1); gl.add(seam); const lace = mat("#fff8e8", 0.6);
+      for (let k = 0; k < 3; k++) for (const sd of [-1, 1]) { const l_ = mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.06, 6), lace, 0, 0.045 + k * 0.03, -0.062); l_.rotation.z = PI / 2 + sd * 0.45; gl.add(l_); } } }
   // 6 walking legs, 3 segments, pointed tips on the ground
   P.legs = [];
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const z = 0.085 - i * 0.085; const l = grp(body, `Leg${s > 0 ? "L" : "R"}${i}`, s * 0.17, -0.07, z); l.rotation.y = s * (i - 1) * -0.4;
@@ -182,12 +201,12 @@ export function makeBob() {
   beltT.repeat.set(4, 1);
   const M = { fur: mat("#ffffff", 0.85, 0, { map: furT, bumpMap: furB, bumpScale: 1.4, sheen: 0.8, sheenRoughness: 0.5, sheenColor: new THREE.Color("#ffd8a8") }), fur2: mat("#ffffff", 0.9, 0, { map: fur2T, sheen: 0.8, sheenColor: new THREE.Color("#ffffff") }),
     pink: mat("#E8A2A2", 0.6, 0, { sheen: 0.4, sheenColor: new THREE.Color("#ffd0d0") }), hat: mat("#F5C71A", 0.25, 0.05, { clearcoat: 1, clearcoatRoughness: 0.12 }), hatD: mat("#e2b10c", 0.3, 0.05, { clearcoat: 1 }),
-    belt: mat("#ffffff", 0.55, 0, { map: beltT, sheen: 0.4, sheenColor: new THREE.Color("#c89060") }), beltP: mat("#7A4F2B", 0.6, 0, { sheen: 0.4, sheenColor: new THREE.Color("#c89060") }), buckle: mat("#9AA0A6", 0.25, 0.9),
-    white: mat("#FFFFFF", 0.1, 0, { clearcoat: 1 }), iris: mat("#4A2E1B", 0.15), pupil: mat("#111111", 0.05), shine: new THREE.MeshBasicMaterial({ color: "#ffffff" }),
-    cavity: mat("#4D1519", 0.8, 0, { side: THREE.DoubleSide }), teeth: mat("#FAF9F6", 0.3, 0, { clearcoat: 0.6 }), tongue: mat("#E86A7A", 0.55), brow: mat("#8a5a30", 0.7) };
+    belt: mat("#ffffff", 0.55, 0, { map: beltT, sheen: 0.4, sheenColor: new THREE.Color("#c89060") }), beltP: mat("#ffffff", 0.6, 0, { map: leatherT("#7A4F2B", "rgba(232,200,144,0.8)"), sheen: 0.4, sheenColor: new THREE.Color("#c89060") }), buckle: mat("#9AA0A6", 0.25, 0.9),
+    white: mat("#FFFFFF", 0.1, 0, { clearcoat: 1 }), iris: mat("#ffffff", 0.15, 0, { map: irisTex("#6a4026", "#24140a", "#b07a48"), clearcoat: 1, clearcoatRoughness: 0.02 }), pupil: mat("#111111", 0.05), shine: new THREE.MeshBasicMaterial({ color: "#ffffff" }),
+    glow: new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.22, depthWrite: false }), cavity: mat("#4D1519", 0.8, 0, { side: THREE.DoubleSide }), teeth: mat("#FAF9F6", 0.3, 0, { clearcoat: 0.6 }), tongue: mat("#E86A7A", 0.55), brow: mat("#8a5a30", 0.7) };
   const root = grp(null, "Root"), P = {};
   const hips = P.hips = grp(root, "Hips", 0, 0.11, 0); const body = P.body = grp(hips, "Body", 0, 0.24, 0);
-  const bd = mesh(sph(0.24, 40, 30), M.fur); bd.scale.set(1.05, 1.15, 1.0); body.add(bd);
+  const bd = mesh(sph(0.24, 40, 30), M.fur); bd.scale.set(1.05, 1.15, 1.0); body.add(bd); furShells(bd, furT, 4, 0.016, "#fff4e8");
   const bel = mesh(sph(0.2), M.fur2, 0, -0.02, 0.07); bel.scale.set(0.9, 1.1, 0.9); body.add(bel);
   P.tail = grp(body, "Tail", 0, -0.1, -0.22); P.tail.add(mesh(sph(0.045), M.fur));
   const tb = P.belt = grp(body, "ToolBelt", 0, -0.05, 0);
@@ -200,11 +219,11 @@ export function makeBob() {
       const k = 1 / Math.sqrt((d.x / 0.252) ** 2 + (d.y / 0.276) ** 2 + (d.z / (d.z > 0 ? 0.262 : 0.24)) ** 2); pts.push(d.multiplyScalar(k * 1.04)); }
     body.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 96, 0.016, 6, true), M.beltP)); body.add(mesh(new RoundedBoxGeometry(0.05, 0.04, 0.02, 2, 0.006), M.buckle, 0.08, 0.06, 0.262)); }
   const head = P.head = grp(body, "Head", 0, 0.22, 0);
-  const hd = mesh(sph(0.21, 40, 30), M.fur); hd.scale.set(1.1, 0.96, 1.0); head.add(hd);
+  const hd = mesh(sph(0.21, 40, 30), M.fur); hd.scale.set(1.1, 0.96, 1.0); head.add(hd); furShells(hd, furT, 4, 0.012, "#fff4e8", 0.75);
   for (const s of [-1, 1]) { const ch = mesh(sph(0.115), M.fur2, s * 0.115, -0.065, 0.115); ch.scale.set(1.08, 0.88, 0.85); head.add(ch); const blush = mesh(sph(0.03), mat("#f4a0a0", 0.7, 0, { transparent: true, opacity: 0.6 }), s * 0.14, -0.04, 0.2); blush.scale.set(1.3, 0.7, 0.3); blush.castShadow = false; head.add(blush); (P.blush = P.blush || []).push(blush); blush.userData.base = 0.45; }
   const muz = mesh(sph(0.09), M.fur2, 0, -0.05, 0.15); muz.scale.set(1.2, 0.8, 0.8); head.add(muz);
   for (const s of [-1, 1]) { const ear = mesh(sph(0.055), M.fur, s * 0.17, 0.1, -0.02); ear.scale.set(1, 1, 0.45); ear.rotation.z = -s * 0.5; head.add(ear); const ei = mesh(sph(0.035), M.pink, s * 0.172, 0.1, 0.0); ei.scale.set(1, 1, 0.3); ei.rotation.z = -s * 0.5; head.add(ei); }
-  const EO = { sclera: M.white, iris: M.iris, pupil: M.pupil, shine: M.shine, lid: M.fur, pupilK: 0.3 };
+  const EO = { sclera: M.white, iris: M.iris, pupil: M.pupil, shine: M.shine, glow: M.glow, lid: M.fur, pupilK: 0.3 };
   P.eyeL = makeEye(head, "LeftEye", 0.085, 0.035, 0.172, 0.046, EO); P.eyeR = makeEye(head, "RightEye", -0.085, 0.035, 0.172, 0.046, EO);
   P.browL = makeBrow(head, 0.088, 0.1, 0.19, 0.045, 0.011, M.brow, 1); P.browR = makeBrow(head, -0.088, 0.1, 0.19, 0.045, 0.011, M.brow, -1);
   P.nose = grp(head, "Nose", 0, -0.015, 0.218); { const n = mesh(sph(0.026), M.pink); n.scale.set(1.3, 0.8, 0.8); P.nose.add(n); P.nose.add(mesh(sph(0.007, 8, 6), M.shine, 0.008, 0.01, 0.018)); }
@@ -216,8 +235,10 @@ export function makeBob() {
   const visor = mesh(new THREE.CylinderGeometry(0.21, 0.225, 0.018, 48, 1, false, -PI / 2.6, PI / 1.3), M.hat, 0, 0.002, 0.07); visor.scale.set(1.04, 1, 1.25); hatG.add(visor);
   for (const x of [-0.06, 0, 0.06]) { const r = mesh(new THREE.TorusGeometry(0.222, 0.015, 8, 44, PI), M.hatD, x, 0, 0); r.rotation.y = PI / 2; r.scale.set(1, 1, 1); hatG.add(r); }
   { const r_ = mesh(new THREE.TorusGeometry(0.221, 0.012, 6, 56), M.hatD, 0, 0.025, 0); r_.rotation.x = PI / 2; hatG.add(r_); }
-  { const bd_ = mesh(new THREE.CircleGeometry(0.045, 24), new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, (g) => { g.fillStyle = "#ffffff"; g.beginPath(); g.arc(32, 32, 30, 0, PI * 2); g.fill(); g.fillStyle = "#e8562a"; g.font = "900 40px Arial"; g.textAlign = "center"; g.fillText("B", 32, 46); }) }));
-    bd_.position.set(0, 0.075, 0.21); bd_.rotation.x = -0.36; hatG.add(bd_); }
+  { const rim = mesh(new THREE.TorusGeometry(0.234, 0.009, 8, 64), M.hatD, 0, 0.004, 0); rim.rotation.x = PI / 2; hatG.add(rim); // rolled brim edge
+  }
+  { const bd_ = mesh(new THREE.CircleGeometry(0.045, 24), new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g) => { g.fillStyle = "#ffffff"; g.beginPath(); g.arc(64, 64, 62, 0, PI * 2); g.fill(); g.strokeStyle = "#c8401a"; g.lineWidth = 7; g.beginPath(); g.arc(64, 64, 54, 0, PI * 2); g.stroke(); g.fillStyle = "#d8461c"; g.font = "bold 84px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("B", 64, 70); }), roughness: 0.4 }));
+    bd_.position.set(0, 0.075, 0.238); bd_.rotation.x = -0.36; hatG.add(bd_); }
   const arm = (name, s) => { const a = grp(body, name, s * 0.22, 0.1, 0); const up = grp(a, "Upper"); up.add(mesh(new THREE.CylinderGeometry(0.05, 0.042, 0.16, 16), M.fur, 0, -0.08, 0)); up.add(mesh(sph(0.052), M.fur));
     const paw = grp(up, "Paw", 0, -0.18, 0); paw.add(mesh(sph(0.042), M.pink)); for (let f = -1; f <= 1; f++) paw.add(mesh(sph(0.017, 10, 8), M.pink, f * 0.021, -0.036, 0.01)); a.userData = { up, fo: up, paw, s }; return a; };
   P.armL = arm("LeftArm", 1); P.armR = arm("RightArm", -1);
