@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from "three"; import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { makeValley, makeProps, groundH, HILL, POND, CLUB } from "./valley.js"; import { makeBob, makeLili, makeKlik } from "./chars.js";
+const q = new URLSearchParams(location.search); const c = (q.get("cam")||"0,60,90,0,0,-40").split(",").map(Number);
+const r = new THREE.WebGLRenderer({antialias:true}); r.setSize(960,540); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.ACESFilmicToneMapping; document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); const pm=new THREE.PMREMGenerator(r); s.environment=pm.fromScene(new RoomEnvironment(),0.04).texture; s.environmentIntensity=0.4;
+const W = makeValley(s); const P = makeProps(s);
+const b=makeBob(), l=makeLili(), k=makeKlik(); [[b,-1],[l,0],[k,1.2]].forEach(([o,x])=>{o.position.set(x,groundH(x,6),6); s.add(o);});
+P.wagon.position.set(2.5,groundH(2.5,6),6); P.basket.position.set(-2.3,groundH(-2.3,6.5),6.5);
+const cam=new THREE.PerspectiveCamera(+(q.get("fov")||40),16/9,0.1,1500); cam.position.set(c[0],c[1],c[2]); cam.lookAt(c[3],c[4],c[5]);
+W.focus(new THREE.Vector3(c[3],c[4],c[5])); W.update(1); r.render(s,cam); window.done=true;
+</script></body></html>
