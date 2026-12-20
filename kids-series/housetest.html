@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from "three"; import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const q = new URLSearchParams(location.search); const C = await import("./chars.js"); const HK = await import("./house.js"); const { RoundedBoxGeometry } = await import("three/addons/geometries/RoundedBoxGeometry.js");
+const W = innerWidth, H = innerHeight; const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color("#bfe3f5"); const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.42;
+scene.add(new THREE.HemisphereLight("#cfe4ff", "#5f7f3a", 0.62)); const sun = new THREE.DirectionalLight("#ffeccc", 3.3); sun.position.set(-3, 5, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); scene.add(sun);
+const g = new THREE.Mesh(new THREE.CircleGeometry(6, 40), new THREE.MeshStandardMaterial({ color: "#7cc455", roughness: 0.9 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g);
+const K = HK.makeHouseKit(THREE, RoundedBoxGeometry); const HS = HK.cottage(THREE, K, { crab: q.get("crab") === "1" }); HS.group.position.set(0, 0.06, -1.6); scene.add(HS.group); if (q.get("open")) HS.parts.door.userData.pivot.rotation.y = -1.2;
+Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); sun.shadow.camera.updateProjectionMatrix();
+const cs = [C.makeBob(), C.makeLili(), C.makeKlik()]; cs.forEach((c, i) => { c.position.x = (i - 1) * 1.05; c.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(c); const R = c.userData.rig; R.pose({ t: 0, walk: 0, run: 0, phase: 0, jump: -1 }); R.face({ smile: 1, happy: 0.3, open: 1, look: [0, 0] }); });
+const cam = new THREE.PerspectiveCamera(24, W / H, 0.05, 100); const fx = q.get("f"); if (fx !== null) { const i = +fx, y = [0.62, 0.78, 0.45][i]; cam.fov = 17; cam.updateProjectionMatrix(); cam.position.set((i - 1) * 1.05 + 0.25, y + 0.12, 2.6); cam.lookAt((i - 1) * 1.05, y, 0); } else { const cp = (q.get("cam") || "2.2,1.6,4.4,0,0.9,-1.4,34").split(",").map(Number); cam.fov = cp[6]; cam.updateProjectionMatrix(); cam.position.set(cp[0], cp[1], cp[2]); cam.lookAt(cp[3], cp[4], cp[5]); } r.render(scene, cam); window.done = true;
+</script></body></html>
