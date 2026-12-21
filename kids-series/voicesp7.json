@@ -1,0 +1,264 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  }
+ },
+ "prefix": "vop7",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "klik",
+   "t0": 0.4,
+   "text": "Look at my kite! It's flying so high!"
+  },
+  {
+   "who": "bob",
+   "t0": 3.2,
+   "text": "Wow! Nice one, Klik!"
+  },
+  {
+   "who": "lili",
+   "t0": 9.8,
+   "text": "The wind is really strong today."
+  },
+  {
+   "who": "pip",
+   "t0": 12.2,
+   "text": "It's tickling my spikes!"
+  },
+  {
+   "who": "bob",
+   "t0": 15.0,
+   "text": "Hey! My helmet! Come back!"
+  },
+  {
+   "who": "bob",
+   "t0": 19.4,
+   "text": "Got you!",
+   "fx": "shout"
+  },
+  {
+   "who": "klik",
+   "t0": 22.4,
+   "text": "Whoa! Whoa! My string!"
+  },
+  {
+   "who": "klik",
+   "t0": 25.6,
+   "text": "Oh no! My kite is stuck in the tree!",
+   "fx": "tremble"
+  },
+  {
+   "who": "pip",
+   "t0": 28.8,
+   "text": "It's way up high..."
+  },
+  {
+   "who": "bob",
+   "t0": 30.6,
+   "text": "I'll get it! I'm a great jumper!"
+  },
+  {
+   "who": "klik",
+   "t0": 35.2,
+   "text": "Let me try! Claw... stretch!"
+  },
+  {
+   "who": "bob",
+   "t0": 39.6,
+   "text": "Oof. Too high for us."
+  },
+  {
+   "who": "lili",
+   "t0": 41.8,
+   "text": "Hmm... the wind took the kite up. Maybe the wind can help us bring it down!"
+  },
+  {
+   "who": "klik",
+   "t0": 47.0,
+   "text": "How?"
+  },
+  {
+   "who": "lili",
+   "t0": 48.0,
+   "text": "We build a windmill! It spins in the wind and pulls up a little lift!"
+  },
+  {
+   "who": "pip",
+   "t0": 53.0,
+   "text": "A lift? Up to the kite?"
+  },
+  {
+   "who": "bob",
+   "t0": 55.0,
+   "text": "A tall tower!"
+  },
+  {
+   "who": "bob",
+   "t0": 56.4,
+   "text": "Bottom!",
+   "fx": "shout"
+  },
+  {
+   "who": "bob",
+   "t0": 57.6,
+   "text": "Middle!",
+   "fx": "shout"
+  },
+  {
+   "who": "bob",
+   "t0": 58.8,
+   "text": "Top!",
+   "fx": "shout"
+  },
+  {
+   "who": "lili",
+   "t0": 60.2,
+   "text": "Now the sails. Red, yellow, blue and green!"
+  },
+  {
+   "who": "klik",
+   "t0": 64.8,
+   "text": "And I snip the rope. Snip, snap!"
+  },
+  {
+   "who": "pip",
+   "t0": 68.0,
+   "text": "And a soft leaf for the basket."
+  },
+  {
+   "who": "bob",
+   "t0": 70.6,
+   "text": "Uh-oh. It's not spinning."
+  },
+  {
+   "who": "klik",
+   "t0": 72.6,
+   "text": "The wind stopped!"
+  },
+  {
+   "who": "lili",
+   "t0": 74.4,
+   "text": "Everybody, blow!"
+  },
+  {
+   "who": "pip",
+   "t0": 79.2,
+   "text": "It moved! A tiny bit!"
+  },
+  {
+   "who": "klik",
+   "t0": 81.6,
+   "text": "Here comes the wind! Yeah!"
+  },
+  {
+   "who": "lili",
+   "t0": 84.0,
+   "text": "Now, who rides the lift?"
+  },
+  {
+   "who": "pip",
+   "t0": 86.2,
+   "text": "Me! I'm small and light. And... I'm brave now!"
+  },
+  {
+   "who": "bob",
+   "t0": 90.8,
+   "text": "Hold on tight, Pip!"
+  },
+  {
+   "who": "pip",
+   "t0": 95.0,
+   "text": "Wheee! I'm going up!"
+  },
+  {
+   "who": "pip",
+   "t0": 99.4,
+   "text": "I can see the whole island!"
+  },
+  {
+   "who": "pip",
+   "t0": 102.6,
+   "text": "Got it!",
+   "fx": "shout"
+  },
+  {
+   "who": "klik",
+   "t0": 104.8,
+   "text": "My kite! It's flying again!"
+  },
+  {
+   "who": "lili",
+   "t0": 107.4,
+   "text": "Bring it down slowly, Pip!"
+  },
+  {
+   "who": "pip",
+   "t0": 114.6,
+   "text": "Here you go, Klik!"
+  },
+  {
+   "who": "klik",
+   "t0": 117.0,
+   "text": "Thank you, Pip! You're so brave!"
+  },
+  {
+   "who": "bob",
+   "t0": 121.8,
+   "text": "Let's tie the kite to the windmill. Then it can fly all day!"
+  },
+  {
+   "who": "lili",
+   "t0": 128.4,
+   "text": "The windmill catches the wind... for everyone!"
+  },
+  {
+   "who": "bob",
+   "t0": 136.4,
+   "text": "Ha! It came back!"
+  },
+  {
+   "who": "klik",
+   "t0": 139.0,
+   "text": "Best. Kite day. Ever!"
+  },
+  {
+   "who": "pip",
+   "t0": 143.6,
+   "text": "The wind is going to sleep."
+  },
+  {
+   "who": "bob",
+   "t0": 146.2,
+   "text": "Me too. What a day..."
+  },
+  {
+   "who": "bob",
+   "t0": 149.2,
+   "text": "I wish I had my own cozy little burrow."
+  },
+  {
+   "who": "lili",
+   "t0": 152.6,
+   "text": "Hmm! That gives me an idea..."
+  }
+ ]
+}
