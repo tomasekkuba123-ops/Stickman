@@ -92,6 +92,9 @@ def overlay(img, fi, f, cuts):
     x0 = W / 2 - total_w / 2
     paste_center(cv, lab, x0 + lab.width / 2, 985)
     paste_center(cv, num, x0 + lab.width + 20 + num.width * sc / 2, 975, sc)
+    if fi == len(FR) - 1 and t >= 21.6:
+        q = cached('q', lambda: text_img('Which one was the most satisfying?', 64, WHITE, 6))
+        paste_center(cv, q, W / 2, 860, 1.0 + 0.2 * (1 - eoutback((t - 21.6) / 0.35)), min(1, (t - 21.6) / 0.2))
     wm = cached('wm', lambda: text_img('UNREAL TEXTURE LAB', 22, (235, 235, 235, 150), 0, SEMI))
     cv.alpha_composite(wm, (W - wm.width - 24, H - wm.height - 18))
     return cv.convert('RGB')

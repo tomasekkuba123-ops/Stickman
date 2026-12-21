@@ -46,13 +46,14 @@ def prof_straw(u):
 FR = {
     'lemon':      dict(L=1.35, R=0.50, prof=prof_lemon, juice='#F6E04A'),
     'pomegranate':dict(L=1.02, R=0.53, prof=prof_pome,  juice='#B80F2A'),
-    'apple':      dict(L=0.98, R=0.53, prof=prof_apple, juice='#F3E9B8'),
+    'apple':      dict(L=0.98, R=0.53, prof=prof_apple, juice='#E6CF7A'),
     'pineapple':  dict(L=1.90, R=0.55, prof=prof_pine,  juice='#F7D23A'),
     'strawberry': dict(L=1.12, R=0.50, prof=prof_straw, juice='#E0213A'),
 }
 F = FR[FRUIT]
 L, R, prof = F['L'], F['R'], F['prof']
 def rad(u): return R * prof(clamp(u, 0.0, 1.0))
+FLAT = 0.94   # fruit flattened where it rests on the table
 
 # ---------------------------------------------------------------- scene reset
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -165,7 +166,7 @@ def flesh_pome():
 def flesh_apple():
     nb = NB('flesh'); cx, cy, rr, a = polar(nb)
     n1 = nb.noise(nb.comb(cx, cy, 0.0), 6.0, 3.0, 0.6)
-    col = nb.mix(n1, hexc('#F1E3B6'), hexc('#F8F0D0'))
+    col = nb.mix(n1, hexc('#EBD9A0'), hexc('#F4E6BC'))
     col = nb.mix(nb.ss(rr, 0.78, 0.95), col, hexc('#EDE2A6'))
     star = nb.m('MULTIPLY', 0.30, nb.m('ADD', 1.0, nb.m('MULTIPLY', 0.28, nb.m('COSINE', nb.m('MULTIPLY', a, 5.0)))))
     dl = nb.m('ABSOLUTE', nb.m('SUBTRACT', rr, star))
@@ -270,8 +271,9 @@ def simple_mat(name, col, rough=0.4, metal=0.0, coat=0.0):
     return nb.mat
 
 def juice_mat():
-    nb = NB('juice'); nb.set('Base Color', hexc(F['juice'])); nb.set('Roughness', 0.03)
-    nb.set('Transmission Weight', 1.0); nb.set('IOR', 1.33)
+    nb = NB('juice'); nb.set('Base Color', hexc(F['juice'])); nb.set('Roughness', 0.04)
+    nb.set('Transmission Weight', 0.45); nb.set('IOR', 1.33); nb.set('Coat Weight', 0.5)
+    nb.set('Emission Color', hexc(F['juice'])); nb.set('Emission Strength', 0.4)
     return nb.mat
 
 FLESH = {'lemon': flesh_lemon, 'pomegranate': flesh_pome, 'apple': flesh_apple, 'pineapple': flesh_pine, 'strawberry': flesh_straw}
@@ -300,7 +302,7 @@ def piece(name, u0, u1, nseg=48, xcenter_u=None):
         ring = []
         for j in range(nseg):
             a = 2 * math.pi * j / nseg
-            y, z = r * math.cos(a), r * math.sin(a)
+            y, z = r * math.cos(a), max(r * math.sin(a), -FLAT * R)
             v = bm.verts.new((x - xc, y, z)); v[lfc] = (x / R, y / R, z / R); v[lcs] = (math.cos(a), math.sin(a), 0)
             ring.append(v)
         rings.append(ring)
@@ -315,8 +317,8 @@ def piece(name, u0, u1, nseg=48, xcenter_u=None):
         ring = []
         for j in range(nseg):
             a = 2 * math.pi * j / nseg
-            y, z = r * math.cos(a), r * math.sin(a)
-            v = bm.verts.new((x - xc, y, z)); v[lfc] = (x / R, y / R, z / R); v[lcs] = (math.cos(a), math.sin(a), 0)
+            y, z = r * math.cos(a), max(r * math.sin(a), -FLAT * R)
+            v = bm.verts.new((x - xc, y, z)); v[lfc] = (x / R, y / R, z / R); v[lcs] = (y / r, z / r, 0)
             ring.append(v)
         for j in range(nseg):
             f = bm.faces.new((c, ring[j], ring[(j + 1) % nseg]))
@@ -414,8 +416,8 @@ def make_knife():
     edge = nb.ss(oz, 0.07, 0.04)
     br = nb.noise(nb.comb(nb.m('MULTIPLY', oy, 0.5), nb.m('MULTIPLY', oz, 60.0), 0.0), 3.0)
     nb.set('Base Color', nb.mix(edge, hexc('#D5D9DD'), hexc('#F4F6F8')))
-    nb.set('Metallic', 1.0)
-    nb.set('Roughness', nb.m('ADD', nb.m('MULTIPLY', br, 0.08), nb.m('SUBTRACT', 0.30, nb.m('MULTIPLY', edge, 0.14))))
+    nb.set('Metallic', 0.82)
+    nb.set('Roughness', nb.m('ADD', nb.m('MULTIPLY', br, 0.08), nb.m('SUBTRACT', 0.34, nb.m('MULTIPLY', edge, 0.16))))
     me.materials.append(nb.mat)
     knife = bpy.data.objects.new('knife', me); link(knife)
     knife.rotation_mode = 'QUATERNION'
@@ -556,7 +558,7 @@ def knife_cut1(t):
 
 def halves_cut1(t, which):
     sgn = 1 if which == 'R' else -1
-    base = Vector(((xr if which == 'R' else xl) + L / 2, 0, R))
+    base = Vector(((xr if which == 'R' else xl) + L / 2, 0, FLAT * R))
     if t < TC: return base, Quaternion()
     p = (t - TC) / 0.55
     e = eoutback(p, 1.3)
@@ -670,10 +672,10 @@ def slice_pose(k, tau):
     umid = (u0 + u1) / 2
     tk = cuts[k]
     if tau < tk:
-        return Vector((feed(tau) - umid * L, 0, R)), Quaternion()
+        return Vector((feed(tau) - umid * L, 0, FLAT * R)), Quaternion()
     if tau < tk + DF:
         p = (tau - tk) / DF
-        start = Vector((ub[k + 1] * L - umid * L, 0, R))
+        start = Vector((ub[k + 1] * L - umid * L, 0, FLAT * R))
         end, qe = pile_pose(k, tk + DF)
         e = smooth(p)
         pos = start.lerp(end, e)
@@ -697,11 +699,11 @@ def slice_pose(k, tau):
 
 def heel_pose(tau):
     umid = (ub[NC] + 1.0) / 2
-    base = Vector((feed(tau) - umid * L, 0, R))
+    base = Vector((feed(tau) - umid * L, 0, FLAT * R))
     if tau <= DUR + 0.2: return base, Quaternion()
     e = smooth((tau - DUR - 0.2) / 0.9)
     target = FAN_C + Vector((0.0, -1.05, R))
-    target.z = R
+    target.z = FLAT * R
     q = Quaternion((0, 0, 1), -math.radians(80) * e)
     return base.lerp(target, e), q
 
@@ -737,9 +739,9 @@ def cam_pose(t):
     else:
         tau = t - T_SPLIT
         view_w = L + PILE_X1 + 0.6
-        cx = (-L + PILE_X1) / 2
+        cx = (-L + PILE_X1) / 2 - 0.3
         d = Vector((-0.36, -0.86, 0.62)).normalized()
-        D = view_w * 1.25
+        D = view_w * 1.12
         p = clamp(tau / DUR)
         tgt = Vector((cx, -0.3, 0.55))
         loc1 = tgt + Quaternion((0, 0, 1), math.radians(-4 + 8 * p)) @ d * (D * (1.0 - 0.06 * p))
