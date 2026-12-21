@@ -1,0 +1,231 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  }
+ },
+ "prefix": "vop5",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "bob",
+   "t0": 0.6,
+   "text": "Garden day! Dig, dig, dig!"
+  },
+  {
+   "who": "klik",
+   "t0": 3.0,
+   "text": "Rake, rake, rake! I'm a rake crab!"
+  },
+  {
+   "who": "lili",
+   "t0": 9.8,
+   "text": "Carrots here, peas there, and lettuce in the middle."
+  },
+  {
+   "who": "klik",
+   "t0": 14.2,
+   "text": "Did that bush just... sneeze?"
+  },
+  {
+   "who": "bob",
+   "t0": 16.8,
+   "text": "Hello? Is somebody in there?"
+  },
+  {
+   "who": "bob",
+   "t0": 21.0,
+   "text": "I saw eyes! Two little eyes!"
+  },
+  {
+   "who": "klik",
+   "t0": 23.6,
+   "text": "A bush monster? I'll catch it! Hi-yaaa!"
+  },
+  {
+   "who": "klik",
+   "t0": 27.0,
+   "text": "Ouch! Ouch! Pointy!"
+  },
+  {
+   "who": "lili",
+   "t0": 30.0,
+   "text": "Klik! You scared him!"
+  },
+  {
+   "who": "bob",
+   "t0": 32.0,
+   "text": "It's a hedgehog. A very shy hedgehog."
+  },
+  {
+   "who": "klik",
+   "t0": 35.2,
+   "text": "Oh... I didn't mean to scare anybody."
+  },
+  {
+   "who": "lili",
+   "t0": 38.4,
+   "text": "How can we help a shy friend feel safe?"
+  },
+  {
+   "who": "bob",
+   "t0": 45.0,
+   "text": "We can be quiet... and gentle."
+  },
+  {
+   "who": "lili",
+   "t0": 47.8,
+   "text": "And we can let him watch. When he's ready, he'll come out."
+  },
+  {
+   "who": "klik",
+   "t0": 51.8,
+   "text": "Okay. Super quiet crab. Tip... tip... toe.",
+   "fx": "whisper"
+  },
+  {
+   "who": "lili",
+   "t0": 58.0,
+   "text": "One seed... two seeds... three.",
+   "fx": "whisper"
+  },
+  {
+   "who": "bob",
+   "t0": 62.4,
+   "text": "Little seeds need a cozy blanket of soil."
+  },
+  {
+   "who": "bob",
+   "t0": 66.2,
+   "text": "Oops! My sunflower seeds!"
+  },
+  {
+   "who": "lili",
+   "t0": 74.4,
+   "text": "Look... he found one.",
+   "fx": "whisper"
+  },
+  {
+   "who": "lili",
+   "t0": 76.8,
+   "text": "That one is for you, if you want to plant it."
+  },
+  {
+   "who": "pip",
+   "t0": 84.4,
+   "text": "H-hello. I'm Pip."
+  },
+  {
+   "who": "bob",
+   "t0": 86.8,
+   "text": "Hi, Pip! I'm Bob. And that's Lili."
+  },
+  {
+   "who": "klik",
+   "t0": 89.8,
+   "text": "And I'm Klik. Sorry I charged at you."
+  },
+  {
+   "who": "pip",
+   "t0": 93.2,
+   "text": "That's okay. My spines popped out all by themselves."
+  },
+  {
+   "who": "klik",
+   "t0": 98.2,
+   "text": "They're very good spines!"
+  },
+  {
+   "who": "pip",
+   "t0": 100.4,
+   "text": "Can I plant my seed... here?"
+  },
+  {
+   "who": "lili",
+   "t0": 103.0,
+   "text": "Right in the middle. The best spot!"
+  },
+  {
+   "who": "bob",
+   "t0": 108.4,
+   "text": "You're a great digger, Pip!"
+  },
+  {
+   "who": "pip",
+   "t0": 110.6,
+   "text": "Hedgehogs love digging."
+  },
+  {
+   "who": "klik",
+   "t0": 113.2,
+   "text": "Rain water from our barrel!"
+  },
+  {
+   "who": "lili",
+   "t0": 117.6,
+   "text": "Now we wait. Seeds need sun, water... and time."
+  },
+  {
+   "who": "pip",
+   "t0": 121.6,
+   "text": "I can wait. I'm good at being quiet."
+  },
+  {
+   "who": "pip",
+   "t0": 131.0,
+   "text": "My sunflower! It's taller than me!"
+  },
+  {
+   "who": "bob",
+   "t0": 134.4,
+   "text": "It's taller than all of us!"
+  },
+  {
+   "who": "klik",
+   "t0": 136.2,
+   "text": "Pip, do you want to be our friend? Our real friend?"
+  },
+  {
+   "who": "pip",
+   "t0": 139.8,
+   "text": "Yes! But please... no more charging."
+  },
+  {
+   "who": "klik",
+   "t0": 143.2,
+   "text": "Deal! Slow crab from now on."
+  },
+  {
+   "who": "lili",
+   "t0": 145.8,
+   "text": "Welcome to HappyHop, Pip!"
+  },
+  {
+   "who": "klik",
+   "t0": 149.4,
+   "text": "Ouch! ...Worth it!"
+  },
+  {
+   "who": "bob",
+   "t0": 152.0,
+   "text": "Next time, let's plant a whole field of sunflowers!"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from "three"; import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const C = await import("./chars.js");
+const W = innerWidth, H = innerHeight; const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color("#bfe3f5"); const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.42;
+scene.add(new THREE.HemisphereLight("#cfe4ff", "#5f7f3a", 0.62)); const sun = new THREE.DirectionalLight("#ffeccc", 3.3); sun.position.set(-3, 5, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); scene.add(sun);
+const g = new THREE.Mesh(new THREE.CircleGeometry(6, 40), new THREE.MeshStandardMaterial({ color: "#7cc455", roughness: 0.9 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g);
+const cs = [C.makeBob(), C.makeLili(), C.makeKlik(), C.makePip()]; cs.forEach((c, i) => { c.position.x = (i - 1.5) * 0.95; c.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(c); });
+const cam = new THREE.PerspectiveCamera(24, W / H, 0.05, 100);
+window.show = (who, ex, k, view, curl = 0, ry = 0) => { cs.forEach((c, i) => { const R = c.userData.rig; R.pose({ t: 0.3, walk: 0, run: 0, phase: 0, jump: -1 }); R.face(R.expr(ex, k, { smile: 1, happy: 0.2, open: 1, look: [0, 0] })); c.rotation.y = i === who ? ry : 0; if (R.curl) R.curl(i === 3 ? curl : 0); });
+  const c = cs[who], hgt = c.userData.height; if (view === "face") { cam.fov = 14; cam.position.set(c.position.x + 0.15 * Math.sin(1), hgt * 0.8 + 0.05, 2.2); cam.lookAt(c.position.x, hgt * 0.78, 0); } else if (view === "body") { cam.fov = 22; cam.position.set(c.position.x + 0.5, hgt * 0.6 + 0.2, 2.4); cam.lookAt(c.position.x, hgt * 0.45, 0); } else { cam.fov = 24; cam.position.set(0, 0.85, 4.6); cam.lookAt(0, 0.45, 0); }
+  cam.aspect = W / H; cam.updateProjectionMatrix(); r.render(scene, cam); return r.domElement.toDataURL("image/jpeg", 0.9); };
+window.ready = true;
+</script></body></html>

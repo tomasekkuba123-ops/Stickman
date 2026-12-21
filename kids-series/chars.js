@@ -35,26 +35,30 @@ function makeEye(parent, name, x, y, z, r, o) {
   const e = grp(parent, name, x, y, z); e.add(mesh(sph(r), o.sclera));
   const aim = grp(e, "Aim"); const ir = o.iris ? mesh(planarUV(sph(r * 0.6, 32, 20), r * 0.6), o.iris, 0, 0, r * 0.83) : null; if (ir) { ir.scale.z = 0.3; aim.add(ir); }
   const pu = mesh(sph(r * (o.pupilK || 0.38), 20, 14), o.pupil, 0, 0, r * 0.93); pu.scale.z = 0.28; aim.add(pu);
-  aim.add(mesh(sph(r * 0.14, 12, 10), o.shine, r * 0.22, r * 0.24, r * 0.88)); { const soft = mesh(sph(r * 0.3, 16, 12), o.glow || o.shine, -r * 0.05, -r * 0.3, r * 0.82); soft.scale.z = 0.2; soft.castShadow = false; if (o.glow) aim.add(soft); } aim.add(mesh(sph(r * 0.06, 8, 6), o.shine, -r * 0.13, -r * 0.15, r * 0.95));
+  const sh0 = mesh(sph(r * 0.14, 12, 10), o.shine, r * 0.22, r * 0.24, r * 0.88); aim.add(sh0); { const soft = mesh(sph(r * 0.3, 16, 12), o.glow || o.shine, -r * 0.05, -r * 0.3, r * 0.82); soft.scale.z = 0.2; soft.castShadow = false; if (o.glow) aim.add(soft); } aim.add(mesh(sph(r * 0.06, 8, 6), o.shine, -r * 0.13, -r * 0.15, r * 0.95));
   const lidU = mesh(new THREE.SphereGeometry(r * 1.12, 32, 12, 0, PI * 2, 0, PI / 2), o.lid); lidU.castShadow = false; e.add(lidU);
   const lidL = mesh(new THREE.SphereGeometry(r * 1.11, 32, 12, 0, PI * 2, PI / 2, PI / 2), o.lid); lidL.castShadow = false; e.add(lidL);
-  e.userData = { aim, lidU, lidL, r }; return e;
+  e.userData = { aim, lidU, lidL, r, ir, pu, sh0, side: name === "RightEye" ? -1 : 1 }; return e;
 }
 function setEye(e, f) { const u = e.userData; const open = clamp(f.open ?? 1), happy = clamp(f.happy ?? 0);
   u.lidU.rotation.x = lerp(1.62, -1.15 - 0.25 * clamp(f.wide ?? 0), open) + 0.35 * clamp(f.angry ?? 0) * open; u.lidU.rotation.z = (f.lidTilt || 0);
-  u.lidL.rotation.x = lerp(1.0, -0.55, happy) - (1 - open) * 0.5; const lk = f.look || [0, 0]; u.aim.rotation.set(-lk[1] * 0.45, lk[0] * 0.6, 0); }
+  u.lidL.rotation.x = lerp(1.0, -0.55, happy) - (1 - open) * 0.5; const lk = f.look || [0, 0]; u.aim.rotation.set(-lk[1] * 0.45, lk[0] * 0.6, 0);
+  /* EP5 finer faces: pupil size (0.6 scared .. 1.4 adoring), sparkle (bigger eye shine), one-eye wink */
+  const pk = clamp(f.pupil ?? 1, 0.5, 1.6), sp = clamp(f.sparkle ?? 0); u.pu.scale.set(pk, pk, 0.28); if (u.ir) u.ir.scale.set(1 + (pk - 1) * 0.35, 1 + (pk - 1) * 0.35, 0.3); u.sh0.scale.setScalar(1 + 0.9 * sp);
+  const wk = clamp(u.side > 0 ? f.winkL || 0 : f.winkR || 0); if (wk > 0) { u.lidU.rotation.x = lerp(u.lidU.rotation.x, 1.62, wk); u.lidL.rotation.x = lerp(u.lidL.rotation.x, 0.1, wk * 0.7); } }
 // brow: a bent capsule over the eye; up (-1 sad .. +1 surprised), angry (inner end down)
 function makeBrow(parent, x, y, z, len, th, m, side) { const b = grp(parent, "Brow", x, y, z); const c = mesh(cap(th, len), m); c.rotation.z = PI / 2; b.add(c); b.userData = { y0: y, side }; return b; }
 function setBrow(b, f, amp = 0.03) { const u = b.userData; const tl = f.browTilt || 0; b.position.y = u.y0 + amp * (f.brow || 0) - amp * 0.6 * (f.angry || 0) + amp * tl * (u.side > 0 ? 0.9 : -0.35) + amp * 0.35 * (f.worry || 0);
-  b.rotation.z = u.side * (0.42 * (f.angry || 0) - 0.3 * Math.max(0, -(f.brow || 0)) - 0.38 * (f.worry || 0)) + (u.side > 0 ? 0.18 * tl : 0); }
+  b.rotation.z = u.side * (0.42 * (f.angry || 0) - 0.3 * Math.max(0, -(f.brow || 0)) - 0.38 * (f.worry || 0)) + (u.side > 0 ? 0.18 * tl : 0);
+  const as = f.browAsym || 0; if (as) { b.position.y += amp * 0.9 * as * u.side; b.rotation.z += 0.15 * as * (u.side > 0 ? 1 : 0); } }
 // mouth: dark cavity (lower half-sphere) + teeth + tongue; scale x = width, scale y = open, frown flips it
 function makeMouth(parent, x, y, z, w, h, o) { const m = grp(parent, "Mouth", x, y, z); const inner = grp(m, "Inner");
   const cav = mesh(new THREE.SphereGeometry(w, 32, 16, 0, PI * 2, PI / 2, PI / 2), o.cavity); cav.scale.set(1, h / w, 0.38); cav.castShadow = false; inner.add(cav);
   const tg = mesh(sph(w * 0.55), o.tongue, 0, -h * 0.62, -w * 0.05); tg.scale.set(1.15, 0.4, 0.7); inner.add(tg);
   if (o.teeth) o.teeth.forEach((t) => inner.add(t)); if (o.lip) { const lp = mesh(new THREE.TorusGeometry(w * 1.0, o.lipT || w * 0.08, 8, 40, PI), o.lip); lp.rotation.z = PI; lp.scale.set(1, h / w, 1); inner.add(lp); }
-  m.userData = { inner, h }; return m; }
+  m.userData = { inner, h, w }; return m; }
 function setMouth(m, f) { const sm = f.smile ?? 1, op = clamp(f.mouthOpen ?? 0), wd = f.mouthWid ?? 0; const base = Math.abs(sm) * 0.55 + 0.12;
-  m.userData.inner.scale.set((1 + 0.22 * wd - 0.25 * (f.oo || 0)) * (sm < 0 ? 0.6 : 1), (base + 0.85 * op + 0.35 * (f.oo || 0)) * (sm < 0 ? -1 : 1), 1); m.userData.inner.position.y = sm < 0 ? -m.userData.h * 0.9 : 0; }
+  m.userData.inner.scale.set((1 + 0.22 * wd - 0.25 * (f.oo || 0)) * (sm < 0 ? 0.6 : 1), (base + 0.85 * op + 0.35 * (f.oo || 0)) * (sm < 0 ? -1 : 1), 1); m.userData.inner.position.y = sm < 0 ? -m.userData.h * 0.9 : 0; const sk = f.smirk || 0; m.userData.inner.rotation.z = 0.28 * sk; m.userData.inner.position.x = m.userData.w * 0.22 * sk; }
 /* ---------- expression library: 15 named faces for every character (blend with rig.expr(name, k, base)) ---------- */
 export const EXPR = {
   joy: { smile: 1, happy: 0.35, brow: 0.3, mouthOpen: 0.25, mouthWid: 0.3 },
@@ -71,9 +75,18 @@ export const EXPR = {
   relief: { happy: 0.5, open: 0.6, smile: 0.85, brow: -0.25, worry: 0.4, oo: 0.35, mouthOpen: 0.2 },
   embarrassed: { blush: 1, happy: 0.55, smile: 0.55, brow: -0.2, worry: 0.6, mouthWid: 0.5, look: [0.35, -0.45] },
   tired: { open: 0.42, brow: -0.45, worry: 0.3, smile: 0.1, oo: 0.3, mouthOpen: 0.12, look: [0, -0.25] },
-  awe: { wide: 0.9, brow: 0.85, smile: 0.65, happy: 0.1, mouthOpen: 0.45, oo: 0.45, look: [0, 0.45] },
+  awe: { wide: 0.9, brow: 0.85, smile: 0.65, happy: 0.1, mouthOpen: 0.45, oo: 0.45, look: [0, 0.45], pupil: 1.35, sparkle: 0.8 },
+  /* EP5: finer faces (pupil size, sparkle, wink, one brow, smirk) */
+  shy: { blush: 0.9, happy: 0.3, open: 0.8, smile: 0.35, worry: 0.55, brow: 0.1, mouthWid: -0.3, pupil: 1.3, sparkle: 0.6, look: [0.45, -0.5] },
+  hopeful: { brow: 0.55, worry: 0.45, smile: 0.6, pupil: 1.35, sparkle: 1, oo: 0.2, look: [0, 0.15] },
+  proud: { happy: 0.65, open: 0.75, smile: 1, brow: 0.25, mouthWid: 0.55, mouthOpen: 0.15, sparkle: 0.4 },
+  sly: { smirk: 0.85, browAsym: 0.9, open: 0.72, smile: 0.6, lidTilt: 0.1, look: [0.3, 0] },
+  wink: { winkL: 1, smile: 1, happy: 0.45, smirk: 0.35, brow: 0.3, mouthWid: 0.3, sparkle: 0.5 },
+  nervous: { worry: 0.85, brow: 0.35, smile: -0.2, mouthWid: 0.6, pupil: 0.75, wide: 0.3, look: [-0.3, -0.2] },
+  touched: { happy: 0.6, open: 0.7, worry: 0.5, smile: 0.85, sparkle: 1, pupil: 1.35, blush: 0.6, brow: 0.2 },
 };
-const FACE0 = { open: 1, happy: 0, wide: 0, angry: 0, brow: 0, smile: 1, mouthOpen: 0, mouthWid: 0, oo: 0, lidTilt: 0, browTilt: 0, worry: 0, blush: 0 };
+EXPR.fear.pupil = 0.62; EXPR.surprise.pupil = 0.75; EXPR.joy.sparkle = 0.4; EXPR.laugh.sparkle = 0.3; EXPR.excited.sparkle = 0.7; EXPR.excited.pupil = 1.15; EXPR.curious.pupil = 1.2; EXPR.curious.browAsym = 0.45; EXPR.confused.browAsym = 0.7; EXPR.sad.pupil = 1.25;
+const FACE0 = { open: 1, happy: 0, wide: 0, angry: 0, brow: 0, smile: 1, mouthOpen: 0, mouthWid: 0, oo: 0, lidTilt: 0, browTilt: 0, worry: 0, blush: 0, pupil: 1, sparkle: 0, winkL: 0, winkR: 0, browAsym: 0, smirk: 0 };
 export function exprFace(name, k = 1, base = {}) { const e = EXPR[name] || {}; const out = { ...base }; k = clamp(k);
   for (const key of Object.keys(FACE0)) { const a = base[key] ?? FACE0[key], b = e[key] ?? (key === "open" ? 1 : key === "smile" ? a : FACE0[key]); out[key] = lerp(a, b, k); }
   if (e.look) { const a = base.look || [0, 0]; out.look = [lerp(a[0], e.look[0], k), lerp(a[1], e.look[1], k)]; } return out; }
@@ -81,6 +94,11 @@ export function exprFace(name, k = 1, base = {}) { const e = EXPR[name] || {}; c
 export function spring(fn, t, k = 70, c = 7, span = 1.2) { const dt = 1 / 120; let x = fn(t - span), v = 0; for (let s = t - span; s < t; s += dt) { const a = k * (fn(s) - x) - c * v; v += a * dt; x += v * dt; } return x; }
 /* ---------- natural blink: every ~2.4-4.6 s, 0.16 s long, sometimes a double blink ---------- */
 export function blinkAt(t, seed = 0) { let tt = 0.6 + hash(seed) * 2, i = 0; while (tt < t + 1) { const d = t - tt; if (d >= 0 && d < 0.16) return Math.abs(d - 0.08) / 0.08; if (hash(seed * 13 + i) > 0.82 && d >= 0.22 && d < 0.38) return Math.abs(d - 0.3) / 0.08; tt += 2.4 + 2.2 * hash(seed * 7 + i * 3.1); i++; } return 1; }
+
+/* ---------- EP5: saccades — the eyes hop to a new spot every 0.5-1.7 s (a 60 ms jump), returns [dx, dy] to add to look ---------- */
+export function saccade(t, seed = 0, amp = 0.14) { let t0 = hash(seed * 3.7) * 0.8, i = 0, a = [0, 0], b = [0, 0]; if (t < t0) return [0, 0];
+  for (;;) { a = b; b = [(hash(seed * 11 + i * 1.7) - 0.5) * 2 * amp, (hash(seed * 5 + i * 2.9) - 0.5) * 1.2 * amp]; const d = 0.5 + 1.2 * hash(seed + i * 4.1);
+    if (t < t0 + d) { const k = clamp((t - t0) / 0.06); return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; } t0 += d; i++; } }
 
 /* ---------- gait: legs / body bob for walk (amp 0..1), run (run 0..1), jump crouch ---------- */
 function gaitLeg(phase, side, amp, run) { const p = phase * PI * 2 + (side > 0 ? 0 : PI); const sw = Math.sin(p) * (0.45 + 0.35 * run) * amp; const lift = Math.max(0, Math.cos(p)) * (0.5 + 0.6 * run) * amp; return { sw, lift }; }
@@ -159,7 +177,7 @@ export function makeKlik() {
   P.mouth = makeMouth(body, 0, -0.005, 0.165, 0.085, 0.06, { cavity: M.cavity, tongue: M.tongue, lip: M.tan, lipT: 0.012,
     teeth: [-1, 1].map((s) => mesh(new RoundedBoxGeometry(0.032, 0.036, 0.014, 2, 0.007), M.teeth, s * 0.019, -0.019, 0.022)) });
   const stalk = (name, s) => { const g = grp(body, name, s * 0.085, 0.09, 0.08); const st = mesh(new THREE.CylinderGeometry(0.018, 0.026, 0.17, 8), M.shell, 0, 0.085, 0); g.add(st);
-    const eye = makeEye(g, "Eye", 0, 0.2, 0, 0.068, { sclera: M.white, pupil: M.pupil, shine: M.shine, lid: M.shell, pupilK: 0.46 }); g.userData = { eye, s }; return g; };
+    const eye = makeEye(g, "Eye", 0, 0.2, 0, 0.068, { sclera: M.white, pupil: M.pupil, shine: M.shine, lid: M.shell, pupilK: 0.46 }); eye.userData.side = s; g.userData = { eye, s }; return g; };
   P.stalkL = stalk("LeftEyeStalk", 1); P.stalkR = stalk("RightEyeStalk", -1); P.eyeL = P.stalkL.userData.eye; P.eyeR = P.stalkR.userData.eye;
   P.browL = makeBrow(P.eyeL, 0, 0.085, 0.02, 0.05, 0.012, M.brow, 1); P.browR = makeBrow(P.eyeR, 0, 0.085, 0.02, 0.05, 0.012, M.brow, -1);
   // claw arms
@@ -246,6 +264,54 @@ export function makeBob() {
     for (let f = -1; f <= 1; f++) ft.add(mesh(sph(0.017, 10, 8), M.pink, f * 0.026, -0.006, 0.115)); l.userData = { th, sh: null, ft, s }; return l; };
   P.legL = leg("LeftLeg", 1); P.legR = leg("RightLeg", -1);
   return finishRig(root, P, { name: "Bob", height: 0.9, hipY: 0.11, short: true });
+}
+
+/* ================= PIP — shy hedgehog (EP5, 0.62 m): soft cream face + belly, a coat of two-tone quills (instanced), big dark eyes, button nose, a leaf stuck in his quills =================
+   rig.curl(k, bristle): 0..1 rolls him into a spiky ball (body + head tuck, limbs hide, quills stand up); call after pose / face. */
+export function makePip() {
+  const spT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#6e4a30"; g.fillRect(0, 0, w, h); for (let i = 0; i < 4000; i++) { g.strokeStyle = hash(i) > 0.5 ? "rgba(40,22,10,0.35)" : "rgba(190,150,110,0.25)"; const x = hash(i * 1.3) * w, y = hash(i * 2.1) * h; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2, y + 7); g.stroke(); } });
+  const faceT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#f1dcb8"; g.fillRect(0, 0, w, h); for (let i = 0; i < 3500; i++) { g.strokeStyle = `rgba(${hash(i) > 0.5 ? "255,250,235" : "200,160,120"},0.28)`; const x = hash(i * 1.9) * w, y = hash(i * 4.1) * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2 * (hash(i * 3) - 0.5), y + 5); g.stroke(); } });
+  const M = { coat: mat("#ffffff", 0.9, 0, { map: spT }), face: mat("#ffffff", 0.85, 0, { map: faceT, sheen: 0.7, sheenColor: new THREE.Color("#fff0d8") }), pink: mat("#e8a49a", 0.6, 0, { sheen: 0.4, sheenColor: new THREE.Color("#ffd0d0") }),
+    nose: mat("#1e1410", 0.15, 0, { clearcoat: 1, clearcoatRoughness: 0.05 }), white: mat("#FFFFFF", 0.1, 0, { clearcoat: 1 }), iris: mat("#ffffff", 0.15, 0, { map: irisTex("#5a3418", "#140904", "#9a6a38"), clearcoat: 1, clearcoatRoughness: 0.02 }),
+    pupil: mat("#0c0806", 0.05), shine: new THREE.MeshBasicMaterial({ color: "#ffffff" }), glow: new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.22, depthWrite: false }),
+    cavity: mat("#5a1a1e", 0.8, 0, { side: THREE.DoubleSide }), tongue: mat("#f07a88", 0.55), brow: mat("#5a3a24", 0.7), leaf: mat("#5cc04a", 0.45, 0, { clearcoat: 0.6, side: THREE.DoubleSide }), stem: mat("#3a7a2a", 0.6) };
+  const quillGeo = (len, r) => { const g = new THREE.ConeGeometry(r, len, 6, 3); g.translate(0, len / 2, 0); const p = g.attributes.position, col = []; const a = new THREE.Color("#3e2618"), b = new THREE.Color("#7a5434"), c = new THREE.Color("#f2e2c8");
+    for (let i = 0; i < p.count; i++) { const u = p.getY(i) / len; const k = u < 0.55 ? a.clone().lerp(b, u / 0.55) : u < 0.78 ? b.clone() : b.clone().lerp(c, (u - 0.78) / 0.22); col.push(k.r, k.g, k.b); } g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); return g; };
+  const qM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.65 });
+  const quills = (parent, R, sc, n, len, keep, sweep, seed) => { const pts = []; const N = n * 3; for (let i = 0; i < N; i++) { const y = 1 - (2 * (i + 0.5)) / N, rr = Math.sqrt(1 - y * y), a = i * 2.39996 + seed; const d = V(Math.cos(a) * rr, y, Math.sin(a) * rr); if (keep(d)) pts.push(d); }
+    const im = new THREE.InstancedMesh(quillGeo(len, len * 0.16), qM, pts.length); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), cl = new THREE.Color();
+    pts.forEach((d, i) => { const p = V(d.x * R * sc.x, d.y * R * sc.y, d.z * R * sc.z); const dir = d.clone().add(sweep).normalize(); q.setFromUnitVectors(V(0, 1, 0), dir); const s = 0.8 + 0.4 * hash(i * 3.1 + seed); m4.compose(p, q, V(s, s * (0.85 + 0.3 * hash(i * 7.7)), s)); im.setMatrixAt(i, m4); cl.setHSL(0.07, 0.25, 0.85 + 0.15 * hash(i * 5.3)); im.setColorAt(i, cl); });
+    im.castShadow = true; im.receiveShadow = true; const g = grp(parent, "Quills"); g.add(im); return g; };
+  const root = grp(null, "Root"), P = {};
+  const hips = P.hips = grp(root, "Hips", 0, 0.07, 0); const body = P.body = grp(hips, "Body", 0, 0.17, 0);
+  const bd = mesh(sph(0.19, 40, 30), M.coat); bd.scale.set(1.0, 0.95, 1.05); body.add(bd);
+  const bel = mesh(sph(0.155), M.face, 0, -0.025, 0.075); bel.scale.set(0.88, 0.98, 0.78); body.add(bel);
+  P.quB = quills(body, 0.185, V(1.0, 0.95, 1.05), 260, 0.1, (d) => d.z < 0.32 - 0.25 * Math.max(0, -d.y) && d.y > -0.55, V(0, 0.15, -0.75), 0.3);
+  const head = P.head = grp(body, "Head", 0, 0.19, 0.035);
+  const hd = mesh(sph(0.145, 40, 30), M.face); hd.scale.set(1.06, 0.95, 1.0); head.add(hd);
+  const cap_ = mesh(new THREE.SphereGeometry(0.15, 36, 24, 0, PI * 2, 0, PI * 0.62), M.coat); cap_.scale.set(1.05, 0.98, 1.0); cap_.rotation.x = -0.95; cap_.position.set(0, 0.006, -0.012); head.add(cap_);
+  P.quH = quills(head, 0.142, V(1.06, 0.95, 1.0), 110, 0.085, (d) => d.z < -0.05 + 0.45 * Math.max(0, d.y - 0.35) && d.y > -0.45 && !(d.y > 0.6 && d.z > -0.2), V(0, 0.35, -0.8), 1.1);
+  const sn = mesh(sph(0.065), M.face, 0, -0.04, 0.135); sn.scale.set(0.78, 0.66, 1.6); head.add(sn);
+  P.nose = grp(head, "Nose", 0, -0.03, 0.235); { const n = mesh(sph(0.025), M.nose); n.scale.set(1.25, 0.9, 0.9); P.nose.add(n); P.nose.add(mesh(sph(0.007, 8, 6), M.shine, 0.008, 0.01, 0.02)); }
+  for (const s of [-1, 1]) { const ear = mesh(sph(0.034), M.face, s * 0.105, 0.085, 0.02); ear.scale.set(1, 1, 0.45); ear.rotation.z = -s * 0.4; head.add(ear); const ei = mesh(sph(0.022), M.pink, s * 0.107, 0.085, 0.032); ei.scale.set(1, 1, 0.3); ei.rotation.z = -s * 0.4; head.add(ei);
+    const blush = mesh(sph(0.026), mat("#f49a9a", 0.7, 0, { transparent: true, opacity: 0.6 }), s * 0.098, -0.03, 0.106); blush.scale.set(1.3, 0.7, 0.3); blush.castShadow = false; head.add(blush); (P.blush = P.blush || []).push(blush); blush.userData.base = 0.5; }
+  const EO = { sclera: M.white, iris: M.iris, pupil: M.pupil, shine: M.shine, glow: M.glow, lid: M.face, pupilK: 0.44 };
+  P.eyeL = makeEye(head, "LeftEye", 0.058, 0.03, 0.112, 0.04, EO); P.eyeR = makeEye(head, "RightEye", -0.058, 0.03, 0.112, 0.04, EO);
+  P.browL = makeBrow(head, 0.06, 0.085, 0.128, 0.034, 0.008, M.brow, 1); P.browR = makeBrow(head, -0.06, 0.085, 0.128, 0.034, 0.008, M.brow, -1);
+  P.mouth = makeMouth(head, 0, -0.084, 0.18, 0.04, 0.034, { cavity: M.cavity, tongue: M.tongue });
+  { const lf = grp(head, "Leaf", 0.04, 0.13, -0.04); lf.rotation.set(-0.5, 0.4, -0.5); const sh_ = new THREE.Shape(); sh_.moveTo(0, 0); sh_.quadraticCurveTo(0.045, 0.04, 0, 0.11); sh_.quadraticCurveTo(-0.045, 0.04, 0, 0);
+    lf.add(mesh(new THREE.ShapeGeometry(sh_, 10), M.leaf)); lf.add(mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.1, 5), M.stem, 0, 0.05, 0.001)); P.leaf = lf; }
+  const arm = (name, s) => { const a = grp(body, name, s * 0.16, 0.035, 0.05); const up = grp(a, "Upper"); up.add(mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.1, 12), M.face, 0, -0.05, 0)); up.add(mesh(sph(0.034), M.face));
+    const paw = grp(up, "Paw", 0, -0.115, 0); paw.add(mesh(sph(0.028), M.pink)); for (let f = -1; f <= 1; f++) paw.add(mesh(sph(0.011, 8, 6), M.pink, f * 0.014, -0.024, 0.007)); a.userData = { up, fo: up, paw, s }; return a; };
+  P.armL = arm("LeftArm", 1); P.armR = arm("RightArm", -1);
+  const leg = (name, s) => { const l = grp(hips, name, s * 0.085, 0.0, 0.02); const th = grp(l, "Thigh"); th.add(mesh(cap(0.038, 0.03), M.face, 0, -0.02, 0)); const ft = grp(th, "Foot", 0, -0.066, 0.0); const fm = mesh(sph(0.04), M.pink, 0, 0, 0.03); fm.scale.set(1.05, 0.4, 1.4); ft.add(fm);
+    for (let f = -1; f <= 1; f++) ft.add(mesh(sph(0.012, 8, 6), M.pink, f * 0.018, -0.004, 0.083)); l.userData = { th, sh: null, ft, s }; return l; };
+  P.legL = leg("LeftLeg", 1); P.legR = leg("RightLeg", -1);
+  const r = finishRig(root, P, { name: "Pip", height: 0.62, hipY: 0.07, short: true }); const rig = r.userData.rig;
+  rig.curl = (k = 0, bristle = 0) => { const b = clamp(Math.max(k, bristle)); P.quB.scale.setScalar(1 + 0.22 * b); P.quH.scale.setScalar(1 + 0.25 * b); if (k <= 0) { for (const l of [P.armL, P.armR, P.legL, P.legR]) l.scale.setScalar(1); return; }
+    P.body.rotation.x += 1.0 * k; P.head.rotation.x += 0.9 * k; P.head.position.z = 0.035 + 0.05 * k; P.head.position.y = 0.19 - 0.06 * k; P.hips.position.y += 0.06 * k; for (const l of [P.armL, P.armR, P.legL, P.legR]) l.scale.setScalar(Math.max(0.02, 1 - k)); };
+  const pose0 = rig.pose; rig.pose = (o) => { P.head.position.set(0, 0.19, 0.035); pose0(o); };
+  rig.curl(0); return r;
 }
 
 /* ================= rig API =================
