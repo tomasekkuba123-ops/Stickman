@@ -1,4 +1,12 @@
-# Unreal Texture Lab: "1 Cut vs 10,000 Cuts", 5 fruits (lemon, pomegranate, apple, pineapple, strawberry)
+# Unreal Texture Lab: "1 Cut vs 10,000 Cuts"
+
+Episodes live in `episode.py` (select with `CUTS_EP=1|2`, default 2):
+- EP1: lemon, pomegranate, apple, pineapple, strawberry; 5 x 24 s = 2:00 (finale at 20 s)
+- EP2: starfruit, mango, avocado (with stone), banana, papaya, cantaloupe; 6 x 30 s = 3:00 (finale at 25 s)
+
+Each fruit can be rendered on its own branch `claude/cuts-<fruit>` as `cuts/segments/<fruit>.mp4`; `merge.sh` collects them.
+
+## EP1 notes
 
 Format: 1920x1080, 30 fps, exactly 2:00 (5 x 24 s). Black glossy table, chef's knife (UNREAL TEXTURE LAB etch), juice, no music.
 

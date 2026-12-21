@@ -4,15 +4,14 @@ import bpy, bmesh, math, sys, random, json, os
 from mathutils import Vector, Matrix, Quaternion
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-A = {'fruit': 'lemon', 'out': '/tmp/frames/', 'frames': '1-720', 'res': '100', 'samples': '20', 'save': '', 'engine': 'cycles'}
+A = {'fruit': 'lemon', 'out': '/tmp/frames/', 'frames': '', 'res': '100', 'samples': '20', 'save': '', 'engine': 'cycles'}
 for i in range(0, len(argv) - 1, 2):
     A[argv[i].lstrip('-')] = argv[i + 1]
 
-FPS = 30
-NF = 720
-T_SPLIT = 3.5      # 1 CUT -> 10,000 CUTS
-T_FIN = 20.0       # finale
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from episode import FPS, SEGF as NF, T_SPLIT, T_FIN
 FRUIT = A['fruit']
+if not A['frames']: A['frames'] = '1-%d' % NF
 rng = random.Random(hash(FRUIT) & 0xffff)
 
 # ---------------------------------------------------------------- helpers
@@ -43,7 +42,36 @@ def prof_pine(u):
 def prof_straw(u):
     return math.sin(clamp(u) * math.pi * 0.5) ** 0.8 * max(0.0, 1 - u ** 9) ** 0.28 * 1.04
 
+def ss_(e0, e1, x): x = clamp((x - e0) / (e1 - e0)); return x * x * (3 - 2 * x)
+def prof_star(u):
+    s = 2 * u - 1; return max(0.0, 1 - abs(s) ** 2.4) ** 0.55
+def prof_mango(u):
+    s = 2 * u - 1; return max(0.0, 1 - s * s) ** 0.55 * (1 + 0.07 * s)
+def prof_avo(u):
+    s = 2 * u - 1; return max(0.0, 1 - abs(s) ** 2.2) ** 0.5 * (1.0 - 0.34 * ss_(0.5, 0.97, u)) * 1.02
+def prof_banana(u):
+    s = 2 * u - 1; return max(0.0, 1 - abs(s) ** 3.2) ** 0.5 * (1.0 - 0.12 * ss_(0.6, 1.0, u))
+def prof_papaya(u):
+    s = 2 * u - 1; return max(0.0, 1 - abs(s) ** 2.4) ** 0.5 * (1.0 - 0.22 * ss_(0.35, 1.0, u)) * 1.03
+def prof_canta(u):
+    s = 2 * u - 1; return max(0.0, 1 - s * s) ** 0.52
+
+def ang_star(a):   # five ribs, a tip pointing up
+    return 0.52 + 0.48 * ((1 + math.cos(5 * (a - math.pi / 2))) / 2) ** 1.4
+def ang_mango(a):  # oval, wider than tall
+    return 1.0 / math.sqrt(math.cos(a) ** 2 + (math.sin(a) / 0.84) ** 2)
+def ang_banana(a): # soft pentagon
+    return 0.93 + 0.07 * math.cos(5 * (a - math.pi / 2))
+def bend_banana(u):  # ends curve away from the camera
+    return 0.30 * (2 * u - 1) ** 2
+
 FR = {
+    'starfruit':  dict(L=1.30, R=0.52, prof=prof_star,   juice='#F4D23C', ang=ang_star),
+    'mango':      dict(L=1.30, R=0.56, prof=prof_mango,  juice='#FFA21E', ang=ang_mango),
+    'avocado':    dict(L=1.28, R=0.52, prof=prof_avo,    juice='#CBDA6C', pit=0.27),
+    'banana':     dict(L=1.95, R=0.36, prof=prof_banana, juice='#F2E2A8', ang=ang_banana, bend=bend_banana),
+    'papaya':     dict(L=1.75, R=0.58, prof=prof_papaya, juice='#FF8240'),
+    'cantaloupe': dict(L=1.12, R=0.62, prof=prof_canta,  juice='#FFAA55'),
     'lemon':      dict(L=1.35, R=0.50, prof=prof_lemon, juice='#F6E04A'),
     'pomegranate':dict(L=1.02, R=0.53, prof=prof_pome,  juice='#B80F2A'),
     'apple':      dict(L=0.98, R=0.53, prof=prof_apple, juice='#E6CF7A'),
@@ -52,8 +80,12 @@ FR = {
 }
 F = FR[FRUIT]
 L, R, prof = F['L'], F['R'], F['prof']
+ANG = F.get('ang', lambda a: 1.0)
+BEND = F.get('bend', lambda u: 0.0)
 def rad(u): return R * prof(clamp(u, 0.0, 1.0))
 FLAT = 0.94   # fruit flattened where it rests on the table
+# rest height: lowest point of the widest cross-section, clamped by the flattening
+ZREST = min(FLAT * R, -min(R * ANG(2 * math.pi * j / 720) * math.sin(2 * math.pi * j / 720) for j in range(720)))
 
 # ---------------------------------------------------------------- scene reset
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -276,34 +308,206 @@ def juice_mat():
     nb.set('Emission Color', hexc(F['juice'])); nb.set('Emission Strength', 0.4)
     return nb.mat
 
-FLESH = {'lemon': flesh_lemon, 'pomegranate': flesh_pome, 'apple': flesh_apple, 'pineapple': flesh_pine, 'strawberry': flesh_straw}
-SKIN = {'lemon': skin_lemon, 'pomegranate': skin_pome, 'apple': skin_apple, 'pineapple': skin_pine, 'strawberry': skin_straw}
+
+# ---- episode 2 fruits
+def fin(nb, col, rough):
+    nb.set('Base Color', col); nb.set('Roughness', rough); nb.set('Emission Color', col); nb.set('Emission Strength', 0.015)
+
+def flesh_star():
+    nb = NB('flesh'); cx, cy, rr, a = polar(nb)
+    rib = nb.m('COSINE', nb.m('MULTIPLY', nb.m('SUBTRACT', a, math.pi / 2), 5.0))
+    off = nb.m('MULTIPLY', rr, nb.m('SUBTRACT', 1.0, rib))
+    col = nb.mix(nb.ss(rr, 0.1, 0.85), hexc('#FBEA8E'), hexc('#F2C626'))
+    n1 = nb.noise(nb.comb(cx, cy, 0.0), 7.0, 3.0, 0.6)
+    col = nb.mix(nb.m('MULTIPLY', n1, 0.35), col, hexc('#FFE680'))
+    col = nb.mix(nb.m('MULTIPLY', nb.ss(off, 0.022, 0.005), nb.ss(rr, 0.12, 0.2)), col, hexc('#FFF6C8'))
+    e = nb.m('ADD', nb.m('POWER', nb.m('DIVIDE', nb.m('SUBTRACT', rr, 0.40), 0.085), 2.0), nb.m('DIVIDE', off, 0.025))
+    col = nb.mix(nb.ss(e, 1.0, 0.7), col, hexc('#B58A2C'))
+    col = nb.mix(nb.ss(rr, 0.15, 0.10), col, hexc('#F8EEB4'))
+    col = nb.mix(nb.ss(rr, 0.935, 0.965), col, hexc('#B7AE24'))
+    fin(nb, col, 0.08); nb.set('Normal', nb.bump(n1, 0.12, 0.01))
+    return nb.mat
+
+def skin_star():
+    nb = NB('skin'); fc = nb.attr('fc'); fx, fy, fz = nb.sep(fc)
+    rib = nb.m('COSINE', nb.m('MULTIPLY', nb.m('SUBTRACT', nb.m('ARCTAN2', fz, fy), math.pi / 2), 5.0))
+    col = nb.mix(nb.noise(fc, 2.5), hexc('#E2BC1C'), hexc('#F4D840'))
+    col = nb.mix(nb.m('MULTIPLY', nb.ss(rib, 0.90, 0.995), 0.85), col, hexc('#8C8A1E'))
+    nb.set('Base Color', col); nb.set('Roughness', 0.2); nb.set('Coat Weight', 0.5)
+    nb.set('Normal', nb.bump(nb.noise(fc, 30.0), 0.08, 0.01))
+    return nb.mat
+
+def flesh_mango():
+    nb = NB('flesh'); cx, cy, rr, a = polar(nb)
+    fx, fy, fz = nb.sep(nb.attr('fc'))
+    n1 = nb.noise(nb.comb(nb.m('MULTIPLY', rr, 4.0), nb.m('MULTIPLY', a, 12.0), 0.0), 1.5, 3.0, 0.6)
+    col = nb.mix(nb.ss(rr, 0.2, 0.95), hexc('#FFC43C'), hexc('#F8921A'))
+    col = nb.mix(nb.m('MULTIPLY', n1, 0.4), col, hexc('#FFB021'))
+    ex = nb.m('DIVIDE', nb.m('ADD', fx, 0.5 * L / R), 0.42 * L / R)
+    e = nb.m('ADD', nb.m('ADD', nb.m('POWER', ex, 2.0), nb.m('POWER', nb.m('DIVIDE', fy, 0.46), 2.0)), nb.m('POWER', nb.m('DIVIDE', fz, 0.15), 2.0))
+    col = nb.mix(nb.m('MULTIPLY', nb.ss(e, 1.6, 1.0), 0.45), col, hexc('#FFD77A'))
+    col = nb.mix(nb.ss(e, 1.0, 0.9), col, hexc('#EFE3C0'))
+    col = nb.mix(nb.ss(rr, 0.955, 0.975), col, hexc('#A9402A'))
+    fin(nb, col, 0.1); nb.set('Normal', nb.bump(n1, 0.15, 0.01))
+    return nb.mat
+
+def skin_mango():
+    nb = NB('skin'); fc = nb.attr('fc'); fx, fy, fz = nb.sep(fc)
+    t = nb.m('ADD', nb.m('ADD', nb.m('MULTIPLY', fz, 0.45), 0.5), nb.m('MULTIPLY', nb.m('SUBTRACT', nb.noise(fc, 1.2), 0.5), 0.5))
+    col = nb.mix(nb.ss(t, 0.15, 0.5), hexc('#4F8A26'), hexc('#E9B030'))
+    col = nb.mix(nb.ss(t, 0.5, 0.9), col, hexc('#C8302A'))
+    d, _ = nb.vor(fc, 34.0)
+    col = nb.mix(nb.m('MULTIPLY', nb.ss(d, 0.07, 0.03), 0.55), col, hexc('#F2E4A2'))
+    nb.set('Base Color', col); nb.set('Roughness', 0.28); nb.set('Coat Weight', 0.35)
+    return nb.mat
+
+def flesh_avo(cavity=False):
+    nb = NB('flesh_half' if cavity else 'flesh'); cx, cy, rr, a = polar(nb)
+    fx, fy, fz = nb.sep(nb.attr('fc'))
+    n1 = nb.noise(nb.comb(cx, cy, 0.0), 5.0, 3.0, 0.6)
+    col = nb.mix(nb.ss(rr, 0.15, 0.75), hexc('#EEE79C'), hexc('#CEDB62'))
+    col = nb.mix(nb.ss(rr, 0.76, 0.93), col, hexc('#7FAE30'))
+    col = nb.mix(nb.ss(rr, 0.955, 0.972), col, hexc('#263610'))
+    PRn = F['pit'] / R
+    d = nb.length(nb.comb(nb.m('ADD', fx, 0.5 * L / R), fy, nb.m('MULTIPLY', fz, 0.95)))
+    if cavity:
+        col = nb.mix(nb.ss(d, PRn + 0.10, PRn), col, hexc('#F3EEB0'))
+        col = nb.mix(nb.ss(d, PRn + 0.005, PRn - 0.01), col, hexc('#D9D98C'))
+    else:
+        col = nb.mix(nb.ss(d, PRn + 0.002, PRn - 0.012), col, hexc('#6E3C1A'))
+        col = nb.mix(nb.ss(d, PRn - 0.03, PRn - 0.045), col, hexc('#E8D2A0'))
+    fin(nb, col, 0.18); nb.set('Normal', nb.bump(n1, 0.06, 0.01))
+    return nb.mat
+
+def skin_avo():
+    nb = NB('skin'); fc = nb.attr('fc')
+    d, _ = nb.vor(fc, 16.0, 'F1', '3D', 0.9)
+    col = nb.mix(nb.noise(fc, 4.0), hexc('#18220C'), hexc('#2E4216'))
+    col = nb.mix(nb.m('MULTIPLY', nb.ss(d, 0.25, 0.05), 0.5), col, hexc('#4D5E22'))
+    nb.set('Base Color', col); nb.set('Roughness', 0.42); nb.set('Normal', nb.bump(nb.ss(d, 0.4, 0.0), 0.7, 0.02))
+    return nb.mat
+
+def pit_mat():
+    nb = NB('pit'); co = nb.objco()
+    n1 = nb.noise(co, 9.0, 4.0, 0.6)
+    col = nb.mix(n1, hexc('#4A2812'), hexc('#8A5630'))
+    nb.set('Base Color', col); nb.set('Roughness', 0.22); nb.set('Coat Weight', 0.6)
+    nb.set('Normal', nb.bump(n1, 0.12, 0.01))
+    return nb.mat
+
+def flesh_banana():
+    nb = NB('flesh'); cx, cy, rr, a = polar(nb)
+    n1 = nb.noise(nb.comb(cx, cy, 0.0), 6.0, 3.0, 0.6)
+    col = nb.mix(n1, hexc('#F3E5B4'), hexc('#FAF0CC'))
+    tri = nb.m('ABSOLUTE', nb.m('SINE', nb.m('MULTIPLY', a, 1.5)))
+    col = nb.mix(nb.m('MULTIPLY', nb.ss(nb.m('MULTIPLY', rr, tri), 0.02, 0.006), nb.ss(rr, 0.42, 0.25)), col, hexc('#E2CC88'))
+    d, _ = nb.vor(nb.comb(cx, cy, 0.0), 26.0, 'F1', '2D', 0.8)
+    col = nb.mix(nb.m('MULTIPLY', nb.ss(d, 0.16, 0.08), nb.ss(rr, 0.22, 0.16)), col, hexc('#5E4220'))
+    col = nb.mix(nb.ss(rr, 0.86, 0.90), col, hexc('#F6EDBE'))
+    col = nb.mix(nb.ss(rr, 0.905, 0.93), col, hexc('#E7CF58'))
+    col = nb.mix(nb.ss(rr, 0.965, 0.98), col, hexc('#C9A01C'))
+    fin(nb, col, 0.2); nb.set('Normal', nb.bump(n1, 0.08, 0.01))
+    return nb.mat
+
+def skin_banana():
+    nb = NB('skin'); fc = nb.attr('fc'); fx, fy, fz = nb.sep(fc)
+    rib = nb.m('COSINE', nb.m('MULTIPLY', nb.m('SUBTRACT', nb.m('ARCTAN2', fz, fy), math.pi / 2), 5.0))
+    col = nb.mix(nb.noise(fc, 2.0), hexc('#E9BC20'), hexc('#F7D83C'))
+    col = nb.mix(nb.m('MULTIPLY', nb.ss(rib, 0.93, 0.995), 0.5), col, hexc('#B9961C'))
+    d, _ = nb.vor(fc, 20.0)
+    col = nb.mix(nb.m('MULTIPLY', nb.ss(d, 0.07, 0.035), nb.ss(nb.noise(fc, 1.5), 0.45, 0.65)), col, hexc('#6B4A1E'))
+    col = nb.mix(nb.ss(fx, -0.30, -0.08), col, hexc('#3A2812'))
+    col = nb.mix(nb.ss(fx, -L / R + 0.45, -L / R + 0.1), col, hexc('#8A8A2A'))
+    nb.set('Base Color', col); nb.set('Roughness', 0.34); nb.set('Coat Weight', 0.2)
+    return nb.mat
+
+def flesh_papaya():
+    nb = NB('flesh'); cx, cy, rr, a = polar(nb)
+    n1 = nb.noise(nb.comb(cx, cy, 0.0), 5.0, 3.0, 0.6)
+    col = nb.mix(nb.ss(rr, 0.35, 0.95), hexc('#FFA45C'), hexc('#F5682A'))
+    col = nb.mix(nb.m('MULTIPLY', n1, 0.3), col, hexc('#FF8A48'))
+    cav = nb.m('MULTIPLY', 0.36, nb.m('ADD', 1.0, nb.m('MULTIPLY', 0.12, nb.m('COSINE', nb.m('MULTIPLY', a, 5.0)))))
+    dr = nb.m('SUBTRACT', rr, cav)
+    inside = nb.ss(dr, 0.0, -0.015)
+    col = nb.mix(nb.ss(nb.m('ABSOLUTE', dr), 0.035, 0.0), col, hexc('#FFBC88'))
+    col = nb.mix(inside, col, hexc('#B8441E'))
+    d, _ = nb.vor(nb.comb(cx, cy, 0.0), 15.0, 'F1', '2D', 0.8)
+    seed = nb.m('MULTIPLY', nb.ss(d, 0.33, 0.24), inside)
+    col = nb.mix(seed, col, hexc('#121010'))
+    col = nb.mix(nb.ss(rr, 0.93, 0.955), col, hexc('#E9B040'))
+    col = nb.mix(nb.ss(rr, 0.972, 0.985), col, hexc('#6E9430'))
+    fin(nb, col, 0.12); nb.set('Normal', nb.bump(nb.m('ADD', n1, nb.m('MULTIPLY', seed, 2.0)), 0.25, 0.015))
+    return nb.mat
+
+def skin_papaya():
+    nb = NB('skin'); fc = nb.attr('fc')
+    col = nb.mix(nb.noise(fc, 1.5), hexc('#558726'), hexc('#82A83A'))
+    col = nb.mix(nb.ss(nb.noise(fc, 1.1, 3.0), 0.48, 0.66), col, hexc('#EDA632'))
+    nb.set('Base Color', col); nb.set('Roughness', 0.28); nb.set('Coat Weight', 0.3)
+    nb.set('Normal', nb.bump(nb.noise(fc, 20.0), 0.06, 0.01))
+    return nb.mat
+
+def flesh_canta():
+    nb = NB('flesh'); cx, cy, rr, a = polar(nb)
+    n1 = nb.noise(nb.comb(cx, cy, 0.0), 5.0, 3.0, 0.6)
+    col = nb.mix(nb.ss(rr, 0.4, 0.86), hexc('#FFB868'), hexc('#F7963C'))
+    col = nb.mix(nb.m('MULTIPLY', n1, 0.3), col, hexc('#FFA850'))
+    col = nb.mix(nb.ss(rr, 0.84, 0.92), col, hexc('#D3DA9C'))
+    col = nb.mix(nb.ss(rr, 0.925, 0.945), col, hexc('#9FAA70'))
+    col = nb.mix(nb.ss(rr, 0.97, 0.985), col, hexc('#D2C59C'))
+    cav = nb.m('ADD', 0.36, nb.m('MULTIPLY', 0.03, nb.m('SINE', nb.m('MULTIPLY', a, 6.0))))
+    inside = nb.ss(nb.m('SUBTRACT', rr, cav), 0.0, -0.02)
+    pulp = nb.noise(nb.comb(nb.m('MULTIPLY', rr, 3.0), nb.m('MULTIPLY', a, 4.0), 0.0), 3.0, 3.0, 0.7)
+    col = nb.mix(inside, col, nb.mix(pulp, hexc('#D8702A'), hexc('#F4A458')))
+    d, _ = nb.vor(nb.comb(nb.m('MULTIPLY', cx, 1.0), nb.m('MULTIPLY', cy, 1.6), 0.0), 11.0, 'F1', '2D', 0.75)
+    seed = nb.m('MULTIPLY', nb.m('MULTIPLY', nb.ss(d, 0.30, 0.20), inside), nb.ss(rr, 0.10, 0.16))
+    col = nb.mix(seed, col, hexc('#F3E6BC'))
+    fin(nb, col, 0.12); nb.set('Normal', nb.bump(nb.m('ADD', nb.m('MULTIPLY', pulp, inside), nb.m('MULTIPLY', seed, 1.5)), 0.3, 0.015))
+    return nb.mat
+
+def skin_canta():
+    nb = NB('skin'); fc = nb.attr('fc')
+    de, _ = nb.vor(fc, 13.0, 'DISTANCE_TO_EDGE', '3D', 1.0)
+    net = nb.ss(de, 0.065, 0.02)
+    col = nb.mix(nb.noise(fc, 3.0), hexc('#4E5A30'), hexc('#7A8048'))
+    col = nb.mix(net, col, hexc('#C8BC94'))
+    nb.set('Base Color', col); nb.set('Roughness', 0.62); nb.set('Normal', nb.bump(net, 0.8, 0.02))
+    return nb.mat
+
+FLESH = {'lemon': flesh_lemon, 'pomegranate': flesh_pome, 'apple': flesh_apple, 'pineapple': flesh_pine, 'strawberry': flesh_straw,
+         'starfruit': flesh_star, 'mango': flesh_mango, 'avocado': flesh_avo, 'banana': flesh_banana, 'papaya': flesh_papaya, 'cantaloupe': flesh_canta}
+SKIN = {'lemon': skin_lemon, 'pomegranate': skin_pome, 'apple': skin_apple, 'pineapple': skin_pine, 'strawberry': skin_straw,
+        'starfruit': skin_star, 'mango': skin_mango, 'avocado': skin_avo, 'banana': skin_banana, 'papaya': skin_papaya, 'cantaloupe': skin_canta}
 M_SKIN = SKIN[FRUIT]()
 M_FLESH = FLESH[FRUIT]()
+M_FLESH_HALF = flesh_avo(cavity=True) if FRUIT == 'avocado' else M_FLESH
 M_JUICE = juice_mat()
 
 # ---------------------------------------------------------------- geometry
 def link(ob): scn.collection.objects.link(ob); return ob
 
-def piece(name, u0, u1, nseg=48, xcenter_u=None):
+def piece(name, u0, u1, nseg=48, xcenter_u=None, flesh=None):
     """solid of revolution between u0,u1 (fruit axis along X, u=0 right tip at x=0, u=1 at x=-L).
     origin at slice centre on axis."""
     u0c, u1c = max(u0, 0.003), min(u1, 0.997)
     span = u1c - u0c
     nst = max(2, int(math.ceil(span / 0.025)) + 1)
     us = [u0c + span * (0.5 - 0.5 * math.cos(math.pi * i / (nst - 1))) if span > 0.2 else u0c + span * i / (nst - 1) for i in range(nst)]
-    xc = -((u0 + u1) / 2) * L if xcenter_u is None else -xcenter_u * L
+    uc = (u0 + u1) / 2 if xcenter_u is None else xcenter_u
+    xc = -uc * L
+    bc = BEND(uc)
     bm = bmesh.new()
     lfc = bm.verts.layers.float_vector.new('fc')
     lcs = bm.verts.layers.float_vector.new('cs')
     rings = []
     for u in us:
-        r = rad(u); x = -u * L
+        r = rad(u); x = -u * L; by = BEND(u) - bc
         ring = []
         for j in range(nseg):
             a = 2 * math.pi * j / nseg
-            y, z = r * math.cos(a), max(r * math.sin(a), -FLAT * R)
-            v = bm.verts.new((x - xc, y, z)); v[lfc] = (x / R, y / R, z / R); v[lcs] = (math.cos(a), math.sin(a), 0)
+            ra = r * ANG(a)
+            y, z = ra * math.cos(a), max(ra * math.sin(a), -ZREST)
+            v = bm.verts.new((x - xc, y + by, z)); v[lfc] = (x / R, y / R, z / R); v[lcs] = (math.cos(a), math.sin(a), 0)
             ring.append(v)
         rings.append(ring)
     for k in range(nst - 1):
@@ -311,21 +515,22 @@ def piece(name, u0, u1, nseg=48, xcenter_u=None):
             f = bm.faces.new((rings[k][j], rings[k][(j + 1) % nseg], rings[k + 1][(j + 1) % nseg], rings[k + 1][j]))
             f.smooth = True; f.material_index = 0
     for end, u in ((0, us[0]), (1, us[-1])):
-        r = rad(u); x = -u * L
+        r = rad(u); x = -u * L; by = BEND(u) - bc
         at_tip = (end == 0 and u0 <= 0.0031) or (end == 1 and u1 >= 0.9969)
-        c = bm.verts.new((x - xc, 0, 0)); c[lfc] = (x / R, 0, 0); c[lcs] = (0, 0, 0)
+        c = bm.verts.new((x - xc, by, 0)); c[lfc] = (x / R, 0, 0); c[lcs] = (0, 0, 0)
         ring = []
         for j in range(nseg):
             a = 2 * math.pi * j / nseg
-            y, z = r * math.cos(a), max(r * math.sin(a), -FLAT * R)
-            v = bm.verts.new((x - xc, y, z)); v[lfc] = (x / R, y / R, z / R); v[lcs] = (y / r, z / r, 0)
+            ra = max(1e-5, r * ANG(a))
+            y, z = ra * math.cos(a), max(ra * math.sin(a), -ZREST)
+            v = bm.verts.new((x - xc, y + by, z)); v[lfc] = (x / R, y / R, z / R); v[lcs] = (y / ra, z / ra, 0)
             ring.append(v)
         for j in range(nseg):
             f = bm.faces.new((c, ring[j], ring[(j + 1) % nseg]))
             f.smooth = False; f.material_index = 0 if at_tip else 1
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
-    me.materials.append(M_SKIN); me.materials.append(M_FLESH)
+    me.materials.append(M_SKIN); me.materials.append(flesh or M_FLESH)
     ob = bpy.data.objects.new(name, me); link(ob)
     ob.rotation_mode = 'QUATERNION'
     return ob, xc
@@ -336,13 +541,13 @@ def bm_add_cone(bm, r1, r2, depth, seg, mat_idx, M):
     bmesh.ops.transform(bm, matrix=M, verts=vs)
     for f in {f for v in vs for f in v.link_faces}: f.material_index = mat_idx; f.smooth = True
 
-def crown(name, x_end):
+def crown(name, x_end, uc=1.0):
     """crown / stem / leaves at the left end (fruit local x = -L), returned object origin at x_end offset."""
     bm = bmesh.new(); mats = []
     def mat(m):
         if m not in mats: mats.append(m)
         return mats.index(m)
-    left = Vector((-L - x_end, 0, 0))
+    left = Vector((-L - x_end, BEND(1.0) - BEND(uc), 0))
     def Mat(loc, direction, sx=1, sy=1, sz=1, roll=0.0):
         d = Vector(direction).normalized()
         q = Vector((0, 0, 1)).rotation_difference(d)
@@ -385,6 +590,17 @@ def crown(name, x_end):
             p = left + Vector((0.06, 0.05 * math.cos(a), 0.05 * math.sin(a)))
             bm_add_cone(bm, 0.07, 0.0, 0.33, 4, g, Mat(p + d * 0.15, d, 1.0, 0.18, 1.0, a))
         bm_add_cone(bm, 0.03, 0.025, 0.18, 8, g, Mat(left + Vector((-0.06, 0, 0)), (-1, 0, 0.15)))
+    elif FRUIT in ('starfruit', 'mango', 'avocado', 'papaya'):
+        col = {'starfruit': '#7A6A24', 'mango': '#5B4A22', 'avocado': '#5B3A1C', 'papaya': '#6E8A34'}[FRUIT]
+        g = mat(simple_mat('stem', col, 0.5))
+        bm_add_cone(bm, 0.045, 0.03, 0.12, 10, g, Mat(left + Vector((-0.02, 0, 0.0)), (-1, 0, 0.1)))
+    elif FRUIT == 'banana':
+        g = mat(simple_mat('bstem', '#7C7A2E', 0.45)); b = mat(simple_mat('bcap', '#3A2A14', 0.6))
+        bm_add_cone(bm, 0.11, 0.075, 0.36, 10, g, Mat(left + Vector((-0.16, 0.02, 0.02)), (-1, 0.12, 0.08)))
+        bm_add_cone(bm, 0.08, 0.075, 0.04, 10, b, Mat(left + Vector((-0.35, 0.045, 0.035)), (-1, 0.12, 0.08)))
+    elif FRUIT == 'cantaloupe':
+        g = mat(simple_mat('cstem', '#8A7A4A', 0.6))
+        bm_add_cone(bm, 0.06, 0.05, 0.05, 12, g, Mat(left + Vector((0.0, 0, 0)), (-1, 0, 0)))
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     for m in mats: me.materials.append(m)
     ob = bpy.data.objects.new(name, me); link(ob)
@@ -494,12 +710,20 @@ knife = make_knife()
 KY = 0.62
 
 # 1 CUT halves (fruit centred on x=0)
-half_r, xr = piece('halfR', 0.0, 0.5, 64)
-half_l, xl = piece('halfL', 0.5, 1.0, 64)
-cr1 = crown('crown1', xl); cr1.parent = half_l
+half_r, xr = piece('halfR', 0.0, 0.5, 64, flesh=M_FLESH_HALF)
+half_l, xl = piece('halfL', 0.5, 1.0, 64, flesh=M_FLESH_HALF)
+cr1 = crown('crown1', xl, 0.75); cr1.parent = half_l
+if 'pit' in F:   # avocado: the whole stone stays in the left half and bulges out of its cut face
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=F['pit'])
+    bmesh.ops.transform(bm, matrix=Matrix.Diagonal((1.0, 0.97, 1.05, 1)), verts=bm.verts)
+    for f in bm.faces: f.smooth = True
+    me = bpy.data.meshes.new('pit'); bm.to_mesh(me); bm.free(); me.materials.append(pit_mat())
+    pit = bpy.data.objects.new('pit', me); link(pit); pit.parent = half_l
+    pit.location = (-0.5 * L - xl, 0, 0)
 
 # 10,000 CUTS: cut schedule (tau = seconds since T_SPLIT)
-DUR = T_FIN - T_SPLIT  # 16.5
+DUR = T_FIN - T_SPLIT
+T_END = NF / FPS
 def rate(tau): return 1.7 + 6.3 * clamp(tau / (DUR - 0.4)) ** 1.5
 cuts = [0.30]
 while True:
@@ -518,7 +742,7 @@ for k in range(NC):
     ob, xc = piece('s%03d' % k, ub[k], ub[k + 1], 40)
     slices.append((ob, ub[k], ub[k + 1]))
 heel, xh = piece('heel', ub[NC], 1.0, 48)
-cr2 = crown('crown2', xh); cr2.parent = heel
+cr2 = crown('crown2', xh, (ub[NC] + 1.0) / 2); cr2.parent = heel
 
 # droplets
 bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
@@ -558,7 +782,7 @@ def knife_cut1(t):
 
 def halves_cut1(t, which):
     sgn = 1 if which == 'R' else -1
-    base = Vector(((xr if which == 'R' else xl) + L / 2, 0, FLAT * R))
+    base = Vector(((xr if which == 'R' else xl) + L / 2, BEND(0.25 if which == 'R' else 0.75), ZREST))
     if t < TC: return base, Quaternion()
     p = (t - TC) / 0.55
     e = eoutback(p, 1.3)
@@ -651,31 +875,29 @@ def pile_pose(k, tau):
 
 # wide fan for the finale
 FAN_C = Vector((0.6, 0.9, 0))
-R1, R2 = 2.1, 3.15
-n_out = int(round(NC * R2 / (R1 + R2)))
-n_in = NC - n_out
+RADII = [3.15, 2.1] if NC <= 75 else [3.75, 2.8, 1.85]   # outer arc first
+RS = RADII[0] / 3.15
+cnt = [int(round(NC * r / sum(RADII))) for r in RADII]; cnt[-1] = NC - sum(cnt[:-1])
 A0, A1 = math.radians(196), math.radians(344)
 fan_slot = {}
-ftilt = math.degrees(math.asin(min(0.9, max(thick) / (R2 * (A1 - A0) / n_out) + 0.08)))
+ftilt = math.degrees(math.asin(min(0.9, max(thick) / (RADII[0] * (A1 - A0) / cnt[0]) + 0.08)))
 ftilt = max(12.0, ftilt)
-for i in range(n_out):
-    k = i
-    ang = lerp(A0, A1, i / max(1, n_out - 1))
-    fan_slot[k] = lay_pose(FAN_C + Vector((R2 * math.cos(ang), R2 * math.sin(ang), 0)), ang, k, ftilt, rng.uniform(0, 6.283))
-for i in range(n_in):
-    k = n_out + i
-    ang = lerp(A0 + 0.06, A1 - 0.06, i / max(1, n_in - 1))
-    fan_slot[k] = lay_pose(FAN_C + Vector((R1 * math.cos(ang), R1 * math.sin(ang), 0)), ang, k, ftilt, rng.uniform(0, 6.283))
+k = 0
+for ai, (Rf, n) in enumerate(zip(RADII, cnt)):
+    for i in range(n):
+        ang = lerp(A0 + 0.06 * ai, A1 - 0.06 * ai, i / max(1, n - 1))
+        fan_slot[k] = lay_pose(FAN_C + Vector((Rf * math.cos(ang), Rf * math.sin(ang), 0)), ang, k, ftilt, rng.uniform(0, 6.283))
+        k += 1
 
 def slice_pose(k, tau):
     ob, u0, u1 = slices[k]
     umid = (u0 + u1) / 2
     tk = cuts[k]
     if tau < tk:
-        return Vector((feed(tau) - umid * L, 0, FLAT * R)), Quaternion()
+        return Vector((feed(tau) - umid * L, BEND(umid), ZREST)), Quaternion()
     if tau < tk + DF:
         p = (tau - tk) / DF
-        start = Vector((ub[k + 1] * L - umid * L, 0, FLAT * R))
+        start = Vector((ub[k + 1] * L - umid * L, BEND(umid), ZREST))
         end, qe = pile_pose(k, tk + DF)
         e = smooth(p)
         pos = start.lerp(end, e)
@@ -699,11 +921,11 @@ def slice_pose(k, tau):
 
 def heel_pose(tau):
     umid = (ub[NC] + 1.0) / 2
-    base = Vector((feed(tau) - umid * L, 0, FLAT * R))
+    base = Vector((feed(tau) - umid * L, BEND(umid), ZREST))
     if tau <= DUR + 0.2: return base, Quaternion()
     e = smooth((tau - DUR - 0.2) / 0.9)
-    target = FAN_C + Vector((0.0, -1.05, R))
-    target.z = FLAT * R
+    target = FAN_C + Vector((0.0, -1.05 * RS, R))
+    target.z = ZREST
     q = Quaternion((0, 0, 1), -math.radians(80) * e)
     return base.lerp(target, e), q
 
@@ -748,11 +970,11 @@ def cam_pose(t):
         lens = 40
         if tau > DUR:
             e = smooth((tau - DUR) / 1.3)
-            ftgt = FAN_C + Vector((0, -2.0, 0.0))
+            ftgt = FAN_C + Vector((0, -2.0 * RS, 0.0))
             ftgt.x = FAN_C.x
             fd = Vector((-0.12, -0.72, 0.95)).normalized()
-            q = clamp((tau - DUR - 1.3) / 2.7)
-            loc2 = ftgt + fd * (10.8 * (1 - 0.05 * q))
+            q = clamp((tau - DUR - 1.3) / (T_END - T_FIN - 1.3))
+            loc2 = ftgt + fd * (10.8 * RS * (1 - 0.05 * q))
             loc = loc1.lerp(loc2, e); tgt = tgt.lerp(ftgt, e)
         else:
             loc = loc1
@@ -849,8 +1071,9 @@ for ob in scn.objects:
     ob.cycles.use_motion_blur = ob.name in ('knife','bolster','grip','rivet','rivet.001','rivet.002','brand')
 r.motion_blur_shutter = 0.18
 r.use_persistent_data = True
-r.resolution_x, r.resolution_y = 1920, 1080
-r.resolution_percentage = int(A['res'])
+rx = int(round(1920 * int(A['res']) / 1600.0)) * 16   # 67 -> 1280x720 (even, exact 16:9)
+r.resolution_x, r.resolution_y = rx, rx * 9 // 16
+r.resolution_percentage = 100
 r.image_settings.file_format = 'PNG'
 r.image_settings.color_mode = 'RGB'
 r.image_settings.compression = 15

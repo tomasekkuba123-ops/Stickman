@@ -4,9 +4,11 @@ import sys, os, json, math, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-FR = ['lemon', 'pomegranate', 'apple', 'pineapple', 'strawberry']
-FPS, SEGF, W, H = 30, 720, 1920, 1080
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from episode import FRUITS as FR, FPS, SEGF, T_SPLIT, T_FIN, TOTAL
+W, H = 1920, 1080
+TQ = T_FIN + 1.6   # end question
 ANTON = os.path.join(HERE, 'Anton-Regular.ttf')
 SEMI = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 frames_dir, audio, out = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -51,13 +53,13 @@ YELLOW = (255, 214, 10, 255)
 WHITE = (255, 255, 255, 255)
 
 def counter_value(t, cuts):
-    if t < 3.5:
+    if t < T_SPLIT:
         return 0 if t < 0.42 else 1
-    if t >= 20.0: return 10000
+    if t >= T_FIN: return 10000
     n = sum(1 for c in cuts if c <= t)
     t10 = cuts[9]
     if t <= t10: return n
-    u = (t - t10) / (19.95 - t10)
+    u = (t - t10) / (T_FIN - 0.05 - t10)
     v = int(10 * (999.9 ** (min(1.0, u) ** 1.25)))
     return max(n, min(9999, v))
 
@@ -65,36 +67,36 @@ def overlay(img, fi, f, cuts):
     t = f / FPS
     cv = img.convert('RGBA')
     # top title
-    if t < 3.5:
+    if t < T_SPLIT:
         ti = cached('t1', lambda: text_img('1 CUT', 128, WHITE, 9))
         s = 1.0 + 0.25 * (1 - eoutback(t / 0.25)) if fi > 0 or True else 1.0
         paste_center(cv, ti, W / 2, 105, s)
     else:
         ti = cached('t2', lambda: text_img('10,000 CUTS', 128, YELLOW, 9))
-        s = 1.0 + 0.35 * (1 - eoutback((t - 3.5) / 0.3))
+        s = 1.0 + 0.35 * (1 - eoutback((t - T_SPLIT) / 0.3))
         paste_center(cv, ti, W / 2, 105, s)
     # bottom counter
     v = counter_value(t, cuts)
     lab = cached('lab', lambda: text_img('CUTS', 54, WHITE, 6))
     num_txt = '{:,}'.format(v)
-    hit = t >= 20.0
+    hit = t >= T_FIN
     col = YELLOW if hit else WHITE
     num = cached(('n', num_txt, hit), lambda: text_img(num_txt, 96, col, 8))
     sc = 1.0
     if hit:
-        sc = 1.0 + 0.9 * (1 - eoutback((t - 20.0) / 0.4, 2.2))
+        sc = 1.0 + 0.9 * (1 - eoutback((t - T_FIN) / 0.4, 2.2))
         # flash ring
-        if t - 20.0 < 0.35:
-            a = 1 - (t - 20.0) / 0.35
+        if t - T_FIN < 0.35:
+            a = 1 - (t - T_FIN) / 0.35
             ov = Image.new('RGBA', (W, H), (255, 240, 180, int(70 * a)))
             cv.alpha_composite(ov)
     total_w = lab.width + 20 + num.width * sc
     x0 = W / 2 - total_w / 2
     paste_center(cv, lab, x0 + lab.width / 2, 985)
     paste_center(cv, num, x0 + lab.width + 20 + num.width * sc / 2, 975, sc)
-    if fi == len(FR) - 1 and t >= 21.6:
+    if fi == len(FR) - 1 and t >= TQ:
         q = cached('q', lambda: text_img('Which one was the most satisfying?', 64, WHITE, 6))
-        paste_center(cv, q, W / 2, 860, 1.0 + 0.2 * (1 - eoutback((t - 21.6) / 0.35)), min(1, (t - 21.6) / 0.2))
+        paste_center(cv, q, W / 2, 860, 1.0 + 0.2 * (1 - eoutback((t - TQ) / 0.35)), min(1, (t - TQ) / 0.2))
     wm = cached('wm', lambda: text_img('UNREAL TEXTURE LAB', 22, (235, 235, 235, 150), 0, SEMI))
     cv.alpha_composite(wm, (W - wm.width - 24, H - wm.height - 18))
     return cv.convert('RGB')
@@ -137,11 +139,18 @@ if only:
     sys.exit()
 
 N = SEGF * len(FR)
+# two-pass loudnorm: measure first, then normalize linearly to -14 LUFS / -1.5 dBTP
+meas = subprocess.run(['ffmpeg', '-hide_banner', '-i', audio, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
+                      capture_output=True, text=True).stderr
+mj = json.loads(meas[meas.rindex('{'):meas.rindex('}') + 1])
+LN = ('loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={input_i}:measured_TP={input_tp}:measured_LRA={input_lra}:'
+      'measured_thresh={input_thresh}:offset={target_offset}:linear=true,aresample=48000').format(**mj)
+print('loudness in', mj['input_i'], 'LUFS')
 cmd = ['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
        '-i', audio, '-map', '0:v', '-map', '1:a',
-       '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000',
+       '-af', LN,
        '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
-       '-c:a', 'aac', '-b:a', '192k', '-t', '120', '-movflags', '+faststart', out]
+       '-c:a', 'aac', '-b:a', '192k', '-t', '%g' % TOTAL, '-movflags', '+faststart', out]
 pr = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 for g in range(N):
     pr.stdin.write(render(g).tobytes())

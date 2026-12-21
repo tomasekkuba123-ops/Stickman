@@ -1,12 +1,12 @@
-# ASMR sound track for "1 Cut vs 10,000 Cuts" (5 fruits x 24 s), no music.
+# ASMR sound track for "1 Cut vs 10,000 Cuts" (episode.py: fruits x SEG s), no music.
 # python3 sound.py frames out.wav
 import sys, json, os, wave
 import numpy as np
 from scipy.signal import butter, sosfilt
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from episode import FRUITS, SEG, T_SPLIT, T_FIN
 SR = 48000
-SEG = 24.0
-FRUITS = ['lemon', 'pomegranate', 'apple', 'pineapple', 'strawberry']
 SFX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pack', 'Stick3D-Pack', 'sfx')
 rng = np.random.default_rng(11)
 
@@ -16,6 +16,12 @@ PROF = {  # crunch gain, crackles/s, band, juice gain
     'apple':       dict(cr=1.00, ck=380, band=(1800, 9500), ju=0.35),
     'pineapple':   dict(cr=0.85, ck=260, band=(900, 6000),  ju=0.70),
     'strawberry':  dict(cr=0.28, ck=60,  band=(800, 5000),  ju=1.05),
+    'starfruit':   dict(cr=0.80, ck=320, band=(1500, 8500), ju=0.85),
+    'mango':       dict(cr=0.32, ck=80,  band=(900, 5500),  ju=1.10),
+    'avocado':     dict(cr=0.22, ck=45,  band=(700, 4500),  ju=0.55),
+    'banana':      dict(cr=0.20, ck=40,  band=(600, 4000),  ju=0.45),
+    'papaya':      dict(cr=0.34, ck=110, band=(900, 6000),  ju=0.95),
+    'cantaloupe':  dict(cr=0.85, ck=280, band=(1200, 8000), ju=0.95),
 }
 
 def bp(x, lo, hi, order=2):
@@ -107,7 +113,7 @@ for fi, fr in enumerate(FRUITS):
     for _ in range(14):
         put(drip(), off + tc + rng.uniform(0.25, 1.4), rng.uniform(0.08, 0.2), rng.uniform(-0.7, 0.7))
     # ---- 10,000 CUTS: fruit slides in, then every cut
-    put(WHOOSH, off + 3.5 - 0.12, 0.35)
+    put(WHOOSH, off + T_SPLIT - 0.12, 0.35)
     for k, t in enumerate(cuts):
         P = (cuts[k + 1] - t) if k + 1 < len(cuts) else (t - cuts[k - 1])
         dur = 0.35 * P + 0.01 if k else 0.11
@@ -118,10 +124,10 @@ for fi, fr in enumerate(FRUITS):
         put(squelch(min(0.16, 0.9 * P), p, g * 0.8), off + t - 0.01, 0.6, pan)
         put(swish(0.07, 0.6), off + t + 0.30, 0.35, 0.4)   # slice lands on the fan
     # ---- finale: 10,000 hit + slices fanning out
-    put(IMPACT, off + 20.0, 0.9)
+    put(IMPACT, off + T_FIN, 0.9)
     n = len(cuts)
     for k in range(n):
-        put(swish(0.12, 0.5), off + 20.05 + 0.95 * k / max(1, n - 1), 0.4, float(rng.uniform(-0.6, 0.6)))
+        put(swish(0.12, 0.5), off + T_FIN + 0.05 + 0.95 * k / max(1, n - 1), 0.4, float(rng.uniform(-0.6, 0.6)))
     # ---- whoosh into the next fruit
     if fi < len(FRUITS) - 1:
         put(WHOOSH, off + SEG - 0.3, 0.9)
