@@ -1,0 +1,259 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  }
+ },
+ "prefix": "vop6",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "klik",
+   "t0": 0.6,
+   "text": "Found you, Pip! Now it's your turn to hide!"
+  },
+  {
+   "who": "pip",
+   "t0": 3.4,
+   "text": "Um... the sun is going down."
+  },
+  {
+   "who": "lili",
+   "t0": 9.8,
+   "text": "Ooh, what a pretty sunset!"
+  },
+  {
+   "who": "bob",
+   "t0": 12.4,
+   "text": "Time to go home, everybody. See you tomorrow!"
+  },
+  {
+   "who": "pip",
+   "t0": 16.2,
+   "text": "My home is way over there... in the dark."
+  },
+  {
+   "who": "klik",
+   "t0": 22.4,
+   "text": "Uh-oh. Pip turned into a ball again!"
+  },
+  {
+   "who": "bob",
+   "t0": 25.0,
+   "text": "Are you scared of the dark, Pip?"
+  },
+  {
+   "who": "pip",
+   "t0": 28.4,
+   "text": "A little. I can't see where I'm going."
+  },
+  {
+   "who": "lili",
+   "t0": 32.2,
+   "text": "Hmm. What do we need to see in the dark?"
+  },
+  {
+   "who": "klik",
+   "t0": 38.8,
+   "text": "Light! We need light!"
+  },
+  {
+   "who": "lili",
+   "t0": 41.4,
+   "text": "Lanterns! Let's make a lantern path, all the way to Pip's home!"
+  },
+  {
+   "who": "bob",
+   "t0": 45.9,
+   "text": "Posts in the ground!"
+  },
+  {
+   "who": "bob",
+   "t0": 47.3,
+   "text": "One!"
+  },
+  {
+   "who": "bob",
+   "t0": 48.15,
+   "text": "Two!"
+  },
+  {
+   "who": "bob",
+   "t0": 49.0,
+   "text": "Three!"
+  },
+  {
+   "who": "bob",
+   "t0": 49.85,
+   "text": "Four!"
+  },
+  {
+   "who": "bob",
+   "t0": 50.7,
+   "text": "Five!"
+  },
+  {
+   "who": "pip",
+   "t0": 51.8,
+   "text": "I can fold the paper. Red, yellow, blue!"
+  },
+  {
+   "who": "lili",
+   "t0": 56.8,
+   "text": "And a little light goes inside each one."
+  },
+  {
+   "who": "klik",
+   "t0": 60.8,
+   "text": "And I hang them up! Snip, snap!"
+  },
+  {
+   "who": "klik",
+   "t0": 65.4,
+   "text": "Oops! Snip... too much snap."
+  },
+  {
+   "who": "bob",
+   "t0": 67.8,
+   "text": "Hey! Good thing I wear my helmet!"
+  },
+  {
+   "who": "lili",
+   "t0": 72.0,
+   "text": "It's dark now. Are you ready, Pip?"
+  },
+  {
+   "who": "pip",
+   "t0": 74.8,
+   "text": "Ready... I think.",
+   "fx": "whisper"
+  },
+  {
+   "who": "klik",
+   "t0": 78.55,
+   "text": "One!"
+  },
+  {
+   "who": "klik",
+   "t0": 79.3,
+   "text": "Two!"
+  },
+  {
+   "who": "klik",
+   "t0": 80.05,
+   "text": "Three!"
+  },
+  {
+   "who": "klik",
+   "t0": 80.8,
+   "text": "Four!"
+  },
+  {
+   "who": "klik",
+   "t0": 81.55,
+   "text": "Five!"
+  },
+  {
+   "who": "pip",
+   "t0": 85.4,
+   "text": "Wow... it's like a path of little suns."
+  },
+  {
+   "who": "lili",
+   "t0": 90.0,
+   "text": "Look! Fireflies came to help, too!"
+  },
+  {
+   "who": "pip",
+   "t0": 94.0,
+   "text": "They're tiny lanterns that can fly!"
+  },
+  {
+   "who": "bob",
+   "t0": 99.4,
+   "text": "It's okay, Pip. It's just the owl saying good night."
+  },
+  {
+   "who": "pip",
+   "t0": 103.4,
+   "text": "Good night, Owl!"
+  },
+  {
+   "who": "klik",
+   "t0": 107.0,
+   "text": "Hey, everybody, look up!"
+  },
+  {
+   "who": "lili",
+   "t0": 109.0,
+   "text": "Stars! The sky has lanterns, too."
+  },
+  {
+   "who": "pip",
+   "t0": 113.0,
+   "text": "I never looked up before. The dark is... pretty."
+  },
+  {
+   "who": "pip",
+   "t0": 119.0,
+   "text": "Here's my home!"
+  },
+  {
+   "who": "bob",
+   "t0": 121.6,
+   "text": "Now you can find your way, every night."
+  },
+  {
+   "who": "pip",
+   "t0": 125.0,
+   "text": "Thank you, friends. I'm not scared anymore. Well... only a tiny bit."
+  },
+  {
+   "who": "klik",
+   "t0": 132.0,
+   "text": "A tiny bit scared is okay. I'm scared of bath time!"
+  },
+  {
+   "who": "lili",
+   "t0": 136.0,
+   "text": "Good night, Pip!"
+  },
+  {
+   "who": "bob",
+   "t0": 137.4,
+   "text": "Good night!"
+  },
+  {
+   "who": "klik",
+   "t0": 138.8,
+   "text": "Night-night!"
+  },
+  {
+   "who": "pip",
+   "t0": 141.6,
+   "text": "Good night! See you tomorrow!"
+  },
+  {
+   "who": "bob",
+   "t0": 149.6,
+   "text": "Brrr. It's getting windy. Hold on to your hats!"
+  }
+ ]
+}
