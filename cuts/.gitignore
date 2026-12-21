@@ -1,0 +1,6 @@
+bpyenv/
+test/
+frames/
+out/
+logs/
+audio.wav
