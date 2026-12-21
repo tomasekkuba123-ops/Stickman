@@ -1,6 +1,6 @@
 # Titles, CUTS counter, watermark, whip transitions; encodes 1920x1080 30 fps H.264 + AAC.
 # python3 compose.py frames audio.wav out.mp4 [--preview N]  (N = only every N-th second for a quick look)
-import sys, os, json, math, subprocess
+import sys, os, re, json, math, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -139,18 +139,21 @@ if only:
     sys.exit()
 
 N = SEGF * len(FR)
-# two-pass loudnorm: measure first, then normalize linearly to -14 LUFS / -1.5 dBTP
-meas = subprocess.run(['ffmpeg', '-hide_banner', '-i', audio, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
+# mastering: synth audio has ~25 dB crest factor, so linear loudnorm can't reach -14 LUFS without clipping.
+# gain to -26 LUFS-relative target, oversampled double limiter at -4 dBFS; AAC twoloop overshoot ~2 dB
+# -> about -16 LUFS / -2 dBTP with crunchy transients kept.
+meas = subprocess.run(['ffmpeg', '-hide_banner', '-i', audio, '-af', 'ebur128', '-f', 'null', '-'],
                       capture_output=True, text=True).stderr
-mj = json.loads(meas[meas.rindex('{'):meas.rindex('}') + 1])
-LN = ('loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={input_i}:measured_TP={input_tp}:measured_LRA={input_lra}:'
-      'measured_thresh={input_thresh}:offset={target_offset}:linear=true,aresample=48000').format(**mj)
-print('loudness in', mj['input_i'], 'LUFS')
+lin = float(re.findall(r'I:\s+(-?[0-9.]+) LUFS', meas)[-1])
+gain = -10.0 - lin
+LN = ('highpass=f=25,aresample=192000,volume=%.2fdB,alimiter=limit=0.63:attack=2:release=60:level=false,'
+      'alimiter=limit=0.63:attack=0.2:release=15:level=false,aresample=48000' % gain)
+print('loudness in', lin, 'LUFS, gain', gain)
 cmd = ['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
        '-i', audio, '-map', '0:v', '-map', '1:a',
        '-af', LN,
        '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
-       '-c:a', 'aac', '-b:a', '192k', '-t', '%g' % TOTAL, '-movflags', '+faststart', out]
+       '-c:a', 'aac', '-aac_coder', 'twoloop', '-b:a', '256k', '-t', '%g' % TOTAL, '-movflags', '+faststart', out]
 pr = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 for g in range(N):
     pr.stdin.write(render(g).tobytes())
