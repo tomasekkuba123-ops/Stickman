@@ -1,0 +1,279 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  },
+  "nana": {
+   "voice": "af_sky",
+   "pitch": 1.18,
+   "speed": 0.92
+  },
+  "blu": {
+   "voice": "am_liam",
+   "pitch": 1.12,
+   "speed": 0.95
+  }
+ },
+ "prefix": "vop10",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "lili",
+   "t0": 0.6,
+   "text": "Too high!",
+   "pan": 0.01
+  },
+  {
+   "who": "nana",
+   "t0": 6.4,
+   "text": "The festival starts at sunset, and the pole needs its star!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 10.4,
+   "text": "Easy! I'll build a tower of boxes!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 13.4,
+   "text": "Box, box, box... up I go!",
+   "pan": 0.43
+  },
+  {
+   "who": "klik",
+   "t0": 19.8,
+   "text": "Careful, Bob!",
+   "pan": -0.71
+  },
+  {
+   "who": "bob",
+   "t0": 25.6,
+   "text": "I'm okay! Who turned off the lights?",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 31.6,
+   "text": "My spring launcher will shoot the star right up!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 37,
+   "text": "Aye aye! I'll wind it up!",
+   "pan": 0.12
+  },
+  {
+   "who": "lili",
+   "t0": 40,
+   "text": "Three, two, one...",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 45.2,
+   "text": "Oh no! My cake!",
+   "pan": -0.59
+  },
+  {
+   "who": "klik",
+   "t0": 47.4,
+   "text": "Star cake? Yum!",
+   "pan": -0.16
+  },
+  {
+   "who": "nana",
+   "t0": 49.6,
+   "text": "Klik, no nibbling!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 53,
+   "text": "And the sun is almost down...",
+   "pan": 0.39
+  },
+  {
+   "who": "pip",
+   "t0": 56,
+   "text": "Um... maybe... together?",
+   "fx": "whisper",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 58.4,
+   "text": "Pip, say it louder!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 60.4,
+   "text": "If we stand on each other, we're tall enough!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 63.6,
+   "text": "Up you go, little ones!",
+   "pan": -0.28
+  },
+  {
+   "who": "klik",
+   "t0": 67,
+   "text": "I'll hold your feet. And my snack!",
+   "pan": -0.25
+  },
+  {
+   "who": "lili",
+   "t0": 70.2,
+   "text": "Higher, Pip, higher!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 73,
+   "text": "It's so high...",
+   "fx": "tremble",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 76.4,
+   "text": "We've got you, Pip!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 80.6,
+   "text": "I did it!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 82.4,
+   "text": "Hooray!",
+   "fx": "shout",
+   "pan": -0.32
+  },
+  {
+   "who": "bob",
+   "t0": 85.8,
+   "text": "Plonk! Again?",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 90.4,
+   "text": "The star is shining! Let the festival begin!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 95,
+   "text": "Let's dance!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 106.4,
+   "text": "Can I eat the star cake now?",
+   "pan": -0.16
+  },
+  {
+   "who": "nana",
+   "t0": 109,
+   "text": "Yes! Cake for everyone!",
+   "pan": -0.28
+  },
+  {
+   "who": "pip",
+   "t0": 112,
+   "text": "I was scared... but we did it together.",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 115.6,
+   "text": "And now... my sparkle rockets!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 118.8,
+   "text": "Three... two... one!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 122.4,
+   "text": "Wooow!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 126,
+   "text": "Look, a heart!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 129.4,
+   "text": "A star! Just like ours!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 133,
+   "text": "That one looks like Bob's helmet!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 136,
+   "text": "Ha! It really does!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 145.6,
+   "text": "Best festival ever!",
+   "pan": -0.54
+  },
+  {
+   "who": "bob",
+   "t0": 148,
+   "text": "HappyHop forever!",
+   "fx": "shout",
+   "pan": 0.45
+  },
+  {
+   "who": "nana",
+   "t0": 151.6,
+   "text": "Tomorrow I'll bake bread... in my very own bakery!",
+   "pan": 0
+  }
+ ]
+}

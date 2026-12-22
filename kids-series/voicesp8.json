@@ -1,0 +1,256 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  }
+ },
+ "prefix": "vop8",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "bob",
+   "t0": 0.4,
+   "text": "Today is a special day. Today I dig my very own burrow!"
+  },
+  {
+   "who": "bob",
+   "t0": 9.8,
+   "text": "A round door here... and a cozy bed inside!"
+  },
+  {
+   "who": "bob",
+   "t0": 13.2,
+   "text": "Dig, dig, dig!"
+  },
+  {
+   "who": "lili",
+   "t0": 15.6,
+   "text": "Bob! Can you help me? This box is too heavy!"
+  },
+  {
+   "who": "bob",
+   "t0": 18.8,
+   "text": "Sure, Lili! I'm coming!"
+  },
+  {
+   "who": "lili",
+   "t0": 26.4,
+   "text": "Thank you, Bob! You're the best!"
+  },
+  {
+   "who": "bob",
+   "t0": 28.6,
+   "text": "Now... back to my burrow."
+  },
+  {
+   "who": "bob",
+   "t0": 31.0,
+   "text": "Dig, dig..."
+  },
+  {
+   "who": "klik",
+   "t0": 32.4,
+   "text": "Bob! Help! My kite string is all tangled!"
+  },
+  {
+   "who": "bob",
+   "t0": 35.8,
+   "text": "Hmm. Let me see..."
+  },
+  {
+   "who": "klik",
+   "t0": 41.6,
+   "text": "Wow! Thanks, Bob!"
+  },
+  {
+   "who": "bob",
+   "t0": 43.4,
+   "text": "Okay. Burrow time!"
+  },
+  {
+   "who": "pip",
+   "t0": 46.0,
+   "text": "Um... Bob? A pebble is stuck in my spikes..."
+  },
+  {
+   "who": "bob",
+   "t0": 49.8,
+   "text": "Hold still, Pip. Gently... there!"
+  },
+  {
+   "who": "pip",
+   "t0": 53.8,
+   "text": "Thank you, Bob!"
+  },
+  {
+   "who": "bob",
+   "t0": 56.6,
+   "text": "Phew."
+  },
+  {
+   "who": "bob",
+   "t0": 58.6,
+   "text": "I helped everybody today... but my burrow is still just a little hole.",
+   "speed": 0.85
+  },
+  {
+   "who": "klik",
+   "t0": 64.4,
+   "text": "Psst! Bob always helps us...",
+   "fx": "whisper"
+  },
+  {
+   "who": "lili",
+   "t0": 66.8,
+   "text": "Now it's our turn to help Bob!",
+   "fx": "whisper"
+  },
+  {
+   "who": "pip",
+   "t0": 69.4,
+   "text": "A surprise!",
+   "fx": "whisper"
+  },
+  {
+   "who": "lili",
+   "t0": 71.0,
+   "text": "Bob, you look tired. Why don't you rest by the stream?"
+  },
+  {
+   "who": "bob",
+   "t0": 74.8,
+   "text": "That's a good idea. Thanks, Lili."
+  },
+  {
+   "who": "klik",
+   "t0": 80.6,
+   "text": "Okay, team! Let's dig!"
+  },
+  {
+   "who": "klik",
+   "t0": 83.0,
+   "text": "Dig dig dig dig dig dig!",
+   "speed": 1.35
+  },
+  {
+   "who": "pip",
+   "t0": 88.0,
+   "text": "Soft moss for a cozy bed."
+  },
+  {
+   "who": "lili",
+   "t0": 93.0,
+   "text": "A round green door... and a little lamp!"
+  },
+  {
+   "who": "klik",
+   "t0": 98.0,
+   "text": "And a sign! B... O... B!"
+  },
+  {
+   "who": "pip",
+   "t0": 103.0,
+   "text": "He's coming back!"
+  },
+  {
+   "who": "lili",
+   "t0": 105.0,
+   "text": "Quick, hide!"
+  },
+  {
+   "who": "bob",
+   "t0": 111.0,
+   "text": "Huh? What's this?"
+  },
+  {
+   "who": "klik",
+   "t0": 113.6,
+   "text": "SURPRISE!",
+   "fx": "shout"
+  },
+  {
+   "who": "lili",
+   "t0": 113.62,
+   "text": "SURPRISE!",
+   "fx": "shout"
+  },
+  {
+   "who": "pip",
+   "t0": 113.64,
+   "text": "SURPRISE!",
+   "fx": "shout"
+  },
+  {
+   "who": "bob",
+   "t0": 115.8,
+   "text": "A door... a window... my name! You built my burrow?"
+  },
+  {
+   "who": "klik",
+   "t0": 120.8,
+   "text": "You always help us, Bob. So we helped you!"
+  },
+  {
+   "who": "pip",
+   "t0": 124.6,
+   "text": "Come inside! It's so cozy!"
+  },
+  {
+   "who": "bob",
+   "t0": 128.2,
+   "text": "Oh... it's perfect."
+  },
+  {
+   "who": "bob",
+   "t0": 131.0,
+   "text": "A soft bed... a little lamp... and a picture of my friends!"
+  },
+  {
+   "who": "bob",
+   "t0": 136.2,
+   "text": "Thank you, friends. This is the best home ever."
+  },
+  {
+   "who": "lili",
+   "t0": 140.4,
+   "text": "Good night, Bob!"
+  },
+  {
+   "who": "pip",
+   "t0": 141.6,
+   "text": "Good night!"
+  },
+  {
+   "who": "klik",
+   "t0": 142.6,
+   "text": "Sleep tight!"
+  },
+  {
+   "who": "bob",
+   "t0": 145.6,
+   "text": "Good night, everybody!"
+  },
+  {
+   "who": "lili",
+   "t0": 149.6,
+   "text": "And tomorrow is market day! Don't forget!"
+  }
+ ]
+}

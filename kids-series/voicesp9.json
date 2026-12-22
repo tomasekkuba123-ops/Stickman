@@ -1,0 +1,306 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  },
+  "nana": {
+   "voice": "af_sky",
+   "pitch": 1.18,
+   "speed": 0.92
+  },
+  "blu": {
+   "voice": "am_liam",
+   "pitch": 1.12,
+   "speed": 0.95
+  }
+ },
+ "prefix": "vop9",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "bob",
+   "t0": 0.4,
+   "text": "Ta-daa! The market stalls are ready!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 2.9,
+   "text": "Our very first Market Day!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 9.8,
+   "text": "I picked the biggest berries in the garden.",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 13,
+   "text": "And I have the shiniest shells on the whole beach!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 16.4,
+   "text": "Wind-up windmills! Only a little bit squeaky.",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 19.8,
+   "text": "And if anything breaks... Bob fixes it!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 26,
+   "text": "So... where are the customers?",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 28.6,
+   "text": "Maybe... nobody is coming.",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 31.4,
+   "text": "Hmm. Everyone on the island is right here. Just us four.",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 35,
+   "text": "Then who will we sell to?",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 38.8,
+   "text": "Listen! What's that?",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 40.8,
+   "text": "A boat! A real boat is coming!",
+   "pan": 0.25
+  },
+  {
+   "who": "lili",
+   "t0": 47.6,
+   "text": "Look, there's someone on board!",
+   "pan": 0.13
+  },
+  {
+   "who": "blu",
+   "t0": 51,
+   "text": "Ahoy there! Is this HappyHop Island?",
+   "fx": "shout",
+   "pan": -0.08
+  },
+  {
+   "who": "bob",
+   "t0": 54.4,
+   "text": "Yes it is! Welcome!",
+   "fx": "shout",
+   "pan": -0.18
+  },
+  {
+   "who": "nana",
+   "t0": 58,
+   "text": "Hello! I'm Nana. I bake bread... lots of bread!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 62,
+   "text": "And I'm Blu. I sail the boat. And I love shells!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 65.4,
+   "text": "Shells? Me too! Hi there, cousin crab!",
+   "pan": -0.18
+  },
+  {
+   "who": "pip",
+   "t0": 69.4,
+   "text": "Would you... like to see our market?",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 72,
+   "text": "A market? Oh yes, please!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 75,
+   "text": "These berries look yummy! How many coins are they?",
+   "pan": 0.01
+  },
+  {
+   "who": "pip",
+   "t0": 78.6,
+   "text": "Coins? Um... we don't have any coins.",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 81.4,
+   "text": "Oh. I don't have coins either. Only bread.",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 84.4,
+   "text": "I've got it! We don't need coins. Let's trade!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 87.9,
+   "text": "Trade? What's that?",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 89.6,
+   "text": "You give something you have, and get something you need!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 93.2,
+   "text": "One warm loaf for a basket of berries?",
+   "pan": -0.3
+  },
+  {
+   "who": "pip",
+   "t0": 96,
+   "text": "Deal!",
+   "pan": 0.31
+  },
+  {
+   "who": "blu",
+   "t0": 97.6,
+   "text": "My blue shell for your red shell?",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 100.4,
+   "text": "Deal! Wait... they're both shells.",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 104.2,
+   "text": "Oh no! My cart wheel!",
+   "pan": -0.34
+  },
+  {
+   "who": "bob",
+   "t0": 106.6,
+   "text": "Don't worry! Bob fixes it!",
+   "pan": 0.23
+  },
+  {
+   "who": "nana",
+   "t0": 111.6,
+   "text": "Thank you, Bob! Here, have a cinnamon roll.",
+   "pan": -0.32
+  },
+  {
+   "who": "bob",
+   "t0": 114.4,
+   "text": "Mmm! Best trade ever!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 116.8,
+   "text": "Can I trade a boat ride for that little windmill?",
+   "pan": -0.16
+  },
+  {
+   "who": "lili",
+   "t0": 120.2,
+   "text": "A boat ride? Yes, yes, yes!",
+   "pan": 0.23
+  },
+  {
+   "who": "pip",
+   "t0": 132.4,
+   "text": "This is the best market day ever.",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 135,
+   "text": "Even without coins!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 137.4,
+   "text": "Because the best things... we share.",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 140.4,
+   "text": "Can we come back next week?",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 142.6,
+   "text": "Come back tomorrow! It's the big Island Festival!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 146,
+   "text": "A festival? We'll bring the whole boat!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 149,
+   "text": "Hooray!",
+   "fx": "shout",
+   "pan": 0.23
+  },
+  {
+   "who": "lili",
+   "t0": 152,
+   "text": "Wheee!",
+   "fx": "shout",
+   "pan": 0.39
+  }
+ ]
+}
