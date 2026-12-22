@@ -1,0 +1,301 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  },
+  "nana": {
+   "voice": "af_sky",
+   "pitch": 1.18,
+   "speed": 0.92
+  },
+  "blu": {
+   "voice": "am_liam",
+   "pitch": 1.12,
+   "speed": 0.95
+  }
+ },
+ "prefix": "vop11",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "nana",
+   "t0": 0.5,
+   "text": "Oh no! Burnt again!",
+   "pan": -0.1
+  },
+  {
+   "who": "klik",
+   "t0": 6.2,
+   "text": "Is that bread... or a rock?",
+   "pan": 0.16
+  },
+  {
+   "who": "nana",
+   "t0": 9,
+   "text": "My oven makes too much smoke. The bread can't bake!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 12.8,
+   "text": "Easy! It just needs a bigger fire!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 15.6,
+   "text": "Bob, wait!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 20.6,
+   "text": "I can't see anything!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 23.4,
+   "text": "Oops. Who turned off the sun?",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 26.4,
+   "text": "Oh dear, we're all sooty!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 30.6,
+   "text": "My smoke sucker will clean it up!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 34.4,
+   "text": "I'll hold the hose!",
+   "pan": -0.01
+  },
+  {
+   "who": "lili",
+   "t0": 37.6,
+   "text": "Turn it on!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 40.8,
+   "text": "Whoa! I'm a ghost! Boo!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 43.4,
+   "text": "We're not sooty anymore... we're floury!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 46.6,
+   "text": "Hee hee! At least it smells nice.",
+   "pan": -0.59
+  },
+  {
+   "who": "lili",
+   "t0": 50,
+   "text": "Two ideas, and still no bread.",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 53.4,
+   "text": "Um... look up there...",
+   "fx": "whisper",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 56,
+   "text": "What is it, Pip?",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 58,
+   "text": "The chimney is full of twigs!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 60.6,
+   "text": "A bird's nest!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 63,
+   "text": "The birds need a home too.",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 66,
+   "text": "Then let's build them a new one, and Nana a tall chimney!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 69.6,
+   "text": "Together!",
+   "fx": "shout",
+   "pan": -0.24
+  },
+  {
+   "who": "klik",
+   "t0": 76,
+   "text": "Easy, little birds. Your new house is right here.",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 82,
+   "text": "The chimney is so tall!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 86,
+   "text": "Light the oven, Nana!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 92.4,
+   "text": "The smoke goes up!",
+   "fx": "shout",
+   "pan": -0.35
+  },
+  {
+   "who": "nana",
+   "t0": 95,
+   "text": "Now... the bread!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 98.8,
+   "text": "It's golden!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 101,
+   "text": "Can I taste it? Just a tiny bite?",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 104,
+   "text": "Fresh bread for everyone!",
+   "pan": -0.11
+  },
+  {
+   "who": "bob",
+   "t0": 112,
+   "text": "Mmm! The best bread on the island!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 115.6,
+   "text": "And the birds have a new home.",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 118.8,
+   "text": "Even the smoke looks happy!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 122,
+   "text": "Thank you, friends. My bakery is open!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 126,
+   "text": "Hooray for Nana's bakery!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 130,
+   "text": "And a special loaf for each of you!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 133.4,
+   "text": "Mine looks like my glasses!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 136.4,
+   "text": "Mine has claws! Snip, snip!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 139.6,
+   "text": "And mine is a helmet!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 142.6,
+   "text": "Bob, it slid down again!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 146,
+   "text": "Bread on your head!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 149,
+   "text": "Our island smells like home now.",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 151.6,
+   "text": "Hmm... why did the lighthouse go dark?",
+   "pan": 0
+  }
+ ]
+}
