@@ -1,0 +1,333 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  },
+  "nana": {
+   "voice": "af_sky",
+   "pitch": 1.18,
+   "speed": 0.92
+  },
+  "blu": {
+   "voice": "am_liam",
+   "pitch": 1.12,
+   "speed": 0.95
+  }
+ },
+ "prefix": "vop13",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "lili",
+   "t0": 0.5,
+   "text": "Three... two... one... liftoff!",
+   "fx": "shout",
+   "pan": -0.44
+  },
+  {
+   "who": "bob",
+   "t0": 6,
+   "text": "Uh... it didn't fly.",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 8.4,
+   "text": "My rocket needs to go up, up, to the moon!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 11.6,
+   "text": "Is there cheese on the moon? I'm hungry.",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 14.4,
+   "text": "Let's help Lili!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 16.4,
+   "text": "Easy! More air! I'll pump super fast!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 19,
+   "text": "Bob, wait! Not too much!",
+   "fx": "shout",
+   "pan": -0.75
+  },
+  {
+   "who": "pip",
+   "t0": 24.6,
+   "text": "It's getting... bigger...",
+   "fx": "whisper",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 27.6,
+   "text": "I'm... a little wet.",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 30,
+   "text": "Ha! Now you're a sailor too, Bob!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 33,
+   "text": "I know! Fizzy lemonade makes bubbles go whoosh!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 36.4,
+   "text": "Klik, are you sure?",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 38,
+   "text": "Very sure! One sip for me first...",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 42.4,
+   "text": "Oh no! Foam everywhere!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 44.8,
+   "text": "Mmm... lemon foam. Not bad!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 47.4,
+   "text": "But the rocket is still here.",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 50,
+   "text": "Two tries... and my rocket won't fly.",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 53.4,
+   "text": "Don't give up, Lili. Let's think together.",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 56.6,
+   "text": "Hmm... a little water, a lot of air... and everybody helps!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 60.4,
+   "text": "Water? I'm the water expert!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 63,
+   "text": "Just a little, Blu. Like this.",
+   "pan": -0.75
+  },
+  {
+   "who": "pip",
+   "t0": 66,
+   "text": "Can I hold the parachute?",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 68.4,
+   "text": "Yes, Pip! You fold it very carefully.",
+   "pan": -0.63
+  },
+  {
+   "who": "bob",
+   "t0": 72,
+   "text": "This time I'll pump slowly.",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 75,
+   "text": "Everybody together! One...",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 76.6,
+   "text": "Two...",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 78,
+   "text": "Three...",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 79.6,
+   "text": "Liftoff!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 82,
+   "text": "It flies! It really flies!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 86.4,
+   "text": "Look how high!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 90,
+   "text": "Is it at the moon yet?",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 93,
+   "text": "Almost, Klik!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 97,
+   "text": "My parachute opened!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 100.4,
+   "text": "And it carries my little note. Hello, Moon!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 104,
+   "text": "It's coming down... into the pond!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 108,
+   "text": "Gotcha! Safe and sound!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 111.6,
+   "text": "Thank you, everyone. We did it together!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 115,
+   "text": "Slow and steady... and wet.",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 118,
+   "text": "Now can we have a moon picnic?",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 121.6,
+   "text": "A moon picnic it is!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 126,
+   "text": "Look! The moon is so big tonight!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 130,
+   "text": "Maybe it read my note.",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 133.4,
+   "text": "Let's launch it one more time!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 139.6,
+   "text": "Plonk! Who ordered a rocket?",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 142.4,
+   "text": "Ha ha! Bob is a launch pad!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 145,
+   "text": "Time for bed, little astronauts.",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 148,
+   "text": "Good night, Moon!",
+   "pan": -0.17
+  },
+  {
+   "who": "blu",
+   "t0": 152.6,
+   "text": "Tomorrow... a big storm is coming to our island!",
+   "pan": 0
+  }
+ ]
+}

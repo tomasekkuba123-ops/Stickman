@@ -1,0 +1,302 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  },
+  "nana": {
+   "voice": "af_sky",
+   "pitch": 1.18,
+   "speed": 0.92
+  },
+  "blu": {
+   "voice": "am_liam",
+   "pitch": 1.12,
+   "speed": 0.95
+  }
+ },
+ "prefix": "vop12",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "blu",
+   "t0": 0.5,
+   "text": "Uh-oh! The lighthouse is dark!",
+   "fx": "shout",
+   "pan": 0.01
+  },
+  {
+   "who": "nana",
+   "t0": 6.2,
+   "text": "Without the light, the boats can't find the harbour.",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 9.6,
+   "text": "And the fishing boats bring my snacks!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 12.4,
+   "text": "Easy! I'll carry my big lantern up there!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 15.2,
+   "text": "Bob, the stairs are so steep!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 22,
+   "text": "Whoa! So windy up here!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 24.6,
+   "text": "His lantern went out...",
+   "fx": "whisper",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 26.8,
+   "text": "Who turned off the... oh. Me.",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 30,
+   "text": "I know! A giant mirror to catch the moonlight!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 33.6,
+   "text": "Aye aye! Tilt it up!",
+   "pan": 0.12
+  },
+  {
+   "who": "lili",
+   "t0": 36.4,
+   "text": "A little more...",
+   "pan": 0.09
+  },
+  {
+   "who": "klik",
+   "t0": 39.8,
+   "text": "Aaah! I'm blinded! Everything is sparkly!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 42.6,
+   "text": "Oh my! Now the light is on Bob's bottom!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 45.4,
+   "text": "Hey! My bottom is not a lighthouse!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 49.4,
+   "text": "The moon hid behind a cloud. Two tries, and still dark.",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 53.4,
+   "text": "Um... I have friends who glow...",
+   "fx": "whisper",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 56.4,
+   "text": "Who, Pip?",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 58.2,
+   "text": "The fireflies! They live in the meadow.",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 61.4,
+   "text": "But how do we ask them?",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 63.8,
+   "text": "We have to be very quiet... and very kind.",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 68,
+   "text": "Shhh, everybody!",
+   "fx": "whisper",
+   "pan": -0.03
+  },
+  {
+   "who": "pip",
+   "t0": 74.4,
+   "text": "Hello, little lights. Will you help the boats?",
+   "fx": "whisper",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 80,
+   "text": "They said yes!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 82.6,
+   "text": "Up the stairs, carefully this time!",
+   "pan": 0.11
+  },
+  {
+   "who": "klik",
+   "t0": 90.4,
+   "text": "Turning the crank! Round and round!",
+   "pan": -0.05
+  },
+  {
+   "who": "nana",
+   "t0": 94,
+   "text": "Open the jar, Pip!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 97.2,
+   "text": "Fly, little lights!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 100.4,
+   "text": "It shines! I can see the whole sea!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 103.6,
+   "text": "Look! A boat is coming home!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 108.4,
+   "text": "The fireflies saved the night.",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 111.6,
+   "text": "Pip, you were so brave to ask.",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 114.8,
+   "text": "I was shy... but they were shy too.",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 118.4,
+   "text": "Shy friends make the best friends!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 121.6,
+   "text": "And it's the snack boat! Yum!",
+   "pan": -0.17
+  },
+  {
+   "who": "blu",
+   "t0": 125.2,
+   "text": "Ahoy! Welcome home!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 130,
+   "text": "Look, the fireflies are dancing!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 133.4,
+   "text": "They made a heart!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 136.6,
+   "text": "And a helmet! Hey, that tickles!",
+   "pan": -0.17
+  },
+  {
+   "who": "pip",
+   "t0": 140,
+   "text": "Plonk! Again, Bob!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 143.6,
+   "text": "Even my snacks are glowing!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 146.8,
+   "text": "Best night ever!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 149.6,
+   "text": "Good night, little lights. Good night, sea.",
+   "pan": -0.08
+  },
+  {
+   "who": "lili",
+   "t0": 152,
+   "text": "Tomorrow... my rocket flies to the moon!",
+   "pan": 0
+  }
+ ]
+}

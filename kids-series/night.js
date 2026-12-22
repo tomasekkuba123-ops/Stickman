@@ -88,5 +88,6 @@ export function makeNight(THREE, scene, WV, renderer, opt = {}) {
     if (cloudMat) { const m = cloudMat; m.color.copy(base.cloudC).lerp(DU.cloud, d).lerp(NI.cloud, ni); m.emissive.copy(base.cloudE).lerp(DU.cloudE, d).lerp(NI.cloudE, ni); }
     FILL.intensity = (opt.fill ?? 0.9) * ni; if (cam) { const lk = look || cam.position.clone().add(cam.getWorldDirection(V())); FILL.position.copy(cam.position).add(V(0, 1.2, 0)); FILL.target.position.copy(lk); FILL.target.updateMatrixWorld(); }
   };
+  N.MOON = MOON; N.HALO = HALO; N.moonDir = moonDir;
   return N;
 }
