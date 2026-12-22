@@ -2,6 +2,7 @@
 
 Oblouk řady: Bob, Lili a Klik postupně staví na ostrově své městečko. Každý díl postaví nebo opraví jednu věc a v pozdějších dílech přibývají noví kamarádi.
 Formát: anglicky, 1920x1080, 30 fps, ~3 min, titulky .srt.
+Stálá pravidla příběhu, postav, humoru, zvuku a konce (od EP10): viz kids-series/CLAUDE.md.
 Pravidlo: každý díl má **jedno vylepšení** (svět / postavy / kamera / zvuk), které zůstane ve sdíleném kódu (chars.js, valley.js, nástroje) pro všechny další díly.
 Před odevzdáním kontrola pohledem diváka: kontaktní listy, obličeje vidět, nic nezakrývá, žádné rekvizity skrz těla.
 
