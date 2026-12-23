@@ -18,11 +18,10 @@ export function recolorRig(obj, test, filt, hsl = [0, 0, 0], colTo = null) {
 const hslOf = (m) => { const h = {}; m.color.getHSL(h); return h; };
 
 export function makeNana() {
-  const c = makeBob(), r = c.userData.rig; c.name = "Nana"; r.P.hat.visible = false; r.P.belt.visible = false; r.P.body.children.forEach((o) => { if (o.isMesh && (o.geometry.type === "TubeGeometry" || (Math.abs(o.position.z - 0.262) < 0.002 && Math.abs(o.position.x - 0.08) < 0.002))) o.visible = false; });
-  /* fur: white with a soft cream tint; brows light grey */
-  recolorRig(c, (m) => m.map && m.bumpMap && m.sheen > 0, "saturate(0.12) brightness(1.55)");
-  recolorRig(c, (m) => !m.map && Math.abs(hslOf(m).h - 0.08) < 0.03 && hslOf(m).l < 0.45, null, [0, 0, 0], "#b8b0a8");
-  const head = r.P.head, hp = r.P.hat.position.clone(); const furM = (() => { let f = null; r.P.head.traverse((o) => { if (!f && o.isMesh && o.material.map && o.material.bumpMap) f = o.material; }); return f; })();
+  const sst = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  /* fur: snow white with a soft cream shade where Bob is brown; the mouth stays dark */
+  const c = makeBob({ look: "nana", noGear: true, teethOut: true, tint: (n, r0, g0, b0) => { if (n !== "Bob_body") return [r0, g0, b0]; const w = sst(0.09, 0.22, r0), k = sst(0.1, 0.6, g0), v = 0.93 + 0.07 * k; const q = [0.86 * v, (0.77 + 0.05 * k) * v, (0.68 + 0.09 * k) * v]; return [r0 + (q[0] - r0) * w, g0 + (q[1] - g0) * w, b0 + (q[2] - b0) * w]; } }), r = c.userData.rig; c.name = "Nana"; r.P.hat.visible = false; r.P.belt.visible = false;
+  const head = r.P.head, hp = r.P.hat.position.clone(); const furM = mat("#f1e8dc", 0.8, 0, { sheen: 0.7, sheenColor: new THREE.Color("#ffffff") });
   /* long bunny ears with pink insides */
   const pinkIn = mat("#f2a8b8", 0.6, 0, { sheen: 0.5, sheenColor: new THREE.Color("#ffd0d8") });
   for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * 0.085, hp.y + 0.02, hp.z - 0.02); g.rotation.set(-0.15, 0, -s * 0.18); head.add(g);
@@ -38,20 +37,18 @@ export function makeNana() {
   const bow = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), mat("#ff7aa0", 0.5)); bow.scale.set(1.6, 0.8, 0.6); bow.position.set(0.1, 0.03, -0.06); hat.add(bow);
   hat.traverse((o) => { if (o.isMesh) o.castShadow = true; }); r.P.sunhat = hat;
   /* apron */
-  const ap = new THREE.Mesh(new THREE.CylinderGeometry(0.262, 0.3, 0.15, 28, 1, true, -0.7, 1.4), mat("#ffc8d8", 0.7, 0, { side: THREE.DoubleSide })); ap.position.set(0, -0.1, 0.01); r.P.body.add(ap);
-  const pk = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.05), mat("#ff9ab8", 0.7, 0, { side: THREE.DoubleSide })); pk.position.set(0, -0.11, 0.302); r.P.body.add(pk);
+  const ap = new THREE.Mesh(new THREE.CylinderGeometry(0.236, 0.243, 0.15, 28, 1, true, -0.75, 1.5), mat("#ffc8d8", 0.7, 0, { side: THREE.DoubleSide })); ap.position.set(0, -0.12, 0.003); ap.scale.z = 0.9; r.P.body.add(ap);
+  const pk = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.05), mat("#ff9ab8", 0.7, 0, { side: THREE.DoubleSide })); pk.position.set(0, -0.12, 0.224); r.P.body.add(pk);
   return c;
 }
 
 export function makeBlu() {
-  const c = makeKlik(), r = c.userData.rig; c.name = "Blu";
-  /* shell, hex plates, legs and brows: red -> ocean blue; gloves stay yellow */
-  recolorRig(c, (m) => m.map && m.bumpMap && m.flatShading, "hue-rotate(190deg) saturate(1.1)");
-  recolorRig(c, (m) => !m.map && (hslOf(m).h < 0.05 || hslOf(m).h > 0.95) && hslOf(m).s > 0.4 && hslOf(m).l < 0.6, null, [0.56, 0, 0.02]);
+  /* shell, legs and claw: red -> ocean blue; the tan belly and the yellow glove stay */
+  const c = makeKlik({ look: "blu", tint: (n, r0, g0, b0) => { if (n === "Klik_glove") return [r0, g0, b0]; const w = Math.max(0, Math.min(1, (r0 - Math.max(g0, b0) * 3.2) / (r0 * 0.4 + 1e-4))) * (r0 > 0.12 ? 1 : 0.0); const q = [r0 * 0.02 + 0.003, r0 * 0.27 + g0 * 0.4, r0 * 0.86]; return [r0 + (q[0] - r0) * w, g0 + (q[1] - g0) * w, b0 + (q[2] - b0) * w]; } }), r = c.userData.rig; c.name = "Blu";
   /* little white sailor cap with a blue band */
   const cap = new THREE.Group(); const c0 = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.05, 24), mat("#ffffff", 0.5)); cap.add(c0);
   const band = new THREE.Mesh(new THREE.CylinderGeometry(0.087, 0.087, 0.018, 24), mat("#1e3a8a", 0.5)); band.position.y = -0.018; cap.add(band);
   const top = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 24), mat("#ffffff", 0.5)); top.position.y = 0.03; cap.add(top);
-  cap.position.set(0, 0.17, 0.0); cap.rotation.z = 0.18; r.P.body.add(cap); cap.traverse((o) => { if (o.isMesh) o.castShadow = true; }); r.P.cap = cap;
+  cap.position.set(0, 0.2, 0.0); cap.rotation.z = 0.18; r.P.body.add(cap); cap.traverse((o) => { if (o.isMesh) o.castShadow = true; }); r.P.cap = cap;
   return c;
 }

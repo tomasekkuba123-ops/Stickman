@@ -4,6 +4,7 @@
    spring secondary motion (hard hat, goggles, backpack, eye stalks), physical materials (fur, wet skin, clearcoat shell). */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { dress } from "./newcast.js";
 const PI = Math.PI, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
 const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -155,11 +156,11 @@ export function makeLili() {
     for (let f = -1; f <= 1; f++) { const toe = mesh(cap(0.014, 0.07), M.skin, f * 0.047, -0.01, 0.1); toe.rotation.set(PI / 2, 0, -f * 0.35); ft.add(toe); ft.add(mesh(sph(0.021, 12, 8), M.skin, f * 0.062, -0.012, 0.145)); }
     l.userData = { th, sh, ft, s }; return l; };
   P.legL = leg("LeftLeg", 1); P.legR = leg("RightLeg", -1);
-  return finishRig(root, P, { name: "Lili", height: 1.05, hipY: 0.32, legLen: 0.3, faceUp: 0.03 });
+  return dress(finishRig(root, P, { name: "Lili", height: 1.05, hipY: 0.32, legLen: 0.3, faceUp: 0.03 }), "lili");
 }
 
 /* ================= KLIK — crab, clumsy strongman (0.65 m, low-poly faceted) ================= */
-export function makeKlik() {
+export function makeKlik(opts = {}) {
   const hexT = canvasTex(512, 256, (g, w, h) => { g.fillStyle = "#E34227"; g.fillRect(0, 0, w, h); const R = 30; g.lineWidth = 5; for (let row = -1; row < 7; row++) for (let col = -1; col < 12; col++) { const cx = col * R * 1.73 + (row % 2) * R * 0.866, cy = row * R * 1.5;
       g.beginPath(); for (let k = 0; k < 6; k++) { const a = PI / 6 + k * PI / 3; g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); } g.closePath(); g.fillStyle = `hsl(${8 + 4 * hash(row * 9 + col)},${72 + 8 * hash(col)}%,${50 + 6 * hash(row + col * 3)}%)`; g.fill(); g.strokeStyle = "#a82a14"; g.stroke(); } });
   const hexB = canvasTex(512, 256, (g, w, h) => { g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); const R = 30; g.lineWidth = 7; g.strokeStyle = "#000"; for (let row = -1; row < 7; row++) for (let col = -1; col < 12; col++) { const cx = col * R * 1.73 + (row % 2) * R * 0.866, cy = row * R * 1.5; g.beginPath(); for (let k = 0; k < 6; k++) { const a = PI / 6 + k * PI / 3; g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); } g.closePath(); g.stroke(); } }, false);
@@ -204,11 +205,11 @@ export function makeKlik() {
     const kn = grp(up, "Knee", 0, 0.1, 0); kn.add(mesh(new THREE.IcosahedronGeometry(0.03, 0), M.shell)); kn.rotation.z = s * -1.3;
     kn.add(mesh(new THREE.CylinderGeometry(0.026, 0.02, 0.12, 6), M.shell, 0, 0.06, 0)); const an = grp(kn, "Ankle", 0, 0.12, 0); an.rotation.z = s * -0.35; an.add(mesh(new THREE.IcosahedronGeometry(0.022, 0), M.shell));
     { const tip = mesh(new THREE.ConeGeometry(0.02, 0.11, 6), M.shell, 0, 0.055, 0); tip.rotation.x = PI; an.add(tip); } l.userData = { up, kn, an, s, i }; P.legs.push(l); }
-  return finishRig(root, P, { name: "Klik", height: 0.65, hipY: 0.28, crab: true });
+  return dress(finishRig(root, P, { name: "Klik", height: 0.65, hipY: 0.28, crab: true }), "klik", opts);
 }
 
 /* ================= BOB — hamster, clumsy leader (0.90 m) ================= */
-export function makeBob() {
+export function makeBob(opts = {}) {
   const furT = canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#D29B64"; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const x = hash(i * 1.3) * w, y = hash(i * 2.7) * h, l = 5 + 9 * hash(i * 5.1), a = PI / 2 + (hash(i * 7.7) - 0.5) * 0.7;
       g.strokeStyle = hash(i * 3.3) > 0.5 ? `rgba(255,225,180,${0.18 + 0.2 * hash(i)})` : `rgba(140,90,45,${0.18 + 0.2 * hash(i * 9)})`; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } });
   const furB = canvasTex(512, 512, (g, w, h) => { g.fillStyle = "#808080"; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const x = hash(i * 1.3) * w, y = hash(i * 2.7) * h, l = 5 + 9 * hash(i * 5.1), a = PI / 2 + (hash(i * 7.7) - 0.5) * 0.7;
@@ -263,7 +264,7 @@ export function makeBob() {
   const leg = (name, s) => { const l = grp(hips, name, s * 0.11, 0.0, 0); const th = grp(l, "Thigh"); th.add(mesh(cap(0.052, 0.05), M.fur, 0, -0.03, 0)); const ft = grp(th, "Foot", 0, -0.1, 0.0); const fm = mesh(sph(0.056), M.pink, 0, -0.002, 0.04); fm.scale.set(1.05, 0.38, 1.45); ft.add(fm);
     for (let f = -1; f <= 1; f++) ft.add(mesh(sph(0.017, 10, 8), M.pink, f * 0.026, -0.006, 0.115)); l.userData = { th, sh: null, ft, s }; return l; };
   P.legL = leg("LeftLeg", 1); P.legR = leg("RightLeg", -1);
-  return finishRig(root, P, { name: "Bob", height: 0.9, hipY: 0.11, short: true });
+  return dress(finishRig(root, P, { name: "Bob", height: 0.9, hipY: 0.11, short: true }), "bob", opts);
 }
 
 /* ================= PIP — shy hedgehog (EP5, 0.62 m): soft cream face + belly, a coat of two-tone quills (instanced), big dark eyes, button nose, a leaf stuck in his quills =================
@@ -311,7 +312,7 @@ export function makePip() {
   rig.curl = (k = 0, bristle = 0) => { const b = clamp(Math.max(k, bristle)); P.quB.scale.setScalar(1 + 0.22 * b); P.quH.scale.setScalar(1 + 0.25 * b); if (k <= 0) { for (const l of [P.armL, P.armR, P.legL, P.legR]) l.scale.setScalar(1); return; }
     P.body.rotation.x += 1.0 * k; P.head.rotation.x += 0.9 * k; P.head.position.z = 0.035 + 0.05 * k; P.head.position.y = 0.19 - 0.06 * k; P.hips.position.y += 0.06 * k; for (const l of [P.armL, P.armR, P.legL, P.legR]) l.scale.setScalar(Math.max(0.02, 1 - k)); };
   const pose0 = rig.pose; rig.pose = (o) => { P.head.position.set(0, 0.19, 0.035); pose0(o); };
-  rig.curl(0); return r;
+  rig.curl(0); return dress(r, "pip", { keep: (o) => o.isInstancedMesh || o.parent === P.leaf });
 }
 
 /* ================= rig API =================
@@ -320,7 +321,7 @@ export function makePip() {
    rig.secondary(t, poseFn): spring motion of hat / goggles / backpack / eye stalks from the root path poseFn(t) -> {x,y,z} */
 function finishRig(root, P, info) {
   const rig = { root, P, info };
-  const armRest = (a, k = 1) => { const u = a.userData; a.rotation.set(0, 0, u.s * 0.22 * k); if (u.up && u.fo && u.up !== u.fo) { u.up.rotation.set(0, 0, 0); u.fo.rotation.set(-0.25, 0, 0); } else if (u.up) u.up.rotation.set(0, 0, 0); };
+  const armRest = (a, k = 1) => { const u = a.userData; a.rotation.set(0, 0, u.s * (info.restZ || 0.22) * k); if (u.up && u.fo && u.up !== u.fo) { u.up.rotation.set(0, 0, 0); u.fo.rotation.set(-0.25, 0, 0); } else if (u.up) u.up.rotation.set(0, 0, 0); };
   rig.armRest = armRest;
   rig.face = (f = {}) => { for (const e of [P.eyeL, P.eyeR]) if (e) setEye(e, f); for (const b of [P.browL, P.browR]) if (b) setBrow(b, f, info.crab ? 0.02 : 0.025); if (P.mouth) setMouth(P.mouth, f); if (P.blush) for (const m of P.blush) { const k = clamp(f.blush || 0); m.material.opacity = lerp(m.userData.base, 0.85, k); m.visible = m.material.opacity > 0.01; m.scale.setScalar(1); m.scale.set(1.3 * (1 + 0.35 * k), 0.7 * (1 + 0.25 * k), 0.3); } };
   rig.expr = (name, k = 1, base = {}) => exprFace(name, k, base);
@@ -335,8 +336,8 @@ function finishRig(root, P, info) {
     else for (const l of [P.legL, P.legR]) { const u = l.userData; const g = gaitLeg(ph, u.s, amp, run); l.rotation.set(0, 0, 0); u.th.rotation.set(-g.sw - crouch * 0.6 - tuck * 0.8, 0, 0); if (u.sh) u.sh.rotation.set(g.lift * 0.9 + crouch * 1.1 + tuck * 1.4, 0, 0);
       u.ft.rotation.set(info.short ? g.sw * 0.6 : -(g.lift * 0.9 + crouch * 0.5) + g.sw + crouch * 0.6 - (u.sh ? 0 : 0), 0, 0); if (!u.sh) u.th.position.y = g.lift * 0.03; }
     // arms swing opposite to the legs (overridden by o.arms)
-    for (const a of [P.armL, P.armR].filter(Boolean)) { armRest(a); const u = a.userData; a.rotation.x = Math.sin(ph * PI * 2 + (u.s > 0 ? PI : 0)) * (0.5 + 0.5 * run) * amp - 0.4 * run; if (tuck) a.rotation.z = u.s * (0.22 + 1.4 * tuck); }
-    if (info.crab) for (const a of [P.clawL, P.clawR]) { const u = a.userData; a.rotation.set(0, 0, 0); u.up.rotation.z = u.s * -0.85; u.fo.rotation.z = u.s * 0.95; a.rotation.x = Math.sin(ph * PI * 2 + (u.s > 0 ? 0 : PI)) * 0.25 * amp; }
+    for (const a of [P.armL, P.armR].filter(Boolean)) { armRest(a); const u = a.userData; a.rotation.x = Math.sin(ph * PI * 2 + (u.s > 0 ? PI : 0)) * (0.5 + 0.5 * run) * amp - 0.4 * run; if (tuck) a.rotation.z = u.s * ((info.restZ || 0.22) + 1.1 * tuck); }
+    if (info.crab) for (const a of [P.clawL, P.clawR]) { const u = a.userData; a.rotation.set(0, 0, 0); u.up.rotation.z = u.s * -1.2; u.fo.rotation.z = u.s * 0.8; a.rotation.x = Math.sin(ph * PI * 2 + (u.s > 0 ? 0 : PI)) * 0.25 * amp; }
     if (o.arms) o.arms(rig); };
   rig.secondary = (t, poseFn) => { const acc = (ax) => (s) => { const a = poseFn(s - 0.04), b = poseFn(s), c = poseFn(s + 0.04); return (a[ax] - 2 * b[ax] + c[ax]) / (0.04 * 0.04); };
     const lagY = spring((s) => poseFn(s).y, t, 90, 8) - poseFn(t).y, lagX = spring((s) => poseFn(s).x, t, 60, 6) - poseFn(t).x, lagZ = spring((s) => poseFn(s).z, t, 60, 6) - poseFn(t).z;

@@ -29,7 +29,7 @@ def _table(name):
     return xs,zs,Y,bot,top
 def _lift(name,v):   # posun bodu do zavrene pusy
     f,mv,zc,_,w=MOUTH[name]; xs,zs,Y,bot,top=FACE[name]['tab']; x,y,z=v.T
-    b=np.interp(x,xs,bot); t=np.interp(x,xs,top)+dict(bob=0,klik=.55,lili=.25)[name]; t=np.maximum(t,b)
+    b=np.interp(x,xs,bot); t=np.interp(x,xs,top)+dict(klik=.55,lili=.25).get(name,0); t=np.maximum(t,b)
     dn=np.interp(z,[0,1e3],[0,1e3]); up=np.where(z<b,zc+(z-zc)*(t-zc)/np.maximum(b-zc,1e-3),np.maximum(z,t)); up=np.where(z<zc,z,up)
     sf=lambda zz:map_coordinates(Y,[(x-xs[0])/.5,(zz-zs[0])/.25],order=1,mode='nearest')
     dep=y-sf(z); k=1-sst(1.6,5.5,dep); k=k*(np.abs(x)<w)*(y<0); d=np.zeros_like(v); d[:,2]=(up-z)*k; d[:,1]=(sf(z+d[:,2])-sf(z))*k; return d
