@@ -37,225 +37,268 @@
   {
    "who": "lili",
    "t0": 0.4,
-   "text": "Oh no! My train track stops at the stream!"
+   "text": "Oh no! My train track stops at the stream!",
+   "pan": -0.03
   },
   {
    "who": "bob",
    "t0": 5.9,
-   "text": "Your little train can't cross the water!"
+   "text": "Your little train can't cross the water!",
+   "pan": 0
   },
   {
    "who": "klik",
-   "t0": 9.0,
-   "text": "And the snack wagon is stuck on this side!"
+   "t0": 9,
+   "text": "And the snack wagon is stuck on this side!",
+   "pan": 0
   },
   {
    "who": "nana",
-   "t0": 12.0,
-   "text": "We need a bridge for the train."
+   "t0": 12,
+   "text": "We need a bridge for the train.",
+   "pan": 0
   },
   {
    "who": "blu",
    "t0": 15.4,
-   "text": "Arr, a gap like that needs a strong bridge."
+   "text": "Arr, a gap like that needs a strong bridge.",
+   "pan": 0
   },
   {
    "who": "bob",
    "t0": 19.6,
    "text": "No need for a bridge! I'll push it super fast. It will jump!",
-   "fx": "shout"
+   "fx": "shout",
+   "pan": 0
   },
   {
    "who": "pip",
    "t0": 23.4,
    "text": "Um... trains don't jump.",
-   "fx": "whisper"
+   "fx": "whisper",
+   "pan": 0
   },
   {
    "who": "bob",
    "t0": 26.2,
    "text": "Ready... set... go!",
-   "fx": "shout"
+   "fx": "shout",
+   "pan": 0
   },
   {
    "who": "bob",
    "t0": 30.8,
-   "text": "Plonk! My helmet caught the train!"
+   "text": "Plonk! My helmet caught the train!",
+   "pan": 0
   },
   {
    "who": "klik",
-   "t0": 34.0,
-   "text": "My turn! A cookie bridge! Crunchy and strong!"
+   "t0": 34,
+   "text": "My turn! A cookie bridge! Crunchy and strong!",
+   "pan": 0
   },
   {
    "who": "nana",
-   "t0": 38.0,
-   "text": "Klik, are cookies strong enough?"
+   "t0": 38,
+   "text": "Klik, are cookies strong enough?",
+   "pan": 0
   },
   {
    "who": "klik",
    "t0": 41.8,
-   "text": "Oops... I ate the middle part."
+   "text": "Oops... I ate the middle part.",
+   "pan": 0
   },
   {
    "who": "lili",
    "t0": 45.4,
-   "text": "Now the bridge has a hole!"
+   "text": "Now the bridge has a hole!",
+   "pan": 0
   },
   {
    "who": "blu",
    "t0": 48.4,
-   "text": "A good bridge needs planks and a knot."
+   "text": "A good bridge needs planks and a knot.",
+   "pan": 0
   },
   {
    "who": "pip",
    "t0": 51.6,
-   "text": "I saw planks... behind the big rock."
+   "text": "I saw planks... behind the big rock.",
+   "pan": 0
   },
   {
    "who": "lili",
-   "t0": 56.0,
-   "text": "Pip, that's perfect! Let's carry them together!"
+   "t0": 56,
+   "text": "Pip, that's perfect! Let's carry them together!",
+   "pan": 0
   },
   {
    "who": "nana",
-   "t0": 60.0,
-   "text": "Everybody lift! One, two, three!"
+   "t0": 60,
+   "text": "Everybody lift! One, two, three!",
+   "pan": 0.27
   },
   {
    "who": "bob",
-   "t0": 64.0,
-   "text": "Slow and steady this time."
+   "t0": 64,
+   "text": "Slow and steady this time.",
+   "pan": 0
   },
   {
    "who": "blu",
    "t0": 67.8,
    "text": "And now, my sailor knot! Pull!",
-   "fx": "shout"
+   "fx": "shout",
+   "pan": 0
   },
   {
    "who": "klik",
    "t0": 71.6,
-   "text": "It's strong! Even for me!"
+   "text": "It's strong! Even for me!",
+   "pan": 0
   },
   {
    "who": "lili",
-   "t0": 75.0,
-   "text": "Let's test it. Little train, go!"
+   "t0": 75,
+   "text": "Let's test it. Little train, go!",
+   "pan": 0
   },
   {
    "who": "pip",
-   "t0": 79.0,
+   "t0": 79,
    "text": "It's on the bridge...",
-   "fx": "whisper"
+   "fx": "whisper",
+   "pan": 0
   },
   {
    "who": "nana",
    "t0": 82.6,
    "text": "It made it! Hooray!",
-   "fx": "shout"
+   "fx": "shout",
+   "pan": 0
   },
   {
    "who": "bob",
    "t0": 86.4,
-   "text": "We did it together!"
+   "text": "We did it together!",
+   "pan": 0
   },
   {
    "who": "lili",
-   "t0": 90.0,
-   "text": "All aboard! Everyone, find a seat!"
+   "t0": 90,
+   "text": "All aboard! Everyone, find a seat!",
+   "pan": 0
   },
   {
    "who": "klik",
-   "t0": 94.0,
-   "text": "I'm in the snack wagon!"
+   "t0": 94,
+   "text": "I'm in the snack wagon!",
+   "pan": 0
   },
   {
    "who": "pip",
    "t0": 97.6,
-   "text": "Can I ring the bell?"
+   "text": "Can I ring the bell?",
+   "pan": 0
   },
   {
    "who": "lili",
    "t0": 100.6,
-   "text": "Yes, Pip! Ring it!"
+   "text": "Yes, Pip! Ring it!",
+   "pan": 0
   },
   {
    "who": "pip",
    "t0": 103.4,
-   "text": "Ding ding!"
+   "text": "Ding ding!",
+   "pan": 0
   },
   {
    "who": "blu",
    "t0": 106.6,
    "text": "Full steam ahead!",
-   "fx": "shout"
+   "fx": "shout",
+   "pan": 0
   },
   {
    "who": "nana",
    "t0": 110.2,
-   "text": "Look at the butterflies!"
+   "text": "Look at the butterflies!",
+   "pan": 0
   },
   {
    "who": "bob",
-   "t0": 114.0,
-   "text": "This is the best train ever!"
+   "t0": 114,
+   "text": "This is the best train ever!",
+   "pan": 0
   },
   {
    "who": "lili",
-   "t0": 118.0,
-   "text": "Thank you for building the bridge with me."
+   "t0": 118,
+   "text": "Thank you for building the bridge with me.",
+   "pan": 0
   },
   {
    "who": "pip",
-   "t0": 122.0,
-   "text": "Riding together is the best part."
+   "t0": 122,
+   "text": "Riding together is the best part.",
+   "pan": 0
   },
   {
    "who": "klik",
-   "t0": 126.0,
-   "text": "Next stop, the cookie station!"
+   "t0": 126,
+   "text": "Next stop, the cookie station!",
+   "pan": 0
   },
   {
    "who": "bob",
-   "t0": 130.0,
-   "text": "I'll stand up and wave to everybody!"
+   "t0": 130,
+   "text": "I'll stand up and wave to everybody!",
+   "pan": 0
   },
   {
    "who": "bob",
    "t0": 134.2,
    "text": "Whoops! Plonk!",
-   "fx": "shout"
+   "fx": "shout",
+   "pan": -0.22
   },
   {
    "who": "nana",
    "t0": 137.6,
-   "text": "Bob, please sit while we ride!"
+   "text": "Bob, please sit while we ride!",
+   "pan": 0
   },
   {
    "who": "bob",
    "t0": 140.6,
-   "text": "Okay! Sitting is safer!"
+   "text": "Okay! Sitting is safer!",
+   "pan": 0
   },
   {
    "who": "blu",
-   "t0": 144.0,
-   "text": "Toot toot! Back to the station!"
+   "t0": 144,
+   "text": "Toot toot! Back to the station!",
+   "pan": 0
   },
   {
    "who": "lili",
-   "t0": 148.0,
-   "text": "What a trip!"
+   "t0": 148,
+   "text": "What a trip!",
+   "pan": -0.12
   },
   {
    "who": "pip",
    "t0": 151.2,
-   "text": "Let's ride again tomorrow!"
+   "text": "Let's ride again tomorrow!",
+   "pan": 0
   },
   {
    "who": "nana",
    "t0": 153.8,
-   "text": "Brrr... is that a snowflake?"
+   "text": "Brrr... is that a snowflake?",
+   "pan": 0
   }
  ]
 }

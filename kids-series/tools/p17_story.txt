@@ -11,14 +11,14 @@ const S0 = SGAP - 0.64, SSTA = S0 + 3.3, GAPC = TR.at(SGAP).p.clone(), TGG = TR.
 const TP = (s) => TR.at(s).p.clone();
 const off = (base, a, b) => base.clone().addScaledVector(TGG, a).addScaledVector(NIN, b);
 const PL0 = Lp(0.6, -1.45);
-const SPOT = { lili: Lp(2.45, -1.05), bob: Lp(1.6, -0.3), klik: Lp(0.6, 0.2), nana: Lp(1.2, 0.5), pip: Lp(2.0, 0.45), blu: Lp(2.65, 0.4) };
-const FINP = { klik: Lp(0.6, 0.5), lili: Lp(1.1, 0.22), pip: Lp(1.55, 0.55), bob: Lp(1.95, 0.18), nana: Lp(2.3, 0.5), blu: Lp(2.6, 0.06) };
+const SPOT = { lili: Lp(2.3, -1.4), bob: Lp(1.75, -0.25), klik: Lp(0.25, 0.15), nana: Lp(0.75, 0.6), pip: Lp(1.15, 0.15), blu: Lp(1.5, 0.75) };
+const FINP = { klik: Lp(0.3, 2.95), lili: Lp(0.8, 3.15), pip: Lp(1.25, 3.0), bob: Lp(1.7, 3.2), nana: Lp(2.15, 3.0), blu: Lp(2.6, 3.15) };
 const WATP = { lili: Lp(2.3, -1.25), bob: Lp(2.25, -0.95), klik: Lp(1.6, -0.6), nana: Lp(1.75, 0.05), pip: Lp(2.1, -0.35), blu: Lp(2.55, 0.45) };
-const SEATOF = { lili: [0, 0], bob: [1, 0], pip: [1, 1], nana: [2, 0], blu: [2, 1], klik: [3, 0] };
+const SEATOF = { lili: [0, 0], bob: [1, 1], pip: [1, 0], nana: [2, 1], blu: [3, 1], klik: [3, 0] };
 /* seats and boarding spots when the train waits at the station */
 const BSEAT = {}, BSPOT = {}; { TR.place(SSTA, 0); for (const w of Object.keys(SEATOF)) { const [i, k] = SEATOF[w]; const S = TR.cars[i].seat(k); BSEAT[w] = S.p.clone(); const n = TCEN.clone().sub(S.p).setY(0).normalize(); BSPOT[w] = S.p.clone().addScaledVector(n, 0.5); BSPOT[w].y = 0; } }
 const fill = (keys) => { for (let i = 0; i < keys.length; i++) { if (!keys[i][1]) keys[i][1] = keys[i - 1][1]; if (keys[i][2] === null && i) keys[i][2] = keys[i - 1][2]; } return keys; };
-const tailK = (w) => [T2(BOARD0, null, null), T2(BOARD0 + 2.2, BSPOT[w], BSEAT[w]), T2(RIDE1 + 0.5, BSPOT[w], BSEAT[w]), T2(FIN + 1.4, FINP[w], AUD), T2(TEASE, FINP[w], AUD), T2(TEASE + 0.3, FINP[w], Lp(1.5, 0.3, 3))];
+const tailK = (w) => [T2(BOARD0, null, null), T2(BOARD0 + 2.2, BSPOT[w], BSEAT[w]), T2(RIDE1 + 0.5, BSPOT[w], BSEAT[w]), T2(FIN + 1.4, FINP[w], AUD), T2(TEASE, FINP[w], AUD), T2(TEASE + 0.3, FINP[w], Lp(1.5, 5.5, 3))];
 const BP0 = TP(S0 - 0.72), BP1 = TP(SGAP - 0.52);
 const bobKeys = keyTrack(fill([T2(0, SPOT.bob, AUD), T2(21.0, SPOT.bob, AUD), T2(24.2, BP0, TP(S0)), T2(GO, BP0, TP(S0)), T2(28.4, BP1, GAPC), T2(30.5, BP1, GAPC), T2(30.6, BP1, AUD), T2(33.8, BP1, AUD), T2(35.2, Lp(1.9, -0.55), AUD), T2(GOP, Lp(1.9, -0.55), AUD),
   T2(GOP + 2.2, off(PL0, -0.55, 0), PL0), T2(LIFTP + 0.4, off(PL0, -0.55, 0), PL0), T2(CARRY1, off(GAPC, -0.55, 0), GAPC), T2(LAY + 0.5, off(GAPC, -0.55, 0), GAPC), T2(67.2, WATP.bob, AUD), T2(TEST0, WATP.bob, GAPC), T2(85, WATP.bob, AUD), ...tailK("bob")]));
@@ -47,7 +47,7 @@ const RIDE_F = (() => { const a = [0]; let acc = 0; for (let i = 1; i <= (RIDE1 
 const RIDE_V = (2 * TR.L) / RIDE_F[RIDE_F.length - 1];
 const rideS = (t) => { if (t <= RIDE0) return 0; if (t >= RIDE1) return 2 * TR.L; const x = (t - RIDE0) * 50, i = Math.floor(x); return RIDE_V * lerp(RIDE_F[i], RIDE_F[Math.min(i + 1, RIDE_F.length - 1)], x - i); };
 const trainS = (t) => t < COUPLE ? S0 : t < TEST0 ? S0 : t < TEST1 ? S0 + (SSTA - S0) * ss(seg(t, TEST0, TEST1)) : SSTA + rideS(t);
-const ARCHS = SSTA + rideS(PLONK2) - TR.offset(1) + 0.12;
+const ARCHS = SSTA + rideS(PLONK2) - TR.offset(1) - 0.12;
 
 /* @@PROPS */
 who2c.pip = pip; who2c.nana = nana; who2c.blu = blu;
@@ -58,7 +58,7 @@ const hatTop = () => RB.P.hat.localToWorld(V(0, 0.14, 0));
 const UP = V(0, 1, 0);
 const windK = (t) => 0.12 + 0.05 * Math.sin(t * 0.3);
 { const a = TR.at(ARCHS); ARCH17.position.copy(a.p); ARCH17.rotation.y = a.ry + PI / 2; }
-{ const a = TR.at(SSTA + 0.2); STAT17.position.copy(a.p.clone().addScaledVector(TCEN.clone().sub(a.p).setY(0).normalize(), -0.55)); STAT17.position.y = surf9(STAT17.position); STAT17.rotation.y = a.ry + PI / 2; }
+{ const a = TR.at(SSTA + 1.6); STAT17.position.copy(a.p.clone().addScaledVector(TCEN.clone().sub(a.p).setY(0).normalize(), 0.5)); STAT17.position.y = surf9(STAT17.position); STAT17.rotation.y = a.ry + PI / 2; }
 [0.6, 6, 12, 20, 27.7, 75.8, 77.6, 79.4, 81.2, 91.2, 92.4, 93.6, 95, 97, 99, 101, 104, 106.6, 107.4, 109, 112, 115, 118, 121, 124, 127, 130, 133, 136, 139, 142, 144.0, 144.8, 146].forEach((t0) => TR.puffAt(t0));
 const plankC = (t) => { if (t < LIFTP) return gnd(PL0, 0.0); const b = posFn.bob(t).p, n = posFn.nana(t).p; const c = b.clone().add(n).multiplyScalar(0.5); const lift = t < CARRY1 ? 0.42 * ss(seg(t, LIFTP, LIFTP + 0.4)) : 0.42 * (1 - ss(seg(t, CARRY1, LAY))); return gnd(t < LAY ? c : GAPC, lift + (t > LIFTP + 0.4 && t < CARRY1 ? 0.02 * Math.sin(t * 9) : 0)); };
 function setProps(t) {
@@ -96,9 +96,9 @@ function setProps(t) {
 
 @@ANIMH
 const LOCOP = () => TR.cars[0].g.position.clone().add(V(0, 0.3, 0));
-const watchT = (who, t) => { if (t >= 20.4 && t < 30.2) return LOCOP(); if (t >= 30.2 && t < 31.6) return headPos(bob); if (t >= 31.6 && t < 34) return LOCOP(); if (t >= CKA - 0.6 && t < 45) return who === "klik" ? GAPC.clone() : headPos(klik);
+const watchT = (who, t) => { if (t >= 20.4 && t < 30.2) return LOCOP(); if (t >= 30.2 && t < 31.6) return who === "bob" ? camPos() : headPos(bob); if (t >= 31.6 && t < 34) return LOCOP(); if (t >= CKA - 0.6 && t < 45) return who === "klik" ? GAPC.clone() : headPos(klik);
   if (t >= GOP && t < LIFTP) return PLANKS[0].position.clone(); if (t >= LIFTP && t < LAY + 1) return PLANKS[0].position.clone(); if (t >= KNOT0 && t < KNOT1) return GAPC.clone(); if (t >= TEST0 && t < HOORAY) return LOCOP();
-  if (t >= STAND && t < SIT) return who === "bob" ? camPos() : headPos(bob); if (t >= TEASE) return Lp(1.5, 0.3, 2.6); return camPos(); };
+  if (t >= STAND && t < SIT) return who === "bob" ? camPos() : headPos(bob); if (t >= TEASE) return Lp(1.5, 5.5, 2.6); return camPos(); };
 const exprAt = (L, t) => { for (const [te, e] of L) if (t < te) return e; return L[L.length - 1][1]; };
 const cheerArms = (R, t, o = 0) => { armSet(R, 1, 2.6 + 0.3 * Math.sin(t * 7 + o), -0.2, 0.4); armSet(R, -1, 2.6 - 0.3 * Math.sin(t * 7 + o), -0.2, 0.4); };
 const waveA = (R, t, o = 0) => armSet(R, 1, 2.5, -0.3, 0.8 + 0.5 * Math.sin(t * 9 + o));
@@ -109,8 +109,8 @@ const rideWave = (t) => inW(t, RIDE0 + 0.6, RIDE0 + 2.6) || inW(t, 104.8, 106.4)
 const carrying = (who, t) => ["bob", "nana", "klik", "blu"].includes(who) && inW(t, LIFTP - 0.1, LAY + 0.2);
 /* riding: blend from the boarding spot into the seat, bob with the wagon */
 const ride = (who, c, t) => { const k = ss(seg(t, BOARD1 - 0.5, BOARD1)) * (1 - ss(seg(t, RIDE1 + 0.4, RIDE1 + 0.9))); if (k <= 0) return 0; const [i, s] = SEATOF[who]; const S = TR.cars[i].seat(s);
-  const stand = who === "bob" ? 0.34 * ss(seg(t, STAND, STAND + 0.35)) * (1 - ss(seg(t, SIT, SIT + 0.4))) : 0; const p = S.p.clone().add(V(0, -0.13 + stand + 0.012 * Math.sin(t * 11 + i), 0));
-  const q = lerpV(c.position, p, k); if (k < 1) q.y += Math.sin(k * PI) * 0.3; c.position.copy(q); let d = S.ry - c.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); c.rotation.y += d * k; return k; };
+  const stand = who === "bob" ? 0.34 * ss(seg(t, STAND, STAND + 0.35)) * (1 - ss(seg(t, SIT, SIT + 0.4))) : 0; const p = S.p.clone().add(V(0, (who === "klik" ? 0.04 : -0.13) + stand + 0.012 * Math.sin(t * 11 + i), 0));
+  const q = lerpV(c.position, p, k); if (k < 1) q.y += Math.sin(k * PI) * 0.3; c.position.copy(q); let d = S.ry + (who === "blu" ? PI : 0) - c.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); c.rotation.y += d * k; return k; };
 const EXB = [[5.9, "curious"], [9, "surprise"], [19.6, "think"], [23.4, "excited"], [26.2, "determined"], [28.4, "excited"], [29.0, "fear"], [30.2, "surprise"], [33.8, "embarrassed"], [38, "laugh"], [45, "curious"], [51.4, "think"], [56, "curious"], [62, "determined"], [66, "proud"], [75, "joy"], [79, "nervous"], [82.6, "hopeful"], [88, "excited"], [93, "joy"], [114, "excited"], [118, "joy"], [130, "laugh"], [133, "excited"], [134.2, "joy"], [134.4, "surprise"], [137.6, "embarrassed"], [140.6, "laugh"], [144, "joy"], [999, "joy"]];
 const EXL = [[5.9, "sad"], [12, "disappointed"], [19.6, "think"], [23.4, "nervous"], [28.6, "fear"], [30.2, "surprise"], [33.8, "laugh"], [41.8, "curious"], [45.4, "surprise"], [48.4, "disappointed"], [51.6, "think"], [56, "curious"], [59.4, "excited"], [75, "joy"], [79, "determined"], [82.6, "nervous"], [88, "excited"], [93, "joy"], [118, "proud"], [122, "touched"], [134.4, "joy"], [137, "laugh"], [148, "joy"], [999, "excited"]];
 const EXK = [[9, "curious"], [12, "hopeful"], [19.6, "joy"], [28.6, "curious"], [30.2, "surprise"], [33.8, "laugh"], [36.6, "excited"], [38, "proud"], [39.4, "hopeful"], [41.6, "joy"], [45.4, "embarrassed"], [51, "sad"], [56, "curious"], [62, "determined"], [71.6, "excited"], [75, "proud"], [82.6, "nervous"], [88, "excited"], [94, "joy"], [98, "excited"], [126, "joy"], [130, "excited"], [134.4, "joy"], [137, "laugh"], [999, "joy"]];
@@ -153,14 +153,14 @@ function animBlu(t) { let { tk, tg } = common("blu", blu, RU, TU, bluPose, t); l
   if (speaking(t) === "blu") tg = camPos(); finishFace(blu, RU, f, tg, t, 6); RU.secondary(t, bluPose); }
 
 /* @@PARTICLES */
-let confettiAt = [HOORAY + 0.1, FIN + 1.6]; let confettiCenter = [GAPC.clone(), Lp(1.6, 0.3)];
+let confettiAt = [HOORAY + 0.1, FIN + 1.6]; let confettiCenter = [GAPC.clone(), Lp(1.45, 3.05)];
 for (const who of Object.keys(JUMPS)) JUMPS[who].forEach(([t0, d]) => { if (t0 > BOARD1 - 0.5 && t0 < RIDE1 + 0.9) return; const P_ = poseOf(who)(t0 + d); burst(t0 + d, V(P_.x, P_.y + 0.03, P_.z), "#c8d8a4", 5, 0.5, 0.02, 0.4, 0.3, 2); });
 burst(SPL1, GAPC.clone().addScaledVector(TGG, 0.1).add(V(0, 0.05, 0)), "#9ad8ff", 34, 1.8, 0.035, 0.8, 1.6, 5); burst(SPL1 + 0.05, GAPC.clone().add(V(0, 0.05, 0)), "#ffffff", 20, 1.4, 0.03, 0.7, 1.4, 5);
 { const P_ = poseOf("bob")(PLONK1); burst(PLONK1, V(P_.x, P_.y + 1.0, P_.z), "#ffe066", 14, 1.4, 0.03, 0.5, 0.6, 1); }
 burst(LIFTL1 - 0.6, GAPC.clone().add(V(0, 0.2, 0)), "#9ad8ff", 16, 0.6, 0.025, 0.8, 0.1, 5);
 burst(EAT0 + 0.6, GAPC.clone().add(V(0, 0.1, 0)), "#d8964a", 10, 0.6, 0.02, 0.6, 0.6, 3); burst(EAT1 - 0.4, GAPC.clone().add(V(0, 0.1, 0)), "#d8964a", 10, 0.6, 0.02, 0.6, 0.6, 3);
 burst(LAY, GAPC.clone().add(V(0, 0.05, 0)), "#c8d8a4", 14, 0.9, 0.025, 0.5, 0.4, 2);
-[0, 0.4, 0.8, 1.2, 1.6, 2.0].forEach((d, i) => burst(TEASE + 0.2 + d, Lp(0.6 + 0.4 * i, 0.6 - 0.25 * (i % 3), 2.6), "#ffffff", 6, 0.25, 0.03, 2.6, -0.1, 0.25));
+[0, 0.4, 0.8, 1.2, 1.6, 2.0].forEach((d, i) => burst(TEASE + 0.2 + d, Lp(0.6 + 0.4 * i, 3.2 - 0.25 * (i % 3), 2.6), "#ffffff", 6, 0.25, 0.03, 2.6, -0.1, 0.25));
 
 /* @@SHOTS */
 const CW = (p, l, fov) => C(p, l, fov);
@@ -169,11 +169,11 @@ const TOA = (c) => () => AUD.clone().sub(c.position);
 const L3 = (x, y, h) => Lp(x, y, h);
 const TOW = (c, x, y) => () => Lp(x, y).sub(c.position);
 /* a camera riding along: ahead of the rider and outside the loop, looking back at the face */
-const rideC = (c, a = 0.9, o = 0.75, dy = 0.12, fov = 32) => () => { const hp = headPos(c); const f = V(Math.sin(c.rotation.y), 0, Math.cos(c.rotation.y)); const out = hp.clone().sub(TCEN).setY(0).normalize(); const p = hp.clone().addScaledVector(f, a).addScaledVector(out, o); p.y += dy; return CW(p, hp, fov); };
+const rideC = (c, a = 0.45, o = 1.05, dy = 0.02, fov = 32) => () => { const hp = headPos(c); const f = V(Math.sin(c.rotation.y), 0, Math.cos(c.rotation.y)); const out = V(f.z, 0, -f.x); if (out.dot(hp.clone().sub(TCEN)) < 0) out.negate(); const p = hp.clone().addScaledVector(f, a).addScaledVector(out, o); p.y += dy; return CW(p, hp, fov); };
 const trainC = (t) => TR.cars[1].g.position.clone();
 const SHOTS = [
-  [0, () => CW(L3(2.3, 1.5, 1.0), L3(2.9, -0.65, 0.3), 46)],
-  [1.8, atC(lili, TOW(lili, 1.6, 1.4), 1.4, 0.1, 0.05, 30)],
+  [0, () => CW(L3(4.0, 1.3, 1.0), L3(2.8, -0.75, 0.3), 46)],
+  [1.8, atC(lili, TOW(lili, 2.0, 1.2), 1.4, 0.1, 0.05, 30)],
   [LOGO0, () => CW(L3(0, 7.5, 2.6), L3(0, 0, 1.2), 50)],
   [LOGO0 + 3.0, atC(bob, TOA(bob), 1.4, 0.1, 0.05, 30)],
   [8.8, atC(klik, TOA(klik), 1.3, 0.1, 0.1, 30)],
@@ -182,62 +182,62 @@ const SHOTS = [
   [19.4, atC(bob, TOA(bob), 1.4, 0.1, 0.05, 30)],
   [21.0, () => CW(L3(1.5, 1.9, 1.2), L3(2.6, -0.9, 0.4), 44)],
   [23.2, atC(pip, TOA(pip), 1.15, 0.3, 0.12, 30)],
-  [25.0, () => CW(L3(2.0, -0.4, 0.8), L3(2.95, -1.25, 0.4), 42)],
-  [26.0, atC(bob, TOW(bob, 2.0, -0.2), 1.4, 0.2, 0.1, 32)],
+  [25.0, () => CW(L3(4.1, -1.9, 0.85), L3(2.95, -1.3, 0.4), 42)],
+  [26.0, atC(bob, TOA(bob), 1.5, 0.3, 0.1, 32)],
   [27.4, () => CW(L3(1.9, 1.2, 0.95), L3(3.0, -0.55, 0.3), 46)],
-  [29.3, () => CW(L3(2.2, 0.3, 1.0), headPos(bob).add(V(0, 0.15, 0)), 40)],
-  [30.6, atC(bob, TOW(bob, 2.0, 0.4), 1.3, 0.1, 0.1, 30)],
+  [29.3, atC(bob, TOA(bob), 1.8, -0.5, 0.35, 36)],
+  [30.6, atC(bob, TOA(bob), 1.5, 0.15, -0.15, 32)],
   [32.0, () => CW(L3(2.2, 0.6, 0.9), L3(3.05, -0.6, 0.3), 44)],
-  [33.8, atC(klik, TOW(klik, 1.8, 0.4), 1.3, 0.1, 0.1, 30)],
-  [35.2, () => CW(L3(2.35, 0.6, 1.0), L3(3.15, -0.4, 0.15), 40)],
+  [33.8, atC(klik, TOA(klik), 1.7, 0.2, 0.1, 34)],
+  [35.2, () => CW(GAPC.clone().addScaledVector(NIN, 1.9).addScaledVector(TGG, 0.8).add(V(0, 1.0, 0)), GAPC.clone().addScaledVector(NIN, 0.2).add(V(0, 0.15, 0)), 40)],
   [38.0, atC(nana, TOA(nana), 1.4, -0.1, 0.05, 30)],
-  [39.4, () => CW(L3(2.5, 0.2, 0.65), L3(3.0, -0.45, 0.25), 40)],
-  [41.6, atC(klik, TOW(klik, 1.8, 0.4), 1.25, 0.15, 0.12, 30)],
+  [39.4, () => CW(L3(4.0, -0.2, 0.75), L3(3.0, -0.45, 0.25), 40)],
+  [41.6, atC(klik, TOW(klik, 4.2, 0.3), 1.4, 0.15, 0.12, 30)],
   [45.2, atC(lili, TOA(lili), 1.4, 0.1, 0.05, 30)],
   [48.2, atC(blu, TOA(blu), 1.4, 0.1, 0.05, 30)],
   [51.4, atC(pip, TOA(pip), 1.15, 0.3, 0.12, 30)],
   [55.8, atC(lili, TOA(lili), 1.4, 0.1, 0.05, 30)],
   [57.0, () => CW(L3(1.7, 1.6, 1.6), L3(0.9, -1.2, 0.4), 46)],
-  [59.8, atC(nana, TOA(nana), 1.4, -0.1, 0.05, 30)],
+  [59.8, () => CW(PL0.clone().addScaledVector(TGG, 2.0).addScaledVector(NIN, 0.5).add(V(0, 1.1, 0)), PL0.clone().addScaledVector(NIN, 0.3).add(V(0, 0.3, 0)), 40)],
   [61.6, (u, t) => { const c = plankC(t); return CW(c.clone().add(V(0, 0.9, 0)).addScaledVector(NIN, -0.4).add(Lp(0, 2.3).sub(Lp(0, 0))), c, 46); }],
   [63.8, atC(bob, TOA(bob), 1.4, 0.2, 0.08, 32)],
-  [65.2, () => CW(L3(2.3, 0.6, 0.9), L3(3.2, -0.4, 0.15), 42)],
+  [65.2, () => CW(GAPC.clone().addScaledVector(NIN, -1.9).add(V(0, 1.1, 0)), GAPC.clone().add(V(0, 0.25, 0)), 42)],
   [67.6, atC(blu, TOA(blu), 1.3, 0.1, 0.05, 30)],
-  [69.2, () => CW(GAPC.clone().addScaledVector(NIN, 0.6).add(V(0, 0.45, 0)), GAPC.clone().add(V(0, 0.05, 0)), 40)],
+  [69.2, () => CW(GAPC.clone().addScaledVector(NIN, -0.75).add(V(0, 0.95, 0)), GAPC.clone().addScaledVector(NIN, 0.1).add(V(0, 0.05, 0)), 42)],
   [71.4, atC(klik, TOA(klik), 1.3, 0.1, 0.1, 30)],
   [74.8, atC(lili, TOA(lili), 1.4, 0.1, 0.05, 30)],
-  [76.0, () => CW(L3(1.9, 1.6, 1.0), L3(3.0, -0.5, 0.3), 44)],
+  [76.0, () => CW(L3(4.3, 0.7, 1.1), L3(3.0, -0.5, 0.3), 44)],
   [78.8, atC(pip, TOA(pip), 1.15, 0.3, 0.12, 30)],
-  [80.2, () => CW(GAPC.clone().addScaledVector(NIN, 0.95).add(V(0, 0.28, 0)), GAPC.clone().add(V(0, 0.25, 0)), 40)],
-  [82.4, atC(nana, TOA(nana), 1.4, -0.1, 0.05, 30)],
+  [80.2, () => CW(GAPC.clone().addScaledVector(NIN, -1.8).addScaledVector(TGG, 0.6).add(V(0, 0.7, 0)), GAPC.clone().add(V(0, 0.25, 0)), 42)],
+  [82.4, atC(nana, () => GAPC.clone().sub(nana.position), 1.4, -0.1, 0.05, 30)],
   [84.4, () => CW(L3(1.0, 2.2, 1.2), L3(2.2, -0.4, 0.5), 46)],
   [86.2, atC(bob, TOA(bob), 1.4, 0.1, 0.05, 30)],
-  [89.8, atC(lili, TOA(lili), 1.4, 0.1, 0.05, 30)],
+  [89.8, atC(lili, () => TCEN.clone().sub(lili.position), 1.4, 0.1, 0.08, 32)],
   [91.4, () => CW(L3(0.4, 2.4, 1.2), trainC(91.4).add(V(0, 0.4, 0)), 44)],
-  [93.8, rideC(klik)],
-  [97.4, rideC(pip, 0.85, 0.7, 0.15)],
-  [100.4, rideC(lili, 1.0, 0.7)],
-  [103.2, rideC(pip, 0.85, 0.7, 0.15)],
+  [93.8, rideC(klik, 1.0, 0.5, 0.55, 30)],
+  [97.4, rideC(pip, 0.45, 1.05, 0.06)],
+  [100.4, rideC(lili, 0.9, 0.95, 0.1)],
+  [103.2, rideC(pip, 0.45, 1.05, 0.06)],
   [104.8, () => CW(L3(0, 6.0, 3.4), L3(0, -0.4, 0), 50)],
-  [106.4, rideC(blu)],
+  [106.4, rideC(blu, 0.9, 0.55, 0.25, 30)],
   [110.0, rideC(nana)],
   [112.4, (u, t) => CW(trainC(t).add(V(0, 1.6, 0)).addScaledVector(trainC(t).sub(TCEN).setY(0).normalize(), 1.5), trainC(t).add(V(0, 0.9, 0)), 46)],
   [113.8, rideC(bob)],
-  [117.8, rideC(lili, 1.0, 0.7)],
-  [121.8, rideC(pip, 0.85, 0.7, 0.15)],
-  [125.8, rideC(klik)],
+  [117.8, rideC(lili, 0.9, 0.95, 0.1)],
+  [121.8, rideC(pip, 0.45, 1.05, 0.06)],
+  [125.8, rideC(klik, 1.0, 0.5, 0.55, 30)],
   [129.8, rideC(bob)],
   [132.4, () => { const a = TR.at(ARCHS); const out = a.p.clone().sub(TCEN).setY(0).normalize(); return CW(a.p.clone().addScaledVector(out, 1.6).addScaledVector(a.tan, -0.9).add(V(0, 1.0, 0)), a.p.clone().add(V(0, 0.95, 0)).addScaledVector(a.tan, -0.4), 46); }],
-  [134.8, rideC(bob, 0.9, 0.75, 0.2)],
+  [134.8, rideC(bob, 1.4, 0.6, 0.0)],
   [137.4, rideC(nana)],
   [140.4, rideC(bob)],
-  [143.8, rideC(blu)],
-  [145.6, () => CW(L3(0.6, 2.6, 1.2), L3(1.9, 0.6, 0.4), 46)],
-  [147.8, atC(lili, TOA(lili), 1.4, 0.1, 0.05, 30)],
-  [149.4, () => CW(L3(1.2, 3.2, 1.1), L3(1.6, 0.35, 0.6), 46)],
+  [143.8, rideC(blu, 0.9, 0.55, 0.25, 30)],
+  [145.6, () => CW(L3(0.6, 4.4, 1.3), L3(1.9, 1.2, 0.4), 46)],
+  [147.8, () => CW(L3(1.3, 5.0, 1.1), L3(1.5, 2.4, 0.6), 46)],
+  [149.4, () => CW(L3(1.4, 5.6, 1.0), L3(1.45, 2.8, 0.6), 46)],
   [151.0, atC(pip, TOA(pip), 1.15, 0.3, 0.12, 30)],
   [152.6, atC(nana, TOA(nana), 1.4, -0.1, -0.05, 32)],
-  [154.4, () => CW(L3(0.6, 3.4, 1.0), L3(1.6, 0.3, 1.0), 46)],
+  [154.4, () => CW(L3(1.3, 5.7, 0.9), L3(1.45, 2.8, 1.1), 48)],
   [ENDC, (u) => CW(L3(0, 6.6, 1.6 + u * 0.03), L3(0, -0.4, 1.6), 52)],
 ];
 SHOTS.forEach((s, i) => { const f = s[1], d = (i + 1 < SHOTS.length ? SHOTS[i + 1][0] : DUR) - s[0]; s[1] = (u, t) => f(u, t, d); });

@@ -1,0 +1,260 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  },
+  "nana": {
+   "voice": "af_sky",
+   "pitch": 1.18,
+   "speed": 0.92
+  },
+  "blu": {
+   "voice": "am_liam",
+   "pitch": 1.12,
+   "speed": 0.95
+  }
+ },
+ "prefix": "vop18",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "nana",
+   "t0": 0.4,
+   "text": "Oh! The snowman's head fell off again!"
+  },
+  {
+   "who": "lili",
+   "t0": 5.9,
+   "text": "His head is too heavy for his body."
+  },
+  {
+   "who": "klik",
+   "t0": 9.0,
+   "text": "It's not a snack... but it looks like ice cream!"
+  },
+  {
+   "who": "pip",
+   "t0": 12.0,
+   "text": "Brrr... maybe we can fix him?"
+  },
+  {
+   "who": "blu",
+   "t0": 15.4,
+   "text": "Arr, a snowman without a head is no snowman."
+  },
+  {
+   "who": "bob",
+   "t0": 19.6,
+   "text": "Leave it to me! I'll roll a giant new head!",
+   "fx": "shout"
+  },
+  {
+   "who": "pip",
+   "t0": 23.4,
+   "text": "Um... giant is heavy...",
+   "fx": "whisper"
+  },
+  {
+   "who": "bob",
+   "t0": 26.4,
+   "text": "Roll, roll, roll! Up you go!",
+   "fx": "shout"
+  },
+  {
+   "who": "bob",
+   "t0": 30.4,
+   "text": "Plonk! Brrr... snowy helmet!"
+  },
+  {
+   "who": "klik",
+   "t0": 34.0,
+   "text": "My turn! Cookies will glue it on!"
+  },
+  {
+   "who": "nana",
+   "t0": 38.0,
+   "text": "Klik, cookies aren't glue!"
+  },
+  {
+   "who": "klik",
+   "t0": 41.8,
+   "text": "Oops... I ate the glue."
+  },
+  {
+   "who": "lili",
+   "t0": 45.4,
+   "text": "And the head slid off again!"
+  },
+  {
+   "who": "blu",
+   "t0": 48.4,
+   "text": "A good snowman needs a flat top and packed snow."
+  },
+  {
+   "who": "pip",
+   "t0": 51.6,
+   "text": "Maybe... a little head, and we all pat it?"
+  },
+  {
+   "who": "lili",
+   "t0": 56.0,
+   "text": "Pip, that's a great idea! Small and strong!"
+  },
+  {
+   "who": "nana",
+   "t0": 60.0,
+   "text": "Pat, pat, pat! Make it firm!"
+  },
+  {
+   "who": "bob",
+   "t0": 64.0,
+   "text": "This time I'll roll it slowly."
+  },
+  {
+   "who": "blu",
+   "t0": 67.8,
+   "text": "Lift together! Heave ho!",
+   "fx": "shout"
+  },
+  {
+   "who": "klik",
+   "t0": 71.6,
+   "text": "Gently... gently...",
+   "fx": "whisper"
+  },
+  {
+   "who": "lili",
+   "t0": 75.0,
+   "text": "It's staying on!"
+  },
+  {
+   "who": "pip",
+   "t0": 79.0,
+   "text": "Can I give him my scarf?"
+  },
+  {
+   "who": "nana",
+   "t0": 82.6,
+   "text": "Hooray! Our snowman is perfect!",
+   "fx": "shout"
+  },
+  {
+   "who": "bob",
+   "t0": 86.4,
+   "text": "We built him together!"
+  },
+  {
+   "who": "lili",
+   "t0": 90.0,
+   "text": "He needs eyes and a nose!"
+  },
+  {
+   "who": "klik",
+   "t0": 94.0,
+   "text": "A carrot nose! I promise I won't eat it."
+  },
+  {
+   "who": "pip",
+   "t0": 97.6,
+   "text": "Two stones for eyes."
+  },
+  {
+   "who": "blu",
+   "t0": 100.6,
+   "text": "And my sailor buttons!"
+  },
+  {
+   "who": "nana",
+   "t0": 103.4,
+   "text": "And a big smile!"
+  },
+  {
+   "who": "bob",
+   "t0": 106.6,
+   "text": "He looks so happy!"
+  },
+  {
+   "who": "lili",
+   "t0": 110.2,
+   "text": "Let's make snow angels!"
+  },
+  {
+   "who": "klik",
+   "t0": 114.0,
+   "text": "Wheee! I'm a snow crab!"
+  },
+  {
+   "who": "pip",
+   "t0": 118.0,
+   "text": "Snow is soft and sparkly."
+  },
+  {
+   "who": "nana",
+   "t0": 122.0,
+   "text": "Who wants hot cocoa?"
+  },
+  {
+   "who": "klik",
+   "t0": 126.0,
+   "text": "Me! Me! Cocoa and cookies!"
+  },
+  {
+   "who": "bob",
+   "t0": 130.0,
+   "text": "One more snowball for his hat!"
+  },
+  {
+   "who": "bob",
+   "t0": 134.2,
+   "text": "Whoops! Plonk!",
+   "fx": "shout"
+  },
+  {
+   "who": "nana",
+   "t0": 137.6,
+   "text": "Bob, are you a snowman now?"
+  },
+  {
+   "who": "bob",
+   "t0": 140.6,
+   "text": "I'm a snow Bob!"
+  },
+  {
+   "who": "blu",
+   "t0": 144.0,
+   "text": "Ha ha! Everyone, smile for the snowman!"
+  },
+  {
+   "who": "lili",
+   "t0": 148.0,
+   "text": "What a snowy day!"
+  },
+  {
+   "who": "pip",
+   "t0": 151.2,
+   "text": "Thank you for my snowy friend."
+  },
+  {
+   "who": "lili",
+   "t0": 153.8,
+   "text": "Look, a kite! Spring is coming!"
+  }
+ ]
+}

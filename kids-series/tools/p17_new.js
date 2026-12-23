@@ -31,7 +31,7 @@ const CAP17 = mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.05, 14), mat("#ffd
 /* Blu's knot: rope loops around both plank ends */
 const KNOT17 = [0, 1].map(() => { const k = mesh(new THREE.TorusGeometry(0.07, 0.015, 8, 20), mat("#e8d4a0", 0.8)); scene.add(k); return k; });
 /* snack basket in the second wagon */
-const SNACKB = new THREE.Group(); { SNACKB.add(mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.08, 14), mat("#c8964a", 0.8), 0, 0.04, 0)); for (let i = 0; i < 3; i++) { const c = COOKIE.clone(); c.scale.setScalar(1.1); c.position.set(Math.cos(i * 2.1) * 0.04, 0.09, Math.sin(i * 2.1) * 0.04); c.rotation.x = 0.4; SNACKB.add(c); } } TR.cars[3].g.add(SNACKB); SNACKB.position.set(0, 0.19, -0.1);
+const SNACKB = new THREE.Group(); { SNACKB.add(mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.08, 14), mat("#c8964a", 0.8), 0, 0.04, 0)); for (let i = 0; i < 3; i++) { const c = COOKIE.clone(); c.scale.setScalar(1.1); c.position.set(Math.cos(i * 2.1) * 0.04, 0.09, Math.sin(i * 2.1) * 0.04); c.rotation.x = 0.4; SNACKB.add(c); } } TR.cars[3].g.add(SNACKB); SNACKB.position.set(0.13, 0.19, 0.0);
 /* station sign */
 const STAT17 = new THREE.Group(); scene.add(STAT17);
 { const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d"); g.fillStyle = "#fff6e0"; g.fillRect(0, 0, 256, 96); g.strokeStyle = "#ff5a4a"; g.lineWidth = 8; g.strokeRect(4, 4, 248, 88); g.fillStyle = "#5a3a2a"; g.font = "700 34px Fredoka, sans-serif"; g.textAlign = "center"; g.fillText("HAPPYHOP", 128, 44); g.fillText("STATION", 128, 80);
