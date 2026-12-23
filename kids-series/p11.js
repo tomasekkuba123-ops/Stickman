@@ -663,7 +663,7 @@ function setProps(t) {
   { let b = null; if (t < 9.4) b = hand(RN, 1).add(V(0, 0.04, 0)); else if (t < 9.8) b = lerpV(hand(RN, 1), OVEN.localToWorld(V(0.35, 0.47, 0.5)), ss(seg(t, 9.4, 9.8))); else b = OVEN.localToWorld(V(0.35, 0.47, 0.5)); BURNT.position.copy(b); BURNT.rotation.set(0, BRY + (t > 7.4 && t < 8.4 ? 0.3 : 0), 0); BURNT.visible = t < 70;
     let g = MOUTHP().add(V(0, -0.05, -0.2)); if (t > GOLDT && t < TABLE) g = hands(RN).add(V(0, 0.04, 0)); else if (t >= TABLE) g = TABTOP(0.0, 0.02); GOLD.position.copy(g); GOLD.rotation.set(0, BRY, 0); GOLD.visible = t > GOLDT - 0.3; GOLD.scale.setScalar(t > 106 ? 1 - 0.5 * seg(t, 106, 112) : 1); }
   /* the tray of special loaves; Bob's bread helmet rides on his hard hat */
-  { TRAY.visible = t > TRAYT; let p = TABTOP(0.0, 0.12); if (t < TRAYT + 1.0) p = hands(RN).add(V(0, 0.02, 0)); TRAY.position.copy(p); TRAY.rotation.set(0, BRY + PI / 2 + PI, 0);
+  { TRAY.visible = t > TRAYT && t < 139.4; let p = TABTOP(0.0, 0.12); if (t < 139.5) p = hands(RN).add(V(0, 0.02, 0)); TRAY.position.copy(p); TRAY.rotation.set(0, BRY + PI / 2 + PI, 0);
     const gl = TRAY.userData.gl, cr = TRAY.userData.cr, hm = TRAY.userData.helmet; gl.visible = t < 133.2; cr.visible = t < 136.2; hm.visible = t < 139.6;
     BHELM.visible = t > 139.6; if (BHELM.visible) { const h = RB.P.hat; h.updateMatrixWorld(true); const k = ss(seg(t, 139.6, 140.2)); const on = h.getWorldPosition(V()).add(V(0, 0.1, 0).applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion()))); BHELM.position.copy(lerpV(hands(RB), on, k)); BHELM.quaternion.copy(h.getWorldQuaternion(new THREE.Quaternion())); }
     LGL.visible = t > 133.2; if (LGL.visible) { LGL.position.copy(hands(RL).add(V(0, 0.16, 0)).addScaledVector(V(MD.x, 0, MD.z), 0.1)); LGL.lookAt(camera.position); }
@@ -752,7 +752,7 @@ function animNana(t) { let { tk, tg } = common("nana", nana, RN, TN, nanaPose, t
   if (inW(t, 70, 86)) { tg = t < 80.2 ? headPos(lili) : t < 82 ? CHIM().add(V(0, 0.3, 0)) : camPos(); f = XP(RN, f, t < 80.2 ? "joy" : "awe", 1); if (inW(t, 74.0, 80.0)) { const ph = ((t - 73.8) % 0.7) / 0.7; if (ph < 0.45) hold2(RN); else armSet(RN, 1, 1.6, -0.9, 0.4); } if (inW(t, 82.0, 84.0)) armSet(RN, 1, 2.6, 0.1, 0.6); }
   if (inW(t, 86, TABLE)) { tg = lookSpk("nana", t, t < SMOKEUP ? MOUTHP() : t < 92 ? CHIM().add(V(0, 0.6, 0)) : t < 95.6 ? camPos() : t < 97.2 ? MOUTHP() : GOLD.position.clone()); f = XP(RN, f, t < SMOKEUP ? "hopeful" : t < 95 ? "joy" : t < 97.2 ? "curious" : "touched", 1);
     if (inW(t, 86.8, LIGHT + 0.5)) armSet(RN, 1, 1.4, -1.1, 0.2); if (inW(t, HOOR - 0.2, HOOR + 1.2)) reachUp(RN, t, 0.2); if (inW(t, 96.2, TABLE + 0.3)) hold2(RN); }
-  if (atTable(t)) { tg = lookSpk("nana", t, t < 122 ? camPos() : t < 124 ? OPENS.getWorldPosition(V()) : camPos()); f = XP(RN, f, t < 122 ? "joy" : t < 126 ? "touched" : t > 142 && t < 147 ? "laugh" : "joy", 1); if (inW(t, 104.2, 106.0)) armSet(RN, 1, 2.0, -0.5, 0.4); if (inW(t, TRAYT - 0.4, TRAYT + 1.0)) hold2(RN); if (inW(t, 122.0, 124.0)) { armSet(RN, 1, 1.6, -0.6, 1.6); armSet(RN, -1, 1.6, -0.6, 1.6); } }
+  if (atTable(t)) { tg = lookSpk("nana", t, t < 122 ? camPos() : t < 124 ? OPENS.getWorldPosition(V()) : camPos()); f = XP(RN, f, t < 122 ? "joy" : t < 126 ? "touched" : t > 142 && t < 147 ? "laugh" : "joy", 1); if (inW(t, 104.2, 106.0)) armSet(RN, 1, 2.0, -0.5, 0.4); if (inW(t, TRAYT - 0.4, 139.4)) hold2(RN); if (inW(t, 122.0, 124.0)) { armSet(RN, 1, 1.6, -0.6, 1.6); armSet(RN, -1, 1.6, -0.6, 1.6); } }
   if (t > 151.4) { tg = LHP.clone().setY(5); f = XP(RN, f, t < DARK ? "hopeful" : "surprise", 1); }
   if (inW(t, 148.0, 151.0)) waveArm(RN, 1, t + 0.2);
   (RN.P.ears || []).forEach((e) => { const sp = TN.spd(t); const bounce = jumpK("nana", t) >= 0 ? 0.3 * Math.sin(jumpK("nana", t) * PI * 2) : 0; e.rotation.z = -e.userData.s * 0.18 + 0.07 * Math.sin(t * 3 + e.userData.s) + 0.12 * Math.sin(t * 9) * clamp(sp / 1.5); e.rotation.x = -0.15 - 0.12 * clamp(sp / 1.5) + bounce; });
@@ -859,7 +859,7 @@ const SHOTS = [
   [62.8, faceC(blu, 0.8, 0.5, 0.45, 32, 0.15)],
   [65.8, faceC(bob, 0.8, 0.6, 0.6, 30, -0.12)],
   [69.4, () => CM(-1.4, 1.6, 0.8, -3.3, 1.6, 0.55, 44)],
-  [70.6, () => CM(-4.0, -1.1, 0.8, -3.45, -0.25, 0.6, 38)],
+  [70.6, () => CM(-3.1, -1.35, 0.8, -3.4, -0.25, 0.6, 38)],
   [72.4, () => CW(My(-4.95, 0.8, 0.75), My(-4.6, 1.5, 0.85), 40)],
   [74.2, MVm([-3.0, 1.0, 0.9, -4.1, 1.75, 1.0], [-3.0, 1.0, 1.1, -4.1, 1.75, 1.4], 42)],
   [75.4, () => CM(-2.1, 1.3, 0.6, -3.3, 1.85, 0.4, 36)],
