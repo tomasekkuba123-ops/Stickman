@@ -1,0 +1,331 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  },
+  "nana": {
+   "voice": "af_sky",
+   "pitch": 1.18,
+   "speed": 0.92
+  },
+  "blu": {
+   "voice": "am_liam",
+   "pitch": 1.12,
+   "speed": 0.95
+  }
+ },
+ "prefix": "vop14",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "blu",
+   "t0": 0.5,
+   "text": "Oh no! My boat Sunny is floating away!",
+   "fx": "shout",
+   "pan": 0.31
+  },
+  {
+   "who": "nana",
+   "t0": 6,
+   "text": "The storm wind untied the rope!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 8.8,
+   "text": "My lunch is on that boat!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 11.6,
+   "text": "The waves are so big...",
+   "fx": "whisper",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 14,
+   "text": "We have to bring Sunny back!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 16.4,
+   "text": "Easy! I'll grab the rope!",
+   "fx": "shout",
+   "pan": 0.41
+  },
+  {
+   "who": "nana",
+   "t0": 19.6,
+   "text": "Bob, hold on tight!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 24,
+   "text": "Whoa! The boat is pulling me!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 27.2,
+   "text": "Plonk! Wet again...",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 30,
+   "text": "Bob, you're surfing! But Sunny is still out there.",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 34,
+   "text": "I know! My fishing rod! With a snack for bait!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 38.4,
+   "text": "Klik, aim for the boat!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 41,
+   "text": "Ha! I caught... a fish?",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 44,
+   "text": "The fish took your snack!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 46.6,
+   "text": "Hey! Come back, little fish!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 50,
+   "text": "Two tries... Sunny is drifting further.",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 53.6,
+   "text": "The lighthouse! Its light can show us where she is!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 57,
+   "text": "And I'm small... I can hold the rope at the end.",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 60.4,
+   "text": "Everybody, hold hands! A friendship chain!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 64,
+   "text": "This time, I hold on to my friends.",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 67.4,
+   "text": "There she is! In the beam!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 70.6,
+   "text": "I'll swim the rope out to her!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 74,
+   "text": "Be careful, Blu!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 78,
+   "text": "Got her! Now pull!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 80.4,
+   "text": "Pull!",
+   "fx": "shout",
+   "pan": 0.09
+  },
+  {
+   "who": "pip",
+   "t0": 81.8,
+   "text": "Pull!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 83.2,
+   "text": "Together!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 86.6,
+   "text": "She's coming! Keep going!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 90.4,
+   "text": "Sunny! You're home!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 94,
+   "text": "Tie the rope with a double knot.",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 97,
+   "text": "A sailor's knot! Nice and tight.",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 100.4,
+   "text": "Look! The rain is stopping.",
+   "pan": 0.44
+  },
+  {
+   "who": "lili",
+   "t0": 103.6,
+   "text": "And the sun is coming out!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 107,
+   "text": "And my lunch is safe! Dry and yummy!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 110.6,
+   "text": "Look up, everyone!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 113.4,
+   "text": "A rainbow! A real rainbow!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 117,
+   "text": "Thank you, friends. You saved Sunny.",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 121,
+   "text": "Friends hold on to each other!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 125,
+   "text": "Even in the biggest storm.",
+   "pan": -0.75
+  },
+  {
+   "who": "klik",
+   "t0": 129.6,
+   "text": "Puddles! Let's jump!",
+   "fx": "shout",
+   "pan": 0.09
+  },
+  {
+   "who": "nana",
+   "t0": 134,
+   "text": "Splish, splash!",
+   "pan": -0.17
+  },
+  {
+   "who": "bob",
+   "t0": 137.4,
+   "text": "Big jump! Watch this!",
+   "fx": "shout",
+   "pan": -0.29
+  },
+  {
+   "who": "pip",
+   "t0": 140.6,
+   "text": "Plonk! Your helmet is full of water, Bob!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 144,
+   "text": "Ha ha! A helmet pool!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 147.2,
+   "text": "What a wonderful day after all.",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 150.4,
+   "text": "Rainbows always come after storms.",
+   "pan": 0.02
+  },
+  {
+   "who": "pip",
+   "t0": 153,
+   "text": "Tomorrow... it's my birthday!",
+   "pan": 0
+  }
+ ]
+}
