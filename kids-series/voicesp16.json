@@ -1,0 +1,302 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  },
+  "nana": {
+   "voice": "af_sky",
+   "pitch": 1.18,
+   "speed": 0.92
+  },
+  "blu": {
+   "voice": "am_liam",
+   "pitch": 1.12,
+   "speed": 0.95
+  }
+ },
+ "prefix": "vop16",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "bob",
+   "t0": 0.4,
+   "text": "A treasure map! From the balloon box!",
+   "fx": "shout",
+   "pan": 0.07
+  },
+  {
+   "who": "lili",
+   "t0": 5.9,
+   "text": "Look, an X! The treasure is under the X!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 9,
+   "text": "Treasure? Is it treasure cookies?",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 12,
+   "text": "Let's follow the dotted line, step by step.",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 15.4,
+   "text": "Arr! A real pirate map! Ten steps from the big rock.",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 19.6,
+   "text": "No need to count! I know where it is! I'll dig here!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 23.4,
+   "text": "Bob... I think the map is upside down.",
+   "fx": "whisper",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 26.8,
+   "text": "Dig, dig, dig! I found... an old boot?",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 30.6,
+   "text": "Plonk! Hmm. Not treasure.",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 33.6,
+   "text": "My nose knows! Treasure smells yummy. It's here!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 37.6,
+   "text": "Klik, that's not how maps work!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 41.6,
+   "text": "Ha! A coconut! Lunch treasure!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 45,
+   "text": "Two holes, and no treasure.",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 48,
+   "text": "A good sailor reads the map slowly.",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 51.4,
+   "text": "Um... can I look? There's a tiny picture. A palm tree with two trunks.",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 56.6,
+   "text": "Pip, you're right! There! The double palm!",
+   "pan": -0.73
+  },
+  {
+   "who": "nana",
+   "t0": 60.4,
+   "text": "Ten steps from the big rock. Let's count together!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 64,
+   "text": "One, two, three...",
+   "pan": -0.08
+  },
+  {
+   "who": "klik",
+   "t0": 66.8,
+   "text": "Seven, eight...",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 68.6,
+   "text": "Nine, ten! X marks the spot!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 72.4,
+   "text": "This time, we dig together. Slowly.",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 76.4,
+   "text": "Everybody, one scoop at a time!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 80.6,
+   "text": "I hear something! Clunk!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 84,
+   "text": "A treasure chest! Heave ho!",
+   "fx": "shout",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 88.6,
+   "text": "Can I open it?",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 91.2,
+   "text": "Of course, Pip! You found it!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 95.4,
+   "text": "Ooh... bracelets! One for each friend!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 99.8,
+   "text": "Each one has a little shell!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 103.2,
+   "text": "And a cookie! A real cookie!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 107,
+   "text": "The best treasure is a friend.",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 110.4,
+   "text": "And friends who read maps the right way up!",
+   "pan": 0
+  },
+  {
+   "who": "nana",
+   "t0": 114.6,
+   "text": "Thank you, Pip. You looked carefully.",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 118.4,
+   "text": "Being small helps me see small things!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 122.4,
+   "text": "Let's put them on! Together!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 127,
+   "text": "Mine fits perfect!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 130.4,
+   "text": "Let's fill the holes back in!",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 134.2,
+   "text": "Whoops! Plonk! Into my own hole!",
+   "fx": "shout",
+   "pan": -0.13
+  },
+  {
+   "who": "nana",
+   "t0": 137.6,
+   "text": "Bob! Are you okay?",
+   "pan": 0
+  },
+  {
+   "who": "bob",
+   "t0": 140.4,
+   "text": "I'm okay! It's cozy down here!",
+   "pan": 0
+  },
+  {
+   "who": "blu",
+   "t0": 144,
+   "text": "Heave ho, Bob!",
+   "pan": 0
+  },
+  {
+   "who": "lili",
+   "t0": 148,
+   "text": "What a treasure day!",
+   "pan": 0
+  },
+  {
+   "who": "pip",
+   "t0": 151.2,
+   "text": "Friends forever!",
+   "pan": 0
+  },
+  {
+   "who": "klik",
+   "t0": 153.8,
+   "text": "Hey... what's that sound? Choo choo?",
+   "pan": 0
+  }
+ ]
+}

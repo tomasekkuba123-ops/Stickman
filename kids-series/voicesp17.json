@@ -1,0 +1,261 @@
+{
+ "voices": {
+  "bob": {
+   "voice": "am_puck",
+   "pitch": 1.22,
+   "speed": 0.98
+  },
+  "lili": {
+   "voice": "af_bella",
+   "pitch": 1.16,
+   "speed": 0.92
+  },
+  "klik": {
+   "voice": "am_echo",
+   "pitch": 1.06,
+   "speed": 0.9
+  },
+  "pip": {
+   "voice": "af_nicole",
+   "pitch": 1.2,
+   "speed": 0.9
+  },
+  "nana": {
+   "voice": "af_sky",
+   "pitch": 1.18,
+   "speed": 0.92
+  },
+  "blu": {
+   "voice": "am_liam",
+   "pitch": 1.12,
+   "speed": 0.95
+  }
+ },
+ "prefix": "vop17",
+ "room": "outdoor",
+ "lines": [
+  {
+   "who": "lili",
+   "t0": 0.4,
+   "text": "Oh no! My train track stops at the stream!"
+  },
+  {
+   "who": "bob",
+   "t0": 5.9,
+   "text": "Your little train can't cross the water!"
+  },
+  {
+   "who": "klik",
+   "t0": 9.0,
+   "text": "And the snack wagon is stuck on this side!"
+  },
+  {
+   "who": "nana",
+   "t0": 12.0,
+   "text": "We need a bridge for the train."
+  },
+  {
+   "who": "blu",
+   "t0": 15.4,
+   "text": "Arr, a gap like that needs a strong bridge."
+  },
+  {
+   "who": "bob",
+   "t0": 19.6,
+   "text": "No need for a bridge! I'll push it super fast. It will jump!",
+   "fx": "shout"
+  },
+  {
+   "who": "pip",
+   "t0": 23.4,
+   "text": "Um... trains don't jump.",
+   "fx": "whisper"
+  },
+  {
+   "who": "bob",
+   "t0": 26.2,
+   "text": "Ready... set... go!",
+   "fx": "shout"
+  },
+  {
+   "who": "bob",
+   "t0": 30.8,
+   "text": "Plonk! My helmet caught the train!"
+  },
+  {
+   "who": "klik",
+   "t0": 34.0,
+   "text": "My turn! A cookie bridge! Crunchy and strong!"
+  },
+  {
+   "who": "nana",
+   "t0": 38.0,
+   "text": "Klik, are cookies strong enough?"
+  },
+  {
+   "who": "klik",
+   "t0": 41.8,
+   "text": "Oops... I ate the middle part."
+  },
+  {
+   "who": "lili",
+   "t0": 45.4,
+   "text": "Now the bridge has a hole!"
+  },
+  {
+   "who": "blu",
+   "t0": 48.4,
+   "text": "A good bridge needs planks and a knot."
+  },
+  {
+   "who": "pip",
+   "t0": 51.6,
+   "text": "I saw planks... behind the big rock."
+  },
+  {
+   "who": "lili",
+   "t0": 56.0,
+   "text": "Pip, that's perfect! Let's carry them together!"
+  },
+  {
+   "who": "nana",
+   "t0": 60.0,
+   "text": "Everybody lift! One, two, three!"
+  },
+  {
+   "who": "bob",
+   "t0": 64.0,
+   "text": "Slow and steady this time."
+  },
+  {
+   "who": "blu",
+   "t0": 67.8,
+   "text": "And now, my sailor knot! Pull!",
+   "fx": "shout"
+  },
+  {
+   "who": "klik",
+   "t0": 71.6,
+   "text": "It's strong! Even for me!"
+  },
+  {
+   "who": "lili",
+   "t0": 75.0,
+   "text": "Let's test it. Little train, go!"
+  },
+  {
+   "who": "pip",
+   "t0": 79.0,
+   "text": "It's on the bridge...",
+   "fx": "whisper"
+  },
+  {
+   "who": "nana",
+   "t0": 82.6,
+   "text": "It made it! Hooray!",
+   "fx": "shout"
+  },
+  {
+   "who": "bob",
+   "t0": 86.4,
+   "text": "We did it together!"
+  },
+  {
+   "who": "lili",
+   "t0": 90.0,
+   "text": "All aboard! Everyone, find a seat!"
+  },
+  {
+   "who": "klik",
+   "t0": 94.0,
+   "text": "I'm in the snack wagon!"
+  },
+  {
+   "who": "pip",
+   "t0": 97.6,
+   "text": "Can I ring the bell?"
+  },
+  {
+   "who": "lili",
+   "t0": 100.6,
+   "text": "Yes, Pip! Ring it!"
+  },
+  {
+   "who": "pip",
+   "t0": 103.4,
+   "text": "Ding ding!"
+  },
+  {
+   "who": "blu",
+   "t0": 106.6,
+   "text": "Full steam ahead!",
+   "fx": "shout"
+  },
+  {
+   "who": "nana",
+   "t0": 110.2,
+   "text": "Look at the butterflies!"
+  },
+  {
+   "who": "bob",
+   "t0": 114.0,
+   "text": "This is the best train ever!"
+  },
+  {
+   "who": "lili",
+   "t0": 118.0,
+   "text": "Thank you for building the bridge with me."
+  },
+  {
+   "who": "pip",
+   "t0": 122.0,
+   "text": "Riding together is the best part."
+  },
+  {
+   "who": "klik",
+   "t0": 126.0,
+   "text": "Next stop, the cookie station!"
+  },
+  {
+   "who": "bob",
+   "t0": 130.0,
+   "text": "I'll stand up and wave to everybody!"
+  },
+  {
+   "who": "bob",
+   "t0": 134.2,
+   "text": "Whoops! Plonk!",
+   "fx": "shout"
+  },
+  {
+   "who": "nana",
+   "t0": 137.6,
+   "text": "Bob, please sit while we ride!"
+  },
+  {
+   "who": "bob",
+   "t0": 140.6,
+   "text": "Okay! Sitting is safer!"
+  },
+  {
+   "who": "blu",
+   "t0": 144.0,
+   "text": "Toot toot! Back to the station!"
+  },
+  {
+   "who": "lili",
+   "t0": 148.0,
+   "text": "What a trip!"
+  },
+  {
+   "who": "pip",
+   "t0": 151.2,
+   "text": "Let's ride again tomorrow!"
+  },
+  {
+   "who": "nana",
+   "t0": 153.8,
+   "text": "Brrr... is that a snowflake?"
+  }
+ ]
+}
