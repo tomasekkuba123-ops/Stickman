@@ -124,8 +124,8 @@ const ghostM = new THREE.MeshBasicMaterial({ color: "#bfe6ff", transparent: true
 const GHOST = new THREE.Group(); { const gg = GUTTER.clone(); gg.traverse((o) => { if (o.isMesh) { o.material = ghostM; o.castShadow = false; } }); GHOST.add(gg); GHOST.userData.g = gg; const gb = BARREL.clone(); gb.traverse((o) => { if (o.isMesh) { o.material = ghostM; o.castShadow = false; } }); GHOST.add(gb); GHOST.userData.b = gb;
   const gp = mesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 12), ghostM); gp.castShadow = false; GHOST.add(gp); GHOST.userData.p = gp; } scene.add(GHOST);
 /* Lili's leaf umbrella */
-const UMB = new THREE.Group(); { const lf = mesh(new THREE.SphereGeometry(0.42, 24, 12, 0, PI * 2, 0, PI * 0.34), mat("#4fbf4a", 0.5, 0, { side: THREE.DoubleSide, clearcoat: 0.6 })); lf.scale.set(1.1, 0.75, 1.3); lf.position.y = 0.38; UMB.add(lf); UMB.add(mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.75, 8), mat("#7a5a30", 0.7), 0, 0.12, 0));
-  UMB.add(mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.9, 6), mat("#3a9a3a", 0.6), 0, 0.53, 0).rotateX(PI / 2)); } scene.add(UMB);
+const UMB = new THREE.Group(); { const lf = mesh(new THREE.SphereGeometry(0.42, 24, 12, 0, PI * 2, 0, PI * 0.34), mat("#4fbf4a", 0.5, 0, { side: THREE.DoubleSide, clearcoat: 0.6 })); lf.scale.set(1.1, 0.75, 1.3); lf.position.y = 0.92; UMB.add(lf); UMB.add(mesh(new THREE.CylinderGeometry(0.012, 0.014, 1.29, 8), mat("#7a5a30", 0.7), 0, 0.39, 0));
+  UMB.add(mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.9, 6), mat("#3a9a3a", 0.6), 0, 1.07, 0).rotateX(PI / 2)); } scene.add(UMB);
 /* watering can */
 const CAN = new THREE.Group(); { const cm = mat("#3ab0a0", 0.35, 0.2, { clearcoat: 0.8 }); CAN.add(mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.18, 18), cm, 0, 0.09, 0)); const sp = mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.22, 10), cm); sp.position.set(0, 0.11, 0.15); sp.rotation.x = 1.0; CAN.add(sp); CAN.add(mesh(new THREE.TorusGeometry(0.07, 0.012, 6, 16, PI), cm, 0, 0.19, -0.02).rotateY(PI / 2)); CAN.userData.tip = V(0, 0.2, 0.25); } scene.add(CAN);
 /* flower bed: sprouts that grow and bloom (smiling centres) */

@@ -6,6 +6,13 @@ SRC=SRC.replace(a_,"").replace(b_,'''    def fa(P):
         X=P.copy(); X[...,0]=np.abs(X[...,0]); return su(3,capsule(X,(17.5,0,37.5),(24.5,-1,30.5),6.3,5.2),capsule(X,(24.5,-1,30.5),(29,-3,26.5),5.2,3.4))+.10*np.sin(P[...,0]*.9+2*np.sin(P[...,2]*.35))*np.sin(P[...,2]*.55+P[...,1]*.6)
     part('Bob_arms',fa,(-36,-9,20),(36,9,46),step,mat('BobFur',None,.62,coat=.08,bump=.25,bs=.9),R,lambda v,N:FUR*(1+.10*np.sin(v[:,0]*.7+v[:,2]*.4)*np.sin(v[:,2]*.9-v[:,1]*.5))[:,None],0)
 '''+b_)
+a_="d=su(3,d,arm); d=su(1.6,d,*fing); "; b_="    ball('Lili_tongue'"; assert SRC.count(a_)==1 and SRC.count(b_)==1
+i_=SRC.index("        arm=su(3,capsule(X,(12.5,1,57)"); g_=SRC[i_:SRC.index("        leg=su(4,capsule(X,(9.5,0,28)")]
+SRC=SRC.replace(a_,"").replace(b_,'''    def fa(P):
+        X=P.copy(); X[...,0]=np.abs(X[...,0])
+'''+g_+'''        return su(1.6,arm,*fing)
+    part('Lili_arms',fa,(-37,-14,13),(37,9,65),.4,m,R,lambda v,N:(G*(.88+.2*sst(20,95,v[:,2]))[:,None]))
+'''+b_)
 exec(SRC); exec(open('face.py').read())
 n=sys.argv[1]; bpy.ops.wm.read_factory_settings(use_empty=True)
 # ---------------- PIP: jezek ve stejnem stylu (bodliny pridava three.js)
@@ -73,7 +80,7 @@ for c in obs:
     F=np.empty(len(me.loop_triangles)*3,int); me.loop_triangles.foreach_get('vertices',F); F=F.reshape(-1,3)
     M=np.array(inv@c.matrix_world); v=v@M[:3,:3].T+M[:3,3]; nn=nn@np.linalg.inv(M[:3,:3]); nn/=np.linalg.norm(nn,axis=1,keepdims=True)+1e-9
     ma=c.data.materials[0]; I=ma.node_tree.nodes['Principled BSDF'].inputs; pr=dict(name=c.name,mat=ma.name,rough=I['Roughness'].default_value,metal=I['Metallic'].default_value,coat=I['Coat Weight'].default_value,color=[float(x) for x in I['Base Color'].default_value[:3]])
-    sk=c.name in('Bob_body','Bob_paws','Lili_body','Lili_straps','Bob_sash','Pip_body','Klik_armL','Klik_armR','Bob_arms','Pip_arms') or c.name.startswith('Klik_leg')
+    sk=c.name in('Bob_body','Bob_paws','Lili_body','Lili_straps','Bob_sash','Pip_body','Klik_armL','Klik_armR','Bob_arms','Pip_arms','Lili_arms') or c.name.startswith('Klik_leg')
     tg,tag=target(c.name); pr['tag']='gear' if c.name=='Bob_sash' else tag; pr['target']=None if sk else tg
     pr['pos']=push(yup(v)*.01,2.); pr['nor']=push(yup(nn),1.); pr['count']=N
     at=me.color_attributes.get('Col')
@@ -88,6 +95,13 @@ for c in obs:
             iL,iR,iB=[bones.index(k) for k in('armL.up','armR.up','body')]
             if c.name.endswith('_arms'): W=np.zeros((N,len(bones))); W[v[:,0]>0,iL]=1; W[v[:,0]<=0,iR]=1
             elif c.name.endswith('_body'): W[:,iB]+=W[:,iL]+W[:,iR]; W[:,[iL,iR]]=0
+        if c.name=='Lili_arms':
+            z=v[:,2]; fo=sst(45.5,40.5,z); ha=sst(31.8,28.8,z); W=np.zeros((N,len(bones)))
+            for q,sd in(('L',v[:,0]>0),('R',v[:,0]<=0)):
+                for k,w in(('up',1-fo),('fo',fo*(1-ha)),('hand',ha)): W[:,bones.index(f'arm{q}.{k}')]=w*sd
+        elif c.name=='Lili_body':
+            for i,b in enumerate(bones):
+                if b.startswith('arm'): W[:,bones.index('body')]+=W[:,i]; W[:,i]=0
         body=c.name.endswith('_body')
         if body and n!='klik':   # brada patri k hlave
             d=_lift(n,v); m=np.linalg.norm(d,axis=1); w=sst(.12,.4,m/m.max()); W*=(1-w)[:,None]; W[:,bones.index('head')]+=w
