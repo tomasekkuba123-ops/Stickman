@@ -985,6 +985,7 @@ const mid = (...cs) => cs.reduce((a, c) => a.add(c.position), V()).multiplyScala
 function trackBehind(target, dir, back, up, side, lookUp = 0.5, fov = 36) { const s = V(-dir.z, 0, dir.x); return C(target.clone().addScaledVector(dir, -back).addScaledVector(s, side).add(V(0, up, 0)), target.clone().add(V(0, lookUp, 0)), fov); }
 const CW = (p, l, fov) => C(p, l, fov);
 const atC = (c, dir, d = 1.5, side = 0, dy = 0.04, fov = 30) => () => { const hp = headPos(c); const D = (typeof dir === "function" ? dir() : dir).clone().setY(0).normalize(); const S = V(-D.z, 0, D.x); const p = hp.clone().addScaledVector(D, d).addScaledVector(S, side); p.y += dy; return CW(p, hp, fov); };
+const atR = (c, ang, d = 1.4, dy = 0.05, fov = 32, ride = false) => () => { const hp = headPos(c); const a = (ride ? c.rotation.y : Math.atan2(AUD.x - c.position.x, AUD.z - c.position.z)) + (ang * PI) / 180; return CW(hp.clone().add(V(Math.sin(a) * d, dy, Math.cos(a) * d)), hp, fov); };
 const TOA = (c) => () => AUD.clone().sub(c.position);
 const TOPI = (c) => () => headPos(pip).sub(c.position).setY(0).normalize().multiplyScalar(-1).add(TOA(c)().setY(0).normalize().multiplyScalar(0.0)).multiplyScalar(-1);
 const L3 = (x, y, h) => Lp(x, y, h);
@@ -1009,7 +1010,7 @@ const SHOTS = [
   [41.0, (u, t) => CW(L3(-0.2, 3.2, 1.2), headPos(klik).add(V(0, 0.1, 0)), 40)],
   [42.4, (u, t) => CW(L3(-0.4, 2.2, 0.9), lerpV(headPos(klik), SNACK15.position, 0.5), 50)],
   [44.4, (u, t) => CW(L3(0.2, 4.2, 1.6), headPos(klik).add(V(0, -0.5, 0)), 44)],
-  [47.8, atC(klik, TOA(klik), 1.3, 0.1, 0.1, 30)],
+  [47.8, atC(klik, TOA(klik), 1.7, 0.1, 0.1, 36)],
   [48.6, atC(nana, TOA(nana), 1.5, -0.1, 0.05, 30)],
   [51.4, () => CW(L3(2.2, 2.4, 1.0), L3(8, -3, 0.6), 40)],
   [52.8, atC(blu, () => Lp(8, -3).sub(blu.position), 1.4, 0.3, 0.05, 30)],
@@ -1048,7 +1049,7 @@ const SHOTS = [
   [131.2, atC(pip, TOA(pip), 1.15, 0.55, 0.2, 30)],
   [133.0, atC(bob, TOA(bob), 1.2, 0.1, 0.08, 30)],
   [136.6, () => CW(L3(0.2, 4.6, 1.3), L3(0, -0.3, 0.9), 46)],
-  [138.4, atC(blu, TOA(blu), 1.3, 0.1, 0.05, 30)],
+  [138.4, atR(blu, -22.5, 1.25, 0.05, 32)],
   [140.0, (u) => CW(L3(-3.4 + u * 0.5, 3.6, 1.2), L3(0, -0.2, 0.8), 46)],
   [143.4, (u) => CW(L3(3.0 - u * 0.4, 3.4, 1.0), L3(0, -0.2, 0.8), 44)],
   [146.4, atC(lili, TOA(lili), 1.3, 0.1, 0.05, 30)],

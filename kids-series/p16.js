@@ -816,7 +816,7 @@ const RD = [0.967, 0.254], RS = [-0.254, 0.967], RA = [-1.775, -1.41], RZ = [-0.
 const ROWO = { klik: -1.0, lili: -0.5, pip: 0, bob: 0.5, nana: 1.0, blu: 1.5 };
 const rowPos = (w, u) => Lp(lerp(RA[0], RZ[0], u) + RS[0] * ROWO[w], lerp(RA[1], RZ[1], u) + RS[1] * ROWO[w]);
 const rowFace = (w) => Lp(RZ[0] + RD[0] * 6 + RS[0] * ROWO[w], RZ[1] + RD[1] * 6 + RS[1] * ROWO[w]);
-const RANGD = { klik: 180, lili: 216, bob: 252, nana: 288, blu: 324, pip: 360 };
+const RANGD = { klik: 180, lili: 216, bob: 252, nana: 282, blu: 334, pip: 360 };
 const RING = (w) => Lp(0.35 + 0.72 * Math.cos((RANGD[w] * PI) / 180), -0.85 + 0.72 * Math.sin((RANGD[w] * PI) / 180));
 const PIPC = Lp(0.95, -0.3), BOBD1 = Lp(-1.55, 2.0), KDP = Lp(1.5, 1.55);
 const rowKeys = (w) => [T2(ROW0, null, AUD), T2(ROW0 + 2.2, rowPos(w, 0), rowFace(w)), T2(RC0, rowPos(w, 0), rowFace(w)), T2(RC1, rowPos(w, 1), rowFace(w)), T2(RING0, rowPos(w, 1), XP16), T2(RING0 + 2.0, RING(w), XP16), T2(LIFT1, RING(w), XP16), T2(CHL, RING(w), CHESTP)];
@@ -1096,6 +1096,7 @@ const mid = (...cs) => cs.reduce((a, c) => a.add(c.position), V()).multiplyScala
 function trackBehind(target, dir, back, up, side, lookUp = 0.5, fov = 36) { const s = V(-dir.z, 0, dir.x); return C(target.clone().addScaledVector(dir, -back).addScaledVector(s, side).add(V(0, up, 0)), target.clone().add(V(0, lookUp, 0)), fov); }
 const CW = (p, l, fov) => C(p, l, fov);
 const atC = (c, dir, d = 1.5, side = 0, dy = 0.04, fov = 30) => () => { const hp = headPos(c); const D = (typeof dir === "function" ? dir() : dir).clone().setY(0).normalize(); const S = V(-D.z, 0, D.x); const p = hp.clone().addScaledVector(D, d).addScaledVector(S, side); p.y += dy; return CW(p, hp, fov); };
+const atR = (c, ang, d = 1.4, dy = 0.05, fov = 32, ride = false) => () => { const hp = headPos(c); const a = (ride ? c.rotation.y : Math.atan2(AUD.x - c.position.x, AUD.z - c.position.z)) + (ang * PI) / 180; return CW(hp.clone().add(V(Math.sin(a) * d, dy, Math.cos(a) * d)), hp, fov); };
 const TOA = (c) => () => AUD.clone().sub(c.position);
 const L3 = (x, y, h) => Lp(x, y, h);
 const FWD = (c) => () => fwdOf(c);
@@ -1122,13 +1123,13 @@ const SHOTS = [
   [37.4, atC(nana, TOA(nana), 1.4, -0.1, 0.05, 30)],
   [39.4, () => CW(L3(1.75, 2.95, 0.75), L3(1.5, 1.75, 0.45), 42)],
   [41.4, atC(klik, TOA(klik), 1.25, 0.15, 0.12, 30)],
-  [44.8, atC(lili, TOA(lili), 1.4, 0.1, 0.05, 30)],
-  [47.8, atC(blu, TOA(blu), 1.4, 0.1, 0.05, 30)],
+  [44.8, atR(lili, -36, 1.4, 0.05, 32)],
+  [47.8, atR(blu, 22.5, 1.3, 0.05, 32)],
   [50.6, () => CW(L3(0.3, 3.2, 0.9), L3(-0.2, 1.1, 0.4), 42)],
   [51.6, atC(pip, TOA(pip), 1.2, 0.3, 0.12, 30)],
   [53.6, () => CW(MAP15.position.clone().addScaledVector(TOA(pip)().setY(0).normalize(), 0.55).add(V(0, 0.08, 0)), MAP15.position.clone(), 36)],
   [56.4, () => CW(L3(0.3, 2.3, 1.9), L3(0.3, -2.2, 0.9), 52)],
-  [58.6, atC(lili, TOA(lili), 1.4, 0.1, 0.05, 30)],
+  [58.6, atR(lili, -36, 1.4, 0.05, 32)],
   [60.2, atC(nana, TOA(nana), 1.4, -0.1, 0.05, 30)],
   [61.6, () => CW(L3(1.4, -2.9, 2.0), L3(-1.3, -0.5, 0.4), 46)],
   [63.6, (u, t) => { const c = rowC(t); return CW(c.clone().addScaledVector(ROWD(), 3.2).add(V(0, 0.95, 0)), c.clone().add(V(0, 0.45, 0)), 46); }],

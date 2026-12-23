@@ -870,8 +870,8 @@ const HSTONES = [0, 1].map(() => { const s = mesh(new THREE.SphereGeometry(0.028
 const PIPSCARF = new THREE.Group(); { const m = new THREE.MeshStandardMaterial({ color: "#e83a5a", roughness: 0.85 }); PIPSCARF.add(mesh(new THREE.TorusGeometry(0.15, 0.04, 8, 24).rotateX(PI / 2), m)); const tl = mesh(new THREE.BoxGeometry(0.07, 0.22, 0.025), m); tl.position.set(0.09, -0.1, 0.14); tl.rotation.z = 0.2; PIPSCARF.add(tl); } scene.add(PIPSCARF);
 /* snowy trees to shake: the tree Bob bumps into */
 const TREEP = Lp(2.6, -1.9);
-const TREE18 = new THREE.Group(); { const tr = mesh(new THREE.CylinderGeometry(0.07, 0.1, 0.9, 10), mat("#7a4a2a", 0.9), 0, 0.45, 0); TREE18.add(tr); const fm = mat("#3a8a4a", 0.8);
-  [[0.55, 0.9], [0.45, 1.25], [0.32, 1.55]].forEach(([r, y]) => TREE18.add(mesh(new THREE.ConeGeometry(r, 0.55, 12), fm, 0, y, 0))); } TREE18.position.copy(TREEP); TREE18.position.y = surf9(TREEP); scene.add(TREE18);
+const TREE18 = new THREE.Group(); { const tr = mesh(new THREE.CylinderGeometry(0.07, 0.1, 1.3, 10), mat("#7a4a2a", 0.9), 0, 0.65, 0); TREE18.add(tr); const fm = mat("#3a8a4a", 0.8);
+  [[0.55, 1.35], [0.45, 1.7], [0.32, 2.0]].forEach(([r, y]) => TREE18.add(mesh(new THREE.ConeGeometry(r, 0.55, 12), fm, 0, y, 0))); } TREE18.position.copy(TREEP); TREE18.position.y = surf9(TREEP); scene.add(TREE18);
 /* cocoa mugs on a little table */
 const MUGS = [0, 1, 2, 3, 4, 5].map((i) => { const g = new THREE.Group(); const c = ["#ff6a5a", "#5ab8ff", "#ffd23a", "#7ad06a", "#ff9ad0", "#b08aff"][i];
   g.add(mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.09, 14), mat(c, 0.4), 0, 0.045, 0)); g.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.005, 14), mat("#6a3a1a", 0.3), 0, 0.085, 0));
@@ -1030,7 +1030,7 @@ function setProps(t) {
   /* snow on Bob's helmet */
   { const on1 = t > PLONK1 && t < SHAKE1 + 0.4, on2 = t > PLONK2; HATSNOW.visible = t > CRASH + 0.15 && t < SHAKE1 + 0.4; HATSNOW2.visible = t > BUMP + 0.05;
     if (HATSNOW.visible) { if (t < PLONK1) fallTo(HATSNOW, GROLL1.clone().add(V(0, 0.9, 0)), hatTop(), seg(t, CRASH + 0.15, PLONK1), 0.7); else HATSNOW.position.copy(hatTop()); HATSNOW.scale.set(1.3, 0.8 * (t > SHAKE1 ? 1 - seg(t, SHAKE1, SHAKE1 + 0.4) : 1), 1.3); }
-    if (HATSNOW2.visible) { const tp = TREE18.localToWorld(V(0, 1.35, 0)); if (t < PLONK2) fallTo(HATSNOW2, tp, hatTop(), seg(t, BUMP + 0.05, PLONK2), 0.05); else HATSNOW2.position.copy(hatTop().add(V(0, 0.03, 0))); HATSNOW2.scale.set(1.5, 1.15, 1.5); } }
+    if (HATSNOW2.visible) { const tp = TREE18.localToWorld(V(0, 1.8, 0)); if (t < PLONK2) fallTo(HATSNOW2, tp, hatTop(), seg(t, BUMP + 0.05, PLONK2), 0.05); else HATSNOW2.position.copy(hatTop().add(V(0, 0.03, 0))); HATSNOW2.scale.set(1.5, 1.15, 1.5); } }
   /* the tree shakes when Bob bumps into it */
   { const k = t > BUMP ? Math.exp(-(t - BUMP) * 2.5) : 0; TREE18.rotation.z = 0.06 * k * Math.sin((t - BUMP) * 22); TREE18.rotation.x = 0.04 * k * Math.sin((t - BUMP) * 17); }
   /* the small packed head: Bob rolls it, four friends lift it, it sits */
@@ -1175,6 +1175,7 @@ const mid = (...cs) => cs.reduce((a, c) => a.add(c.position), V()).multiplyScala
 function trackBehind(target, dir, back, up, side, lookUp = 0.5, fov = 36) { const s = V(-dir.z, 0, dir.x); return C(target.clone().addScaledVector(dir, -back).addScaledVector(s, side).add(V(0, up, 0)), target.clone().add(V(0, lookUp, 0)), fov); }
 const CW = (p, l, fov) => C(p, l, fov);
 const atC = (c, dir, d = 1.5, side = 0, dy = 0.04, fov = 30) => () => { const hp = headPos(c); const D = (typeof dir === "function" ? dir() : dir).clone().setY(0).normalize(); const S = V(-D.z, 0, D.x); const p = hp.clone().addScaledVector(D, d).addScaledVector(S, side); p.y += dy; return CW(p, hp, fov); };
+const atR = (c, ang, d = 1.4, dy = 0.05, fov = 32, ride = false) => () => { const hp = headPos(c); const a = (ride ? c.rotation.y : Math.atan2(AUD.x - c.position.x, AUD.z - c.position.z)) + (ang * PI) / 180; return CW(hp.clone().add(V(Math.sin(a) * d, dy, Math.cos(a) * d)), hp, fov); };
 const TOA = (c) => () => AUD.clone().sub(c.position);
 const TOS = (c) => () => SMP.clone().sub(c.position);
 const L3 = (x, y, h) => Lp(x, y, h);
@@ -1199,20 +1200,20 @@ const SHOTS = [
   [35.4, () => CW(S3(1.9, -0.7, 1.0), SMTOP().add(V(0, -0.25, 0)), 40)],
   [38.0, atC(nana, TOA(nana), 1.4, -0.1, 0.05, 30)],
   [39.6, () => CW(S3(1.6, -0.9, 1.0), SMP.clone().add(V(0, 0.75, 0)), 40)],
-  [41.6, atC(klik, TOA(klik), 1.3, 0.15, 0.12, 30)],
+  [41.6, atR(klik, 90, 1.4, 0.1, 32)],
   [43.0, () => CW(S3(2.0, -1.3, 1.4), SMP.clone().add(V(0, 0.6, 0)).addScaledVector(SMS, 0.6), 42)],
   [45.2, atC(lili, TOA(lili), 1.4, 0.1, 0.05, 30)],
   [48.2, atC(blu, TOA(blu), 1.4, 0.1, 0.05, 30)],
   [51.4, atC(pip, TOA(pip), 1.15, 0.3, 0.12, 30)],
   [55.8, atC(lili, TOA(lili), 1.4, 0.1, 0.05, 30)],
   [57.6, () => CW(S3(-1.9, 0.4, 1.4), SMP.clone().add(V(0, 0.5, 0)), 46)],
-  [59.8, atC(nana, TOS(nana), 1.2, 0.6, 0.15, 32)],
+  [59.8, atC(nana, TOS(nana), 0.7, 1.2, 0.2, 34)],
   [62.0, () => CW(S3(-1.3, -0.6, 1.5), SMTOP(), 42)],
   [63.8, atC(bob, TOA(bob), 1.4, 0.2, 0.08, 32)],
   [65.0, () => CW(SROLLA.clone().lerp(SROLLB, 0.5).addScaledVector(SMS, 1.9).addScaledVector(SMF, 1.2).add(V(0, 1.3, 0)), SROLLA.clone().lerp(SROLLB, 0.5).add(V(0, 0.3, 0)), 40)],
-  [67.6, atC(blu, TOA(blu), 1.4, 0.1, 0.05, 30)],
+  [67.6, () => CW(SMP.clone().addScaledVector(SMF, 3.1).add(V(0, 1.2, 0)), SMP.clone().add(V(0, 0.55, 0)), 40)],
   [69.0, () => CW(S3(-1.7, 0.6, 1.4), SMP.clone().add(V(0, 0.75, 0)), 44)],
-  [71.4, atC(klik, TOA(klik), 1.3, 0.1, 0.1, 30)],
+  [71.4, () => CW(SMP.clone().addScaledVector(SMF, 3.1).add(V(0, 1.5, 0)), SMP.clone().add(V(0, 0.55, 0)), 40)],
   [72.6, () => CW(S3(1.9, -1.3, 1.6), SMH(), 36)],
   [74.8, atC(lili, TOA(lili), 1.4, 0.1, 0.05, 30)],
   [78.8, atC(pip, TOA(pip), 1.15, 0.3, 0.12, 30)],
@@ -1224,7 +1225,7 @@ const SHOTS = [
   [96.0, () => CW(S3(1.35, -0.5, 1.15), SMH(), 34)],
   [97.6, atC(pip, TOA(pip), 1.15, 0.3, 0.12, 30)],
   [99.2, () => CW(S3(1.35, 0.5, 1.2), SMH(), 34)],
-  [100.6, atC(blu, TOA(blu), 1.4, 0.1, 0.05, 30)],
+  [100.6, atC(blu, TOA(blu), 1.4, -0.9, 0.3, 34)],
   [102.2, () => CW(S3(1.1, -0.95, 0.8), SMP.clone().add(V(0, 0.7, 0)), 38)],
   [103.4, atC(nana, TOA(nana), 1.4, -0.1, 0.05, 30)],
   [104.8, () => CW(S3(1.2, 0.0, 1.2), SMH(), 32)],
