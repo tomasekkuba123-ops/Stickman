@@ -10,21 +10,23 @@ const arr = (b, d) => { const s = new Int16Array(b, d.o * 2, d.n), f = new Float
 const at = (P, path) => { const [a, sub] = path.split("."); let g; const m = a.match(/^legs([LR])(\d)$/); if (m) g = P.legs.find((l) => l.userData.s === (m[1] === "L" ? 1 : -1) && l.userData.i === +m[2]); else g = { hat: P.hatShell, gog: P.gogFrame }[a] || P[a]; return sub ? g.userData[sub] : g; };
 
 /* small procedural surface detail: object-space noise bump (soft fur strands / wet skin) so close-ups do not look like plastic */
-function detail(m, kind) { m.onBeforeCompile = (s) => {
+/* m.userData.dust.value 0..1 = flour on the fur (the page sets it) */
+function detail(m, kind) { const dust = m.userData.dust = { value: 0 }; m.onBeforeCompile = (s) => { s.uniforms.uDust = dust;
   s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vObj;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvObj = position;");
   s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
-varying vec3 vObj;
+varying vec3 vObj; uniform float uDust;
 float h31(vec3 p){ p = fract(p * vec3(127.1, 311.7, 74.7)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
 float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
 float det(vec3 p){ return ${kind === "fur" ? "n3(p * vec3(330.0, 70.0, 330.0) + n3(p * 30.0) * 3.0) * 0.7 + n3(p * vec3(700.0, 160.0, 700.0)) * 0.3" : "n3(p * 150.0) * 0.6 + n3(p * 60.0) * 0.4"}; }`)
-    .replace("#include <color_fragment>", `#include <color_fragment>\nfloat dv = det(vObj); diffuseColor.rgb *= ${kind === "fur" ? "0.80 + 0.36 * dv" : "0.95 + 0.1 * dv"};`)
-    .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n{ float amt = ${kind === "fur" ? "0.0011" : "0.0006"}; vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); float hx = dFdx(dv) * amt, hy = dFdy(dv) * amt; vec3 R1 = cross(sy, normal), R2 = cross(normal, sx); float dt = dot(sx, R1); vec3 gr = sign(dt) * (hx * R1 + hy * R2); normal = normalize(abs(dt) * normal - gr); }`); };
+    .replace("#include <color_fragment>", `#include <color_fragment>\nfloat dv = det(vObj); diffuseColor.rgb *= ${kind === "fur" ? "0.80 + 0.36 * dv" : kind === "plain" ? "1.0" : "0.95 + 0.1 * dv"}; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.88, 0.85) * (0.85 + 0.2 * dv), uDust * (0.75 + 0.5 * n3(vObj * 25.0)));`)
+    .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n{ float amt = ${kind === "fur" ? "0.0011" : kind === "plain" ? "0.0" : "0.0006"}; vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); float hx = dFdx(dv) * amt, hy = dFdy(dv) * amt; vec3 R1 = cross(sy, normal), R2 = cross(normal, sx); float dt = dot(sx, R1); vec3 gr = sign(dt) * (hx * R1 + hy * R2); normal = normalize(abs(dt) * normal - gr); }`); };
   m.customProgramCacheKey = () => "det-" + kind; return m; }
 const MATS = new Map();
 function material(p, key) { const id = p.mat + key; if (MATS.has(id)) return MATS.get(id); const fur = /Fur/.test(p.mat), skin = /FrogSkin/.test(p.mat), shell = /CrabShell/.test(p.mat);
   const m = mk(p.col ? "#ffffff" : new THREE.Color().setRGB(...p.color), p.rough, p.metal ? 0.85 : 0, p.coat, p.col ? { vertexColors: true } : {});
   if (fur) { m.sheen = 0.7; m.sheenRoughness = 0.5; m.sheenColor = new THREE.Color("#ffe6c8"); detail(m, "fur"); } if (skin) { m.sheen = 0.3; m.sheenColor = new THREE.Color("#d8ffb0"); m.clearcoat = 0.6; detail(m, "skin"); } if (shell) { m.clearcoat = 0.9; m.roughness = 0.28; m.envMapIntensity = 1.2; }
   if (/Helmet|Glove/.test(p.mat)) { m.color.set("#e8c070"); if (!p.col) m.color.set("#f0b400"); m.envMapIntensity = 0.8; m.clearcoat = 0.6; }
+  if (p.col && !m.userData.dust) detail(m, "plain");
   if (/Tooth/.test(p.mat)) m.color.set("#fbf8ee"); if (/^Leather$|Backpack/.test(p.mat)) detail(m, "skin"); MATS.set(id, m); return m; }
 
 /* ---------- eyes of the new design: ball + curved iris / pupil caps + glint, two lids with a lash line ---------- */
@@ -87,7 +89,7 @@ export function dress(root, key, opts = {}) {
   if (key !== "klik" && key !== "lili") { const r = key === "bob" ? 0.5 : 0.4, r0 = rig.armRest; rig.restZ = r; rig.info.restZ = r; }
   /* crabs: a raised claw stops beside the eyes instead of crossing the face */
   if (key === "klik") for (const c of [P.clawL, P.clawR]) { const sd = c.userData.s; c.updateMatrix = function () { const z = this.rotation.z, k = z * sd; if (k > 0.12) { this.rotation.z = sd * (0.12 + 0.3 * (1 - Math.exp(-(k - 0.12) / 0.6))); THREE.Object3D.prototype.updateMatrix.call(this); this.rotation.z = z; } else THREE.Object3D.prototype.updateMatrix.call(this); }; }
-  /* the PLONK gag: the hard hat spins once round while it drops over Bob's eyes, and unwinds when it is pushed back */
-  if (key === "bob" && !opts.noGear) { const rx0 = P.hat.rotation.x; P.hat.updateMatrix = function () { const k = clamp((this.rotation.x - rx0) / 0.55), y = this.rotation.y; if (k > 0.02) { this.rotation.y = y + 2 * PI * k; THREE.Object3D.prototype.updateMatrix.call(this); this.rotation.y = y; } else THREE.Object3D.prototype.updateMatrix.call(this); }; }
+  /* the PLONK gag: the page's plonk(t) sets hat.userData.spin: two turns that slow down */
+  if (key === "bob" && !opts.noGear) P.hat.updateMatrix = function () { const y = this.rotation.y; this.rotation.y = y + (this.userData.spin || 0); THREE.Object3D.prototype.updateMatrix.call(this); this.rotation.y = y; };
   root.position.copy(pos0); root.rotation.copy(rot0); root.scale.copy(sc0); P.claw && (P.claw.rotation.z = 0); rig.cast = { parts, body, teeth }; rig.pose({}); rig.face({}); root.updateMatrixWorld(true); return root;
 }

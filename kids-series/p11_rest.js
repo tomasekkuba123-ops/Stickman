@@ -54,7 +54,7 @@ const flourK = (t) => ss(seg(t, POOF, POOF + 0.5)) * (1 - ss(seg(t, SHAKE, SHAKE
 const TINT = []; { const seen = new Set(); for (const c of [bob, lili, klik, pip, nana, blu]) c.traverse((o) => { if (!o.isMesh) return; let q = o, eye = false; while (q) { if (/Eye/i.test(q.name || "")) { eye = true; break; } q = q.parent; } if (eye) return;
   for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (!m || !m.color || seen.has(m)) continue; seen.add(m); TINT.push({ m, c: m.color.clone(), e: m.emissive ? m.emissive.clone() : null }); } }); }
 const SOOTC = new THREE.Color("#2a2628"), FLOURC = new THREE.Color("#ffffff"), FLOURE = new THREE.Color("#9a9690");
-function tint(t) { const ks = sootK(t) * 0.72, kf = flourK(t) * 0.82; for (const T of TINT) { T.m.color.copy(T.c).lerp(SOOTC, ks).lerp(FLOURC, kf); if (T.e) T.m.emissive.copy(T.e).lerp(FLOURE, kf * 0.35); } }
+function tint(t) { const ks = sootK(t) * 0.72, kf = flourK(t) * 0.82; for (const T of TINT) { if (T.m.userData.dust) T.m.userData.dust.value = kf * 0.62; T.m.color.copy(T.c).lerp(SOOTC, ks).lerp(FLOURC, kf); if (T.e) T.m.emissive.copy(T.e).lerp(FLOURE, kf * (T.m.userData.dust ? 0.08 : 0.35)); } }
 const goldAt = (t) => t < TABLE ? null : TABTOP(0.0, 0.02);
 function setProps(t) {
   bob.updateMatrixWorld(true); lili.updateMatrixWorld(true); klik.updateMatrixWorld(true); pip.updateMatrixWorld(true); nana.updateMatrixWorld(true); blu.updateMatrixWorld(true);
@@ -146,7 +146,7 @@ const PLONKS = [22.8, 141.8];
 let HAT0 = null;
 function plonk(t) { if (!HAT0) HAT0 = { y: RB.P.hat.position.y, rx: RB.P.hat.rotation.x, z: RB.P.hat.position.z };
   let k = 0; for (const t0 of PLONKS) if (t > t0 && t < t0 + 2.4) k = Math.max(k, ss(seg(t, t0, t0 + 0.12)) * (1 - ss(seg(t, t0 + 1.8, t0 + 2.2))) + (t < t0 + 0.3 ? 0.15 * Math.sin(seg(t, t0 + 0.12, t0 + 0.3) * PI) : 0));
-  RB.P.hat.position.y = HAT0.y - 0.075 * k; RB.P.hat.position.z = HAT0.z + 0.03 * k; RB.P.hat.rotation.x = HAT0.rx + 0.55 * k; return k; }
+  RB.P.hat.position.y = HAT0.y - 0.075 * k; RB.P.hat.position.z = HAT0.z + 0.03 * k; RB.P.hat.rotation.x = HAT0.rx + 0.55 * k; { let sp = 0; for (const t0 of PLONKS) if (t > t0 && t < t0 + 1.3) sp = 4 * PI * (1 - Math.pow(1 - (t - t0) / 1.3, 3)); RB.P.hat.userData.spin = sp; } return k; }
 function common(who, c, R, tabsW, poseFn, t) { const p = poseFn(t); place(c, p); const sp = tabsW.spd(t);
   R.pose({ t, walk: clamp(sp / 0.9), run: clamp((sp - 1.6) / 1.5), phase: tabsW.ph(t), jump: jumpK(who, t) }); const { tk, target } = baseFace(who, t); return { tk, tg: target }; }
 const atTable = (t) => t > TABLE + 1.2 && t < 151.4;

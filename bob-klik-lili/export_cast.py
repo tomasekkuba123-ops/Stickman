@@ -1,5 +1,12 @@
 """python export_cast.py bob|klik|lili|pip  ->  out/cast/NAME.json + NAME.bin pro three.js (metry, Y nahoru, predek +Z)"""
-import sys,os,json; exec(open('characters.py').read()); exec(open('face.py').read())
+import sys,os,json; SRC=open('characters.py').read()
+# paze zvlast: zvednuta ruka by jinak natahla srst z podpazi jako kridlo (tvar v klidu je stejny)
+a_="d=su(2.2,d,arm); "; b_="    ys=surf(head,0,46);"; assert SRC.count(a_)==1 and SRC.count(b_)==1
+SRC=SRC.replace(a_,"").replace(b_,'''    def fa(P):
+        X=P.copy(); X[...,0]=np.abs(X[...,0]); return su(3,capsule(X,(17.5,0,37.5),(24.5,-1,30.5),6.3,5.2),capsule(X,(24.5,-1,30.5),(29,-3,26.5),5.2,3.4))+.10*np.sin(P[...,0]*.9+2*np.sin(P[...,2]*.35))*np.sin(P[...,2]*.55+P[...,1]*.6)
+    part('Bob_arms',fa,(-36,-9,20),(36,9,46),step,mat('BobFur',None,.62,coat=.08,bump=.25,bs=.9),R,lambda v,N:FUR*(1+.10*np.sin(v[:,0]*.7+v[:,2]*.4)*np.sin(v[:,2]*.9-v[:,1]*.5))[:,None],0)
+'''+b_)
+exec(SRC); exec(open('face.py').read())
 n=sys.argv[1]; bpy.ops.wm.read_factory_settings(use_empty=True)
 # ---------------- PIP: jezek ve stejnem stylu (bodliny pridava three.js)
 def _piphead(P): return su(4,ell(P,(0,-3.5,43),(15.6,14.2,13.8)),ell(P,(-8.2,-10,38.2),(7.6,7.6,6.6)),ell(P,(8.2,-10,38.2),(7.6,7.6,6.6)),capsule(P,(0,-12,39.5),(0,-23,41),7.2,3.4),ell(P,(0,-14,35),(7.5,6.5,5)))
@@ -10,11 +17,13 @@ MOUTH['pip']=(_pipfull,_pipmv,29.5,(27,43),8)
 def pip(step=.4):
     R=root('Pip'); COAT=srgb(104,70,46); CR=srgb(240,220,186); PK=srgb(230,160,148)
     def f(P):
+        X=P.copy(); X[...,0]=np.abs(X[...,0]); leg=su(1.5,ell(X,(8.6,-1,6),(5.6,6,6)),ell(X,(8.9,-6,2),(4.6,7.4,2.6)),*[ell(X,(8.9+a,-12.4+abs(a)*.25,1.6),(1.6,2.4,1.5)) for a in(-2.8,0,2.8)])
+        ear=smax(ell(X,(11.4,-1.5,53.6),(4.6,2.6,4.9)),-ell(X,(11.8,-4.4,53.9),(2.9,2.2,3.2)),.7)
+        d=su(2.2,_pipfull(P),leg); d=su(1.2,d,ear); d=d+.07*np.sin(P[...,0]*1.1+2*np.sin(P[...,2]*.4))*np.sin(P[...,2]*.7+P[...,1]*.6); return smax(np.maximum(d,-P[...,2]),-_pipmv(P),.6)
+    def fa(P):
         X=P.copy(); X[...,0]=np.abs(X[...,0]); arm=su(2,capsule(X,(13.5,-5,28.5),(18.6,-7,20),3.5,2.9),ell(X,(19.2,-7.6,18.2),(3.1,2.8,3.2)))
         hand=su(.8,*[capsule(X,(19.4+a,-7.8+b,17),(20.2+a*1.8,-9+b,13.9),1.15,.95) for a,b in((-1.5,-.4),(.1,-.7),(1.6,.1))])
-        leg=su(1.5,ell(X,(8.6,-1,6),(5.6,6,6)),ell(X,(8.9,-6,2),(4.6,7.4,2.6)),*[ell(X,(8.9+a,-12.4+abs(a)*.25,1.6),(1.6,2.4,1.5)) for a in(-2.8,0,2.8)])
-        ear=smax(ell(X,(11.4,-1.5,53.6),(4.6,2.6,4.9)),-ell(X,(11.8,-4.4,53.9),(2.9,2.2,3.2)),.7)
-        d=su(2.2,_pipfull(P),arm,leg); d=su(.8,d,hand); d=su(1.2,d,ear); d=d+.07*np.sin(P[...,0]*1.1+2*np.sin(P[...,2]*.4))*np.sin(P[...,2]*.7+P[...,1]*.6); return smax(np.maximum(d,-P[...,2]),-_pipmv(P),.6)
+        return su(.8,arm,hand)
     def col(v,N):
         x,y,z=v.T; ax=np.abs(x); jag=.9*np.sin(z*1.5)+.6*np.sin(z*3.3+1)
         face=(y<-6.0+.9*np.sin(ax*1.2)+.10*(z-43)+3.2*sst(47,56,z)*-1+6*np.exp(-(ax/3.)**2)*sst(48,54,z)*-1)&(z>32)&(z<54.5-.10*ax)
@@ -23,6 +32,7 @@ def pip(step=.4):
         c=np.where((face|belly)[:,None],CR,COAT*(1+.12*np.sin(x*.9+z*.5)*np.sin(z*1.1-y*.6))[:,None]); c=np.where(limb[:,None],CR*.93,c); c=np.where((pink|earin)[:,None],PK,c)
         rim=(_pipmv(v)<.3)&(y<-8); return np.where(rim[:,None],srgb(70,16,14),c)
     part('Pip_body',f,(-25,-30,-.5),(25,22,62),step,mat('PipFur',None,.68,coat=.05),R,col,.5,380,fmask=lambda v,N:.2+.8*(_pipmv(v)>2))
+    part('Pip_arms',fa,(-25,-16,10),(25,2,34),.35,mat('PipFur',None,.68,coat=.05),R,col,0)
     ball('Pip_nose',(0,-26.6,41.6),(3.3,2.6,2.6),mat('PipNose',srgb(34,22,18),.15,coat=1),R); ball('Pip_tongue',(0,-15.8,32.9),(3.2,4,1.5),TONG(),R); return R
 BUILD['pip']=pip
 T=lambda s:s   # ---------------- kam se ktera cast vesi v kostre dilu
@@ -63,7 +73,7 @@ for c in obs:
     F=np.empty(len(me.loop_triangles)*3,int); me.loop_triangles.foreach_get('vertices',F); F=F.reshape(-1,3)
     M=np.array(inv@c.matrix_world); v=v@M[:3,:3].T+M[:3,3]; nn=nn@np.linalg.inv(M[:3,:3]); nn/=np.linalg.norm(nn,axis=1,keepdims=True)+1e-9
     ma=c.data.materials[0]; I=ma.node_tree.nodes['Principled BSDF'].inputs; pr=dict(name=c.name,mat=ma.name,rough=I['Roughness'].default_value,metal=I['Metallic'].default_value,coat=I['Coat Weight'].default_value,color=[float(x) for x in I['Base Color'].default_value[:3]])
-    sk=c.name in('Bob_body','Bob_paws','Lili_body','Lili_straps','Bob_sash','Pip_body','Klik_armL','Klik_armR') or c.name.startswith('Klik_leg')
+    sk=c.name in('Bob_body','Bob_paws','Lili_body','Lili_straps','Bob_sash','Pip_body','Klik_armL','Klik_armR','Bob_arms','Pip_arms') or c.name.startswith('Klik_leg')
     tg,tag=target(c.name); pr['tag']='gear' if c.name=='Bob_sash' else tag; pr['target']=None if sk else tg
     pr['pos']=push(yup(v)*.01,2.); pr['nor']=push(yup(nn),1.); pr['count']=N
     at=me.color_attributes.get('Col')
@@ -74,6 +84,10 @@ for c in obs:
             W=np.zeros((N,len(bones))); gn=[bones.index(bonemap(g.name)) if g.name in BONES[n] else 0 for g in c.vertex_groups]
             for i,q in enumerate(me.vertices):
                 for g in q.groups: W[i,gn[g.group]]+=g.weight
+        if n in('bob','pip'):
+            iL,iR,iB=[bones.index(k) for k in('armL.up','armR.up','body')]
+            if c.name.endswith('_arms'): W=np.zeros((N,len(bones))); W[v[:,0]>0,iL]=1; W[v[:,0]<=0,iR]=1
+            elif c.name.endswith('_body'): W[:,iB]+=W[:,iL]+W[:,iR]; W[:,[iL,iR]]=0
         body=c.name.endswith('_body')
         if body and n!='klik':   # brada patri k hlave
             d=_lift(n,v); m=np.linalg.norm(d,axis=1); w=sst(.12,.4,m/m.max()); W*=(1-w)[:,None]; W[:,bones.index('head')]+=w

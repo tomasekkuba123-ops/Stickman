@@ -20,7 +20,7 @@ const hslOf = (m) => { const h = {}; m.color.getHSL(h); return h; };
 export function makeNana() {
   const sst = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   /* fur: snow white with a soft cream shade where Bob is brown; the mouth stays dark */
-  const c = makeBob({ look: "nana", noGear: true, teethOut: true, tint: (n, r0, g0, b0) => { if (n !== "Bob_body") return [r0, g0, b0]; const w = sst(0.09, 0.22, r0), k = sst(0.1, 0.6, g0), v = 0.93 + 0.07 * k; const q = [0.86 * v, (0.77 + 0.05 * k) * v, (0.68 + 0.09 * k) * v]; return [r0 + (q[0] - r0) * w, g0 + (q[1] - g0) * w, b0 + (q[2] - b0) * w]; } }), r = c.userData.rig; c.name = "Nana"; r.P.hat.visible = false; r.P.belt.visible = false;
+  const c = makeBob({ look: "nana", noGear: true, teethOut: true, tint: (n, r0, g0, b0) => { if (n !== "Bob_body" && n !== "Bob_arms") return [r0, g0, b0]; const w = sst(0.09, 0.22, r0), k = sst(0.1, 0.6, g0), v = 0.93 + 0.07 * k; const q = [0.86 * v, (0.77 + 0.05 * k) * v, (0.68 + 0.09 * k) * v]; return [r0 + (q[0] - r0) * w, g0 + (q[1] - g0) * w, b0 + (q[2] - b0) * w]; } }), r = c.userData.rig; c.name = "Nana"; r.P.hat.visible = false; r.P.belt.visible = false;
   const head = r.P.head, hp = r.P.hat.position.clone(); const furM = mat("#f1e8dc", 0.8, 0, { sheen: 0.7, sheenColor: new THREE.Color("#ffffff") });
   /* long bunny ears with pink insides */
   const pinkIn = mat("#f2a8b8", 0.6, 0, { sheen: 0.5, sheenColor: new THREE.Color("#ffd0d8") });
@@ -32,9 +32,9 @@ export function makeNana() {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 1); return t; })();
   const strawM = mat("#ffffff", 0.8, 0, { map: straw, side: THREE.DoubleSide });
   const hat = new THREE.Group(); hat.position.set(hp.x, hp.y - 0.03, hp.z - 0.05); hat.rotation.x = -0.35; head.add(hat);
-  hat.add(new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.012, 40), strawM)); const cr = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), strawM); cr.scale.y = 0.8; hat.add(cr);
-  const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.03, 32, 1, true), mat("#ff7aa0", 0.5, 0, { side: THREE.DoubleSide })); rib.position.y = 0.02; hat.add(rib);
-  const bow = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), mat("#ff7aa0", 0.5)); bow.scale.set(1.6, 0.8, 0.6); bow.position.set(0.1, 0.03, -0.06); hat.add(bow);
+  hat.add(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.012, 48), strawM)); const cr = new THREE.Mesh(new THREE.SphereGeometry(0.208, 36, 16, 0, Math.PI * 2, 0, Math.PI / 2), strawM); cr.scale.y = 0.72; hat.add(cr);
+  const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.209, 0.212, 0.034, 40, 1, true), mat("#ff7aa0", 0.5, 0, { side: THREE.DoubleSide })); rib.position.y = 0.02; hat.add(rib);
+  const bow = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), mat("#ff7aa0", 0.5)); bow.scale.set(1.6, 0.8, 0.6); bow.position.set(0.16, 0.03, -0.14); hat.add(bow);
   hat.traverse((o) => { if (o.isMesh) o.castShadow = true; }); r.P.sunhat = hat;
   /* apron */
   const ap = new THREE.Mesh(new THREE.CylinderGeometry(0.236, 0.243, 0.15, 28, 1, true, -0.75, 1.5), mat("#ffc8d8", 0.7, 0, { side: THREE.DoubleSide })); ap.position.set(0, -0.12, 0.003); ap.scale.z = 0.9; r.P.body.add(ap);
