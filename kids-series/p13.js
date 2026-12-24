@@ -768,7 +768,7 @@ function setProps(t) {
     if (inW(t, FOAM - 0.1, FOAM + 2.6)) { rz = 0.05 * Math.sin(t * 40); rx = 0.05 * Math.cos(t * 37); }
     if (inW(t, PUMP1 + 2, POP)) { rz = 0.04 * sw * Math.sin(t * 23); }
     const f1 = flight1(t); if (f1 && t < GRAB) { p = f1.p; rz = f1.tilt; }
-    if (t >= GRAB && t < ONPAD) { held = true; p = hands(RU).add(V(0, 0.05, 0)); rz = t < GRAB + 1.2 ? 0 : 0.2; }
+    if (t >= GRAB && t < ONPAD) { held = true; p = hands(RU).lerp(headPos(blu), 0.5); p.y = headPos(blu).y + 0.12; rz = t < GRAB + 1.2 ? 0 : 0.2; }
     if (t >= LIFT2 && t < PLONK2) { p = flight2(t); rz = (seg(t, LIFT2, PLONK2) - 0.5) * 1.2; }
     if (t >= PLONK2 && t < 145.6) { p = headPos(bob).add(V(0, 0.13, 0)); rz = 0.15 + 0.1 * Math.sin((t - PLONK2) * 8) * Math.exp(-(t - PLONK2) * 2); }
     if (t >= 145.6) { p = Lp(0.75, 1.95); p.y += 0.01; rz = 1.5; }
@@ -962,7 +962,7 @@ const SHOTS = [
   [96.8, atC(pip, TOA(pip), 1.3, 0.1, 0.0, 30)],
   [99.6, (u, t) => CW(ROCKET.position.clone().add(V(0, -0.3, 0)).addScaledVector(FW13, 2.0).addScaledVector(RT13, 0.4), ROCKET.position.clone().add(V(0, 0.2, 0)), 42)],
   [103.8, () => CW(L3(4.7, 0.5, 1.0), PONDC.clone().add(V(0, 0.3, 0)), 44)],
-  [107.4, () => { const hp = headPos(blu); return CW(L3(1.6, 0.6, 0.6).add(V(0, 0, 0)), hp.add(V(0, 0.1, 0)), 36); }],
+  [107.4, () => { const hp = headPos(blu); return CW(L3(1.6, 0.6, 0.6).add(V(0, 0, 0)), hp.add(V(0, 0.3, 0)), 46); }],
   [110.0, () => CW(L3(0.0, 4.8, 1.0), L3(0, 0.5, 0.6), 46)],
   [111.4, atC(lili, TOA(lili), 1.4, 0.15, 0.05, 30)],
   [114.8, atC(bob, TOA(bob), 1.5, -0.1, 0.05, 30)],
