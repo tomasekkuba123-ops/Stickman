@@ -26,4 +26,6 @@ i = s.index("function buildPineapple()"); j = s.index("const hp = makeHeadphones
 for a in ('fabric("#16161b")', 'fabric("#111115")', 'fabric("#17171c")'):
     assert a in p, a; p = p.replace(a, 'fabric("#0e6468")')
 s = s[:i] + p + s[j:]
+# captions: a long highlighted word grows only as far as the gap around it allows (it used to touch its neighbour)
+r("g.scale(pop * (isCur ? 1.12 : 1), pop * (isCur ? 1.12 : 1));", "const kz = Math.min(pop * (isCur ? 1.12 : 1), 1 + (sp * 1.1) / q.ww); g.scale(kz, kz);")
 sys.stdout.write(s)
