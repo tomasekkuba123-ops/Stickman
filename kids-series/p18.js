@@ -1209,7 +1209,7 @@ const SHOTS = [
   [57.6, () => CW(S3(-1.9, 0.4, 1.4), SMP.clone().add(V(0, 0.5, 0)), 46)],
   [59.8, atC(nana, TOS(nana), 0.7, 1.2, 0.2, 34)],
   [62.0, () => CW(S3(-1.3, -0.6, 1.5), SMTOP(), 42)],
-  [63.8, () => CW(V(-27.4, 1.85, -11.2), headPos(bob), 36)],
+  [63.95, () => CW(V(-27.4, 1.85, -11.2), headPos(bob), 36)],
   [65.0, () => CW(SROLLA.clone().lerp(SROLLB, 0.5).addScaledVector(SMS, 1.9).addScaledVector(SMF, 1.2).add(V(0, 1.3, 0)), SROLLA.clone().lerp(SROLLB, 0.5).add(V(0, 0.3, 0)), 40)],
   [67.6, () => CW(SMP.clone().addScaledVector(SMF, 3.1).add(V(0, 1.2, 0)), SMP.clone().add(V(0, 0.55, 0)), 40)],
   [69.0, () => CW(S3(-1.7, 0.6, 1.4), SMP.clone().add(V(0, 0.75, 0)), 44)],
