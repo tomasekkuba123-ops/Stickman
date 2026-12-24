@@ -1114,7 +1114,7 @@ function animLili(t) { let { tk, tg } = common("lili", lili, RL, TL, liliPose, t
   if (inW(t, 5.9, 8.4)) armSet(RL, 1, 1.9, -0.8, 0.3); if (inW(t, 56.0, 58.4)) armSet(RL, 1, 2.4, -0.4, 0.3); if (patting(t)) patArms(RL, t, 1); if (inW(t, 90, 92.4)) armSet(RL, 1, 2.0, -0.7, 0.3);
   const lk = lie("lili", lili, t); if (lk > 0.9) sweep(RL, t, 0); if (cheering(t)) cheerArms(RL, t, 1); if (t > TEASE + 0.2) point(RL, t);
   finishFace(lili, RL, f, lk > 0.5 ? camPos().add(V(0, 2, 0)) : tg, t, 2); RL.secondary(t, liliPose); }
-function animKlik(t) { let { tk, tg } = common("klik", klik, RK, TK, klikPose, t); let f = { smile: 1, happy: 0.3, ...tk, open: blinkAt(t, 3) }; const free = !tk.mouthOpen && !speaking(t);
+function animKlik(t) { klik.visible = !inW(t, 78.8, 80.1); /* keeps Pip's close-up clear */ let { tk, tg } = common("klik", klik, RK, TK, klikPose, t); let f = { smile: 1, happy: 0.3, ...tk, open: blinkAt(t, 3) }; const free = !tk.mouthOpen && !speaking(t);
   tg = lookSpk("klik", t, watchT("klik", t)); f = XP(RK, f, exprAt(EXK, t), 1);
   if (free && (inW(t, 9.6, 11.6) || inW(t, EAT0, EAT1 + 0.2) || inW(t, 95.6, 96.6) || inW(t, 127.4, 129.8))) { munch(f, t, 0.75); clawUp(1, 0.8, 0.2); }
   if (inW(t, 34.6, CKP0 + 1.6)) { clawUp(1, 0.55, 0.2); clawUp(-1, 0.55, -0.2); } if (inW(t, HEADUP0, HEADUP1)) { clawUp(1, 1, 0.3); clawUp(-1, 1, -0.3); } if (patting(t)) { clawUp(1, 0.5 + 0.4 * Math.max(0, Math.sin(t * 9)), 0.3); clawUp(-1, 0.5 + 0.4 * Math.max(0, Math.sin(t * 9 + PI)), -0.3); }
@@ -1122,7 +1122,7 @@ function animKlik(t) { let { tk, tg } = common("klik", klik, RK, TK, klikPose, t
   const lk = lie("klik", klik, t); if (lk > 0.9) { clawUp(1, 0.5 + 0.5 * Math.sin(t * 4), 0.6); clawUp(-1, 0.5 + 0.5 * Math.sin(t * 4), -0.6); }
   if (inW(t, MUG0, 144.4)) clawUp(1, 0.55, 0.2); if (cheering(t)) { clawUp(1, 0.7 + 0.3 * Math.sin(t * 7), 0.3); clawUp(-1, 0.7 - 0.3 * Math.sin(t * 7), -0.3); } if (t > TEASE + 0.2) clawUp(1, 1, 0.2);
   finishFace(klik, RK, f, lk > 0.5 ? camPos().add(V(0, 2, 0)) : tg, t, 3); RK.secondary(t, klikPose); }
-function animPip(t) { let { tk, tg } = common("pip", pip, RP, TPp, pipPose, t); pip.visible = true; let f = { smile: 0.7, happy: 0.2, ...tk, open: blinkAt(t, 4) }; talkArms(RP, "pip", t, 0.6); let bristle = 0;
+function animPip(t) { let { tk, tg } = common("pip", pip, RP, TPp, pipPose, t); pip.visible = !inW(t, 125.8, 129.8); /* keeps Klik's close-up clear */ let f = { smile: 0.7, happy: 0.2, ...tk, open: blinkAt(t, 4) }; talkArms(RP, "pip", t, 0.6); let bristle = 0;
   tg = lookSpk("pip", t, watchT("pip", t)); f = XP(RP, f, exprAt(EXP, t), 1); f.sparkle = inW(t, SCARF1, 84) || t > 151 ? 1 : 0;
   if (inW(t, 29.4, 30.8)) bristle = 1 - seg(t, 29.4, 30.8); if (inW(t, 51.6, 53.6)) armSet(RP, 1, 1.8, -0.8, 0.4); if (patting(t)) patArms(RP, t, 2); if (inW(t, SCARF0 - 0.4, SCARF0 + 0.4)) liftArms(RP);
   if (inW(t, EYES18 - 2.8, EYES18 + 0.2)) { armSet(RP, 1, 1.4, -0.9, 0.4); armSet(RP, -1, 1.4, -0.9, 0.4); } if (inW(t, EYES18 - 0.2, EYES18 + 0.3)) liftArms(RP);
@@ -1216,8 +1216,8 @@ const SHOTS = [
   [71.4, () => CW(SMP.clone().addScaledVector(SMF, 3.1).add(V(0, 1.5, 0)), SMP.clone().add(V(0, 0.55, 0)), 40)],
   [72.6, () => CW(S3(1.9, -1.3, 1.6), SMH(), 36)],
   [74.8, atC(lili, TOA(lili), 1.4, 0.1, 0.05, 30)],
-  [78.8, atC(pip, TOA(pip), 1.15, 0.3, 0.12, 30)],
-  [80.6, () => CW(S3(1.4, 0.7, 1.0), SMTOP().addScaledVector(SMS, 0.1), 38)],
+  [78.8, atR(pip, 40, 1.15, 0.12, 34, true)],
+  [80.1, () => CW(S3(1.4, 0.7, 1.0), SMTOP().addScaledVector(SMS, 0.1), 38)],
   [82.4, () => CW(S3(3.0, 0.3, 1.3), SMP.clone().add(V(0, 0.55, 0)).addScaledVector(SMF, 0.8), 46)],
   [86.2, atC(bob, TOA(bob), 1.4, 0.1, 0.05, 30)],
   [89.8, atC(lili, TOA(lili), 1.4, 0.1, 0.05, 30)],
