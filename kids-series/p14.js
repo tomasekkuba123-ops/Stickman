@@ -970,7 +970,7 @@ const SHOTS = [
   [65.8, (u, t) => CW(My(14.0, -2.0, 1.8), BOATPL(), 26)],
   [67.2, atC(lili, TOB(lili), 1.4, 0.3, 0.05, 32)],
   [70.4, atC(blu, TOB(blu), 1.4, 0.2, 0.05, 32)],
-  [71.25, (u, t) => { const p = blu.position.clone(); return CW(p.clone().add(Mp(-1.8, -1.4).sub(Mp(0, 0))).setY(SEA_Y + 0.9), p.clone().add(V(0, 0.2, 0)), 40); }],
+  [70.95, (u, t) => { const p = blu.position.clone(); p.y = Math.max(p.y, -0.72); p.x = Math.max(p.x, 35.3); return CW(p.clone().add(Mp(-1.8, -1.4).sub(Mp(0, 0))).setY(SEA_Y + 0.9), p.clone().add(V(0, 0.2, 0)), 40); }],
   [73.8, atC(nana, TOB(nana), 1.5, 0.3, 0.05, 32)],
   [75.6, (u, t) => { const p = blu.position.clone(); return CW(p.clone().add(Mp(-2.0, 0.6).sub(Mp(0, 0))).setY(SEA_Y + 0.8), p.clone().add(V(0, 0.25, 0)), 40); }],
   [79.6, () => CW(My(17.4, -2.6, 1.2), My(15.0, -0.1, 0.6), 44)],
