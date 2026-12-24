@@ -722,7 +722,8 @@ function setProps(t) {
     const k = t > MIRON && t < CLOUD + 0.8 ? ss(seg(t, MIRON, MIRON + 0.4)) * (1 - ss(seg(t, CLOUD, CLOUD + 0.8))) : 0; MBEAM.set(k * 0.9); const d = tg.distanceTo(face); MBEAM.mesh.position.copy(face); MBEAM.mesh.quaternion.setFromUnitVectors(V(1, 0, 0), toT); MBEAM.mesh.scale.set(d / 12, 1, 1);
     MSPOT.position.copy(tg).addScaledVector(toT, -0.05); MSPOT.material.opacity = k * 0.9 * (t > 38.6 ? 1 : 0.4); MIRROR.userData.face.material.emissiveIntensity = 0.6 * k; }
   /* firefly jar: Pip carries it from the meadow up the tower; the lid pops at FLY */
-  { JAR.visible = t > CALL - 1 && t < 160; let p = MM(-0.6, -0.35); p.y = surf9(p) + 0.1; if (t > JARIN - 0.6) p = hands(RP).add(V(0, 0.06, 0)); JAR.position.copy(p); JAR.rotation.set(0, 0, 0); const open = t > FLY - 0.2; JAR.userData.lid.position.set(open ? 0.12 : 0, open ? 0.14 : 0.12, 0); JAR.userData.lid.rotation.z = open ? 1.2 : 0;
+  { JAR.visible = t > CALL - 1 && t < 160; let p = MM(-0.6, -0.35); p.y = surf9(p) + 0.1; if (t > JARIN - 0.6) { const F = V(0, 0, 1).applyQuaternion(pip.getWorldQuaternion(new THREE.Quaternion())).setY(0).normalize();
+      const held = pip.position.clone().addScaledVector(F, 0.3).setY(hands(RP).y - 0.07); if (t < FLY + 0.5) p = held; else { p = pip.position.clone().addScaledVector(F, -0.38); p.y = GAL_Y + 0.1; } } JAR.position.copy(p); JAR.rotation.set(0, 0, 0); const open = t > FLY - 0.2; JAR.userData.lid.position.set(open ? 0.12 : 0, open ? 0.14 : 0.12, 0); JAR.userData.lid.rotation.z = open ? 1.2 : 0;
     JAR.userData.gl.material.opacity = t > JARIN && t < FLY + 0.6 ? 0.85 * (1 - seg(t, FLY, FLY + 0.6)) * (0.8 + 0.2 * Math.sin(t * 6)) : 0; }
   /* Klik's bread roll: in his claw (shrinking as he munches), glowing when fireflies land on it */
   { KROLL.position.copy(hand(RK, 1).add(V(0, 0.05, 0))); KROLL.scale.setScalar(1 - 0.35 * seg(t, 0, 150)); const g = t > 143.4 && t < 147.4 ? ss(seg(t, 143.4, 144.0)) * (1 - ss(seg(t, 146.8, 147.4))) : 0; KROLL.userData.m.emissive = KROLL.userData.m.emissive || new THREE.Color(); KROLL.userData.m.emissive.set("#ffe070"); KROLL.userData.m.emissiveIntensity = g * 1.2; }
@@ -769,6 +770,7 @@ const lookSpk = (who, t, dflt) => { const s = speaking(t); return s && s !== who
 const clawSetR = (rig, side, upZ, foZ, x = 0) => { const a = side > 0 ? rig.P.clawL : rig.P.clawR; const u = a.userData; a.rotation.set(x, 0, 0); u.up.rotation.z = u.s * upZ; u.fo.rotation.z = u.s * foZ; };
 const clawUpR = (rig, side, k, x = 0) => clawSetR(rig, side, lerp(-0.85, 0.15, k), lerp(0.95, 0.25, k), x);
 const hold2 = (rig) => { armSet(rig, 1, 1.3, -1.1, 0.4); armSet(rig, -1, 1.3, -1.1, 0.4); };
+const holdJ = (rig) => { const q = [-0.3, -1.2, 0]; armSet(rig, 1, ...q); armSet(rig, -1, ...q); };
 const reachUp = (rig, t, wob = 0) => { armSet(rig, 1, 2.9 + wob * Math.sin(t * 9), 0.1, 1.2); armSet(rig, -1, 2.9 - wob * Math.sin(t * 9), 0.1, 1.2); };
 const sadSlump = (rig, k) => { rig.P.body.rotation.x += 0.18 * k; };
 const munch = (f, t, k = 1) => { f.mouthOpen = Math.max(f.mouthOpen || 0, k * 0.35 * Math.max(0, Math.sin(t * 13))); };
@@ -818,8 +820,8 @@ function animKlik(t) { let { tk, tg } = common("klik", klik, RK, TK, klikPose, t
   finishFace(klik, RK, f, tg, t, 3); RK.secondary(t, klikPose); }
 function animPip(t) { let { tk, tg } = common("pip", pip, RP, TP, pipPose, t); let f = { smile: 0.7, happy: 0.2, ...tk, open: blinkAt(t, 4) }; talkArms(RP, "pip", t, 0.6); let bristle = 0;
   if (t < MEAD) { tg = lookSpk("pip", t, t < 24 && t > 12.4 ? headPos(bob) : t < 53.4 ? LHLOOK : camPos()); f = XP(RP, f, t < 3 ? "fear" : t < 24 ? "shy" : t < 26 ? "sad" : t < 49 ? "shy" : t < 53.4 ? "sad" : t < 58 ? "shy" : t < 61 ? "hopeful" : "determined", 1); if (t < 3 || inW(t, KBLIND, 41)) bristle = 0.6; if (inW(t, 53.4, 56)) { armSet(RP, 1, 0.6, -0.9, 1.4); bristle = 0.3; } if (inW(t, 58.2, 61)) armSet(RP, 1, 2.0, -0.3, 0.6); }
-  if (inW(t, MEAD, TOWERC)) { tg = t < CALL ? MFACE.clone().setY(surf9(MFACE) + 0.6) : t < JARIN ? orbitP(headPos(pip), 3, t).add(V(0, 0.1, 0)) : camPos(); f = XP(RP, f, t < 72 ? "nervous" : t < CALL ? "shy" : t < JARIN ? "touched" : "proud", 1); f.sparkle = t > CALL ? 1 : 0; if (inW(t, 72.2, 74.2)) bristle = 0.3; if (inW(t, 74.4, 77.6)) { armSet(RP, 1, 1.4, -0.9, 0.6); armSet(RP, -1, 1.4, -0.9, 0.6); } if (t > JARIN - 0.6) hold2(RP); }
-  if (inW(t, TOWERC, LIT)) { tg = lookSpk("pip", t, onGal(t) ? (t > FLY ? LAMPCP() : JAR.position.clone()) : LHLOOK); f = XP(RP, f, t < FLY - 0.4 ? "determined" : "joy", 1); if (t < FLY - 0.2) hold2(RP); else reachUp(RP, t); }
+  if (inW(t, MEAD, TOWERC)) { tg = t < CALL ? MFACE.clone().setY(surf9(MFACE) + 0.6) : t < JARIN ? orbitP(headPos(pip), 3, t).add(V(0, 0.1, 0)) : camPos(); f = XP(RP, f, t < 72 ? "nervous" : t < CALL ? "shy" : t < JARIN ? "touched" : "proud", 1); f.sparkle = t > CALL ? 1 : 0; if (inW(t, 72.2, 74.2)) bristle = 0.3; if (inW(t, 74.4, 77.6)) { armSet(RP, 1, 1.4, -0.9, 0.6); armSet(RP, -1, 1.4, -0.9, 0.6); } if (t > JARIN - 0.6) holdJ(RP); }
+  if (inW(t, TOWERC, LIT)) { tg = lookSpk("pip", t, onGal(t) ? (t > FLY ? LAMPCP() : JAR.position.clone()) : LHLOOK); f = XP(RP, f, t < FLY - 0.4 ? "determined" : "joy", 1); if (t < FLY - 0.2) holdJ(RP); else reachUp(RP, t); }
   if (inW(t, LIT, DANCE)) { tg = lookSpk("pip", t, t < BOAT0 ? LAMPCP() : t < 113 ? BOATP() : camPos()); f = XP(RP, f, t < 114.8 ? "joy" : t < 118.4 ? "touched" : "joy", 1); if (inW(t, 114.8, 117.6)) armSet(RP, 1, 0.8, -0.9, 1.3); }
   if (t > DANCE) { tg = lookSpk("pip", t, dancePt(t)); f = XP(RP, f, t < 139.6 ? "awe" : t < 143 ? "laugh" : "joy", 1); if (inW(t, 140.0, 142.4)) armSet(RP, 1, 2.4, -0.3, 0.4); if (inW(t, 149.6, 151.4)) waveArm(RP, 1, t, 0.8); }
   finishFace(pip, RP, f, tg, t, 4); RP.curl(0, bristle); RP.secondary(t, pipPose); }
@@ -912,7 +914,7 @@ const SHOTS = [
   [84.4, (u, t) => { const f = ss(seg(t, 84.4, 90.0)); const a = TH0 + ST_TURN * (0.2 + 0.7 * f) + 0.6; return CW(V(LHC.x + Math.cos(a) * 4.0, DECK + 1.0 + 3.6 * f, LHC.z + Math.sin(a) * 4.0), LHC.clone().setY(DECK + 0.6 + 3.6 * f), 50); }],
   [90.2, () => { const p = galAt(klikCrankA, 0.95); return CW(galAt(klikCrankA + 0.3, 2.4).add(V(0, 0.7, 0)), p.clone().add(V(0, 0.35, 0)), 40); }],
   [93.8, atC(nana, OUTG("nana"), 1.5, 0.1, 0.05, 32)],
-  [96.8, atC(pip, OUTG("pip"), 1.3, 0.15, 0.5, 34)],
+  [96.8, atC(pip, OUTG("pip"), 1.2, 0.15, 0.85, 36)],
   [98.0, () => CW(LHC.clone().addScaledVector(V(Math.cos(THS + 0.4), 0, Math.sin(THS + 0.4)), 7.0).setY(GAL_Y + 1.2), LAMPC.clone().add(V(0, -0.4, 0)), 44)],
   [100.2, atC(blu, OUTG("blu"), 1.3, 0.1, 0.45, 34)],
   [102.6, () => CW(My(8.0, 5.0, 4.5), LHC.clone().setY(DECK + 2.6), 50)],
