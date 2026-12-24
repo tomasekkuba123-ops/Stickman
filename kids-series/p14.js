@@ -979,7 +979,7 @@ const SHOTS = [
   [84.8, (u, t) => CW(My(13.0, -3.6, 1.8), SB.position.clone().lerp(My(15.5, 0, 0.6), 0.4), 48)],
   [86.4, atC(bob, TOB(bob), 1.5, 0.3, 0.05, 32)],
   [88.6, (u, t) => CW(My(18.4, 0.6, 1.4), SB.position.clone().add(V(0, 0.6, 0)), 44)],
-  [90.2, atC(blu, () => Mp(1, 0.25).sub(Mp(0, 0)), 1.5, 0, 0.05, 32)],
+  [91.2, () => { const hp = headPos(blu); const a = 2.6; return CW(hp.clone().add(V(Math.sin(a) * 1.45, 0.12, Math.cos(a) * 1.45)), hp, 34); }],
   [93.8, atC(nana, DIAG, 1.5, -0.1, 0.05, 32)],
   [96.0, atC(blu, () => Mp(-1, -0.35).sub(Mp(0, 0)), 1.7, 0, 0.2, 40)],
   [99.8, () => CW(My(12.0, -2.8, 1.4), My(15.0, 0.2, 1.0), 46)],
