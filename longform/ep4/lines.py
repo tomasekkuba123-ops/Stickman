@@ -32,7 +32,7 @@ R = [
  ["wall", 1.0, "pa", "Nepo has a drill!", "NEPO has a DRILL!", S],
  ["wall", 3.8, "sb", "Block the door!", "BLOCK the door!", S],
  ["wall", 16.8, "sb", "Now nobody can get in.", "", {}],
- ["press", 1.2, "sb", "Three hours. Not one press.", "", {}],
+ ["press", 1.2, "sb", "Five hours. Not one press.", "", {}],
  ["press", 4.8, "sb", "I'm so proud of us.", "", {"speed": 0.9}],
  ["open", 10.6, "gd", "Five. Hours.", "Five... Hours.", {"speed": 0.8}],
  ["open", 13.8, "pa", "Nepo is Officer Pop?!", "Nepo is OFFICER POP?!", S],

@@ -14,6 +14,9 @@ if mode == "synth":
         for w, ls in json.loads(open(f"{wd}/vj{j}/vo.js").read()[len("const VO = "):-2]).items():
             for l in ls: al[int(l["t0"])] = l
     json.dump(al, open(f"{wd}/vo_raw.json", "w"))
+if mode == "one":  # python3 vo.py one <epdir> <workdir> <row>: redo a single line
+    i = int(sys.argv[4]); s_, off, w, cap, tx, o = R[i]; d = f"{wd}/vone{i}"; os.makedirs(d, exist_ok=True); json.dump({"voices": VOICES, "prefix": f"{wd}/one{i}", "room": "room", "lines": [{"who": w, "t0": i, "text": tx or cap, **o}]}, open(f"{d}/v.json", "w"))
+    subprocess.run(["python3", os.path.abspath(mk), "v.json", "vo.js"], cwd=d, check=True, stdout=subprocess.DEVNULL); al = json.load(open(f"{wd}/vo_raw.json")); al[str(i)] = [l for ls in json.loads(open(f"{d}/vo.js").read()[len("const VO = "):-2]).values() for l in ls][0]; json.dump(al, open(f"{wd}/vo_raw.json", "w"))
 al = {int(k): v for k, v in json.load(open(f"{wd}/vo_raw.json")).items()}; VO = {}; prev = 0; ps = ""; srt = []
 for i, (s, off, w, cap, tx, o) in enumerate(R):
     l = dict(al[i]); l["t0"] = round(st[s] + off, 3); l["cap"] = cap.upper(); l["sh"] = 1 if "shout" in o.get("fx", "") else 0; VO.setdefault(w, []).append(l); e = l["t0"] + len(l["env"]) / 30; gap = l["t0"] - prev; prev = e; end = st[s] + dict(SCENES)[s]
