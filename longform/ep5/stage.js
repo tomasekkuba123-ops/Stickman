@@ -1,0 +1,9 @@
+/* LF5 stage */
+const GFX = makeGFX({ floors: [{ x: -5000, y: 0.012, z: 0.5, w: 16.2, d: 12, lo: 0.05, hi: 0.26 }], feet: [SB, BN, PA], blobs: [{ o: POP, r: 1.5 }] });
+Object.assign(LOOKS, { haunt: { ...LOOKS.warm, key: 0.95, keyC: "#ffdcb8", fillC: "#8a90ff", hemi: 0.36, rimA: 100, rimAC: "#7a8aff", rimB: 90, rimBC: "#ffa25a", bS: 0.32, expo: 1.0 }, spook: { ...LOOKS.night, key: 0.6, keyC: "#a8b0ff", hemi: 0.34, rimA: 120, rimAC: "#5affc0", rimB: 100, rimBC: "#8a7aff", bS: 0.36, expo: 1.02 }, street: { ...LOOKS.night, key: 1.0, keyC: "#c8c8ff", fillC: "#8a7aff", hemi: 0.42, rimA: 90, rimB: 90, rimBC: "#ffc07a", bS: 0.32, expo: 1.02 }, disco: { ...LOOKS.warm, key: 0.5, keyC: "#ffa0f0", rimA: 180, rimAC: "#ff4ad8", rimB: 180, rimBC: "#4ad8ff", bS: 0.4, expo: 1.0 }, morn: { ...LOOKS.warm, key: 1.5, keyC: "#fff0d0", hemi: 0.4, rimA: 70, rimB: 80, expo: 0.95 } });
+let KEYK = 1;
+function light(a, b, k, rev, focus = [0, 0]) { const zx = [0, OX, TX][ZONE]; setScene("hq", K(zx, 0, 0)); scene.background.set("#141038"); scene.fog.color.set("#141038"); scene.fog.near = 60; scene.fog.far = 150; tvGlow.intensity = 0; RAYS.on = false; const L = GFX.look(a, b, k); key.intensity *= KEYK; rimA.intensity *= 0.3 + 0.7 * KEYK; rimB.intensity *= 0.3 + 0.7 * KEYK;
+  KT.front.visible = !!rev || !!KT.showF; key.position.copy(rev ? K(zx - 4, 10, -7) : K(zx - 4.5, 10, 9)); key.target.position.copy(K(zx + focus[0], 0, focus[1])); key.target.updateMatrixWorld(); const q = 8.4; Object.assign(key.shadow.camera, { left: -q, right: q, top: q, bottom: -q, near: 0.5, far: 34 }); key.shadow.camera.updateProjectionMatrix();
+  for (const [l, x] of [[rimA, -5.5], [rimB, 5.5]]) { l.position.copy(K(zx + x, 5.0, rev ? 4 : -4.2)); l.target.position.copy(K(zx - x * 0.1, 1.2, rev ? -2 : 1)); l.target.updateMatrixWorld(); l.distance = 17; l.angle = 0.8; }
+  DOF.aperture = 0.003; DOF.maxblur = 0.004; return L; }
+const CAPC = { gh: "#b8f0ff" };
