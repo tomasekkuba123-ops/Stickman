@@ -13,7 +13,7 @@ events.json = {
 """
 import json, os, subprocess, sys, tempfile
 
-PACK = "/home/user/Stickman/pack/Stick3D-Pack"
+PACK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../pack/Stick3D-Pack")
 cfg = json.load(open(sys.argv[1])); out = sys.argv[2]
 dur = cfg.get("dur", 30)
 base = os.path.dirname(os.path.abspath(sys.argv[1]))
