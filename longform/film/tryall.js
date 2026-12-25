@@ -1,0 +1,3 @@
+// loads page once, evaluates every scene's pose code at many times without drawing; prints distinct errors
+const { chromium } = require('playwright'); (async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: 960, height: 540 } }); p.on('pageerror', (e) => console.log('PAGEERROR', e.stack.slice(0, 400))); await p.goto(`http://localhost:8765/${process.argv[2]}?scale=0.1&dry=1`, { timeout: 120000 }); await p.waitForTimeout(1500);
+ for (const n of await p.evaluate(() => window.SCN.map((s) => s[0]))) { const r = await p.evaluate((n) => window.tryScene(n), n); if (r) console.log(n, r); } await b.close(); })();
