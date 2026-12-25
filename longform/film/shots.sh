@@ -1,0 +1,3 @@
+# bash shots.sh page outdir [fracs] [scenes] : stills of all shots, labelled contact sheets 4x5 as outdir_1.jpg...
+cd "$(dirname "$0")"; mkdir -p $2; rm -f "$PWD/$2"/[0-9]*.jpg; for k in 0 1 2 3; do timeout 170 node shots.js $1 0.334 $2 $k 4 "${3:-0.6}" "$4" & done; wait
+f=($2/[0-9]*.jpg); N=${N:-20}; for ((i=0;i<${#f[@]};i+=N)); do g=("${f[@]:i:N}"); a=(); c=""; n=${#g[@]}; for ((j=0;j<n;j++)); do a+=(-i "${g[j]}"); b=$(basename ${g[j]} .jpg); c+="[$j]scale=480:-1,setsar=1,drawtext=text='$b':x=6:y=h-22:fontsize=17:fontcolor=white:borderw=3[v$j];"; done; for ((j=0;j<n;j++)); do c+="[v$j]"; done; ffmpeg -v error -y "${a[@]}" -filter_complex "${c}concat=n=$n:v=1:a=0,tile=4x$(( (n+3)/4 ))" -frames:v 1 -q:v 3 $2_$((i/N+1)).jpg; done; ls $2_*.jpg

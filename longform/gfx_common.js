@@ -43,6 +43,8 @@ m.material.transparent = true; m.material.depthWrite = false; m.rotation.x = -PI
   const metal = pmrem.fromScene(studio, 0.02).texture, seen = new Set();
   const polish = (root = scene) => root.traverse((o) => { const m = o.material; if (!m || Array.isArray(m) || seen.has(m) || !m.isMeshStandardMaterial || m.metalness < 0.8) return; seen.add(m); m.envMap = metal; m.envMapIntensity = m.userData.env ?? 0.9; m.needsUpdate = true; });
   polish();
+  /* one mirror-like glint can be thousands of times brighter than white; without a ceiling the bloom smears it over half the picture for a frame */
+  { const h = bloomPass.materialHighPassFilter, f = h.fragmentShader; h.fragmentShader = f.replace(/(vec4 texel = )(texture2D\( tDiffuse, vUv \));/, "$1min( $2, vec4( 9.0 ) );"); if (h.fragmentShader === f) console.error("bloom clamp not applied"); h.needsUpdate = true; }
   let L = LOOKS.warm;
   return { polish, metal, get now() { return L; },
     look(a, b, k = 0) { L = b ? lookMix(a, b, k) : LOOKS[a] || a; key.intensity = L.key; key.color.set(L.keyC); fill.intensity = L.fill; fill.color.set(L.fillC); if (HEMI) HEMI.intensity = L.hemi; scene.environmentIntensity = L.env; rimA.intensity = L.rimA; rimA.color.set(L.rimAC); rimB.intensity = L.rimB; rimB.color.set(L.rimBC); renderer.toneMappingExposure = L.expo; bloomPass.threshold = L.bT; bloomPass.strength = L.bS; bloomPass.radius = L.bR; Object.assign(GRADE, { on: true, sat: L.sat, contrast: L.con, lift: L.lift, gain: L.gain, temp: 0, vig: 0 }); return L; },
