@@ -1,0 +1,2 @@
+# render.sh <workdir> <page.html> <framesdir> <total frames>: 4 resumable processes over interleaved blocks of 100 frames; run it again to fill gaps
+cd "$1"; N=$4; for k in 0 1 2 3; do (for a in $(seq 0 $((N / 400))); do s=$(( (a * 4 + k) * 100 )); [ $s -ge $N ] && continue; e=$((s + 100)); [ $e -gt $N ] && e=$N; echo "$s $e"; done > $3.k$k.txt; PAGE=$2 node cap2.js $3 1 $3.k$k.txt) & done; wait; ls $3 | grep -c jpg
